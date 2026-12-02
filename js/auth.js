@@ -39,7 +39,11 @@ window.RAZMERA_AUTH = (function () {
       authMod.onAuthStateChanged(auth, user => {
         currentUser = user;
         updateAccountView();
-        if (user) closeAuthViews();
+        if (user) {
+          closeAuthViews();
+          /* صفحة الدخول المستقلة: لو مسجّل أصلًا نظهر شاشة الترحيب */
+          if (window.RAZMERA_AUTH_STANDALONE) showWelcome();
+        }
       });
       ready = true;
       return true;
@@ -267,7 +271,7 @@ window.RAZMERA_AUTH = (function () {
     /* قفل شاشات الدخول لو المستخدم سجّل فعلًا */
     ['view-auth', 'view-otp'].forEach(id => {
       const v = document.getElementById(id);
-      if (v.classList.contains('open') && currentUser) {
+      if (v && v.classList.contains('open') && currentUser) {
         v.classList.remove('open');
         v.setAttribute('aria-hidden', 'true');
       }
@@ -328,7 +332,12 @@ window.RAZMERA_AUTH = (function () {
     document.addEventListener('click', e => {
       const t = e.target;
 
-      if (t.closest('[data-auth-open]')) { openView('view-auth'); return; }
+      if (t.closest('[data-auth-open]')) {
+        /* الدخول بقى صفحة مستقلة */
+        if (window.RAZMERA_AUTH_STANDALONE) { openView('view-auth'); return; }
+        location.href = 'login.html';
+        return;
+      }
 
       if (t.closest('#send-code-btn')) {
         sendCode(document.getElementById('phone-input').value);
@@ -360,7 +369,12 @@ window.RAZMERA_AUTH = (function () {
 
       if (t.closest('[data-close-view]')) { stopWaPolling(); }
 
-      if (t.closest('#welcome-continue')) { closeViews(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (t.closest('#welcome-continue')) {
+        if (window.RAZMERA_AUTH_STANDALONE) { location.href = 'index.html'; return; }
+        closeViews();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
 
       if (t.closest('#signout-btn')) { signOut(); return; }
     });
