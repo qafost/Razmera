@@ -205,12 +205,16 @@ async function confirmOrder() {
   btn.disabled = true;
   btn.textContent = 'بنأكد طلبك…';
 
-  saveOrderLocal(order);
-  await saveOrderRemote(order);
-
   const msg = buildWhatsAppMessage(order);
   const url = whatsappUrl(msg);
+
+  saveOrderLocal(order);
+  /* فتح واتساب لازم يحصل سينكروناس جوا حدث الضغطة،
+     قبل أي await — وإلا المتصفح بيعتبره بوب-أب محظور.
+     وحفظ Firestore بيتم في الخلفية من غير ما يعطّل
+     شاشة النجاح (قاعدة البيانات ممكن لسه مش متفعّلة). */
   window.open(url, '_blank');
+  saveOrderRemote(order);
 
   if (!DEMO) {
     store.write('rz_cart', []);
