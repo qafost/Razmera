@@ -125,6 +125,62 @@ function renderNotFound(code) {
   document.getElementById('t-ask').href = inquiryUrl(code);
 }
 
+/* ---------- طلبات الجهاز (التتبع التلقائي) ---------- */
+function orderCard(order) {
+  const now = stepIndex(order.status);
+  const date = order.createdAt
+    ? new Date(order.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
+    : '';
+  const steps = STATUS_STEPS.map((s, i) => {
+    const cls = i < now ? 'done' : (i === now ? 'now' : '');
+    return `<li class="step ${cls}"><span class="dot"></span><span class="step-label">${s.label}</span></li>`;
+  }).join('');
+  const items = (order.items || []).map(it =>
+    `<div class="co-row"><span>${it.name} ×${arNum(it.qty)}</span><b>${formatPrice(it.price * it.qty)}</b></div>`
+  ).join('');
+  return `
+    <section class="co-card">
+      <div class="track-head">
+        <h2 class="co-card-title">طلب رقم <b class="track-code" dir="ltr">${order.code}</b></h2>
+        <span class="track-date">${date}</span>
+      </div>
+      <ol class="stepper">${steps}</ol>
+      <div class="co-rows">
+        ${items}
+        <div class="co-row"><span>التوصيل</span><b>${formatPrice(order.delivery ?? 100)}</b></div>
+        <div class="co-row total"><span>الإجمالي (دفع عند الاستلام)</span><b>${formatPrice(order.total)}</b></div>
+      </div>
+      <a class="cta wide" href="${inquiryUrl(order.code)}" target="_blank" rel="noopener">اسألي عن طلبك على واتساب</a>
+    </section>`;
+}
+
+/* بيجيب أحدث حالة لكل طلب محلي من Firestore (لو متفعّل).
+   الطلب اللي حالته "تم التسليم" بينشال من الجهاز تلقائيًا —
+   زي ما صاحب المتجر طلب: الكود بيفضل محفوظ لحد ما الطلب يوصل. */
+async function renderLocalOrders() {
+  const orders = localStore.read('rz_orders', {});
+  let list = Object.values(orders).sort((a, b) =>
+    String(b.createdAt).localeCompare(String(a.createdAt)));
+  if (list.length === 0) return false;
+
+  const refreshed = await Promise.all(list.map(async o => {
+    const remote = await withTimeout(fetchRemoteOrder(o.code), 6000);
+    return remote ? { ...o, status: remote.status || o.status } : o;
+  }));
+
+  const stillOpen = {};
+  for (const o of refreshed) {
+    if (o.status !== 'delivered') stillOpen[o.code] = o;
+  }
+  localStore.write('rz_orders', stillOpen);
+
+  const wrap = document.getElementById('t-list');
+  wrap.innerHTML = '<h2 class="t-list-title">طلباتك</h2>' + refreshed.map(orderCard).join('');
+  wrap.hidden = false;
+  document.getElementById('t-entry-title').textContent = 'تتبعي طلب من جهاز تاني';
+  return true;
+}
+
 /* ---------- تشغيل ---------- */
 async function lookup(raw) {
   const code = normalizeCode(raw);
@@ -151,21 +207,30 @@ async function lookup(raw) {
   });
   const params = new URLSearchParams(location.search);
   if (params.has('demo')) {
-    input.value = 'RZ-DEMO1';
-    renderOrder({
-      code: 'RZ-DEMO1', createdAt: new Date().toISOString(), status: params.get('demo') || 'confirmed',
-      items: [
-        { id: 'sample-1', name: 'طقم ساتان كلاسيك', price: 850, qty: 1 },
-        { id: 'sample-3', name: 'قميص نوم قطن', price: 650, qty: 2 }
-      ],
-      subtotal: 2150, delivery: 100, total: 2250,
-      name: 'سارة محمد', phone: '01001234567', gov: 'القاهرة', address: '', notes: ''
-    });
+    document.getElementById('t-entry-title').textContent = 'تتبعي طلب من جهاز تاني';
+    const demoOrders = [
+      { code: 'RZ-DEMO2', createdAt: new Date().toISOString(), status: 'shipped',
+        items: [{ id: 'sample-4', name: 'طقم دانتيل فاخر', price: 1450, qty: 1 }],
+        subtotal: 1450, delivery: 100, total: 1550,
+        name: 'سارة محمد', phone: '01001234567', gov: 'القاهرة', address: '', notes: '' },
+      { code: 'RZ-DEMO1', createdAt: new Date(Date.now() - 86400000).toISOString(), status: 'confirmed',
+        items: [
+          { id: 'sample-1', name: 'طقم ساتان كلاسيك', price: 850, qty: 1 },
+          { id: 'sample-3', name: 'قميص نوم قطن', price: 650, qty: 2 }
+        ],
+        subtotal: 2150, delivery: 100, total: 2250,
+        name: 'سارة محمد', phone: '01001234567', gov: 'القاهرة', address: '', notes: '' }
+    ];
+    const wrap = document.getElementById('t-list');
+    wrap.innerHTML = '<h2 class="t-list-title">طلباتك</h2>' + demoOrders.map(orderCard).join('');
+    wrap.hidden = false;
     return;
   }
   const preset = params.get('code');
   if (preset) {
     input.value = preset;
     lookup(preset);
+  } else {
+    renderLocalOrders();
   }
 })();

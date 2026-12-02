@@ -229,7 +229,7 @@ function showSuccess(order, url) {
   s.hidden = false;
   document.getElementById('sc-code').textContent = order.code;
   document.getElementById('sc-whatsapp').href = url;
-  document.getElementById('sc-track').href = `track.html?code=${encodeURIComponent(order.code)}`;
+  document.getElementById('sc-track').href = 'track.html';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 

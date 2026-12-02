@@ -762,3 +762,6 @@ body.static-nav .toast{ display:none; }
   box-shadow:0 0 0 4px rgba(185,155,108,.25);
 }
 .stepper .step.now .step-label{ font-weight:500; }
+
+.t-list-title{ font-family:var(--font-ar); font-size:19px; font-weight:700; margin:0 0 12px; }
+#t-list .co-card{ margin-bottom:14px; }

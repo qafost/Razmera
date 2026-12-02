@@ -273,9 +273,9 @@ const INFO_PAGES = {
     title: 'طلباتي',
     html: `
       <div class="info-page">
-        <h3>تتبعي طلبك</h3>
-        <p>كل طلب ليه رقم بيبدأ بـ RZ- بيوصلك لما بتأكدي الطلب. بيه تقدري تشوفي حالة طلبك خطوة بخطوة، من التأكيد للتسليم.</p>
-        <p><a href="track.html" style="color:var(--gold-deep);text-decoration:underline;">تتبعي طلبك برقم الطلب ←</a></p>
+        <h3>طلباتي</h3>
+        <p>طلباتك بتتحفظ على جهازك تلقائيًا وبتظهر حالتها خطوة بخطوة، من التأكيد للتسليم — وبيتمسح كودها لما توصلك. لو طلبتي من جهاز تاني، تقدري تتبعيه برقم الطلب.</p>
+        <p><a href="track.html" style="color:var(--gold-deep);text-decoration:underline;">افتحي طلباتي ←</a></p>
       </div>`
   }
 };
