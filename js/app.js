@@ -273,9 +273,9 @@ const INFO_PAGES = {
     title: 'طلباتي',
     html: `
       <div class="info-page">
-        <h3>لسه مفيش طلبات</h3>
-        <p>أول ما تعملي طلب هيظهر هنا بحالته خطوة بخطوة، من التأكيد للتوصيل.</p>
-        <p>تتبّع الطلبات هيشتغل مع ربط Firebase قريبًا.</p>
+        <h3>تتبعي طلبك</h3>
+        <p>كل طلب ليه رقم بيبدأ بـ RZ- بيوصلك لما بتأكدي الطلب. بيه تقدري تشوفي حالة طلبك خطوة بخطوة، من التأكيد للتسليم.</p>
+        <p><a href="track.html" style="color:var(--gold-deep);text-decoration:underline;">تتبعي طلبك برقم الطلب ←</a></p>
       </div>`
   }
 };
@@ -469,7 +469,8 @@ function bindGlobal() {
     }
 
     if (t.id === 'checkout-btn') {
-      toast('إتمام الطلب هيشتغل قريب مع الإطلاق');
+      if (cart.size === 0) { toast('السلة فاضية'); return; }
+      location.href = 'checkout.html';
       return;
     }
   });

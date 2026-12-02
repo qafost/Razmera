@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>تتبعي طلبك — RAZMERA</title>
+  <meta name="description" content="تتبعي حالة طلبك من رازميرا برقم الطلب، خطوة بخطوة من التأكيد للتسليم.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="icon-btn" href="index.html" aria-label="العودة للمتجر">
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a href="index.html" class="brand" aria-label="RAZMERA — الرئيسية">
+      <img class="wordmark" src="assets/logo-wordmark.png" alt="RAZMERA">
+    </a>
+    <span class="icon-btn" style="visibility:hidden" aria-hidden="true"></span>
+  </header>
+
+  <main class="co-wrap">
+    <h1 class="co-heading">تتبعي طلبك</h1>
+
+    <section class="co-card">
+      <div class="field">
+        <label for="t-code">رقم الطلب</label>
+        <div class="track-input">
+          <input id="t-code" type="text" dir="ltr" autocomplete="off" spellcheck="false" placeholder="RZ-XXXXX">
+          <button class="cta" id="t-go">تتبعي</button>
+        </div>
+        <small>رقم الطلب بيتكون من RZ- وبعده ٥ حروف وأرقام، وبيوصلك لما بتأكدي طلبك.</small>
+      </div>
+    </section>
+
+    <section id="t-result" hidden></section>
+
+    <section id="t-notfound" class="co-card t-notfound" hidden>
+      <h2 class="co-card-title">ملقيناش طلب بالرقم ده</h2>
+      <p id="t-notfound-msg">اتأكدي من الرقم وحاولي تاني. لو طلبتي من موبايل أو متصفح تاني، اسألينا على واتساب برقم الطلب وهنطمنّك على حالته.</p>
+      <a class="cta wide" id="t-ask" href="#" target="_blank" rel="noopener">اسألي عن طلبك على واتساب</a>
+    </section>
+  </main>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/track.js"></script>
+</body>
+</html>

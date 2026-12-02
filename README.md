@@ -6,6 +6,10 @@
 
 ```
 index.html          الصفحة الرئيسية + كل الشاشات المنبثقة (متجر، بحث، سلة، حسابي، تسجيل دخول)
+checkout.html       إتمام الطلب (واتساب + دفع عند الاستلام + توصيل ثابت ١٠٠ ج.م)
+track.html          تتبع الطلب برقم الطلب
+js/checkout.js      منطق إتمام الطلب وحفظه (محلي + Firestore لو متفعّل)
+js/track.js         منطق تتبع الطلب
 css/styles.css      الستايل كله (موبايل أولًا، RTL، بريك بوينت للديسكتوب)
 js/data.js          طبقة البيانات — المصدر الوحيد للمنتجات (Placeholder دلوقتي، Firestore بعدين)
 js/app.js           العرض والتفاعل
@@ -40,3 +44,30 @@ backend/wrangler.toml   إعدادات wrangler (اختياري — للنشر �
 5. لينك الـ Worker (`https://razmera-login.<sub>.workers.dev`) يتحط في `js/firebase-config.js` في `functionsUrl`.
 
 أو من لابتوب: `npx wrangler deploy` من فولدر `backend/` (شوف `wrangler.toml`).
+
+## الطلبات والتتبع
+
+- `checkout.html` — إتمام الطلب: ملخص السلة، بيانات التوصيل، توصيل ثابت ١٠٠ ج.م لأي محافظة، دفع عند الاستلام. التأكيد بيفتح واتساب برسالة فيها الطلب كامل على رقم المتجر، وبيحفظ الطلب محليًا على جهاز العميلة (`rz_orders`).
+- `track.html` — تتبع الطلب برقم الطلب (RZ-XXXXX). بتقرأ من Firestore لو متفعّل، ولو لأ بتقرأ من الجهاز اللي اتعمل منه الطلب، ومعاها دايمًا زرار يسأل المتجر واتساب برقم الطلب.
+
+### تفعيل التتبع اللايف (اختياري — خطوة واحدة من الكونسول)
+
+الموقع شغال من غيرها، لكن عشان حالة الطلب تظهر لايف من أي جهاز:
+
+1. Firebase Console ← Firestore Database ← Create database ← Production mode ← اختار أقرب لوكيشن.
+2. Rules ← الصق القواعد دي ← Publish:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /orders/{code} {
+      allow get: if true;          // العميلة تقرأ طلبها برقمه
+      allow create: if true;       // الموقع يحفظ الطلب لحظة التأكيد
+      allow update, delete, list: if false;
+    }
+  }
+}
+```
+
+3. تحديث حالة الطلب (new ← confirmed ← shipped ← delivered) بيتم من Firestore Console: افتح document الطلب وعدّل حقل `status`. لو عايز صفحة أدمن بزراير بدل الكونسول، قول ونعملها.

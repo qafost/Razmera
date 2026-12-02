@@ -1,0 +1,162 @@
+/* ============================================
+   RAZMERA — تتبع الطلب (track.html)
+   --------------------------------------------
+   العميلة بتدخل رقم الطلب (RZ-XXXXX) فبنشوف:
+   1. على Firestore لو متفعّل — الحالة لايف من أي جهاز
+   2. ولو لأ، في الطلبات المحفوظة على نفس الجهاز
+      اللي اتعمل منه الطلب (rz_orders)
+
+   لو الطلب مش موجود، بنوجّهها تسأل على واتساب
+   برسالة جاهزة فيها رقم الطلب.
+   ============================================ */
+'use strict';
+
+const STORE_NUMBER = (window.RAZMERA_WHATSAPP || {}).storeNumber || '201550218946';
+
+const STATUS_STEPS = [
+  { key: 'new',       label: 'استلمنا طلبك' },
+  { key: 'confirmed', label: 'تم تأكيد الطلب' },
+  { key: 'shipped',   label: 'طلبك في الطريق' },
+  { key: 'delivered', label: 'تم التسليم' }
+];
+
+function formatPrice(n) {
+  return n.toLocaleString('en-EG') + ' ج.م';
+}
+function arNum(n) {
+  return n.toLocaleString('ar-EG');
+}
+function inquiryUrl(code) {
+  const text = `أهلاً، عايزة أطمن على حالة طلبي رقم ${code}`;
+  return `https://wa.me/${STORE_NUMBER}?text=${encodeURIComponent(text)}`;
+}
+
+function normalizeCode(raw) {
+  return String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/\s+/g, '');
+}
+
+/* ---------- البحث ---------- */
+const localStore = {
+  read(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
+    catch { return fallback; }
+  }
+};
+
+async function fetchRemoteOrder(code) {
+  try {
+    const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const app = appMod.getApps().length
+      ? appMod.getApp()
+      : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+    const db = fsMod.getFirestore(app);
+    const snap = await fsMod.getDoc(fsMod.doc(db, 'orders', code));
+    return snap.exists() ? snap.data() : null;
+  } catch (e) {
+    return null; // Firestore مش متفعّل لسه — بنكمّل بالمحلي
+  }
+}
+
+async function findOrder(code) {
+  const remote = await fetchRemoteOrder(code);
+  if (remote) return remote;
+  const orders = localStore.read('rz_orders', {});
+  return orders[code] || null;
+}
+
+/* ---------- العرض ---------- */
+function stepIndex(status) {
+  const i = STATUS_STEPS.findIndex(s => s.key === status);
+  return i === -1 ? 0 : i;
+}
+
+function renderOrder(order) {
+  const now = stepIndex(order.status);
+  const date = order.createdAt
+    ? new Date(order.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
+    : '';
+
+  const steps = STATUS_STEPS.map((s, i) => {
+    const cls = i < now ? 'done' : (i === now ? 'now' : '');
+    return `
+      <li class="step ${cls}">
+        <span class="dot"></span>
+        <span class="step-label">${s.label}</span>
+      </li>`;
+  }).join('');
+
+  const items = (order.items || []).map(it =>
+    `<div class="co-row"><span>${it.name} ×${arNum(it.qty)}</span><b>${formatPrice(it.price * it.qty)}</b></div>`
+  ).join('');
+
+  document.getElementById('t-result').innerHTML = `
+    <section class="co-card">
+      <div class="track-head">
+        <h2 class="co-card-title">طلب رقم <b class="track-code" dir="ltr">${order.code}</b></h2>
+        <span class="track-date">${date}</span>
+      </div>
+      <ol class="stepper">${steps}</ol>
+      <div class="co-rows">
+        ${items}
+        <div class="co-row"><span>التوصيل</span><b>${formatPrice(order.delivery ?? 100)}</b></div>
+        <div class="co-row total"><span>الإجمالي (دفع عند الاستلام)</span><b>${formatPrice(order.total)}</b></div>
+      </div>
+      <a class="cta wide" href="${inquiryUrl(order.code)}" target="_blank" rel="noopener">اسألي عن طلبك على واتساب</a>
+    </section>`;
+  document.getElementById('t-result').hidden = false;
+}
+
+function renderNotFound(code) {
+  document.getElementById('t-notfound').hidden = false;
+  document.getElementById('t-ask').href = inquiryUrl(code);
+}
+
+/* ---------- تشغيل ---------- */
+async function lookup(raw) {
+  const code = normalizeCode(raw);
+  document.getElementById('t-result').hidden = true;
+  document.getElementById('t-notfound').hidden = true;
+  if (!code) return;
+
+  const btn = document.getElementById('t-go');
+  btn.disabled = true;
+  btn.textContent = 'بندور…';
+  const order = await findOrder(code);
+  btn.disabled = false;
+  btn.textContent = 'تتبعي';
+
+  if (order) renderOrder(order);
+  else renderNotFound(code);
+}
+
+(function init() {
+  const input = document.getElementById('t-code');
+  document.getElementById('t-go').addEventListener('click', () => lookup(input.value));
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') lookup(input.value);
+  });
+  const params = new URLSearchParams(location.search);
+  if (params.has('demo')) {
+    input.value = 'RZ-DEMO1';
+    renderOrder({
+      code: 'RZ-DEMO1', createdAt: new Date().toISOString(), status: params.get('demo') || 'confirmed',
+      items: [
+        { id: 'sample-1', name: 'طقم ساتان كلاسيك', price: 850, qty: 1 },
+        { id: 'sample-3', name: 'قميص نوم قطن', price: 650, qty: 2 }
+      ],
+      subtotal: 2150, delivery: 100, total: 2250,
+      name: 'سارة محمد', phone: '01001234567', gov: 'القاهرة', address: '', notes: ''
+    });
+    return;
+  }
+  const preset = params.get('code');
+  if (preset) {
+    input.value = preset;
+    lookup(preset);
+  }
+})();
