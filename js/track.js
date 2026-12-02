@@ -85,20 +85,24 @@ function stepIndex(status) {
   return i === -1 ? 0 : i;
 }
 
+
+function stepsMarkup(status) {
+  if (status === 'cancelled') {
+    return `<li class="step now cancelled"><span class="dot"></span><span class="step-label">تم إلغاء الطلب — للاستفسار تواصلي معنا واتساب</span></li>`;
+  }
+  const now = stepIndex(status);
+  return STATUS_STEPS.map((s, i) => {
+    const cls = i < now ? 'done' : (i === now ? 'now' : '');
+    return `<li class="step ${cls}"><span class="dot"></span><span class="step-label">${s.label}</span></li>`;
+  }).join('');
+}
+
 function renderOrder(order) {
-  const now = stepIndex(order.status);
   const date = order.createdAt
     ? new Date(order.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
 
-  const steps = STATUS_STEPS.map((s, i) => {
-    const cls = i < now ? 'done' : (i === now ? 'now' : '');
-    return `
-      <li class="step ${cls}">
-        <span class="dot"></span>
-        <span class="step-label">${s.label}</span>
-      </li>`;
-  }).join('');
+  const steps = stepsMarkup(order.status);
 
   const items = (order.items || []).map(it =>
     `<div class="co-row"><span>${it.name} ×${arNum(it.qty)}</span><b>${formatPrice(it.price * it.qty)}</b></div>`
@@ -128,14 +132,10 @@ function renderNotFound(code) {
 
 /* ---------- طلبات الجهاز (التتبع التلقائي) ---------- */
 function orderCard(order) {
-  const now = stepIndex(order.status);
   const date = order.createdAt
     ? new Date(order.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
-  const steps = STATUS_STEPS.map((s, i) => {
-    const cls = i < now ? 'done' : (i === now ? 'now' : '');
-    return `<li class="step ${cls}"><span class="dot"></span><span class="step-label">${s.label}</span></li>`;
-  }).join('');
+  const steps = stepsMarkup(order.status);
   const items = (order.items || []).map(it =>
     `<div class="co-row"><span>${it.name} ×${arNum(it.qty)}</span><b>${formatPrice(it.price * it.qty)}</b></div>`
   ).join('');

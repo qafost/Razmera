@@ -785,3 +785,7 @@ body.static-nav .toast{ display:none; }
   color:#A33B2E; font-size:13.5px; line-height:1.8;
   padding:12px 14px; margin:0 0 14px;
 }
+
+/* تتبع الطلب — حالة الإلغاء */
+.step.cancelled .dot{ background:#A33B2E; border-color:#A33B2E; box-shadow:none; }
+.step.cancelled .step-label{ color:#A33B2E; }

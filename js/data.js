@@ -122,22 +122,56 @@ window.RAZMERA_DATA = (function () {
   ];
 
   /* واجهة القراءة — نفس الشكل اللي هترجعه Firestore بعدين */
+  /* -------------------------------------------------
+     الكتالوج الحي: لو فيه منتجات متسجلة في Firestore
+     (من لوحة تحكم المتجر) بنقرأها، ولو لأ أو حصل خطأ
+     بنرجع للـ Placeholder. النتيجة بتتخزن في الذاكرة
+     لمدة تحميل الصفحة بس.
+     ------------------------------------------------- */
+  let _catalog = null; // null = لسه مش متجرب، [] = فشل أو فاضي
+
+  async function fetchCatalog() {
+    if (_catalog !== null) return _catalog;
+    try {
+      const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+      const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+      const app = appMod.getApps().length
+        ? appMod.getApp()
+        : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+      const db = fsMod.getFirestore(app);
+      const snap = await fsMod.getDocs(fsMod.collection(db, 'products'));
+      const live = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(p => !p.hidden);
+      _catalog = live.length ? live : [];
+    } catch (e) {
+      _catalog = [];
+    }
+    return _catalog;
+  }
+
+  async function catalog() {
+    const live = await fetchCatalog();
+    return live.length ? live : PLACEHOLDER_PRODUCTS;
+  }
+
   async function getNewArrivals() {
-    return PLACEHOLDER_PRODUCTS.filter(p => p.isNew || p.discount).slice(0, 8);
+    return (await catalog()).filter(p => p.isNew || p.discount).slice(0, 8);
   }
 
   async function getBestsellers() {
-    return PLACEHOLDER_PRODUCTS.filter(p => p.bestseller).slice(0, 4);
+    return (await catalog()).filter(p => p.bestseller).slice(0, 4);
   }
 
   async function getProducts(filter) {
+    const list = await catalog();
     switch (filter) {
-      case 'lingerie':   return PLACEHOLDER_PRODUCTS.filter(p => p.category === 'lingerie');
-      case 'homeware':   return PLACEHOLDER_PRODUCTS.filter(p => p.category === 'homeware');
-      case 'new':        return PLACEHOLDER_PRODUCTS.filter(p => p.isNew);
-      case 'bestseller': return PLACEHOLDER_PRODUCTS.filter(p => p.bestseller);
-      case 'sale':       return PLACEHOLDER_PRODUCTS.filter(p => p.oldPrice);
-      default:           return PLACEHOLDER_PRODUCTS.slice();
+      case 'lingerie':   return list.filter(p => p.category === 'lingerie');
+      case 'homeware':   return list.filter(p => p.category === 'homeware');
+      case 'new':        return list.filter(p => p.isNew);
+      case 'bestseller': return list.filter(p => p.bestseller);
+      case 'sale':       return list.filter(p => p.oldPrice);
+      default:           return list.slice();
     }
   }
 
@@ -145,7 +179,7 @@ window.RAZMERA_DATA = (function () {
   async function searchProducts(q) {
     if (!q || !q.trim()) return [];
     const needle = q.trim();
-    return PLACEHOLDER_PRODUCTS.filter(p =>
+    return (await catalog()).filter(p =>
       p.name.includes(needle) ||
       (needle === 'لانجري' && p.category === 'lingerie') ||
       (needle.includes('هوم') || needle.includes('بيت')) && p.category === 'homeware'
@@ -153,7 +187,7 @@ window.RAZMERA_DATA = (function () {
   }
 
   async function getProductById(id) {
-    return PLACEHOLDER_PRODUCTS.find(p => p.id === id) || null;
+    return (await catalog()).find(p => p.id === id) || null;
   }
 
   return { getNewArrivals, getBestsellers, getProducts, searchProducts, getProductById };

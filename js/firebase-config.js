@@ -33,3 +33,9 @@ window.RAZMERA_WHATSAPP = {
   storeNumber: "201550218946",
   functionsUrl: "https://razmera-login.qavento-ltd.workers.dev"
 };
+
+/* لوحة تحكم المتجر: الحساب الوحيد المسموح ليه بالدخول.
+   لازم يكون نفس الإيميل في قواعد Firestore (شوف README). */
+window.RAZMERA_ADMIN = {
+  email: "qavento.ltd@gmail.com"
+};

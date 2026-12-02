@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>لوحة تحكم رازميرا</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    /* ---------- لوحة التحكم (معاينة) ---------- */
+    .ad-wrap{ max-width:640px; margin:0 auto; padding:18px 16px 110px; }
+    .ad-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+    .ad-head h1{ font-family:var(--font-ar); font-size:24px; font-weight:700; }
+    .ad-owner{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--ink-soft); }
+    .ad-owner img{ width:28px; height:28px; border-radius:50%; border:1px solid var(--line); }
+
+    .ad-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px; }
+    .ad-stat{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:12px 10px; text-align:center; }
+    .ad-stat b{ display:block; font-family:var(--font-latin); font-size:20px; color:var(--gold-deep); }
+    .ad-stat span{ font-size:11.5px; color:var(--ink-soft); }
+
+    .ad-order{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin-bottom:12px; }
+    .ad-order-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+    .ad-order-top b{ font-family:var(--font-latin); font-size:14.5px; letter-spacing:.04em; }
+    .ad-chip{ font-size:11.5px; font-weight:500; padding:4px 12px; border-radius:999px; white-space:nowrap; }
+    .ad-chip.new{ background:var(--ink); color:var(--gold); }
+    .ad-chip.confirmed{ background:rgba(185,155,108,.18); color:var(--gold-deep); border:1px solid var(--gold); }
+    .ad-chip.shipped{ background:#2E4633; color:#CDE3CF; }
+    .ad-chip.delivered{ background:var(--cream); color:var(--ink-soft); border:1px solid var(--line); }
+    .ad-order-meta{ font-size:13px; color:var(--ink-soft); line-height:1.9; margin-bottom:10px; }
+    .ad-order-meta b{ color:var(--ink); font-weight:500; }
+    .ad-order-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+    .ad-btn{
+      border:1.5px solid var(--ink); color:var(--ink); background:none;
+      font-size:12.5px; font-weight:500; padding:8px 16px; border-radius:999px;
+    }
+    .ad-btn.solid{ background:var(--ink); color:var(--gold); }
+    .ad-btn.gold{ border-color:var(--gold-deep); color:var(--gold-deep); }
+    .ad-btn:active{ transform:scale(.96); }
+
+    .ad-detail-items{ border-top:1px dashed var(--line); margin-top:10px; padding-top:10px; }
+
+    .ad-tabs{
+      position:fixed; bottom:0; inset-inline:0; z-index:60;
+      background:rgba(237,234,227,.96); backdrop-filter:blur(8px);
+      border-top:1px solid var(--line);
+      display:flex; justify-content:space-around; padding:8px 4px 12px;
+    }
+    .ad-tab{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:11px; color:var(--ink-soft); padding:4px 14px; }
+    .ad-tab svg{ width:22px; height:22px; stroke:currentColor; fill:none; stroke-width:1.35; }
+    .ad-tab.on{ color:var(--gold-deep); font-weight:500; }
+    .ad-tab .dot-new{ position:absolute; margin-inline-start:22px; margin-top:-2px; width:8px; height:8px; border-radius:50%; background:#A33B2E; }
+
+    .ad-prod{ display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:10px 12px; margin-bottom:10px; }
+    .ad-prod img{ width:52px; height:52px; border-radius:12px; object-fit:cover; background:var(--cream); }
+    .ad-prod-info{ flex:1; min-width:0; }
+    .ad-prod-info b{ display:block; font-size:14px; font-weight:500; }
+    .ad-prod-info span{ font-size:12.5px; color:var(--ink-soft); }
+
+    .inv-card{
+      background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+      padding:22px 20px; margin-bottom:14px; box-shadow:0 1px 8px rgba(22,20,18,.05);
+    }
+    .inv-head{ display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--ink); padding-bottom:12px; margin-bottom:12px; }
+    .inv-head img{ width:110px; }
+    .inv-num{ text-align:left; }
+    .inv-num b{ font-family:var(--font-latin); font-size:16px; letter-spacing:.06em; display:block; }
+    .inv-num span{ font-size:12px; color:var(--ink-soft); }
+    .inv-meta{ font-size:13px; line-height:2; margin-bottom:10px; }
+    .inv-table{ width:100%; border-collapse:collapse; font-size:13.5px; margin-bottom:10px; }
+    .inv-table th{ text-align:right; font-weight:500; color:var(--ink-soft); font-size:12px; border-bottom:1px solid var(--line); padding:6px 4px; }
+    .inv-table td{ padding:8px 4px; border-bottom:1px dashed var(--line); }
+    .inv-table .num{ text-align:left; font-family:var(--font-latin); white-space:nowrap; }
+    .inv-totals{ font-size:14px; }
+    .inv-totals .row{ display:flex; justify-content:space-between; padding:3px 0; color:var(--ink-soft); }
+    .inv-totals .row.grand{ color:var(--ink); font-weight:700; border-top:2px solid var(--ink); margin-top:6px; padding-top:8px; font-size:15.5px; }
+    .inv-foot{ text-align:center; font-size:11.5px; color:var(--ink-soft); margin-top:14px; padding-top:10px; border-top:1px solid var(--line); }
+
+    .ad-gate{ text-align:center; padding:70px 24px; }
+    .ad-gate .lock{
+      width:60px; height:60px; margin:0 auto 18px; border-radius:50%;
+      background:var(--ink); display:flex; align-items:center; justify-content:center;
+    }
+    .ad-gate .lock svg{ width:26px; height:26px; stroke:var(--gold); fill:none; stroke-width:1.5; }
+    .ad-gate h1{ font-family:var(--font-ar); font-size:24px; margin-bottom:10px; }
+    .ad-gate p{ font-size:14px; color:var(--ink-soft); line-height:1.9; margin-bottom:24px; }
+    .gbtn{
+      display:inline-flex; align-items:center; gap:10px;
+      background:var(--ink); color:var(--gold); border-radius:999px;
+      padding:13px 26px; font-size:15px; font-weight:500;
+    }
+    .gbtn img{ width:19px; height:19px; }
+
+    .ad-form-title{ font-family:var(--font-ar); font-size:20px; font-weight:700; margin:0 0 12px; }
+    .ad-imgpick{ display:flex; gap:8px; margin-bottom:6px; }
+    .ad-imgpick .thumb{ width:56px; height:56px; border-radius:12px; border:1.5px dashed var(--line); display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--ink-soft); background:var(--surface); }
+    .ad-imgpick .thumb.sel{ border-color:var(--gold); border-style:solid; }
+    .ad-switch{ display:flex; align-items:center; justify-content:space-between; padding:10px 0; font-size:14px; border-bottom:1px dashed var(--line); }
+    .ad-switch:last-of-type{ border-bottom:0; }
+    .switch{ width:42px; height:24px; border-radius:999px; background:var(--line); position:relative; flex:none; }
+    .switch::after{ content:''; position:absolute; top:3px; inset-inline-start:3px; width:18px; height:18px; border-radius:50%; background:#fff; transition:.2s; }
+    .switch.on{ background:var(--gold); }
+    .switch.on::after{ inset-inline-start:21px; }
+  
+    .inv-item-row{ display:grid; grid-template-columns:1fr 60px 90px 30px; gap:8px; margin-bottom:8px; }
+    .inv-item-row input{
+      width:100%; background:var(--cream); border:1.5px solid var(--line); border-radius:10px;
+      padding:10px; font-family:inherit; font-size:14px; color:var(--ink);
+    }
+    .inv-item-row .inv-del{
+      border:1.5px solid var(--line); border-radius:10px; color:#A33B2E; font-size:18px; line-height:1;
+    }
+    .inv-total-line{ display:flex; justify-content:space-between; font-size:14px; padding:4px 0; color:var(--ink-soft); }
+    .inv-total-line.grand{ color:var(--ink); font-weight:700; border-top:1px dashed var(--line); margin-top:6px; padding-top:10px; }
+    #pf-preview{ width:84px; height:84px; border-radius:14px; border:1.5px dashed var(--line);
+      display:flex; align-items:center; justify-content:center; overflow:hidden;
+      font-size:11px; color:var(--ink-soft); text-align:center; background:var(--surface); }
+    #pf-preview img{ width:100%; height:100%; object-fit:cover; }
+    .ad-signout{ font-size:12px; color:var(--ink-soft); text-decoration:underline; background:none; }
+    
+    .ad-chip.cancelled{ background:#F6E3E0; color:#A33B2E; }
+    @media print{
+      body *{ visibility:hidden; }
+      #inv-print, #inv-print *{ visibility:visible; }
+      #inv-print{ position:absolute; inset:0; margin:0; border:0; box-shadow:none; }
+      .no-print{ display:none !important; }
+    }
+</style>
+</head>
+<body>
+
+  <header class="site-header no-print">
+    <a class="icon-btn" href="index.html" aria-label="متجر رازميرا">
+      <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
+    <a href="index.html" class="brand" aria-label="RAZMERA">
+      <img class="wordmark" src="assets/logo-wordmark.png" alt="RAZMERA">
+    </a>
+    <button class="ad-signout" id="sign-out">خروج</button>
+  </header>
+
+  <!-- بوابة الدخول -->
+  <main class="co-wrap" id="view-gate">
+    <div class="ad-gate">
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+      <h1>لوحة تحكم رازميرا</h1>
+      <p id="gate-msg">الصفحة دي خاصة بإدارة المتجر — الطلبات والفواتير والمنتجات.<br>سجّل دخولك بحساب Google الخاص بالمتجر عشان تكمل.</p>
+      <button class="gbtn" id="gate-signin"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="">الدخول بحساب Google</button>
+      <p style="margin-top:18px; font-size:12px;">مسموح بالدخول لحساب واحد بس — حساب صاحب المتجر.</p>
+    </div>
+  </main>
+
+  <div id="ad-app" hidden>
+
+    <!-- الطلبات -->
+    <main class="ad-wrap" id="view-orders">
+      <div class="ad-head">
+        <h1>الطلبات</h1>
+        <span class="ad-owner"><span id="owner-email" style="font-size:11px;" dir="ltr"></span></span>
+      </div>
+      <div class="ad-stats">
+        <div class="ad-stat"><b id="stat-new">٠</b><span>طلبات جديدة</span></div>
+        <div class="ad-stat"><b id="stat-month">٠</b><span>طلبات الشهر</span></div>
+        <div class="ad-stat"><b id="stat-sales">0</b><span>مبيعات الشهر ج.م</span></div>
+      </div>
+      <div id="orders-list"></div>
+    </main>
+
+    <!-- تفاصيل طلب -->
+    <main class="ad-wrap" id="view-order" hidden>
+      <button class="ad-btn" id="back-to-orders" style="margin-bottom:12px;">→ كل الطلبات</button>
+      <div id="order-detail"></div>
+    </main>
+
+    <!-- الفواتير -->
+    <main class="ad-wrap" id="view-invoices" hidden>
+      <div class="ad-head">
+        <h1>الفواتير</h1>
+        <button class="ad-btn solid" id="new-invoice">+ فاتورة جديدة</button>
+      </div>
+      <div id="invoices-list"></div>
+    </main>
+
+    <!-- فاتورة جديدة -->
+    <main class="ad-wrap" id="view-invoice-form" hidden>
+      <div class="ad-head"><h1>فاتورة جديدة</h1></div>
+      <input type="hidden" id="inf-order-code">
+      <section class="co-card">
+        <h2 class="co-card-title">العميلة</h2>
+        <div class="field"><label>الاسم</label><input id="inf-name" type="text"></div>
+        <div class="field"><label>الموبايل</label><input id="inf-phone" type="tel" dir="ltr" style="text-align:left;"></div>
+        <div style="display:flex; gap:10px;">
+          <div class="field" style="flex:1;"><label>المحافظة</label><input id="inf-gov" type="text"></div>
+          <div class="field" style="flex:2;"><label>العنوان</label><input id="inf-address" type="text"></div>
+        </div>
+      </section>
+      <section class="co-card">
+        <h2 class="co-card-title">الأصناف</h2>
+        <div id="inf-items"></div>
+        <button class="ad-btn" id="inf-add-item" type="button">+ صنف تاني</button>
+        <div class="field" style="margin-top:12px; max-width:140px;">
+          <label>التوصيل (ج.م)</label>
+          <input id="inf-delivery" type="number" value="100" dir="ltr" style="text-align:left;">
+        </div>
+        <div class="inv-total-line"><span>المجموع</span><b id="inf-subtotal">٠ ج.م</b></div>
+        <div class="inv-total-line grand"><span>الإجمالي</span><b id="inf-total">٠ ج.م</b></div>
+      </section>
+      <button class="cta wide" id="inf-save">حفظ الفاتورة</button>
+    </main>
+
+    <!-- عرض فاتورة -->
+    <main class="ad-wrap" id="view-invoice-view" hidden>
+      <div id="invoice-view-body"></div>
+    </main>
+
+    <!-- المنتجات -->
+    <main class="ad-wrap" id="view-products" hidden>
+      <div class="ad-head">
+        <h1>المنتجات</h1>
+        <button class="ad-btn solid" id="new-product">+ منتج جديد</button>
+      </div>
+      <button class="ad-btn gold" id="seed-products" hidden style="margin-bottom:12px;">استيراد المنتجات الحالية من المتجر كنقطة بداية</button>
+      <div id="products-list"></div>
+    </main>
+
+    <!-- منتج جديد / تعديل -->
+    <main class="ad-wrap" id="view-product-form" hidden>
+      <div class="ad-head"><h1 id="pf-title">منتج جديد</h1></div>
+      <section class="co-card">
+        <div class="field"><label>اسم المنتج</label><input id="pf-name" type="text"></div>
+        <div style="display:flex; gap:10px;">
+          <div class="field" style="flex:1;"><label>السعر (ج.م)</label><input id="pf-price" type="number" dir="ltr" style="text-align:left;"></div>
+          <div class="field" style="flex:1;"><label>سعر قبل الخصم (اختياري)</label><input id="pf-oldprice" type="number" dir="ltr" style="text-align:left;" placeholder="—"></div>
+        </div>
+        <div class="field">
+          <label>القسم</label>
+          <select id="pf-category"><option value="lingerie">لانجري</option><option value="homeware">هوم وير</option></select>
+        </div>
+        <div class="field"><label>الوصف (اختياري)</label><textarea id="pf-desc" rows="2" placeholder="سطر يظهر تحت اسم المنتج"></textarea></div>
+      </section>
+      <section class="co-card">
+        <h2 class="co-card-title">صورة المنتج</h2>
+        <div style="display:flex; gap:12px; align-items:center; margin-bottom:10px;">
+          <div id="pf-preview"><span>من غير<br>صورة</span></div>
+          <div style="flex:1;">
+            <label class="ad-btn gold" for="pf-image-file" style="display:inline-block;">رفع من الموبايل</label>
+            <input id="pf-image-file" type="file" accept="image/*" hidden>
+            <div class="field" style="margin-top:8px; margin-bottom:0;">
+              <input id="pf-image-url" type="text" dir="ltr" style="text-align:left; font-size:12.5px;" placeholder="أو لينك/مسار صورة (assets/products/p6.png)">
+            </div>
+          </div>
+        </div>
+        <small style="font-size:12px; color:var(--ink-soft);">الصورة المرفوعة بتتضغط تلقائيًا وبتتحفظ مع المنتج — من غير أي تكلفة.</small>
+      </section>
+      <section class="co-card">
+        <div class="ad-switch"><span>منتج جديد (بادج «جديد»)</span><span class="switch" id="pf-new"></span></div>
+        <div class="ad-switch"><span>الأكثر مبيعًا</span><span class="switch" id="pf-best"></span></div>
+        <div class="ad-switch"><span>إخفاء من المتجر مؤقتًا</span><span class="switch" id="pf-hidden"></span></div>
+      </section>
+      <button class="cta wide" id="pf-save">حفظ المنتج</button>
+      <p class="trust-line">أول ما تحفظ، المنتج بيظهر في المتجر على طول.</p>
+    </main>
+
+  </div>
+
+  <!-- شريط التبويبات -->
+  <nav class="ad-tabs no-print" id="ad-tabs" hidden>
+    <a class="ad-tab on" data-v="orders" href="#">
+      <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      الطلبات
+    </a>
+    <a class="ad-tab" data-v="invoices" href="#">
+      <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>
+      الفواتير
+    </a>
+    <a class="ad-tab" data-v="products" href="#">
+      <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+      المنتجات
+    </a>
+  </nav>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/firebase-config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
