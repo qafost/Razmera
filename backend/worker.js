@@ -224,8 +224,23 @@ export default {
       if (url.pathname === '/whatsappWebhook') {
         return await handleWebhook(env, request);
       }
-      if (url.pathname === '/' || url.pathname === '/health') {
+      if (url.pathname === '/') {
         return new Response('RAZMERA WhatsApp login worker — شغال ✓', { status: 200 });
+      }
+      if (url.pathname === '/health') {
+        /* فحص الإعدادات — بيرجع صح/غلط بس، من غير ما يكشف أي سر */
+        let serviceAccountOk = false;
+        try {
+          const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT || '');
+          serviceAccountOk = Boolean(sa && sa.client_email && sa.private_key);
+        } catch (e) { /* JSON مش سليم */ }
+        return json({
+          ok: true,
+          kvBinding: Boolean(env.CODES),
+          firebaseServiceAccount: serviceAccountOk,
+          whatsappVerifyToken: Boolean(env.WHATSAPP_VERIFY_TOKEN),
+          whatsappAppSecret: Boolean(env.WHATSAPP_APP_SECRET)
+        });
       }
       return json({ error: 'not found' }, 404);
     } catch (e) {

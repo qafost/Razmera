@@ -27,11 +27,9 @@ window.RAZMERA_FIREBASE_CONFIG = {
    بتوّله في WhatsApp ← API Setup.
    --------------------------------------------
    functionsUrl: لينك الـ Cloudflare Worker
-   بعد ما تعمل deploy من الداشبورد
-   بيكون بالشكل ده:
-   https://razmera-login.SUBDOMAIN.workers.dev
+   (متظبط بالفعل — اللينك الحقيقي بتاعنا)
    ============================================ */
 window.RAZMERA_WHATSAPP = {
   storeNumber: "PASTE_HERE",
-  functionsUrl: "PASTE_HERE"
+  functionsUrl: "https://razmera-login.qavento-ltd.workers.dev"
 };
