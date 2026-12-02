@@ -47,27 +47,36 @@ backend/wrangler.toml   إعدادات wrangler (اختياري — للنشر �
 
 ## الطلبات والتتبع
 
-- `checkout.html` — إتمام الطلب: ملخص السلة، بيانات التوصيل، توصيل ثابت ١٠٠ ج.م لأي محافظة، دفع عند الاستلام. التأكيد بيفتح واتساب برسالة فيها الطلب كامل على رقم المتجر، وبيحفظ الطلب محليًا على جهاز العميلة (`rz_orders`).
-- `track.html` — تتبع الطلب برقم الطلب (RZ-XXXXX). بتقرأ من Firestore لو متفعّل، ولو لأ بتقرأ من الجهاز اللي اتعمل منه الطلب، ومعاها دايمًا زرار يسأل المتجر واتساب برقم الطلب.
+- `checkout.html` — إتمام الطلب: ملخص السلة، بيانات التوصيل، توصيل ثابت ١٠٠ ج.م لأي محافظة، دفع عند الاستلام. التأكيد بيحفظ الطلب على Firestore (بيوصل لوحة تحكم المتجر على طول) + نسخة محلية على جهاز العميلة (`rz_orders`). شاشة النجاح بتديها لينك التتبع الخاص بالطلب مع زرار نسخ ومشاركة.
+- `track.html` — «طلباتي»: بتعرض كل طلبات الجهاز تلقائيًا من غير كود، وبتقرأ أحدث حالة من Firestore، وبتنمسح من الجهاز لما الطلب يتسلّم. وفيه إدخال كود يدوي لتتبع طلب من جهاز تاني (لينك التتبع `track.html?code=RZ-XXXXX` شغال من أي جهاز).
 
-### تفعيل التتبع اللايف (اختياري — خطوة واحدة من الكونسول)
+### تفعيل Firestore (خطوة واحدة من الكونسول — مطلوبة)
 
-الموقع شغال من غيرها، لكن عشان حالة الطلب تظهر لايف من أي جهاز:
+الطلبات مش هتوصل من غيرها، فهي الخطوة الوحيدة اللي لازم تتعمل قبل ما المتجر يستقبل طلبات حقيقية:
 
 1. Firebase Console ← Firestore Database ← Create database ← Production mode ← اختار أقرب لوكيشن.
-2. Rules ← الصق القواعد دي ← Publish:
+2. Rules ← الصق القواعد دي ← Publish (استبدل `ADMIN_EMAIL` بإيميل جوجل بتاع صاحب المتجر):
 
 ```
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'ADMIN_EMAIL';
+    }
     match /orders/{code} {
-      allow get: if true;          // العميلة تقرأ طلبها برقمه
-      allow create: if true;       // الموقع يحفظ الطلب لحظة التأكيد
-      allow update, delete, list: if false;
+      allow get: if true;            // العميلة تتبع طلبها برقمه
+      allow create: if true;         // الموقع يحفظ الطلب لحظة التأكيد
+      allow list, update, delete: if isAdmin();
+    }
+    match /products/{id} {
+      allow get, list: if true;      // المتجر يقرأ الكتالوج
+      allow write: if isAdmin();
+    }
+    match /invoices/{id} {
+      allow get: if true;            // لينك الفاتورة يفتح برقمها
+      allow list, create, update, delete: if isAdmin();
     }
   }
 }
 ```
-
-3. تحديث حالة الطلب (new ← confirmed ← shipped ← delivered) بيتم من Firestore Console: افتح document الطلب وعدّل حقل `status`. لو عايز صفحة أدمن بزراير بدل الكونسول، قول ونعملها.

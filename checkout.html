@@ -91,8 +91,9 @@
         </div>
       </section>
 
+      <p class="co-error" id="co-error" hidden>حصلت مشكلة في إرسال الطلب — تأكدي من الإنترنت وجربي تاني. لو المشكلة استمرت، كلمينا على واتساب المتجر.</p>
       <button class="cta wide" id="co-confirm">تأكيد الطلب</button>
-      <p class="trust-line">بالضغط على تأكيد، هيتفتح واتساب برسالة فيها تفاصيل طلبك على رقم المتجر — ابعتيها عشان نأكد الطلب معاكي.</p>
+      <p class="trust-line">بالضغط على تأكيد، طلبك بيوصلنا على طول — من غير أي رسايل أو خطوات تانية.</p>
     </div>
 
     <!-- نجاح الطلب -->
@@ -100,16 +101,20 @@
       <span class="check-badge">
         <svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
       </span>
-      <h1>استلمنا طلبك</h1>
-      <p>اتفتح واتساب برسالة فيها كل تفاصيل طلبك — ابعتيها عشان نأكد الطلب ونبدأ تجهيزه.</p>
+      <h1>وصلنا طلبك</h1>
+      <p>طلبك اتسجل عندنا وهنبدأ تجهيزه. ده لينك التتبع الخاص بيكي — افتحيه في أي وقت عشان تشوفي طلبك وصل لحد فين.</p>
       <div class="wa-code" dir="ltr">
         <span>رقم الطلب</span>
         <b id="sc-code">RZ-XXXXX</b>
       </div>
-      <p class="sc-keep">طلبك اتحفظ على جهازك — هتلاقيه في صفحة «طلباتي» في أي وقت من غير ما تحتاجي الكود، وبيتمسح لوحده لما يوصلك.</p>
+      <div class="link-box">
+        <input id="sc-link" type="text" readonly dir="ltr" value="">
+        <button class="ad-copy" id="sc-copy" type="button">نسخ اللينك</button>
+      </div>
+      <p class="sc-keep">اللينك اتحفظ على جهازك كمان — هتلاقي طلبك في صفحة «طلباتي» في أي وقت من غير ما تحتاجيه، وبيتمسح لوحده لما يوصلك.</p>
       <div class="btn-row">
-        <a class="cta" id="sc-whatsapp" href="#" target="_blank" rel="noopener">فتح واتساب</a>
-        <a class="btn-ghost" id="sc-track" href="track.html">تتبعي طلبك</a>
+        <a class="cta" id="sc-track" href="track.html">تتبعي طلبك دلوقتي</a>
+        <a class="btn-ghost" id="sc-share" href="#" target="_blank" rel="noopener">شاركي اللينك واتساب</a>
       </div>
       <a class="sc-back" href="index.html">العودة للمتجر ←</a>
     </section>

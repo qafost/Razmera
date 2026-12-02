@@ -4,18 +4,17 @@
    - بيقرأ السلة من localStorage (rz_cart)
    - توصيل ثابت ١٠٠ ج.م لأي محافظة
    - الدفع عند الاستلام بس
-   - التأكيد بيفتح واتساب برسالة فيها الطلب كامل
-     على رقم المتجر، وبيحفظ الطلب محليًا (rz_orders)
-   - لو Firestore متفعّل في المشروع، بيحفظ نسخة
-     من الطلب عليه عشان صفحة التتبع تشوف الحالة
-     من أي جهاز (خطوة إعداد واحدة من الكونسول —
-     مش لازمة عشان الطلب يشتغل)
+   - التأكيد بيحفظ الطلب على Firestore (بيوصل
+     لوحة تحكم المتجر على طول) + نسخة محلية على
+     جهاز العميلة (rz_orders) عشان صفحة «طلباتي»
+   - شاشة النجاح بتدي العميلة لينك تتبع خاص بيها
+     (track.html?code=...) تفتحه في أي وقت أو
+     تشاركه على واتساب لو حابة
    ============================================ */
 'use strict';
 
 const DATA = window.RAZMERA_DATA;
 const DELIVERY_FEE = 100;
-const STORE_NUMBER = (window.RAZMERA_WHATSAPP || {}).storeNumber || '201550218946';
 
 const GOVERNORATES = [
   'القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية',
@@ -130,30 +129,10 @@ function readForm() {
   return ok ? { name, phone: '0' + phone, gov, address, notes } : null;
 }
 
-/* ---------- رسالة الواتساب ---------- */
-function buildWhatsAppMessage(order) {
-  const lines = [];
-  lines.push('طلب جديد من موقع رازميرا');
-  lines.push(`رقم الطلب: ${order.code}`);
-  lines.push('----------------');
-  for (const it of order.items) {
-    lines.push(`• ${it.name} ×${arNum(it.qty)} — ${arNum(it.price * it.qty)} ج.م`);
-  }
-  lines.push('----------------');
-  lines.push(`المجموع: ${arNum(order.subtotal)} ج.م`);
-  lines.push(`التوصيل: ${arNum(order.delivery)} ج.م`);
-  lines.push(`الإجمالي: ${arNum(order.total)} ج.م (دفع عند الاستلام)`);
-  lines.push('----------------');
-  lines.push(`الاسم: ${order.name}`);
-  lines.push(`الموبايل: ${order.phone}`);
-  lines.push(`المحافظة: ${order.gov}`);
-  lines.push(`العنوان: ${order.address}`);
-  if (order.notes) lines.push(`ملاحظات: ${order.notes}`);
-  return lines.join('\n');
-}
-
-function whatsappUrl(text) {
-  return `https://wa.me/${STORE_NUMBER}?text=${encodeURIComponent(text)}`;
+/* ---------- لينك التتبع ---------- */
+function trackUrl(code) {
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  return `${base}track.html?code=${encodeURIComponent(code)}`;
 }
 
 /* ---------- حفظ الطلب ---------- */
@@ -163,22 +142,34 @@ function saveOrderLocal(order) {
   store.write('rz_orders', orders);
 }
 
-/* نسخة على Firestore — بتشتغل أول ما قاعدة البيانات تتفعّل
-   من الكونسول (خطوة واحدة موضحة في README). لو مش متفعّلة
-   أو حصل أي خطأ، الطلب شغال عادي بالواتساب والنسخة المحلية. */
-async function saveOrderRemote(order) {
-  try {
-    const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-    const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-    const app = appMod.getApps().length
-      ? appMod.getApp()
-      : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
-    const db = fsMod.getFirestore(app);
-    await fsMod.setDoc(fsMod.doc(db, 'orders', order.code), order);
-    return true;
-  } catch (e) {
-    return false;
+function withTimeout(promise, ms, value) {
+  return Promise.race([
+    promise,
+    new Promise(resolve => setTimeout(() => resolve(value), ms))
+  ]);
+}
+
+/* حفظ الطلب على Firestore — ده اللي بيوصّل الطلب للوحة
+   تحكم المتجر. محاولتين مع مهلة، ولو فشلت بنقول للعميلة
+   تجرب تاني بدل ما الطلب يضيع. */
+async function saveOrderRemote(order, attempts = 2) {
+  for (let i = 0; i < attempts; i++) {
+    try {
+      const ok = await withTimeout((async () => {
+        const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+        const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+        const app = appMod.getApps().length
+          ? appMod.getApp()
+          : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+        const db = fsMod.getFirestore(app);
+        await fsMod.setDoc(fsMod.doc(db, 'orders', order.code), order);
+        return true;
+      })(), 8000, false);
+      if (ok) return true;
+    } catch (e) { /* نحاول تاني */ }
+    if (i < attempts - 1) await new Promise(r => setTimeout(r, 1500));
   }
+  return false;
 }
 
 /* ---------- التأكيد ---------- */
@@ -202,34 +193,52 @@ async function confirmOrder() {
   };
 
   const btn = document.getElementById('co-confirm');
+  const err = document.getElementById('co-error');
+  err.hidden = true;
   btn.disabled = true;
   btn.textContent = 'بنأكد طلبك…';
 
-  const msg = buildWhatsAppMessage(order);
-  const url = whatsappUrl(msg);
+  const saved = await saveOrderRemote(order);
+  if (!saved) {
+    err.hidden = false;
+    btn.disabled = false;
+    btn.textContent = `تأكيد الطلب · الإجمالي ${formatPrice(order.total)}`;
+    err.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
 
   saveOrderLocal(order);
-  /* فتح واتساب لازم يحصل سينكروناس جوا حدث الضغطة،
-     قبل أي await — وإلا المتصفح بيعتبره بوب-أب محظور.
-     وحفظ Firestore بيتم في الخلفية من غير ما يعطّل
-     شاشة النجاح (قاعدة البيانات ممكن لسه مش متفعّلة). */
-  window.open(url, '_blank');
-  saveOrderRemote(order);
-
   if (!DEMO) {
     store.write('rz_cart', []);
   }
 
-  showSuccess(order, url);
+  showSuccess(order);
 }
 
-function showSuccess(order, url) {
+function showSuccess(order) {
   document.getElementById('co-form-view').hidden = true;
   const s = document.getElementById('co-success');
   s.hidden = false;
   document.getElementById('sc-code').textContent = order.code;
-  document.getElementById('sc-whatsapp').href = url;
-  document.getElementById('sc-track').href = 'track.html';
+  const url = trackUrl(order.code);
+  document.getElementById('sc-link').value = url;
+  document.getElementById('sc-track').href = url;
+  document.getElementById('sc-share').href =
+    `https://wa.me/?text=${encodeURIComponent('تتبعي طلبك من رازميرا: ' + url)}`;
+  const copyBtn = document.getElementById('sc-copy');
+  copyBtn.addEventListener('click', async () => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch (e) {
+      const field = document.getElementById('sc-link');
+      field.focus();
+      field.select();
+    }
+    copyBtn.textContent = copied ? 'اتنسخ ✓' : 'ظلّلي اللينك وانسخيه';
+    setTimeout(() => { copyBtn.textContent = 'نسخ اللينك'; }, 2000);
+  });
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -258,7 +267,7 @@ function showSuccess(order, url) {
         name: 'سارة محمد', phone: '01001234567', gov: 'القاهرة',
         address: '١٥ شارع التحرير، الدقي', notes: ''
       };
-      showSuccess(demoOrder, whatsappUrl(buildWhatsAppMessage(demoOrder)));
+      showSuccess(demoOrder);
     }
   }
 })();

@@ -765,3 +765,23 @@ body.static-nav .toast{ display:none; }
 
 .t-list-title{ font-family:var(--font-ar); font-size:19px; font-weight:700; margin:0 0 12px; }
 #t-list .co-card{ margin-bottom:14px; }
+
+.link-box{
+  display:flex; gap:8px; align-items:center;
+  max-width:420px; margin:0 auto 14px;
+}
+.link-box input{
+  flex:1; min-width:0;
+  background:var(--surface); border:1.5px dashed var(--gold); border-radius:12px;
+  padding:11px 12px; font-family:var(--font-latin); font-size:12.5px; color:var(--ink);
+}
+.ad-copy{
+  flex:none; background:var(--ink); color:var(--gold);
+  font-size:12.5px; font-weight:500; padding:11px 18px; border-radius:12px;
+}
+.ad-copy:active{ transform:scale(.96); }
+.co-error{
+  background:#F7E8E5; border:1px solid #D9AFA6; border-radius:12px;
+  color:#A33B2E; font-size:13.5px; line-height:1.8;
+  padding:12px 14px; margin:0 0 14px;
+}
