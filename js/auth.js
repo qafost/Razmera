@@ -1,0 +1,292 @@
+/* ============================================
+   RAZMERA — تسجيل الدخول
+   --------------------------------------------
+   Firebase Authentication:
+   - الدخول الأساسي برقم الموبايل (كود OTP بالـ SMS)
+   - زر Google واحد
+   طالما js/firebase-config.js فيه PASTE_HERE،
+   الشاشات بتشتغل كواجهة وبتظهر رسالة إن الربط لسه.
+   ============================================ */
+'use strict';
+
+window.RAZMERA_AUTH = (function () {
+
+  let auth = null;
+  let authMod = null;
+  let ready = false;
+  let currentUser = null;
+  let confirmationResult = null;
+  let recaptchaVerifier = null;
+  let pendingPhone = null;
+  let resendTimer = null;
+
+  /* هل الإعدادات اتحطت؟ */
+  function configured() {
+    const c = window.RAZMERA_FIREBASE_CONFIG;
+    return !!(c && c.apiKey && !String(c.apiKey).includes('PASTE_HERE'));
+  }
+
+  /* تحميل Firebase من الـ CDN أول مرة بس */
+  async function init() {
+    if (ready) return true;
+    if (!configured()) return false;
+    try {
+      const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+      authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+      const app = appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+      auth = authMod.getAuth(app);
+      auth.languageCode = 'ar';
+      authMod.onAuthStateChanged(auth, user => {
+        currentUser = user;
+        updateAccountView();
+        if (user) closeAuthViews();
+      });
+      ready = true;
+      return true;
+    } catch (e) {
+      console.error('Firebase init failed', e);
+      return false;
+    }
+  }
+
+  /* ---------- رقم الموبايل: تنسيق +20 ---------- */
+  function normalizePhone(raw) {
+    let d = String(raw).replace(/[^0-9]/g, '');
+    if (d.startsWith('0020')) d = d.slice(4);
+    if (d.startsWith('20')) d = d.slice(2);
+    if (d.startsWith('0')) d = d.slice(1);
+    return d.length >= 9 ? '+20' + d : null;
+  }
+
+  function prettyPhone(e164) {
+    return e164.replace('+20', '+20 ');
+  }
+
+  /* ---------- إرسال الكود ---------- */
+  async function sendCode(rawPhone) {
+    const phone = normalizePhone(rawPhone);
+    if (!phone) {
+      toast('اكتبي رقم موبايل صحيح');
+      return;
+    }
+    const ok = await init();
+    if (!ok) {
+      toast('تسجيل الدخول هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا');
+      return;
+    }
+    pendingPhone = phone;
+    showOtpScreen(phone);
+    try {
+      if (!recaptchaVerifier) {
+        recaptchaVerifier = new authMod.RecaptchaVerifier(auth, 'recaptcha-slot', { size: 'invisible' });
+      }
+      confirmationResult = await authMod.signInWithPhoneNumber(auth, phone, recaptchaVerifier);
+      toast('الكود اتبعت ✓');
+      startResendCountdown();
+    } catch (e) {
+      console.error(e);
+      toast('حصلت مشكلة في الإرسال — جرّبي تاني');
+      resetRecaptcha();
+      closeViews();
+      openView('view-auth');
+    }
+  }
+
+  function resetRecaptcha() {
+    try { recaptchaVerifier && recaptchaVerifier.clear(); } catch {}
+    recaptchaVerifier = null;
+  }
+
+  /* ---------- تأكيد الكود ---------- */
+  async function confirmCode(code) {
+    if (!/^\d{6}$/.test(code)) {
+      toast('الكود ٦ أرقام');
+      return;
+    }
+    if (!confirmationResult) {
+      toast('اطلبي الكود الأول');
+      return;
+    }
+    try {
+      await confirmationResult.confirm(code);
+      /* onAuthStateChanged هياخدها من هنا — نظهر شاشة الترحيب */
+      showWelcome();
+    } catch (e) {
+      console.error(e);
+      toast('الكود غلط — جرّبي تاني');
+    }
+  }
+
+  /* ---------- Google ---------- */
+  async function signInWithGoogle() {
+    const ok = await init();
+    if (!ok) {
+      toast('تسجيل الدخول هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا');
+      return;
+    }
+    try {
+      const provider = new authMod.GoogleAuthProvider();
+      await authMod.signInWithPopup(auth, provider);
+      showWelcome();
+    } catch (e) {
+      if (e && e.code !== 'auth/popup-closed-by-user') {
+        console.error(e);
+        toast('حصلت مشكلة — جرّبي تاني');
+      }
+    }
+  }
+
+  /* ---------- الخروج ---------- */
+  async function signOut() {
+    if (ready && auth) {
+      try { await authMod.signOut(auth); } catch {}
+    }
+    currentUser = null;
+    updateAccountView();
+    toast('سجّلتي الخروج');
+  }
+
+  /* ---------- الشاشات ---------- */
+  function showOtpScreen(phone) {
+    document.getElementById('otp-phone').textContent = prettyPhone(phone);
+    document.querySelectorAll('.otp-digit').forEach((el, i) => {
+      el.value = '';
+      el.classList.toggle('active', i === 0);
+    });
+    closeViews();
+    openView('view-otp');
+    setTimeout(() => {
+      const first = document.querySelector('.otp-digit');
+      first && first.focus();
+    }, 350);
+  }
+
+  function showWelcome() {
+    const user = currentUser;
+    const label = user ? (user.phoneNumber ? prettyPhone(user.phoneNumber) : (user.displayName || user.email || '')) : '';
+    document.getElementById('welcome-id').textContent = label;
+    closeViews();
+    openView('view-welcome');
+  }
+
+  function closeAuthViews() {
+    /* قفل شاشات الدخول لو المستخدم سجّل فعلًا */
+    ['view-auth', 'view-otp'].forEach(id => {
+      const v = document.getElementById(id);
+      if (v.classList.contains('open') && currentUser) {
+        v.classList.remove('open');
+        v.setAttribute('aria-hidden', 'true');
+      }
+    });
+  }
+
+  /* عداد إعادة الإرسال */
+  function startResendCountdown() {
+    const el = document.getElementById('resend-line');
+    let left = 30;
+    clearInterval(resendTimer);
+    el.innerHTML = 'موصلكش الكود؟ <b>إعادة الإرسال بعد ' + left.toLocaleString('ar-EG') + ' ثانية</b>';
+    resendTimer = setInterval(() => {
+      left--;
+      if (left <= 0) {
+        clearInterval(resendTimer);
+        el.innerHTML = 'موصلكش الكود؟ <button class="link-btn" id="resend-btn">إعادة الإرسال</button>';
+      } else {
+        el.innerHTML = 'موصلكش الكود؟ <b>إعادة الإرسال بعد ' + left.toLocaleString('ar-EG') + ' ثانية</b>';
+      }
+    }, 1000);
+  }
+
+  /* ---------- تحديث شاشة حسابي ---------- */
+  function updateAccountView() {
+    const guest = document.getElementById('account-guest');
+    const signed = document.getElementById('account-signed');
+    if (!guest || !signed) return;
+    if (currentUser) {
+      guest.hidden = true;
+      signed.hidden = false;
+      const label = currentUser.phoneNumber
+        ? prettyPhone(currentUser.phoneNumber)
+        : (currentUser.displayName || currentUser.email || 'حساب Google');
+      document.getElementById('account-id').textContent = label;
+    } else {
+      guest.hidden = false;
+      signed.hidden = true;
+    }
+  }
+
+  /* ---------- ربط الأحداث ---------- */
+  function bind() {
+    document.addEventListener('click', e => {
+      const t = e.target;
+
+      if (t.closest('[data-auth-open]')) { openView('view-auth'); return; }
+
+      if (t.closest('#send-code-btn')) {
+        sendCode(document.getElementById('phone-input').value);
+        return;
+      }
+
+      if (t.closest('#google-btn')) { signInWithGoogle(); return; }
+
+      if (t.closest('#otp-confirm')) {
+        const code = [...document.querySelectorAll('.otp-digit')].map(i => i.value).join('');
+        confirmCode(code);
+        return;
+      }
+
+      if (t.closest('#resend-btn') && pendingPhone) {
+        resetRecaptcha();
+        sendCode(pendingPhone);
+        return;
+      }
+
+      if (t.closest('#otp-back')) { closeViews(); openView('view-auth'); return; }
+
+      if (t.closest('#welcome-continue')) { closeViews(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+
+      if (t.closest('#signout-btn')) { signOut(); return; }
+    });
+
+    /* خانات الكود: تنقل تلقائي ولصق */
+    const digits = document.querySelectorAll('.otp-digit');
+    digits.forEach((el, i) => {
+      el.addEventListener('input', () => {
+        el.value = el.value.replace(/[^0-9٠-٩]/g, '').slice(-1);
+        el.classList.add('active');
+        if (el.value && digits[i + 1]) digits[i + 1].focus();
+      });
+      el.addEventListener('keydown', ev => {
+        if (ev.key === 'Backspace' && !el.value && digits[i - 1]) digits[i - 1].focus();
+      });
+      el.addEventListener('paste', ev => {
+        const text = (ev.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+        if (text) {
+          ev.preventDefault();
+          digits.forEach((d, j) => { d.value = text[j] || ''; d.classList.toggle('active', !!text[j]); });
+          (digits[Math.min(text.length, 5)]).focus();
+        }
+      });
+    });
+
+    /* إدخال الرقم: أرقام بس */
+    const phoneInput = document.getElementById('phone-input');
+    if (phoneInput) {
+      phoneInput.addEventListener('input', () => {
+        phoneInput.value = phoneInput.value.replace(/[^0-9 ]/g, '');
+      });
+      phoneInput.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter') sendCode(phoneInput.value);
+      });
+    }
+  }
+
+  /* تسجيل الدخول مطلوب عشان تكملي الطلب */
+  function isSignedIn() { return !!currentUser; }
+
+  bind();
+  init(); /* لو الإعدادات موجودة، يجهز من بدري */
+  updateAccountView();
+
+  return { isSignedIn, sendCode, signInWithGoogle, signOut };
+})();

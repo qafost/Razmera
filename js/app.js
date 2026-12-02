@@ -539,6 +539,9 @@ function previewMode() {
   if (shot === 'search') { openView('view-search'); runSearch('ساتان'); }
   if (shot === 'account') { openView('view-account'); }
   if (shot === 'story') { openInfo('story'); }
+  if (shot === 'auth') { openView('view-auth'); }
+  if (shot === 'otp') { document.getElementById('otp-phone').textContent = '+20 11 234 5678'; openView('view-otp'); }
+  if (shot === 'welcome') { document.getElementById('welcome-id').textContent = '+20 11 234 5678'; openView('view-welcome'); }
 }
 
 async function init() {
