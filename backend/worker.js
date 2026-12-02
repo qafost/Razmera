@@ -212,7 +212,18 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (request.method === 'OPTIONS') return json({}, 204);
+    /* CORS preflight — لازم 204 من غير body (رد json هنا بيرمي خطأ) */
+    if (request.method === 'OPTIONS') {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Access-Control-Max-Age': '86400'
+        }
+      });
+    }
 
     try {
       if (url.pathname === '/startWhatsAppLogin' && request.method === 'POST') {
