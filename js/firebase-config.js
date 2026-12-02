@@ -15,3 +15,23 @@ window.RAZMERA_FIREBASE_CONFIG = {
   messagingSenderId: "882635995160",
   appId:             "1:882635995160:web:95bea4852b11584923ab6d"
 };
+
+/* ============================================
+   الدخول بالواتساب
+   --------------------------------------------
+   whatsappStoreNumber: رقم الواتساب بتاع المتجر
+   بالصيغة الدولية من غير + ولا مسافات
+   (مثال: 2010XXXXXXXX).
+
+   ⚠️ للتجربة تقدر تحط الرقم التجريبي اللي Meta
+   بتوّله في WhatsApp ← API Setup.
+   --------------------------------------------
+   whatsappFunctionsUrl: لينك الـ Cloud Functions
+   بعد ما تعمل deploy (الخطوة 4 في التعليمات)
+   بيكون بالشكل ده:
+   https://us-central1-razmera-eg.cloudfunctions.net
+   ============================================ */
+window.RAZMERA_WHATSAPP = {
+  storeNumber: "PASTE_HERE",
+  functionsUrl: "https://us-central1-razmera-eg.cloudfunctions.net"
+};

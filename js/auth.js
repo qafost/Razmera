@@ -62,6 +62,13 @@ window.RAZMERA_AUTH = (function () {
     return e164.replace('+20', '+20 ');
   }
 
+  /* اسم/معرّف المستخدم في أي طريقة دخول */
+  function userLabel(u) {
+    if (u.phoneNumber) return prettyPhone(u.phoneNumber);
+    if (u.uid && u.uid.startsWith('+')) return prettyPhone(u.uid); /* واتساب */
+    return u.displayName || u.email || '';
+  }
+
   /* ---------- إرسال الكود ---------- */
   async function sendCode(rawPhone) {
     const phone = normalizePhone(rawPhone);
@@ -146,6 +153,91 @@ window.RAZMERA_AUTH = (function () {
     toast('سجّلتي الخروج');
   }
 
+  /* ---------- الدخول بالواتساب ---------- */
+  let waPollTimer = null;
+  let waCode = null;
+
+  function waConfigured() {
+    const w = window.RAZMERA_WHATSAPP;
+    return !!(w && w.storeNumber && !String(w.storeNumber).includes('PASTE_HERE'));
+  }
+
+  function waDeepLink(code) {
+    const num = window.RAZMERA_WHATSAPP.storeNumber;
+    return 'https://wa.me/' + num + '?text=' + encodeURIComponent('RAZMERA-' + code);
+  }
+
+  function stopWaPolling() {
+    clearInterval(waPollTimer);
+    waPollTimer = null;
+  }
+
+  function setWaStatus(html, spin) {
+    const el = document.getElementById('wa-status');
+    el.innerHTML = (spin ? '<span class="spinner"></span> ' : '') + html;
+  }
+
+  async function startWhatsAppLogin() {
+    const ok = await init();
+    if (!ok) {
+      toast('تسجيل الدخول هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا');
+      return;
+    }
+    if (!waConfigured()) {
+      toast('الدخول بالواتساب لسه بيتظبط — جرّبي رقم الموبايل أو جوجل');
+      return;
+    }
+    const base = window.RAZMERA_WHATSAPP.functionsUrl;
+    setWaStatus('بنجهّز الكود…', true);
+    openView('view-wa-wait');
+    try {
+      const r = await fetch(base + '/startWhatsAppLogin', { method: 'POST' });
+      const data = await r.json();
+      if (!data.code) throw new Error('no code');
+      waCode = data.code;
+      document.getElementById('wa-code').textContent = waCode;
+      setWaStatus('مستنيين رسالتك…', true);
+      window.open(waDeepLink(waCode), '_blank');
+      pollWhatsAppLogin();
+    } catch (e) {
+      console.error(e);
+      setWaStatus('حصلت مشكلة — جرّبي تاني', false);
+    }
+  }
+
+  function pollWhatsAppLogin() {
+    stopWaPolling();
+    const base = window.RAZMERA_WHATSAPP.functionsUrl;
+    let tries = 0;
+    waPollTimer = setInterval(async () => {
+      tries++;
+      if (tries > 100) { /* ٥ دقايق */
+        stopWaPolling();
+        setWaStatus('الكود انتهى — اطلبي كود جديد', false);
+        return;
+      }
+      try {
+        const r = await fetch(base + '/claimWhatsAppLogin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: waCode })
+        });
+        const data = await r.json();
+        if (data.status === 'verified' && data.token) {
+          stopWaPolling();
+          setWaStatus('تم التأكيد ✓ بنسجّل دخولك…', false);
+          await authMod.signInWithCustomToken(auth, data.token);
+          showWelcome();
+        } else if (data.status === 'expired') {
+          stopWaPolling();
+          setWaStatus('الكود انتهى — اطلبي كود جديد', false);
+        }
+      } catch (e) {
+        /* مشكلة نت لحظية — نكمل محاولات */
+      }
+    }, 3000);
+  }
+
   /* ---------- الشاشات ---------- */
   function showOtpScreen(phone) {
     document.getElementById('otp-phone').textContent = prettyPhone(phone);
@@ -163,7 +255,8 @@ window.RAZMERA_AUTH = (function () {
 
   function showWelcome() {
     const user = currentUser;
-    const label = user ? (user.phoneNumber ? prettyPhone(user.phoneNumber) : (user.displayName || user.email || '')) : '';
+    const label = user ? userLabel(user) : '';
+    stopWaPolling();
     document.getElementById('welcome-id').textContent = label;
     closeViews();
     openView('view-welcome');
@@ -206,15 +299,14 @@ window.RAZMERA_AUTH = (function () {
       guest.hidden = true;
       signed.hidden = false;
       const u = currentUser;
-      const isPhone = !!u.phoneNumber;
-      document.getElementById('account-id').textContent = isPhone
-        ? prettyPhone(u.phoneNumber)
-        : (u.email || '');
+      const waUid = u.uid && u.uid.startsWith('+'); /* دخول واتساب: الـ uid هو الرقم */
+      const isPhone = !!u.phoneNumber || waUid;
+      document.getElementById('account-id').textContent = userLabel(u);
       document.getElementById('profile-name').textContent =
         u.displayName || (isPhone ? 'عميلة رازميرا' : 'حساب Google');
-      document.getElementById('profile-method').textContent = isPhone
-        ? 'مسجلة برقم الموبايل'
-        : 'مسجلة بحساب Google';
+      document.getElementById('profile-method').textContent = waUid
+        ? 'مسجلة بالواتساب'
+        : (isPhone ? 'مسجلة برقم الموبايل' : 'مسجلة بحساب Google');
       const photo = document.getElementById('profile-photo');
       if (u.photoURL) {
         photo.innerHTML = '';
@@ -244,6 +336,13 @@ window.RAZMERA_AUTH = (function () {
 
       if (t.closest('#google-btn')) { signInWithGoogle(); return; }
 
+      if (t.closest('#wa-login-btn')) { startWhatsAppLogin(); return; }
+
+      if (t.closest('#wa-open-btn')) {
+        if (waCode) window.open(waDeepLink(waCode), '_blank');
+        return;
+      }
+
       if (t.closest('#otp-confirm')) {
         const code = [...document.querySelectorAll('.otp-digit')].map(i => i.value).join('');
         confirmCode(code);
@@ -257,6 +356,8 @@ window.RAZMERA_AUTH = (function () {
       }
 
       if (t.closest('#otp-back')) { closeViews(); openView('view-auth'); return; }
+
+      if (t.closest('[data-close-view]')) { stopWaPolling(); }
 
       if (t.closest('#welcome-continue')) { closeViews(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
 
