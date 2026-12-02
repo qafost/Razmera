@@ -62,8 +62,17 @@ async function fetchRemoteOrder(code) {
   }
 }
 
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise(resolve => setTimeout(() => resolve(null), ms))
+  ]);
+}
+
 async function findOrder(code) {
-  const remote = await fetchRemoteOrder(code);
+  /* Firestore ممكن يفضل يحاول لو قاعدة البيانات مش متفعّلة لسه،
+     فبنديله ٦ ثواني بالكتير وبعدين بنكمّل بالنسخة المحلية. */
+  const remote = await withTimeout(fetchRemoteOrder(code), 6000);
   if (remote) return remote;
   const orders = localStore.read('rz_orders', {});
   return orders[code] || null;
