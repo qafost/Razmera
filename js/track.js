@@ -44,7 +44,8 @@ const localStore = {
   read(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
     catch { return fallback; }
-  }
+  },
+  write(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
 };
 
 async function fetchRemoteOrder(code) {
@@ -158,27 +159,31 @@ function orderCard(order) {
    الطلب اللي حالته "تم التسليم" بينشال من الجهاز تلقائيًا —
    زي ما صاحب المتجر طلب: الكود بيفضل محفوظ لحد ما الطلب يوصل. */
 async function renderLocalOrders() {
-  const orders = localStore.read('rz_orders', {});
-  let list = Object.values(orders).sort((a, b) =>
-    String(b.createdAt).localeCompare(String(a.createdAt)));
-  if (list.length === 0) return false;
+  try {
+    const orders = localStore.read('rz_orders', {});
+    let list = Object.values(orders).sort((a, b) =>
+      String(b.createdAt).localeCompare(String(a.createdAt)));
+    if (list.length === 0) return false;
 
-  const refreshed = await Promise.all(list.map(async o => {
-    const remote = await withTimeout(fetchRemoteOrder(o.code), 6000);
-    return remote ? { ...o, status: remote.status || o.status } : o;
-  }));
+    const refreshed = await Promise.all(list.map(async o => {
+      const remote = await withTimeout(fetchRemoteOrder(o.code), 6000);
+      return remote ? { ...o, status: remote.status || o.status } : o;
+    }));
 
-  const stillOpen = {};
-  for (const o of refreshed) {
-    if (o.status !== 'delivered') stillOpen[o.code] = o;
+    const stillOpen = {};
+    for (const o of refreshed) {
+      if (o.status !== 'delivered') stillOpen[o.code] = o;
+    }
+    localStore.write('rz_orders', stillOpen);
+
+    const wrap = document.getElementById('t-list');
+    wrap.innerHTML = '<h2 class="t-list-title">طلباتك</h2>' + refreshed.map(orderCard).join('');
+    wrap.hidden = false;
+    document.getElementById('t-entry-title').textContent = 'تتبعي طلب من جهاز تاني';
+    return true;
+  } catch (e) {
+    return false;
   }
-  localStore.write('rz_orders', stillOpen);
-
-  const wrap = document.getElementById('t-list');
-  wrap.innerHTML = '<h2 class="t-list-title">طلباتك</h2>' + refreshed.map(orderCard).join('');
-  wrap.hidden = false;
-  document.getElementById('t-entry-title').textContent = 'تتبعي طلب من جهاز تاني';
-  return true;
 }
 
 /* ---------- تشغيل ---------- */
