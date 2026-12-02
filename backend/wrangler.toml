@@ -1,0 +1,21 @@
+# إعدادات النشر بأمر wrangler (لو عندك لابتوب)
+# من الموبايل: انسخ محتوى worker.js والصقه في محرر الـ Worker من الداشبورد —
+# مش هتحتاج الملف ده خالص.
+
+name = "razmera-login"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# أنشئ الـ namespace من الداشبورد الأول:
+# Workers & Pages ← KV ← Create namespace ← razmera-codes
+# وبعدها حط الـ id هنا، أو اعمل الربط من الداشبورد مباشرة
+# (Worker ← Settings ← Bindings ← KV ← CODES)
+#
+# [[kv_namespaces]]
+# binding = "CODES"
+# id = "PASTE_KV_NAMESPACE_ID_HERE"
+
+# الأسرار (مش هنا — من wrangler أو من الداشبورد):
+#   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT
+#   npx wrangler secret put WHATSAPP_VERIFY_TOKEN
+#   npx wrangler secret put WHATSAPP_APP_SECRET   (اختياري)

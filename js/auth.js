@@ -159,7 +159,8 @@ window.RAZMERA_AUTH = (function () {
 
   function waConfigured() {
     const w = window.RAZMERA_WHATSAPP;
-    return !!(w && w.storeNumber && !String(w.storeNumber).includes('PASTE_HERE'));
+    return !!(w && w.storeNumber && !String(w.storeNumber).includes('PASTE_HERE')
+      && w.functionsUrl && !String(w.functionsUrl).includes('PASTE_HERE'));
   }
 
   function waDeepLink(code) {

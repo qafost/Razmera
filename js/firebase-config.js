@@ -26,12 +26,12 @@ window.RAZMERA_FIREBASE_CONFIG = {
    ⚠️ للتجربة تقدر تحط الرقم التجريبي اللي Meta
    بتوّله في WhatsApp ← API Setup.
    --------------------------------------------
-   whatsappFunctionsUrl: لينك الـ Cloud Functions
-   بعد ما تعمل deploy (الخطوة 4 في التعليمات)
+   functionsUrl: لينك الـ Cloudflare Worker
+   بعد ما تعمل deploy من الداشبورد
    بيكون بالشكل ده:
-   https://us-central1-razmera-eg.cloudfunctions.net
+   https://razmera-login.SUBDOMAIN.workers.dev
    ============================================ */
 window.RAZMERA_WHATSAPP = {
   storeNumber: "PASTE_HERE",
-  functionsUrl: "https://us-central1-razmera-eg.cloudfunctions.net"
+  functionsUrl: "PASTE_HERE"
 };
