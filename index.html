@@ -29,10 +29,15 @@
     <a href="#" class="brand" data-home aria-label="RAZMERA — الرئيسية">
       <img class="wordmark" src="assets/logo-wordmark.png" alt="RAZMERA">
     </a>
-    <button class="icon-btn bagwrap" aria-label="السلة" data-open-cart>
-      <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-      <span class="bagdot" data-cart-count hidden>٠</span>
-    </button>
+    <div class="header-icons">
+      <button class="icon-btn" aria-label="حسابي" data-nav="account">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
+      </button>
+      <button class="icon-btn bagwrap" aria-label="السلة" data-open-cart>
+        <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span class="bagdot" data-cart-count hidden>٠</span>
+      </button>
+    </div>
   </header>
 
   <main id="home">
@@ -263,12 +268,15 @@
           </button>
         </div>
       </div>
-      <!-- مسجل دخول -->
+      <!-- مسجل دخول: صفحة البروفايل -->
       <div id="account-signed" hidden>
-        <div class="account-hero">
-          <img src="assets/logo-mark.png" alt="RM">
-          <h3>أهلًا بيكِ</h3>
+        <div class="profile-card">
+          <div class="profile-photo" id="profile-photo">
+            <svg viewBox="0 0 24 24" class="fallback"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
+          </div>
+          <h3 id="profile-name">—</h3>
           <p id="account-id" dir="ltr">—</p>
+          <span class="profile-method" id="profile-method">—</span>
         </div>
         <div class="account-list">
           <button class="row-item" data-open-info="orders">
@@ -283,11 +291,11 @@
             <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
             <span>تواصلي معنا</span><i>‹</i>
           </button>
-          <button class="row-item" id="signout-btn">
-            <svg viewBox="0 0 24 24"><path d="M15 12H4m4-4l-4 4 4 4"/><path d="M10 4h9v16h-9"/></svg>
-            <span>تسجيل الخروج</span><i>‹</i>
-          </button>
         </div>
+        <button class="signout-btn" id="signout-btn">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
+          تسجيل الخروج
+        </button>
       </div>
     </div>
   </section>

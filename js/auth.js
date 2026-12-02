@@ -205,10 +205,25 @@ window.RAZMERA_AUTH = (function () {
     if (currentUser) {
       guest.hidden = true;
       signed.hidden = false;
-      const label = currentUser.phoneNumber
-        ? prettyPhone(currentUser.phoneNumber)
-        : (currentUser.displayName || currentUser.email || 'حساب Google');
-      document.getElementById('account-id').textContent = label;
+      const u = currentUser;
+      const isPhone = !!u.phoneNumber;
+      document.getElementById('account-id').textContent = isPhone
+        ? prettyPhone(u.phoneNumber)
+        : (u.email || '');
+      document.getElementById('profile-name').textContent =
+        u.displayName || (isPhone ? 'عميلة رازميرا' : 'حساب Google');
+      document.getElementById('profile-method').textContent = isPhone
+        ? 'مسجلة برقم الموبايل'
+        : 'مسجلة بحساب Google';
+      const photo = document.getElementById('profile-photo');
+      if (u.photoURL) {
+        photo.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = u.photoURL;
+        img.alt = 'الصورة الشخصية';
+        img.referrerPolicy = 'no-referrer';
+        photo.appendChild(img);
+      }
     } else {
       guest.hidden = false;
       signed.hidden = true;

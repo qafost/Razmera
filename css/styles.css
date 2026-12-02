@@ -539,3 +539,39 @@ body.static-nav .toast{ display:none; }
 }
 .user-chip .av svg{ width:16px; height:16px; stroke:#F6F3EC; fill:none; stroke-width:1.5; }
 .user-chip b{ font-family:var(--font-latin); font-weight:400; }
+
+/* ============================================
+   صفحة البروفايل
+   ============================================ */
+.header-icons{ display:flex; align-items:center; gap:12px; }
+
+.profile-card{
+  text-align:center; padding:30px 18px 26px; margin-bottom:18px;
+  background:var(--surface); border:1px solid var(--line); border-radius:20px;
+}
+.profile-photo{
+  width:92px; height:92px; border-radius:50%; overflow:hidden;
+  margin:0 auto 14px;
+  background:linear-gradient(160deg,#C9B08E,#96794B);
+  display:flex; align-items:center; justify-content:center;
+  box-shadow:0 0 0 4px var(--cream), 0 0 0 5px var(--gold);
+}
+.profile-photo img{ width:100%; height:100%; object-fit:cover; }
+.profile-photo .fallback{ width:40px; height:40px; stroke:#F6F3EC; fill:none; stroke-width:1.4; }
+.profile-card h3{ font-family:var(--font-ar); font-size:21px; font-weight:700; margin-bottom:4px; }
+.profile-card p{ font-family:var(--font-latin); font-size:14.5px; color:var(--ink-soft); margin-bottom:10px; }
+.profile-method{
+  display:inline-block; font-size:11.5px; color:var(--gold-deep);
+  background:rgba(185,155,108,.14); border:1px solid rgba(185,155,108,.4);
+  border-radius:999px; padding:5px 14px;
+}
+.signout-btn{
+  width:100%; margin-top:16px;
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  padding:15px; border-radius:999px;
+  background:none; border:1.5px solid var(--ink); color:var(--ink);
+  font-size:15px; font-weight:500;
+  transition:background .2s, color .2s;
+}
+.signout-btn:active{ background:var(--ink); color:var(--gold); }
+.signout-btn svg{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.5; }
