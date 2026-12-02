@@ -1,15 +1,20 @@
 /* ============================================
    RAZMERA — لوحة تحكم المتجر (admin.html)
    --------------------------------------------
-   - دخول بحساب Google الخاص بالمتجر بس
-     (window.RAZMERA_ADMIN.email + قواعد Firestore)
-   - الطلبات: بتتسجل من صفحة إتمام الطلب على
-     collection اسمها orders — ومن هنا بنأكد
-     ونشحن ونسلّم (الحالة بتظهر للعميلة في «طلباتي»)
-   - الفواتير: إنشاء من طلب أو يدوي، لينك عام
-     للعميلة (invoice.html) + طباعة
-   - المنتجات: إضافة وتعديل — بتظهر في المتجر
-     على طول (js/data.js بيقرأ من نفس الـ collection)
+   سيستم كامل لإدارة المتجر:
+   - الرئيسية: إحصائيات + أحدث الطلبات + اختصارات
+   - الطلبات: تأكيد/شحن/تسليم/إلغاء/حذف + واتساب العميلة
+   - الفواتير: إنشاء من طلب أو يدوي + لينك عام + حذف
+   - المنتجات: إضافة/تعديل/حذف/إخفاء + صور مضغوطة
+   - الأقسام: إضافة/تعديل/حذف/ترتيب/إخفاء
+   - محتوى الموقع: شريط الإعلان، الهيرو (نصوص وصور)،
+     البانر، عناوين الأقسام، الفوتر
+   - المودات: مواسم وأعياد (js/themes.js) بتتطبق
+     على المتجر كله
+   - الإعدادات: رسوم التوصيل + رقم الواتساب
+   البيانات كلها على Firestore (مجاني):
+   orders, invoices, products, categories, settings/site,
+   media/{hero-*}, counters
    ============================================ */
 'use strict';
 
@@ -37,7 +42,7 @@ function orderDate(iso) {
 }
 function phoneIntl(phone) {
   let d = String(phone || '').replace(/\D/g, '');
-  if (d.startsWith('0')) d = '2' + d; // 01... → 201...
+  if (d.startsWith('0')) d = '2' + d;
   return d;
 }
 function waLink(phone, text) {
@@ -72,19 +77,51 @@ async function initFirebase() {
 }
 
 /* ---------- التنقل بين الشاشات ---------- */
-const VIEWS = ['orders', 'order', 'invoices', 'invoice-form', 'invoice-view', 'products', 'product-form'];
+const VIEWS = ['home', 'orders', 'order', 'invoices', 'invoice-form', 'invoice-view',
+  'products', 'product-form', 'categories', 'category-form', 'content', 'themes', 'settings', 'more'];
+const TAB_OF = {
+  home: 'home',
+  orders: 'orders', order: 'orders',
+  invoices: 'invoices', 'invoice-form': 'invoices', 'invoice-view': 'invoices',
+  products: 'products', 'product-form': 'products',
+  categories: 'more', 'category-form': 'more', content: 'more',
+  themes: 'more', settings: 'more', more: 'more'
+};
 function showView(name) {
   VIEWS.forEach(v => {
     const el = document.getElementById('view-' + v);
     if (el) el.hidden = v !== name;
   });
   document.querySelectorAll('.ad-tab').forEach(t => {
-    t.classList.toggle('on', t.dataset.v === name ||
-      (t.dataset.v === 'orders' && name === 'order') ||
-      (t.dataset.v === 'invoices' && (name === 'invoice-form' || name === 'invoice-view')) ||
-      (t.dataset.v === 'products' && name === 'product-form'));
+    t.classList.toggle('on', t.dataset.v === TAB_OF[name]);
   });
   window.scrollTo({ top: 0 });
+}
+
+/* ---------- ضغط الصور لتتخزن في Firestore (مجانًا) ---------- */
+function compressImage(file, maxDim, targetBytes) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        let quality = 0.82;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        while (dataUrl.length > targetBytes && quality > 0.35) {
+          quality -= 0.1;
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+        resolve(dataUrl);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 /* ---------- بيانات الديمو للمعاينة ---------- */
@@ -113,13 +150,31 @@ const DEMO_INVOICES = [
 const DEMO_PRODUCTS = [
   { id: 'sample-1', name: 'طقم ساتان كلاسيك', price: 850, category: 'lingerie', isNew: true, image: 'assets/products/p1.png' },
   { id: 'sample-2', name: 'روب حرير بحزام', price: 960, oldPrice: 1200, category: 'lingerie', discount: 'خصم ٢٠٪', image: 'assets/products/p2.png' },
-  { id: 'sample-3', name: 'قميص نوم قطن', price: 650, category: 'lingerie', isNew: true, image: 'assets/products/p3.png' },
+  { id: 'sample-3', name: 'قميص نوم قطن', price: 650, category: 'pajamas', isNew: true, image: 'assets/products/p3.png' },
   { id: 'sample-5', name: 'طقم سرير قطن مصري', price: 2400, category: 'homeware', image: 'assets/products/p5.png' }
 ];
+const DEMO_CATEGORIES = [
+  { id: 'lingerie', name: 'لانجري', subtitle: 'قطع ناعمة بتفاصيل فاخرة', order: 1, hidden: false, image: null },
+  { id: 'homeware', name: 'هوم وير', subtitle: 'لمسة دفء لبيتك', order: 2, hidden: false, image: null },
+  { id: 'pajamas', name: 'بيجامات', subtitle: 'راحة طول الليل', order: 3, hidden: false, image: null }
+];
+const DEMO_SETTINGS = {
+  announce: ['توصيل لكل المحافظات', 'الدفع عند الاستلام', 'تغليف سري'],
+  heroCaption: 'مجموعة الموسم الجديدة', heroCta: 'تسوّقي الآن ←',
+  heroMain: null, heroTile1: null, heroTile2: null,
+  bannerTitle: 'قطع تُقتنى', bannerText: 'خامات مختارة وتفاصيل مدروسة، من أول غرزة لآخر تغليف.',
+  bannerCta: 'اكتشفي قصة رازميرا',
+  secNew: 'وصل حديثًا', secCats: 'تسوّقي حسب القسم', secBest: 'الأكثر مبيعًا',
+  footerTagline: 'صُنع بحب في القاهرة',
+  whatsapp: '201550218946', deliveryFee: 100, theme: 'default'
+};
 
 let ordersCache = [];
 let productsCache = [];
 let invoicesCache = [];
+let categoriesCache = [];
+let settingsCache = { ...DEMO_SETTINGS };
+let orderFilter = 'all';
 
 /* ---------- الطلبات ---------- */
 async function loadOrders() {
@@ -129,104 +184,75 @@ async function loadOrders() {
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   renderOrders();
 }
+function orderChip(s) { return `<span class="ad-chip ${esc(s)}">${STATUS_LABELS[s] || esc(s)}</span>`; }
 
-function orderChip(status) {
-  return `<span class="ad-chip ${esc(status)}">${STATUS_LABELS[status] || esc(status)}</span>`;
+function orderCard(o) {
+  const items = (o.items || []).map(it => `${esc(it.name)} ×${arNum(it.qty)}`).join(' + ');
+  const adv = STATUS_FLOW[o.status]
+    ? `<button class="ad-btn solid" data-advance="${esc(o.code)}">${ADVANCE_LABELS[o.status]}</button>` : '';
+  return `<div class="ad-order"${o.status === 'delivered' || o.status === 'cancelled' ? ' style="opacity:.75"' : ''}>
+    <div class="ad-order-top"><b dir="ltr">${esc(o.code)}</b>${orderChip(o.status)}</div>
+    <div class="ad-order-meta"><b>${esc(o.name)}</b> · ${esc(o.gov)} · <span dir="ltr">${esc(o.phone)}</span><br>
+      ${items} · الإجمالي <b>${formatPrice(o.total)}</b><br><span style="font-size:12px;">${orderDate(o.createdAt)}</span></div>
+    <div class="ad-order-actions">${adv}
+      <button class="ad-btn" data-details="${esc(o.code)}">التفاصيل</button>
+      <a class="ad-btn gold" href="${waLink(o.phone, 'أهلاً ' + o.name + '، معاكي متجر رازميرا بخصوص طلبك رقم ' + o.code)}" target="_blank" rel="noopener">واتساب</a>
+    </div></div>`;
 }
 
 function renderOrders() {
   const now = new Date();
-  const thisMonth = ordersCache.filter(o => {
-    const d = new Date(o.createdAt);
-    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-  });
-  const sales = thisMonth.filter(o => o.status !== 'cancelled')
-    .reduce((s, o) => s + (o.total || 0), 0);
-  document.getElementById('stat-new').textContent = arNum(ordersCache.filter(o => o.status === 'new').length);
-  document.getElementById('stat-month').textContent = arNum(thisMonth.length);
+  const month = ordersCache.filter(o => { const d = new Date(o.createdAt); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
+  const sales = month.filter(o => o.status !== 'cancelled').reduce((s, o) => s + (o.total || 0), 0);
+  const newCount = ordersCache.filter(o => o.status === 'new').length;
+  document.getElementById('stat-new').textContent = arNum(newCount);
+  document.getElementById('stat-month').textContent = arNum(month.length);
   document.getElementById('stat-sales').textContent = sales.toLocaleString('en-EG');
-
-  const wrap = document.getElementById('orders-list');
-  if (ordersCache.length === 0) {
-    wrap.innerHTML = `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">
-      مفيش طلبات لسه — أول طلب هيظهر هنا على طول.</div>`;
-    return;
-  }
-  wrap.innerHTML = ordersCache.map(o => {
-    const itemsSummary = (o.items || []).map(it => `${esc(it.name)} ×${arNum(it.qty)}`).join(' + ');
-    const advance = STATUS_FLOW[o.status]
-      ? `<button class="ad-btn solid" data-advance="${esc(o.code)}">${ADVANCE_LABELS[o.status]}</button>` : '';
-    return `
-    <div class="ad-order"${o.status === 'delivered' || o.status === 'cancelled' ? ' style="opacity:.75"' : ''}>
-      <div class="ad-order-top">
-        <b dir="ltr">${esc(o.code)}</b>
-        ${orderChip(o.status)}
-      </div>
-      <div class="ad-order-meta">
-        <b>${esc(o.name)}</b> · ${esc(o.gov)} · <span dir="ltr">${esc(o.phone)}</span><br>
-        ${itemsSummary} · الإجمالي <b>${formatPrice(o.total)}</b><br>
-        <span style="font-size:12px;">${orderDate(o.createdAt)}</span>
-      </div>
-      <div class="ad-order-actions">
-        ${advance}
-        <button class="ad-btn" data-details="${esc(o.code)}">التفاصيل</button>
-        <a class="ad-btn gold" href="${waLink(o.phone, 'أهلاً ' + o.name + '، معاكي متجر رازميرا بخصوص طلبك رقم ' + o.code)}" target="_blank" rel="noopener">واتساب العميلة</a>
-      </div>
-    </div>`;
-  }).join('');
+  document.getElementById('orders-dot').hidden = newCount === 0;
+  const empty = `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">مفيش طلبات هنا.</div>`;
+  const list = ordersCache.filter(o => orderFilter === 'all' || o.status === orderFilter);
+  document.getElementById('orders-list').innerHTML = list.length ? list.map(orderCard).join('') : empty;
+  document.getElementById('home-orders').innerHTML = ordersCache.length ? ordersCache.slice(0, 3).map(orderCard).join('') : empty;
 }
 
 async function advanceOrder(code) {
   const o = ordersCache.find(x => x.code === code);
   if (!o || !STATUS_FLOW[o.status]) return;
   const next = STATUS_FLOW[o.status];
-  if (DEMO) { o.status = next; renderOrders(); toast('اتحدّثت الحالة (ديمو)'); return; }
-  await fsMod.updateDoc(fsMod.doc(db, 'orders', code), { status: next });
-  o.status = next;
-  renderOrders();
+  if (!DEMO) await fsMod.updateDoc(fsMod.doc(db, 'orders', code), { status: next });
+  o.status = next; renderOrders();
+  if (!document.getElementById('view-order').hidden) renderOrderDetail(code);
   toast('اتحدّثت الحالة ✓');
 }
-
 async function cancelOrder(code) {
   const o = ordersCache.find(x => x.code === code);
-  if (!o) return;
-  if (!confirm(`إلغاء الطلب ${code}؟`)) return;
-  if (DEMO) { o.status = 'cancelled'; renderOrderDetail(code); renderOrders(); return; }
-  await fsMod.updateDoc(fsMod.doc(db, 'orders', code), { status: 'cancelled' });
-  o.status = 'cancelled';
-  renderOrderDetail(code);
-  renderOrders();
-  toast('اتلغى الطلب');
+  if (!o || !confirm(`إلغاء الطلب ${code}؟`)) return;
+  if (!DEMO) await fsMod.updateDoc(fsMod.doc(db, 'orders', code), { status: 'cancelled' });
+  o.status = 'cancelled'; renderOrders(); renderOrderDetail(code); toast('اتلغى الطلب');
+}
+async function deleteOrder(code) {
+  if (!confirm(`حذف الطلب ${code} نهائيًا؟ مش هترجعه تاني.`)) return;
+  if (!DEMO) await fsMod.deleteDoc(fsMod.doc(db, 'orders', code));
+  ordersCache = ordersCache.filter(x => x.code !== code);
+  renderOrders(); showView('orders'); toast('اتحذف الطلب');
 }
 
 function stepperHtml(status) {
   if (status === 'cancelled') return '<p style="color:#A33B2E; font-weight:500;">الطلب ده اتلغى.</p>';
-  const steps = [
-    { key: 'new', label: 'استلمنا الطلب' }, { key: 'confirmed', label: 'تم تأكيد الطلب' },
-    { key: 'shipped', label: 'في الطريق' }, { key: 'delivered', label: 'تم التسليم' }
-  ];
-  const now = steps.findIndex(s => s.key === status);
-  const idx = now === -1 ? 0 : now;
-  return `<ol class="stepper" style="margin-bottom:14px;">` + steps.map((s, i) => {
-    const cls = i < idx ? 'done' : (i === idx ? 'now' : '');
-    return `<li class="step ${cls}"><span class="dot"></span><span class="step-label">${s.label}</span></li>`;
-  }).join('') + '</ol>';
+  const steps = [['new', 'استلمنا الطلب'], ['confirmed', 'تم تأكيد الطلب'], ['shipped', 'في الطريق'], ['delivered', 'تم التسليم']];
+  const idx = Math.max(0, steps.findIndex(s => s[0] === status));
+  return `<ol class="stepper" style="margin-bottom:14px;">` + steps.map((s, i) =>
+    `<li class="step ${i < idx ? 'done' : (i === idx ? 'now' : '')}"><span class="dot"></span><span class="step-label">${s[1]}</span></li>`).join('') + '</ol>';
 }
 
 function renderOrderDetail(code) {
   const o = ordersCache.find(x => x.code === code);
   if (!o) return;
-  const advance = STATUS_FLOW[o.status]
-    ? `<button class="ad-btn solid" data-advance="${esc(o.code)}">${ADVANCE_LABELS[o.status]}</button>` : '';
-  const cancel = (o.status === 'new' || o.status === 'confirmed')
-    ? `<button class="ad-btn" data-cancel="${esc(o.code)}" style="border-color:#A33B2E; color:#A33B2E;">إلغاء الطلب</button>` : '';
+  const adv = STATUS_FLOW[o.status] ? `<button class="ad-btn solid" data-advance="${esc(o.code)}">${ADVANCE_LABELS[o.status]}</button>` : '';
+  const cancel = (o.status === 'new' || o.status === 'confirmed') ? `<button class="ad-btn danger" data-cancel="${esc(o.code)}">إلغاء الطلب</button>` : '';
   document.getElementById('order-detail').innerHTML = `
-    <div class="ad-head">
-      <h1>طلب <span dir="ltr" style="font-family:var(--font-latin); font-size:19px;">${esc(o.code)}</span></h1>
-      ${orderChip(o.status)}
-    </div>
-    <section class="co-card">
-      <h2 class="co-card-title">العميلة</h2>
+    <div class="ad-head"><h1>طلب <span dir="ltr" style="font-family:var(--font-latin); font-size:19px;">${esc(o.code)}</span></h1>${orderChip(o.status)}</div>
+    <section class="co-card"><h2 class="co-card-title">العميلة</h2>
       <div class="co-row"><span>الاسم</span><b>${esc(o.name)}</b></div>
       <div class="co-row"><span>الموبايل</span><b dir="ltr">${esc(o.phone)}</b></div>
       <div class="co-row"><span>المحافظة</span><b>${esc(o.gov)}</b></div>
@@ -236,27 +262,17 @@ function renderOrderDetail(code) {
       <div class="ad-order-actions" style="margin-top:12px;">
         <a class="ad-btn gold" href="tel:${esc(o.phone)}">اتصال</a>
         <a class="ad-btn gold" href="${waLink(o.phone, 'أهلاً ' + o.name + '، معاكي متجر رازميرا بخصوص طلبك رقم ' + o.code)}" target="_blank" rel="noopener">واتساب العميلة</a>
-      </div>
-    </section>
-    <section class="co-card">
-      <h2 class="co-card-title">الأصناف</h2>
-      ${(o.items || []).map(it => `
-        <div class="co-row"><span>${esc(it.name)} ×${arNum(it.qty)}</span><b>${formatPrice(it.price * it.qty)}</b></div>`).join('')}
+      </div></section>
+    <section class="co-card"><h2 class="co-card-title">الأصناف</h2>
+      ${(o.items || []).map(it => `<div class="co-row"><span>${esc(it.name)} ×${arNum(it.qty)}</span><b>${formatPrice(it.price * it.qty)}</b></div>`).join('')}
       <div class="co-rows">
         <div class="co-row"><span>المجموع</span><b>${formatPrice(o.subtotal)}</b></div>
         <div class="co-row"><span>التوصيل</span><b>${formatPrice(o.delivery ?? 100)}</b></div>
         <div class="co-row total"><span>الإجمالي (دفع عند الاستلام)</span><b>${formatPrice(o.total)}</b></div>
-      </div>
-    </section>
-    <section class="co-card">
-      <h2 class="co-card-title">حالة الطلب</h2>
-      ${stepperHtml(o.status)}
-      <div class="ad-order-actions">
-        ${advance}
-        <button class="ad-btn gold" data-invoice-from="${esc(o.code)}">إنشاء فاتورة</button>
-        ${cancel}
-      </div>
-    </section>`;
+      </div></section>
+    <section class="co-card"><h2 class="co-card-title">حالة الطلب</h2>${stepperHtml(o.status)}
+      <div class="ad-order-actions">${adv}<button class="ad-btn gold" data-invoice-from="${esc(o.code)}">إنشاء فاتورة</button>${cancel}
+        <button class="ad-btn danger" data-del-order="${esc(o.code)}">حذف</button></div></section>`;
   showView('order');
 }
 
@@ -268,33 +284,38 @@ async function loadInvoices() {
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   renderInvoices();
 }
-
+function invoiceUrl(num) {
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
+  return `${base}invoice.html?num=${encodeURIComponent(num)}`;
+}
+function invWaLink(inv) {
+  return waLink(inv.phone, 'فاتورتك من رازميرا رقم ' + inv.num + ' بإجمالي ' + formatPrice(inv.total) + ' (دفع عند الاستلام) — التفاصيل: ' + invoiceUrl(inv.num));
+}
 function renderInvoices() {
   const wrap = document.getElementById('invoices-list');
   if (invoicesCache.length === 0) {
-    wrap.innerHTML = `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">
-      مفيش فواتير لسه — اعمليها من صفحة الطلب أو بزرار «فاتورة جديدة».</div>`;
+    wrap.innerHTML = `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">مفيش فواتير لسه. اعمليها من صفحة الطلب أو بزرار «فاتورة جديدة».</div>`;
     return;
   }
   wrap.innerHTML = invoicesCache.map(inv => `
     <div class="ad-order">
       <div class="ad-order-top"><b dir="ltr">${esc(inv.num)}</b>
-        ${inv.orderCode ? `<span class="ad-chip confirmed">للطلب ${esc(inv.orderCode)}</span>` : '<span class="ad-chip confirmed">يدوية</span>'}
-      </div>
+        <span class="ad-chip confirmed">${inv.orderCode ? 'للطلب ' + esc(inv.orderCode) : 'يدوية'}</span></div>
       <div class="ad-order-meta"><b>${esc(inv.name)}</b> · ${orderDate(inv.createdAt)} · <b>${formatPrice(inv.total)}</b></div>
       <div class="ad-order-actions">
         <button class="ad-btn" data-inv-view="${esc(inv.num)}">عرض</button>
-        <a class="ad-btn gold" href="${waLink(inv.phone, 'فاتورتك من رازميرا رقم ' + inv.num + ' بإجمالي ' + formatPrice(inv.total) + ' (دفع عند الاستلام) — التفاصيل: ' + invoiceUrl(inv.num))}" target="_blank" rel="noopener">إرسال واتساب</a>
+        <a class="ad-btn gold" href="${invWaLink(inv)}" target="_blank" rel="noopener">إرسال واتساب</a>
+        <button class="ad-btn danger" data-inv-del-btn="${esc(inv.num)}">حذف</button>
       </div>
     </div>`).join('');
 }
-
-function invoiceUrl(num) {
-  const base = location.origin + location.pathname.replace(/[^/]*$/, '');
-  return `${base}invoice.html?num=${encodeURIComponent(num)}`;
+async function deleteInvoice(num) {
+  if (!confirm(`حذف الفاتورة ${num} نهائيًا؟`)) return;
+  if (!DEMO) await fsMod.deleteDoc(fsMod.doc(db, 'invoices', num));
+  invoicesCache = invoicesCache.filter(x => x.num !== num);
+  renderInvoices(); showView('invoices'); toast('اتحذفت الفاتورة');
 }
 
-/* فورم الفاتورة */
 let invItems = [];
 function openInvoiceForm(fromOrder) {
   invItems = fromOrder
@@ -304,13 +325,10 @@ function openInvoiceForm(fromOrder) {
   document.getElementById('inf-phone').value = fromOrder?.phone || '';
   document.getElementById('inf-gov').value = fromOrder?.gov || '';
   document.getElementById('inf-address').value = fromOrder?.address || '';
-  document.getElementById('inf-delivery').value = fromOrder?.delivery ?? 100;
+  document.getElementById('inf-delivery').value = fromOrder?.delivery ?? (settingsCache.deliveryFee ?? 100);
   document.getElementById('inf-order-code').value = fromOrder?.code || '';
-  renderInvItems();
-  calcInvTotals();
-  showView('invoice-form');
+  renderInvItems(); calcInvTotals(); showView('invoice-form');
 }
-
 function renderInvItems() {
   document.getElementById('inf-items').innerHTML = invItems.map((it, i) => `
     <div class="inv-item-row">
@@ -320,7 +338,6 @@ function renderInvItems() {
       <button type="button" class="inv-del" data-inv-del="${i}" aria-label="حذف">×</button>
     </div>`).join('');
 }
-
 function readInvItems() {
   invItems.forEach((it, i) => {
     it.name = document.querySelector(`[data-inv-name="${i}"]`).value.trim();
@@ -328,7 +345,6 @@ function readInvItems() {
     it.price = parseFloat(document.querySelector(`[data-inv-price="${i}"]`).value) || 0;
   });
 }
-
 function calcInvTotals() {
   readInvItems();
   const sub = invItems.reduce((s, it) => s + it.price * it.qty, 0);
@@ -336,7 +352,6 @@ function calcInvTotals() {
   document.getElementById('inf-subtotal').textContent = formatPrice(sub);
   document.getElementById('inf-total').textContent = formatPrice(sub + del);
 }
-
 async function nextInvoiceNumber() {
   if (DEMO) return 'INV-' + (1042 + invoicesCache.length + 1);
   const ref = fsMod.doc(db, 'counters', 'invoices');
@@ -347,43 +362,32 @@ async function nextInvoiceNumber() {
     return 'INV-' + next;
   });
 }
-
 async function saveInvoice() {
   readInvItems();
   const items = invItems.filter(it => it.name && it.price > 0);
   const name = document.getElementById('inf-name').value.trim();
-  const phone = document.getElementById('inf-phone').value.trim();
-  if (!name || items.length === 0) {
-    toast('اكتبي اسم العميلة وصنف واحد على الأقل');
-    return;
-  }
+  if (!name || items.length === 0) { toast('اكتبي اسم العميلة وصنف واحد على الأقل'); return; }
   const sub = items.reduce((s, it) => s + it.price * it.qty, 0);
   const del = parseFloat(document.getElementById('inf-delivery').value) || 0;
   const inv = {
     num: await nextInvoiceNumber(),
     orderCode: document.getElementById('inf-order-code').value.trim() || null,
     createdAt: new Date().toISOString(),
-    name, phone,
+    name, phone: document.getElementById('inf-phone').value.trim(),
     gov: document.getElementById('inf-gov').value.trim(),
     address: document.getElementById('inf-address').value.trim(),
     items, subtotal: sub, delivery: del, total: sub + del
   };
-  if (!DEMO) {
-    await fsMod.setDoc(fsMod.doc(db, 'invoices', inv.num), inv);
-  }
+  if (!DEMO) await fsMod.setDoc(fsMod.doc(db, 'invoices', inv.num), inv);
   invoicesCache.unshift(inv);
-  renderInvoices();
-  renderInvoiceView(inv.num);
-  toast('الفاتورة اتسجلت ✓');
+  renderInvoices(); renderInvoiceView(inv.num); toast('الفاتورة اتسجلت ✓');
 }
-
 function renderInvoiceView(num) {
   const inv = invoicesCache.find(x => x.num === num);
   if (!inv) return;
+  const wa = String(settingsCache.whatsapp || '201550218946');
   document.getElementById('invoice-view-body').innerHTML = `
-    <div class="ad-head">
-      <h1>فاتورة <span dir="ltr" style="font-family:var(--font-latin); font-size:19px;">${esc(inv.num)}</span></h1>
-    </div>
+    <div class="ad-head"><h1>فاتورة <span dir="ltr" style="font-family:var(--font-latin); font-size:19px;">${esc(inv.num)}</span></h1></div>
     <div class="inv-card" id="inv-print">
       <div class="inv-head">
         <img src="assets/logo-wordmark.png" alt="RAZMERA">
@@ -397,22 +401,21 @@ function renderInvoiceView(num) {
       </div>
       <table class="inv-table">
         <thead><tr><th>الصنف</th><th>الكمية</th><th class="num">السعر</th><th class="num">الإجمالي</th></tr></thead>
-        <tbody>
-          ${inv.items.map(it => `<tr><td>${esc(it.name)}</td><td>${arNum(it.qty)}</td>
-            <td class="num">${Number(it.price).toLocaleString('en-EG')}</td>
-            <td class="num">${Number(it.price * it.qty).toLocaleString('en-EG')}</td></tr>`).join('')}
-        </tbody>
+        <tbody>${inv.items.map(it => `<tr><td>${esc(it.name)}</td><td>${arNum(it.qty)}</td>
+          <td class="num">${Number(it.price).toLocaleString('en-EG')}</td>
+          <td class="num">${Number(it.price * it.qty).toLocaleString('en-EG')}</td></tr>`).join('')}</tbody>
       </table>
       <div class="inv-totals">
         <div class="row"><span>المجموع</span><span>${formatPrice(inv.subtotal)}</span></div>
         <div class="row"><span>التوصيل</span><span>${formatPrice(inv.delivery)}</span></div>
         <div class="row grand"><span>الإجمالي</span><span>${formatPrice(inv.total)}</span></div>
       </div>
-      <div class="inv-foot">رازميرا — لانجري وهوم وير · واتساب <span dir="ltr">+20 15 50218946</span> · تغليف سري دايمًا</div>
+      <div class="inv-foot">رازميرا · لانجري وهوم وير · واتساب <span dir="ltr">+${esc(wa)}</span> · تغليف سري دايمًا</div>
     </div>
     <div class="ad-order-actions no-print" style="justify-content:center;">
-      <a class="ad-btn solid" href="${waLink(inv.phone, 'فاتورتك من رازميرا رقم ' + inv.num + ' بإجمالي ' + formatPrice(inv.total) + ' (دفع عند الاستلام) — التفاصيل: ' + invoiceUrl(inv.num))}" target="_blank" rel="noopener">إرسال للعميلة واتساب</a>
+      <a class="ad-btn solid" href="${invWaLink(inv)}" target="_blank" rel="noopener">إرسال للعميلة واتساب</a>
       <button class="ad-btn" onclick="window.print()">طباعة / PDF</button>
+      <button class="ad-btn danger" data-inv-del-btn="${esc(inv.num)}">حذف</button>
     </div>`;
   showView('invoice-view');
 }
@@ -424,29 +427,30 @@ async function loadProducts() {
   productsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
   renderProducts();
 }
-
+function catLabel(id) {
+  const c = categoriesCache.find(x => x.id === id);
+  return c ? c.name : (id || 'من غير قسم');
+}
 function renderProducts() {
   const wrap = document.getElementById('products-list');
   const seedBtn = document.getElementById('seed-products');
   seedBtn.hidden = productsCache.length !== 0;
+  const sp = document.getElementById('stat-products');
+  if (sp) sp.textContent = arNum(productsCache.length);
   if (productsCache.length === 0) {
-    wrap.innerHTML = `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">
-      مفيش منتجات متسجلة في قاعدة البيانات لسه — المتجر شغال دلوقتي بالمنتجات المؤقتة.</div>`;
+    wrap.innerHTML = `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">مفيش منتجات متسجلة لسه. المتجر شغال دلوقتي بالمنتجات المؤقتة.</div>`;
     return;
   }
-  const CAT = { lingerie: 'لانجري', homeware: 'هوم وير' };
   wrap.innerHTML = productsCache.map(p => `
     <div class="ad-prod"${p.hidden ? ' style="opacity:.55"' : ''}>
       <img src="${esc(p.image || 'assets/favicon.png')}" alt="">
       <div class="ad-prod-info">
         <b>${esc(p.name)}${p.hidden ? ' (مخفي)' : ''}</b>
-        <span>${CAT[p.category] || esc(p.category)} · ${formatPrice(p.price)}${p.oldPrice ? ' · <s>' + Number(p.oldPrice).toLocaleString('en-EG') + '</s>' : ''}${p.isNew ? ' · <b style="color:var(--gold-deep)">جديد</b>' : ''}${p.bestseller ? ' · الأكثر مبيعًا' : ''}</span>
+        <span>${esc(catLabel(p.category))} · ${formatPrice(p.price)}${p.oldPrice ? ' · <s>' + Number(p.oldPrice).toLocaleString('en-EG') + '</s>' : ''}${p.isNew ? ' · <b style="color:var(--gold-deep)">جديد</b>' : ''}${p.bestseller ? ' · الأكثر مبيعًا' : ''}</span>
       </div>
       <button class="ad-btn" data-prod-edit="${esc(p.id)}">تعديل</button>
     </div>`).join('');
 }
-
-/* استيراد الكتالوج المؤقت الحالي كنقطة بداية */
 async function seedProducts() {
   const current = await window.RAZMERA_DATA.getProducts('all');
   for (const p of current) {
@@ -458,66 +462,43 @@ async function seedProducts() {
 }
 
 let editingProductId = null;
+let uploadedImageData = null;
+function readSwitch(id) { return document.getElementById(id).classList.contains('on'); }
 function openProductForm(id) {
   const p = id ? productsCache.find(x => x.id === id) : null;
   editingProductId = p ? p.id : null;
+  uploadedImageData = null;
   document.getElementById('pf-title').textContent = p ? 'تعديل منتج' : 'منتج جديد';
   document.getElementById('pf-name').value = p?.name || '';
   document.getElementById('pf-price').value = p?.price ?? '';
   document.getElementById('pf-oldprice').value = p?.oldPrice ?? '';
-  document.getElementById('pf-category').value = p?.category || 'lingerie';
+  const sel = document.getElementById('pf-category');
+  const cats = categoriesCache.slice();
+  if (p?.category && !cats.find(c => c.id === p.category)) cats.push({ id: p.category, name: p.category });
+  sel.innerHTML = cats.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  sel.value = p?.category || (cats[0] && cats[0].id) || '';
   document.getElementById('pf-desc').value = p?.description || '';
   document.getElementById('pf-image-url').value = (p?.image && !p.image.startsWith('data:')) ? p.image : '';
   document.getElementById('pf-new').classList.toggle('on', !!p?.isNew);
   document.getElementById('pf-best').classList.toggle('on', !!p?.bestseller);
   document.getElementById('pf-hidden').classList.toggle('on', !!p?.hidden);
-  const prev = document.getElementById('pf-preview');
-  prev.innerHTML = p?.image ? `<img src="${esc(p.image)}" alt="">` : '<span>من غير<br>صورة</span>';
+  document.getElementById('pf-preview').innerHTML = p?.image ? `<img src="${esc(p.image)}" alt="">` : '<span>من غير<br>صورة</span>';
+  document.getElementById('pf-delete').hidden = !p;
   showView('product-form');
 }
-
-function readSwitch(id) { return document.getElementById(id).classList.contains('on'); }
-
-/* ضغط صورة المنتج لتتخزن داخل Firestore (مجانًا) */
-let uploadedImageData = null;
-function handleImageFile(file) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const max = 900;
-      const scale = Math.min(1, max / Math.max(img.width, img.height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-      let quality = 0.82;
-      let dataUrl = canvas.toDataURL('image/jpeg', quality);
-      while (dataUrl.length > 700_000 && quality > 0.4) {
-        quality -= 0.1;
-        dataUrl = canvas.toDataURL('image/jpeg', quality);
-      }
-      uploadedImageData = dataUrl;
-      document.getElementById('pf-preview').innerHTML = `<img src="${dataUrl}" alt="">`;
-      document.getElementById('pf-image-url').value = '';
-    };
-    img.src = reader.result;
-  };
-  reader.readAsDataURL(file);
-}
-
 async function saveProduct() {
   const name = document.getElementById('pf-name').value.trim();
   const price = parseFloat(document.getElementById('pf-price').value);
   if (!name || !(price > 0)) { toast('اكتبي اسم المنتج وسعره'); return; }
   const oldPrice = parseFloat(document.getElementById('pf-oldprice').value) || null;
   const imageUrl = document.getElementById('pf-image-url').value.trim();
+  const existing = editingProductId ? productsCache.find(x => x.id === editingProductId) : null;
   const data = {
     name, price,
     oldPrice: oldPrice && oldPrice > price ? oldPrice : null,
     category: document.getElementById('pf-category').value,
     description: document.getElementById('pf-desc').value.trim() || null,
-    image: uploadedImageData || imageUrl || null,
+    image: uploadedImageData || imageUrl || (existing && existing.image) || null,
     isNew: readSwitch('pf-new'),
     bestseller: readSwitch('pf-best'),
     hidden: readSwitch('pf-hidden'),
@@ -526,120 +507,342 @@ async function saveProduct() {
   };
   const id = editingProductId || 'p-' + Date.now().toString(36);
   if (DEMO) {
-    const existing = productsCache.find(x => x.id === id);
     if (existing) Object.assign(existing, data); else productsCache.unshift({ id, ...data });
-    renderProducts(); showView('products'); toast('اتحفظ (ديمو)');
-    return;
+    renderProducts(); showView('products'); toast('اتحفظ (ديمو)'); return;
   }
   await fsMod.setDoc(fsMod.doc(db, 'products', id), { id, ...data });
-  toast('المنتج اتحفظ — ظاهر في المتجر ✓');
-  uploadedImageData = null;
-  await loadProducts();
-  showView('products');
+  toast('المنتج اتحفظ وظاهر في المتجر ✓');
+  await loadProducts(); showView('products');
+}
+async function deleteProduct() {
+  if (!editingProductId || !confirm('حذف المنتج ده نهائيًا من المتجر؟')) return;
+  if (!DEMO) await fsMod.deleteDoc(fsMod.doc(db, 'products', editingProductId));
+  productsCache = productsCache.filter(x => x.id !== editingProductId);
+  renderProducts(); showView('products'); toast('اتحذف المنتج');
+}
+
+/* ---------- الأقسام ---------- */
+async function loadCategories() {
+  if (DEMO) { categoriesCache = DEMO_CATEGORIES.map(c => ({ ...c })); renderCategories(); return; }
+  const snap = await fsMod.getDocs(fsMod.collection(db, 'categories'));
+  categoriesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+  if (categoriesCache.length === 0) categoriesCache = (window.RAZMERA_DATA.DEFAULT_CATEGORIES || []).map(c => ({ ...c, _default: true }));
+  renderCategories();
+}
+function renderCategories() {
+  const wrap = document.getElementById('categories-list');
+  wrap.innerHTML = categoriesCache.map(c => {
+    const n = productsCache.filter(p => p.category === c.id).length;
+    return `<div class="ad-prod"${c.hidden ? ' style="opacity:.55"' : ''}>
+      <img src="${esc(c.image || 'assets/favicon.png')}" alt="">
+      <div class="ad-prod-info"><b>${esc(c.name)}${c.hidden ? ' (مخفي)' : ''}</b>
+        <span>${esc(c.subtitle || '')} · ترتيب ${arNum(c.order ?? 0)} · ${arNum(n)} منتج</span></div>
+      <button class="ad-btn" data-cat-edit="${esc(c.id)}">تعديل</button></div>`;
+  }).join('') || `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">مفيش أقسام لسه.</div>`;
+}
+let editingCatId = null, catImageData;
+function openCategoryForm(id) {
+  const c = id ? categoriesCache.find(x => x.id === id) : null;
+  editingCatId = c ? c.id : null;
+  catImageData = undefined;
+  document.getElementById('cf-title').textContent = c ? 'تعديل قسم' : 'قسم جديد';
+  document.getElementById('cf-name').value = c?.name || '';
+  document.getElementById('cf-subtitle').value = c?.subtitle || '';
+  document.getElementById('cf-order').value = c?.order ?? (categoriesCache.length + 1);
+  document.getElementById('cf-hidden').classList.toggle('on', !!c?.hidden);
+  document.getElementById('cf-preview').innerHTML = c?.image ? `<img src="${esc(c.image)}" alt="">` : '<span>من غير<br>صورة</span>';
+  document.getElementById('cf-delete').hidden = !c;
+  showView('category-form');
+}
+async function saveCategory() {
+  const name = document.getElementById('cf-name').value.trim();
+  if (!name) { toast('اكتبي اسم القسم'); return; }
+  const existing = editingCatId ? categoriesCache.find(x => x.id === editingCatId) : null;
+  const id = editingCatId || 'c-' + Date.now().toString(36);
+  const data = {
+    name,
+    subtitle: document.getElementById('cf-subtitle').value.trim(),
+    order: parseInt(document.getElementById('cf-order').value) || 0,
+    hidden: readSwitch('cf-hidden'),
+    image: catImageData !== undefined ? catImageData : (existing ? existing.image || null : null)
+  };
+  if (!DEMO) {
+    /* لو القسم من الافتراضي (لسه متسجلش) نسجل كل الأقسام الأول */
+    if (categoriesCache.some(c => c._default)) {
+      for (const c of categoriesCache) {
+        const { _default, ...rest } = c;
+        if (c.id !== id) await fsMod.setDoc(fsMod.doc(db, 'categories', c.id), rest);
+      }
+    }
+    await fsMod.setDoc(fsMod.doc(db, 'categories', id), data);
+    await loadCategories();
+  } else {
+    if (existing) Object.assign(existing, data); else categoriesCache.push({ id, ...data });
+    categoriesCache.sort((a, b) => a.order - b.order);
+    renderCategories();
+  }
+  showView('categories'); toast('القسم اتحفظ ✓');
+}
+async function deleteCategory() {
+  if (!editingCatId || !confirm('حذف القسم؟ المنتجات اللي فيه هتفضل موجودة.')) return;
+  if (!DEMO) {
+    if (categoriesCache.some(c => c._default)) {
+      for (const c of categoriesCache) {
+        const { _default, ...rest } = c;
+        if (c.id !== editingCatId) await fsMod.setDoc(fsMod.doc(db, 'categories', c.id), rest);
+      }
+    } else {
+      await fsMod.deleteDoc(fsMod.doc(db, 'categories', editingCatId));
+    }
+    await loadCategories();
+    if (categoriesCache.some(c => c.id === editingCatId)) categoriesCache = categoriesCache.filter(c => c.id !== editingCatId);
+  } else categoriesCache = categoriesCache.filter(c => c.id !== editingCatId);
+  renderCategories(); showView('categories'); toast('اتحذف القسم');
+}
+
+/* ---------- محتوى الموقع ---------- */
+const HERO_SLOTS = [
+  { key: 'hero-main', field: 'heroMain', id: 'ct-hero-main' },
+  { key: 'hero-t1', field: 'heroTile1', id: 'ct-hero-t1' },
+  { key: 'hero-t2', field: 'heroTile2', id: 'ct-hero-t2' }
+];
+let pendingHero = {}; // field -> dataUrl | null (null = إزالة)
+
+async function loadSettings() {
+  if (DEMO) { settingsCache = { ...DEMO_SETTINGS }; return; }
+  const snap = await fsMod.getDoc(fsMod.doc(db, 'settings', 'site'));
+  settingsCache = { ...(window.RAZMERA_DATA.DEFAULT_SETTINGS || {}), ...(snap.exists() ? snap.data() : {}) };
+}
+function setVal(id, v) { document.getElementById(id).value = v ?? ''; }
+function getVal(id) { return document.getElementById(id).value.trim(); }
+
+async function fillContentForm() {
+  const s = settingsCache;
+  pendingHero = {};
+  const an = s.announce || [];
+  setVal('ct-an1', an[0]); setVal('ct-an2', an[1]); setVal('ct-an3', an[2]);
+  setVal('ct-hero-cap', s.heroCaption); setVal('ct-hero-go', s.heroCta);
+  setVal('ct-banner-title', s.bannerTitle); setVal('ct-banner-text', s.bannerText); setVal('ct-banner-cta', s.bannerCta);
+  setVal('ct-sec-new', s.secNew); setVal('ct-sec-cats', s.secCats); setVal('ct-sec-best', s.secBest);
+  setVal('ct-footer', s.footerTagline);
+  for (const h of HERO_SLOTS) {
+    const prev = document.getElementById(h.id + '-preview');
+    prev.innerHTML = '<span>الافتراضية</span>';
+    if (s[h.field] && !DEMO) {
+      const data = await window.RAZMERA_DATA.getMedia(s[h.field]);
+      if (data) prev.innerHTML = `<img src="${data}" alt="">`;
+    }
+  }
+}
+
+async function saveContent() {
+  const btn = document.getElementById('ct-save');
+  btn.disabled = true;
+  const patch = {
+    announce: [getVal('ct-an1'), getVal('ct-an2'), getVal('ct-an3')],
+    heroCaption: getVal('ct-hero-cap'), heroCta: getVal('ct-hero-go'),
+    bannerTitle: getVal('ct-banner-title'), bannerText: getVal('ct-banner-text'), bannerCta: getVal('ct-banner-cta'),
+    secNew: getVal('ct-sec-new'), secCats: getVal('ct-sec-cats'), secBest: getVal('ct-sec-best'),
+    footerTagline: getVal('ct-footer'),
+    updatedAt: new Date().toISOString()
+  };
+  try {
+    for (const h of HERO_SLOTS) {
+      if (!(h.field in pendingHero)) continue;
+      const data = pendingHero[h.field];
+      if (data) {
+        if (!DEMO) await fsMod.setDoc(fsMod.doc(db, 'media', h.key), { data, updatedAt: new Date().toISOString() });
+        patch[h.field] = h.key + '@' + Date.now().toString(36);
+        if (!DEMO) await fsMod.setDoc(fsMod.doc(db, 'media', patch[h.field]), { data });
+      } else {
+        patch[h.field] = null;
+      }
+    }
+    if (!DEMO) await fsMod.setDoc(fsMod.doc(db, 'settings', 'site'), patch, { merge: true });
+    Object.assign(settingsCache, patch);
+    pendingHero = {};
+    toast('محتوى الموقع اتحفظ ✓ وظاهر في المتجر');
+  } catch (e) {
+    toast('الحفظ ما تمش، راجعي النت أو الصلاحيات');
+  }
+  btn.disabled = false;
+}
+
+/* ---------- المودات ---------- */
+function renderThemes() {
+  const cur = settingsCache.theme || 'default';
+  document.getElementById('themes-list').innerHTML = window.RAZMERA_THEMES.THEMES.map(t => `
+    <button class="ad-order" data-theme-pick="${esc(t.id)}" style="display:flex; align-items:center; gap:12px; width:100%; text-align:right; ${t.id === cur ? 'border-color:var(--gold-deep); box-shadow:0 0 0 1.5px var(--gold-deep);' : ''}">
+      <span style="display:flex; gap:3px; flex:none;">${t.dots.map(c => `<i style="width:20px; height:34px; border-radius:6px; background:${c}; border:1px solid rgba(0,0,0,.12); display:block;"></i>`).join('')}</span>
+      <span style="flex:1;"><b style="display:block;">${esc(t.name)}</b><span style="font-size:12.5px; color:var(--ink-soft);">${esc(t.desc)}</span></span>
+      ${t.id === cur ? '<span class="ad-chip confirmed">شغال دلوقتي</span>' : ''}
+    </button>`).join('');
+}
+async function pickTheme(id) {
+  try {
+    if (!DEMO) await fsMod.setDoc(fsMod.doc(db, 'settings', 'site'), { theme: id }, { merge: true });
+    settingsCache.theme = id;
+    window.RAZMERA_THEMES.apply(id);
+    renderThemes();
+    toast('المود اتطبق على المتجر ✓');
+  } catch (e) { toast('ما اتحفظش، راجعي الصلاحيات'); }
+}
+
+/* ---------- الإعدادات ---------- */
+function fillSettings() {
+  setVal('st-delivery', settingsCache.deliveryFee ?? 100);
+  setVal('st-whatsapp', settingsCache.whatsapp || '');
+}
+async function saveSettings() {
+  const fee = parseFloat(getVal('st-delivery'));
+  const wa = getVal('st-whatsapp').replace(/\D/g, '');
+  if (!(fee >= 0) || wa.length < 10) { toast('راجعي رسوم التوصيل ورقم الواتساب'); return; }
+  const patch = { deliveryFee: fee, whatsapp: wa };
+  try {
+    if (!DEMO) await fsMod.setDoc(fsMod.doc(db, 'settings', 'site'), patch, { merge: true });
+    Object.assign(settingsCache, patch);
+    toast('الإعدادات اتحفظت ✓');
+  } catch (e) { toast('ما اتحفظش، راجعي الصلاحيات'); }
 }
 
 /* ---------- الدخول ---------- */
 async function signIn() {
   try {
-    const provider = new authMod.GoogleAuthProvider();
-    await authMod.signInWithPopup(auth, provider);
-  } catch (e) {
-    toast('الدخول ما تمش — جربي تاني');
-  }
+    await authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider());
+  } catch (e) { toast('الدخول ما تمش، جربي تاني'); }
+}
+
+async function loadAll() {
+  await loadSettings().catch(() => {});
+  await Promise.all([loadProducts(), loadCategories().catch(() => {})]);
+  renderProducts(); renderCategories();
+  await Promise.all([loadOrders(), loadInvoices()]);
+  renderThemes(); fillSettings(); fillContentForm();
 }
 
 function onUser(user) {
   const gate = document.getElementById('view-gate');
   const app = document.getElementById('ad-app');
   if (user && user.email === ADMIN_EMAIL) {
-    gate.hidden = true;
-    app.hidden = false;
+    gate.hidden = true; app.hidden = false;
     document.getElementById('ad-tabs').hidden = false;
     document.getElementById('owner-email').textContent = user.email;
-    Promise.all([loadOrders(), loadInvoices(), loadProducts()])
-      .catch(() => toast('في مشكلة في تحميل البيانات — راجعي النت'));
+    showView('home');
+    loadAll().catch(() => toast('في مشكلة في تحميل البيانات، راجعي النت أو الصلاحيات'));
   } else {
-    app.hidden = true;
-    gate.hidden = false;
+    app.hidden = true; gate.hidden = false;
     document.getElementById('ad-tabs').hidden = true;
     if (user) {
-      document.getElementById('gate-msg').textContent =
-        `الحساب ${user.email} مش حساب المتجر. سجّلي دخولك بالحساب الصحيح.`;
+      document.getElementById('gate-msg').textContent = `الحساب ${user.email} مش حساب المتجر. سجّلي دخولك بالحساب الصحيح.`;
       authMod.signOut(auth);
     }
   }
 }
 
-/* ---------- تشغيل ---------- */
+function bindImagePick(inputId, onData, maxDim) {
+  document.getElementById(inputId).addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (f) onData(await compressImage(f, maxDim, 700000));
+  });
+}
+
 (async function init() {
-  /* التبويبات */
   document.querySelectorAll('.ad-tab').forEach(t => {
     t.addEventListener('click', e => { e.preventDefault(); showView(t.dataset.v); });
   });
   document.getElementById('back-to-orders').addEventListener('click', () => showView('orders'));
 
-  /* أكشنات بالتفويض */
   document.addEventListener('click', e => {
     const t = e.target;
-    const adv = t.closest('[data-advance]');
-    if (adv) { advanceOrder(adv.dataset.advance); return; }
-    const det = t.closest('[data-details]');
-    if (det) { renderOrderDetail(det.dataset.details); return; }
-    const can = t.closest('[data-cancel]');
-    if (can) { cancelOrder(can.dataset.cancel); return; }
-    const invFrom = t.closest('[data-invoice-from]');
-    if (invFrom) {
-      const o = ordersCache.find(x => x.code === invFrom.dataset.invoiceFrom);
-      openInvoiceForm(o); return;
+    let m;
+    if ((m = t.closest('[data-go]'))) { showView(m.dataset.go); return; }
+    if ((m = t.closest('[data-of]'))) {
+      orderFilter = m.dataset.of;
+      document.querySelectorAll('[data-of]').forEach(c => c.classList.toggle('active', c === m));
+      renderOrders(); return;
     }
-    const invView = t.closest('[data-inv-view]');
-    if (invView) { renderInvoiceView(invView.dataset.invView); return; }
-    const prodEdit = t.closest('[data-prod-edit]');
-    if (prodEdit) { openProductForm(prodEdit.dataset.prodEdit); return; }
-    const invDel = t.closest('[data-inv-del]');
-    if (invDel) { readInvItems(); invItems.splice(Number(invDel.dataset.invDel), 1); renderInvItems(); calcInvTotals(); return; }
+    if ((m = t.closest('[data-advance]'))) { advanceOrder(m.dataset.advance); return; }
+    if ((m = t.closest('[data-details]'))) { renderOrderDetail(m.dataset.details); return; }
+    if ((m = t.closest('[data-cancel]'))) { cancelOrder(m.dataset.cancel); return; }
+    if ((m = t.closest('[data-del-order]'))) { deleteOrder(m.dataset.delOrder); return; }
+    if ((m = t.closest('[data-invoice-from]'))) { openInvoiceForm(ordersCache.find(x => x.code === m.dataset.invoiceFrom)); return; }
+    if ((m = t.closest('[data-inv-view]'))) { renderInvoiceView(m.dataset.invView); return; }
+    if ((m = t.closest('[data-inv-del-btn]'))) { deleteInvoice(m.dataset.invDelBtn); return; }
+    if ((m = t.closest('[data-prod-edit]'))) { openProductForm(m.dataset.prodEdit); return; }
+    if ((m = t.closest('[data-cat-edit]'))) { openCategoryForm(m.dataset.catEdit); return; }
+    if ((m = t.closest('[data-theme-pick]'))) { pickTheme(m.dataset.themePick); return; }
+    if ((m = t.closest('[data-inv-del]'))) { readInvItems(); invItems.splice(Number(m.dataset.invDel), 1); renderInvItems(); calcInvTotals(); return; }
   });
 
-  /* الفاتورة */
   document.getElementById('new-invoice').addEventListener('click', () => openInvoiceForm(null));
-  document.getElementById('inf-add-item').addEventListener('click', () => {
-    readInvItems(); invItems.push({ name: '', qty: 1, price: '' }); renderInvItems();
-  });
+  document.getElementById('inf-add-item').addEventListener('click', () => { readInvItems(); invItems.push({ name: '', qty: 1, price: '' }); renderInvItems(); });
   document.getElementById('inf-items').addEventListener('input', calcInvTotals);
   document.getElementById('inf-delivery').addEventListener('input', calcInvTotals);
   document.getElementById('inf-save').addEventListener('click', saveInvoice);
 
-  /* المنتجات */
   document.getElementById('new-product').addEventListener('click', () => openProductForm(null));
   document.getElementById('seed-products').addEventListener('click', seedProducts);
   document.getElementById('pf-save').addEventListener('click', saveProduct);
-  document.getElementById('pf-image-file').addEventListener('change', e => {
-    if (e.target.files[0]) handleImageFile(e.target.files[0]);
-  });
-  ['pf-new', 'pf-best', 'pf-hidden'].forEach(id => {
-    document.getElementById(id).addEventListener('click', () =>
-      document.getElementById(id).classList.toggle('on'));
+  document.getElementById('pf-delete').addEventListener('click', deleteProduct);
+  bindImagePick('pf-image-file', d => {
+    uploadedImageData = d;
+    document.getElementById('pf-preview').innerHTML = `<img src="${d}" alt="">`;
+    document.getElementById('pf-image-url').value = '';
+  }, 900);
+  ['pf-new', 'pf-best', 'pf-hidden', 'cf-hidden'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => document.getElementById(id).classList.toggle('on'));
   });
 
-  /* الدخول */
+  document.getElementById('new-category').addEventListener('click', () => openCategoryForm(null));
+  document.getElementById('cf-save').addEventListener('click', saveCategory);
+  document.getElementById('cf-delete').addEventListener('click', deleteCategory);
+  bindImagePick('cf-image-file', d => {
+    catImageData = d;
+    document.getElementById('cf-preview').innerHTML = `<img src="${d}" alt="">`;
+  }, 700);
+
+  HERO_SLOTS.forEach(h => {
+    bindImagePick(h.id + '-file', d => {
+      pendingHero[h.field] = d;
+      document.getElementById(h.id + '-preview').innerHTML = `<img src="${d}" alt="">`;
+    }, 1200);
+    document.getElementById(h.id + '-clear').addEventListener('click', () => {
+      pendingHero[h.field] = null;
+      document.getElementById(h.id + '-preview').innerHTML = '<span>الافتراضية</span>';
+    });
+  });
+  document.getElementById('ct-save').addEventListener('click', saveContent);
+  document.getElementById('st-save').addEventListener('click', saveSettings);
+
   document.getElementById('gate-signin').addEventListener('click', signIn);
-  document.getElementById('sign-out').addEventListener('click', () => authMod.signOut(auth));
+  ['sign-out', 'st-signout'].forEach(id => document.getElementById(id).addEventListener('click', () => authMod && authMod.signOut(auth)));
 
   if (DEMO) {
     document.getElementById('view-gate').hidden = true;
     document.getElementById('ad-app').hidden = false;
     document.getElementById('ad-tabs').hidden = false;
     document.getElementById('owner-email').textContent = ADMIN_EMAIL + ' (معاينة)';
-    loadOrders(); loadInvoices(); loadProducts();
+    productsCache = DEMO_PRODUCTS;
+    await loadCategories(); await loadOrders(); await loadInvoices(); renderProducts(); renderCategories();
+    renderThemes(); fillSettings(); fillContentForm();
+    const th = params.get('theme');
+    if (th) { window.RAZMERA_THEMES.apply(th); settingsCache.theme = th; renderThemes(); }
     const v = params.get('view');
     if (v === 'order') renderOrderDetail('RZ-3FGA9');
     else if (v === 'invoice-view') renderInvoiceView('INV-1042');
     else if (v === 'invoice-form') openInvoiceForm(DEMO_ORDERS[1]);
-    else if (v === 'product-form') openProductForm(null);
+    else if (v === 'product-form') openProductForm('sample-1');
+    else if (v === 'category-form') openCategoryForm('pajamas');
     else if (v) showView(v);
+    else showView('home');
     return;
   }
-
   await initFirebase();
   authMod.onAuthStateChanged(auth, onUser);
 })();
+
+
+
+
+

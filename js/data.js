@@ -139,7 +139,7 @@ window.RAZMERA_DATA = (function () {
         ? appMod.getApp()
         : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
       const db = fsMod.getFirestore(app);
-      const snap = await fsMod.getDocs(fsMod.collection(db, 'products'));
+      const snap = await withTimeout(fsMod.getDocs(fsMod.collection(db, 'products')), 8000);
       const live = snap.docs
         .map(d => ({ id: d.id, ...d.data() }))
         .filter(p => !p.hidden);
@@ -190,5 +190,110 @@ window.RAZMERA_DATA = (function () {
     return (await catalog()).find(p => p.id === id) || null;
   }
 
-  return { getNewArrivals, getBestsellers, getProducts, searchProducts, getProductById };
+  /* -------------------------------------------------
+     محتوى الموقع + الأقسام + المود
+     ---------------------------------------------
+     بتتسجل من لوحة التحكم في Firestore:
+       settings/site   → النصوص والإعدادات والمود النشط
+       categories/{id} → أقسام المتجر
+       media/{key}     → صور الهيرو (مضغوطة data URL)
+     لو القاعدة فاضية أو حصل خطأ، بنرجع للافتراضي
+     اللي تحت — المتجر يفضل شغال زي ما هو.
+     ------------------------------------------------- */
+  const DEFAULT_SETTINGS = {
+    announce: ['توصيل لكل المحافظات', 'الدفع عند الاستلام', 'تغليف سري'],
+    heroCaption: 'مجموعة الموسم الجديدة',
+    heroCta: 'تسوّقي الآن ←',
+    heroMain: null, heroTile1: null, heroTile2: null,
+    bannerTitle: 'قطع تُقتنى',
+    bannerText: 'خامات مختارة وتفاصيل مدروسة، من أول غرزة لآخر تغليف.',
+    bannerCta: 'اكتشفي قصة رازميرا',
+    secNew: 'وصل حديثًا',
+    secCats: 'تسوّقي حسب القسم',
+    secBest: 'الأكثر مبيعًا',
+    footerTagline: 'صُنع بحب في القاهرة',
+    whatsapp: (window.RAZMERA_WHATSAPP || {}).storeNumber || '201550218946',
+    deliveryFee: 100,
+    theme: 'default'
+  };
+
+  const DEFAULT_CATEGORIES = [
+    { id: 'lingerie', name: 'لانجري', subtitle: 'قطع ناعمة بتفاصيل فاخرة', order: 1, hidden: false, image: null },
+    { id: 'homeware', name: 'هوم وير', subtitle: 'لمسة دفء لبيتك', order: 2, hidden: false, image: null }
+  ];
+
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms || 4000))]);
+  let _db = null;
+  function getDb() { return withTimeout(_getDb(), 6000); }
+  async function _getDb() {
+    if (_db) return _db;
+    const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const app = appMod.getApps().length
+      ? appMod.getApp()
+      : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+    _db = { db: fsMod.getFirestore(app), fs: fsMod };
+    return _db;
+  }
+
+  let _settings = null;
+  async function getSiteSettings() {
+    if (_settings) return _settings;
+    _settings = { ...DEFAULT_SETTINGS };
+    try {
+      const { db, fs } = await getDb();
+      const snap = await withTimeout(fs.getDoc(fs.doc(db, 'settings', 'site')));
+      if (snap.exists()) {
+        const d = snap.data();
+        for (const k of Object.keys(DEFAULT_SETTINGS)) {
+          if (d[k] !== undefined && d[k] !== null && d[k] !== '') _settings[k] = d[k];
+        }
+        if (Array.isArray(d.announce) && d.announce.some(x => x && x.trim())) {
+          _settings.announce = d.announce;
+        }
+      }
+    } catch (e) { /* الافتراضي شغال */ }
+    return _settings;
+  }
+
+  let _categories = null;
+  async function getCategories() {
+    if (_categories) return _categories;
+    _categories = DEFAULT_CATEGORIES;
+    try {
+      const { db, fs } = await getDb();
+      const snap = await withTimeout(fs.getDocs(fs.collection(db, 'categories')));
+      const live = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(c => !c.hidden)
+        .sort((a, b) => (a.order || 99) - (b.order || 99));
+      if (live.length) _categories = live;
+    } catch (e) { /* الافتراضي شغال */ }
+    return _categories;
+  }
+
+  async function categoryName(id) {
+    const c = (await getCategories()).find(x => x.id === id);
+    return c ? c.name : (DEFAULT_CATEGORIES.find(x => x.id === id) || {}).name || '';
+  }
+
+  const _mediaCache = {};
+  async function getMedia(key) {
+    if (!key) return null;
+    if (key in _mediaCache) return _mediaCache[key];
+    let data = null;
+    try {
+      const { db, fs } = await getDb();
+      const snap = await withTimeout(fs.getDoc(fs.doc(db, 'media', key)), 8000);
+      if (snap.exists()) data = snap.data().data || null;
+    } catch (e) { /* مفيش صورة */ }
+    _mediaCache[key] = data;
+    return data;
+  }
+
+  return {
+    getNewArrivals, getBestsellers, getProducts, searchProducts, getProductById,
+    getSiteSettings, getCategories, categoryName, getMedia,
+    DEFAULT_SETTINGS, DEFAULT_CATEGORIES
+  };
 })();

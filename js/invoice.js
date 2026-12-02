@@ -22,7 +22,8 @@
     body.innerHTML = `<div class="ad-msg"><b>${esc(title)}</b>${esc(text)}</div>`;
   }
 
-  function render(inv) {
+  function render(inv, whatsapp) {
+    const wa = whatsapp || '201550218946';
     body.innerHTML = `
       <div class="inv-card" id="inv-print">
         <div class="inv-head">
@@ -48,7 +49,7 @@
           <div class="row"><span>التوصيل</span><span>${formatPrice(inv.delivery)}</span></div>
           <div class="row grand"><span>الإجمالي</span><span>${formatPrice(inv.total)}</span></div>
         </div>
-        <div class="inv-foot">رازميرا — لانجري وهوم وير · واتساب <span dir="ltr">+20 15 50218946</span> · تغليف سري دايمًا</div>
+        <div class="inv-foot">رازميرا — لانجري وهوم وير · واتساب <span dir="ltr">+${esc(wa)}</span> · تغليف سري دايمًا</div>
       </div>
       <div class="no-print" style="text-align:center;">
         <button class="cta wide" onclick="window.print()">طباعة / حفظ PDF</button>
@@ -81,7 +82,13 @@
       showMsg(num, 'مفيش فاتورة بالرقم ده — اتأكدي من اللينك.');
       return;
     }
-    render({ num, ...snap.data() });
+    let whatsapp = null;
+    try {
+      const st = await fsMod.getDoc(fsMod.doc(db, 'settings', 'site'));
+      if (st.exists() && st.data().whatsapp) whatsapp = st.data().whatsapp;
+    } catch (e) { /* الرقم الافتراضي */
+    }
+    render({ num, ...snap.data() }, whatsapp);
   }).catch(() => {
     showMsg(num, 'حصلت مشكلة في تحميل الفاتورة — جرّبي تاني بعد شوية.');
   });

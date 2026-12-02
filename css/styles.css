@@ -16,6 +16,12 @@
   --font-ar:'Amiri', serif;
   --font-body:'Tajawal', sans-serif;
   --font-latin:'Marcellus', serif;
+  /* خلفيات شفافة بتتغير مع المودات */
+  --header-bg:rgba(237,234,227,.94);
+  --nav-bg:rgba(246,243,236,.97);
+  --view-head-bg:rgba(237,234,227,.95);
+  --heart-bg:rgba(246,243,236,.9);
+  --hero-grad:linear-gradient(165deg,#E5D3C6 0%,#CEB3A0 50%,#B1947B 100%);
 }
 
 *{ margin:0; padding:0; box-sizing:border-box; }
@@ -47,7 +53,7 @@ button{ font-family:inherit; font-size:inherit; background:none; border:0; curso
 
 /* ---------- الهيدر ---------- */
 .site-header{
-  background:rgba(237,234,227,.94);
+  background:var(--header-bg);
   padding:16px 20px;
   display:flex; align-items:center; justify-content:space-between;
   border-bottom:1px solid var(--line);
@@ -74,8 +80,9 @@ button{ font-family:inherit; font-size:inherit; background:none; border:0; curso
 }
 .hero-main{
   border-radius:18px; overflow:hidden; position:relative;
-  background:linear-gradient(165deg,#E5D3C6 0%,#CEB3A0 50%,#B1947B 100%);
+  background:var(--hero-grad);
 }
+.hero-main img.himg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .hero-main::after{
   content:''; position:absolute; inset:0;
   background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.3),transparent 55%);
@@ -87,7 +94,7 @@ button{ font-family:inherit; font-size:inherit; background:none; border:0; curso
 .hero-caption{
   position:absolute; bottom:14px; right:14px; left:14px;
   display:flex; align-items:center; justify-content:space-between;
-  background:rgba(246,243,236,.95);
+  background:var(--nav-bg);
   border:1px solid rgba(185,155,108,.5);
   border-radius:999px; padding:13px 20px;
   backdrop-filter:blur(4px);
@@ -135,7 +142,7 @@ button{ font-family:inherit; font-size:inherit; background:none; border:0; curso
 .heart{
   position:absolute; top:10px; left:10px; z-index:2;
   width:32px; height:32px; border-radius:50%;
-  background:rgba(246,243,236,.9);
+  background:var(--heart-bg);
   display:flex; align-items:center; justify-content:center;
   transition:transform .15s;
 }
@@ -185,6 +192,9 @@ button{ font-family:inherit; font-size:inherit; background:none; border:0; curso
 .duo .cat:active{ transform:scale(.98); }
 .duo .c1{ background:linear-gradient(168deg,#E8D6CC,#A98873); }
 .duo .c2{ background:linear-gradient(168deg,#E9E2D4,#A3967C); }
+.duo .c3{ background:linear-gradient(168deg,#E2D2C4,#96786A); }
+.duo .c4{ background:linear-gradient(168deg,#E6DCCB,#8E8272); }
+.duo .cat img.cimg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .duo .label{
   position:relative; width:100%; padding:13px 15px; display:block; text-align:right;
   background:linear-gradient(to top,rgba(22,20,18,.55),transparent);
@@ -236,7 +246,7 @@ button{ font-family:inherit; font-size:inherit; background:none; border:0; curso
   position:fixed; bottom:0; right:0; left:0; z-index:60;
   height:calc(72px + env(safe-area-inset-bottom, 0px));
   padding:0 8px env(safe-area-inset-bottom, 0px);
-  background:rgba(246,243,236,.97);
+  background:var(--nav-bg);
   border-top:1px solid var(--line);
   display:flex; align-items:center; justify-content:space-around;
   backdrop-filter:blur(8px);
@@ -269,7 +279,7 @@ button{ font-family:inherit; font-size:inherit; background:none; border:0; curso
   display:flex; align-items:center; justify-content:space-between; gap:12px;
   padding:16px 18px;
   border-bottom:1px solid var(--line);
-  background:rgba(237,234,227,.95);
+  background:var(--view-head-bg);
 }
 .view-head h2{ font-family:var(--font-ar); font-size:21px; font-weight:700; }
 .view-head .head-count{ font-size:13px; color:var(--ink-soft); }
@@ -789,3 +799,76 @@ body.static-nav .toast{ display:none; }
 /* تتبع الطلب — حالة الإلغاء */
 .step.cancelled .dot{ background:#A33B2E; border-color:#A33B2E; box-shadow:none; }
 .step.cancelled .step-label{ color:#A33B2E; }
+
+/* ============================================
+   مودات المواسم والأعياد
+   --------------------------------------------
+   بتتفعّل من لوحة التحكم (قسم «المودات») وتتخزن
+   في Firestore. المتجر بيطبق المود النشط على
+   كل الصفحات من خلال html[data-theme].
+   ============================================ */
+
+/* الشتاء */
+html[data-theme="winter"]{
+  --cream:#E8EDF3; --surface:#F2F5F9; --ink:#101826; --ink-soft:#3E4A5E;
+  --gold:#8AA6C6; --gold-deep:#5B7CA3; --line:#D3DCE6;
+  --header-bg:rgba(232,237,243,.94); --nav-bg:rgba(242,245,249,.97);
+  --view-head-bg:rgba(232,237,243,.95); --heart-bg:rgba(242,245,249,.9);
+  --hero-grad:linear-gradient(165deg,#D9E2EC 0%,#A9BED4 50%,#7E9AB8 100%);
+}
+
+/* الصيف */
+html[data-theme="summer"]{
+  --cream:#F6EDDD; --surface:#FBF4E8; --ink:#1D150C; --ink-soft:#5C4B38;
+  --gold:#D59A5B; --gold-deep:#B07A3E; --line:#E8DAC2;
+  --header-bg:rgba(246,237,221,.94); --nav-bg:rgba(251,244,232,.97);
+  --view-head-bg:rgba(246,237,221,.95); --heart-bg:rgba(251,244,232,.9);
+  --hero-grad:linear-gradient(165deg,#F3DFC4 0%,#E0B988 50%,#C49058 100%);
+}
+
+/* الخريف */
+html[data-theme="autumn"]{
+  --cream:#EFE7DB; --surface:#F7F1E7; --ink:#211408; --ink-soft:#5F4630;
+  --gold:#B8723B; --gold-deep:#93542A; --line:#E2D4C0;
+  --header-bg:rgba(239,231,219,.94); --nav-bg:rgba(247,241,231,.97);
+  --view-head-bg:rgba(239,231,219,.95); --heart-bg:rgba(247,241,231,.9);
+  --hero-grad:linear-gradient(165deg,#EAD3BC 0%,#C99463 50%,#A06A3C 100%);
+}
+
+/* الربيع */
+html[data-theme="spring"]{
+  --cream:#EBF1E7; --surface:#F4F8F1; --ink:#121C10; --ink-soft:#43543E;
+  --gold:#8CA96F; --gold-deep:#68854C; --line:#D6E0CD;
+  --header-bg:rgba(235,241,231,.94); --nav-bg:rgba(244,248,241,.97);
+  --view-head-bg:rgba(235,241,231,.95); --heart-bg:rgba(244,248,241,.9);
+  --hero-grad:linear-gradient(165deg,#DCE8CF 0%,#AEC794 50%,#87A268 100%);
+}
+
+/* رمضان — ليلي */
+html[data-theme="ramadan"]{
+  --cream:#151824; --surface:#1E2231; --ink:#F0EBDD; --ink-soft:#A9A38F;
+  --gold:#C9A96A; --gold-deep:#D9BC82; --line:#333A50;
+  --header-bg:rgba(21,24,36,.94); --nav-bg:rgba(30,34,49,.97);
+  --view-head-bg:rgba(21,24,36,.95); --heart-bg:rgba(30,34,49,.9);
+  --hero-grad:linear-gradient(165deg,#232941 0%,#171B29 60%,#10131E 100%);
+}
+html[data-theme="ramadan"] .chip.active{ background:var(--gold); color:#151824; border-color:var(--gold); }
+
+/* العيد الصغير */
+html[data-theme="eid_fitr"]{
+  --cream:#EAF3EC; --surface:#F3F9F4; --ink:#0F2016; --ink-soft:#3D5547;
+  --gold:#C2A354; --gold-deep:#2E7D52; --line:#D5E5D8;
+  --header-bg:rgba(234,243,236,.94); --nav-bg:rgba(243,249,244,.97);
+  --view-head-bg:rgba(234,243,236,.95); --heart-bg:rgba(243,249,244,.9);
+  --hero-grad:linear-gradient(165deg,#DCEFDD 0%,#A9D3AF 50%,#6FA87C 100%);
+}
+
+/* عيد الأضحى */
+html[data-theme="eid_adha"]{
+  --cream:#F2E9E4; --surface:#F9F1EB; --ink:#22100F; --ink-soft:#5C3A37;
+  --gold:#C08A4E; --gold-deep:#8C3A2B; --line:#E6D3C8;
+  --header-bg:rgba(242,233,228,.94); --nav-bg:rgba(249,241,235,.97);
+  --view-head-bg:rgba(242,233,228,.95); --heart-bg:rgba(249,241,235,.9);
+  --hero-grad:linear-gradient(165deg,#EFD9CC 0%,#D3A184 50%,#A86451 100%);
+}
+html[data-theme="ramadan"] .wordmark{ filter:brightness(0) invert(1) opacity(.92); }

@@ -14,7 +14,8 @@
 'use strict';
 
 const DATA = window.RAZMERA_DATA;
-const DELIVERY_FEE = 100;
+/* رسوم التوصيل بتتقرا من إعدادات الموقع (لوحة التحكم ← الإعدادات) */
+let DELIVERY_FEE = 100;
 
 const GOVERNORATES = [
   'القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية',
@@ -244,6 +245,11 @@ function showSuccess(order) {
 
 /* ---------- تشغيل ---------- */
 (async function init() {
+  try {
+    const s = await DATA.getSiteSettings();
+    if (Number(s.deliveryFee) >= 0 && s.deliveryFee !== '') DELIVERY_FEE = Number(s.deliveryFee);
+  } catch (e) { /* الافتراضي ١٠٠ */
+  }
   await loadCart();
   if (items.length === 0) {
     document.getElementById('co-empty').hidden = false;

@@ -12,7 +12,10 @@ const DATA = window.RAZMERA_DATA;
 function formatPrice(n) {
   return n.toLocaleString('en-EG') + ' ج.م';
 }
-const CAT_NAMES = { lingerie: 'لانجري', homeware: 'هوم وير' };
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 
 let toastTimer = null;
 function toast(msg) {
@@ -25,6 +28,74 @@ function toast(msg) {
     el.classList.remove('show');
     setTimeout(() => { el.hidden = true; }, 300);
   }, 1800);
+}
+
+/* ---------- محتوى الموقع الديناميكي ---------- */
+let SITE = null;
+async function applySite() {
+  SITE = await DATA.getSiteSettings();
+  if (window.RAZMERA_THEMES) window.RAZMERA_THEMES.apply(new URLSearchParams(location.search).get('theme') || SITE.theme);
+  const set = (id, val) => {
+    const el = document.getElementById(id);
+    if (el && val) el.textContent = val;
+  };
+  const an = SITE.announce || [];
+  set('an-1', an[0]); set('an-2', an[1]); set('an-3', an[2]);
+  set('hero-cap-text', SITE.heroCaption);
+  set('hero-cap-go', SITE.heroCta);
+  set('sec-title-new', SITE.secNew);
+  set('sec-title-cats', SITE.secCats);
+  set('sec-title-best', SITE.secBest);
+  set('banner-title', SITE.bannerTitle);
+  set('banner-text', SITE.bannerText);
+  set('banner-cta', SITE.bannerCta);
+  set('footer-tagline', SITE.footerTagline);
+
+  /* صور الهيرو (متخزنة مضغوطة في Firestore media) */
+  const setImg = async (key, id, show) => {
+    if (!key) return;
+    const data = await DATA.getMedia(key);
+    const el = document.getElementById(id);
+    if (data && el) {
+      el.src = data;
+      if (show) el.hidden = false;
+    }
+  };
+  await Promise.all([
+    setImg(SITE.heroMain, 'hero-main-img', true),
+    setImg(SITE.heroTile1, 'hero-tile-1', false),
+    setImg(SITE.heroTile2, 'hero-tile-2', false)
+  ]);
+}
+
+/* فلاتر الأقسام: بتتبني من الأقسام المتسجلة في لوحة التحكم */
+async function renderChips() {
+  const cats = await DATA.getCategories();
+  const all = [
+    ['all', 'الكل'],
+    ...cats.map(c => [c.id, c.name]),
+    ['new', 'وصل حديثًا'],
+    ['bestseller', 'الأكثر مبيعًا'],
+    ['sale', 'العروض']
+  ];
+  const html = all.map(([f, l], i) =>
+    `<button class="chip${i === 0 ? ' active' : ''}" data-filter="${esc(f)}">${esc(l)}</button>`).join('');
+  const home = document.getElementById('chips');
+  const store = document.getElementById('store-chips');
+  if (home) home.innerHTML = html;
+  if (store) store.innerHTML = html;
+}
+
+/* بلاطات الأقسام في الرئيسية */
+async function renderCatTiles() {
+  const wrap = document.getElementById('cat-duo');
+  if (!wrap) return;
+  const cats = await DATA.getCategories();
+  wrap.innerHTML = cats.map((c, i) => `
+    <button class="cat c${(i % 4) + 1} reveal" data-open-store="${esc(c.id)}">
+      ${c.image ? `<img class="cimg" src="${esc(c.image)}" alt="" loading="lazy">` : ''}
+      <span class="label"><b>${esc(c.name)}</b><span>${esc(c.subtitle || '')}</span></span>
+    </button>`).join('');
 }
 
 /* ---------- الحالة المحلية ---------- */
@@ -208,6 +279,7 @@ let pdQty = 1;
 async function renderProduct(id) {
   const p = await DATA.getProductById(id);
   if (!p) return;
+  const catName = await DATA.categoryName(p.category);
   pdQty = 1;
   document.getElementById('pd-title').textContent = p.name;
   const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
@@ -220,7 +292,7 @@ async function renderProduct(id) {
       </button>
     </div>
     <h3 class="pd-name">${p.name}</h3>
-    <p class="pd-cat">${CAT_NAMES[p.category] || ''}</p>
+    <p class="pd-cat">${esc(catName)}</p>
     <p class="pd-price">${formatPrice(p.price)}${oldPrice}</p>
     <div class="pd-actions">
       <div class="qty">
@@ -263,8 +335,7 @@ const INFO_PAGES = {
     html: `
       <div class="info-page">
         <h3>خدمة العملاء</h3>
-        <p>قنوات التواصل الرسمية هتتفعّل قريب جدًا مع إطلاق المتجر الكامل.</p>
-        <p>لأي استفسار دلوقتي، كلمينا على نفس الرقم اللي طلبتي منه.</p>
+        <p>لأي استفسار كلمينا واتساب على <a id="contact-wa" href="https://wa.me/201550218946" target="_blank" rel="noopener" dir="ltr" style="color:var(--gold-deep);text-decoration:underline;">+20 15 50218946</a></p>
         <h3>مواعيد العمل</h3>
         <p>من السبت للخميس، من ١٠ صباحًا لـ ١٠ مساءً.</p>
       </div>`
@@ -285,6 +356,11 @@ function openInfo(key) {
   if (!page) return;
   document.getElementById('info-title').textContent = page.title;
   document.getElementById('info-body').innerHTML = page.html;
+  const waLinkEl = document.getElementById('contact-wa');
+  if (waLinkEl && SITE && SITE.whatsapp) {
+    waLinkEl.href = 'https://wa.me/' + SITE.whatsapp;
+    waLinkEl.textContent = '+' + SITE.whatsapp;
+  }
   openView('view-info');
 }
 
@@ -560,11 +636,14 @@ function previewMode() {
 
 async function init() {
   bindGlobal();
-  bindChips('chips', renderRail);
-  bindChips('store-chips', renderStore);
   setYear();
   updateCartBadge();
   updateWishCount();
+  await applySite();
+  await renderChips();
+  bindChips('chips', renderRail);
+  bindChips('store-chips', renderStore);
+  renderCatTiles();
   await Promise.all([renderRail('new'), renderGrid()]);
   initReveal();
   previewMode();
