@@ -32,7 +32,7 @@ window.RAZMERA_DATA = (function () {
       isNew: true,
       bestseller: false,
       discount: null,
-      image: null,
+      image: 'assets/products/p1.png',
       tone: 'linear-gradient(160deg,#E6D3C8,#C4A68F)'
     },
     {
@@ -44,7 +44,7 @@ window.RAZMERA_DATA = (function () {
       isNew: false,
       bestseller: false,
       discount: 'خصم ٢٠٪',
-      image: null,
+      image: 'assets/products/p2.png',
       tone: 'linear-gradient(160deg,#E2D8C8,#BBA582)'
     },
     {
@@ -56,7 +56,7 @@ window.RAZMERA_DATA = (function () {
       isNew: true,
       bestseller: false,
       discount: null,
-      image: null,
+      image: 'assets/products/p3.png',
       tone: 'linear-gradient(160deg,#DCCFC2,#B29C84)'
     },
     {
@@ -68,7 +68,7 @@ window.RAZMERA_DATA = (function () {
       isNew: true,
       bestseller: false,
       discount: null,
-      image: null,
+      image: 'assets/products/p4.png',
       tone: 'linear-gradient(160deg,#E8DFD3,#C4B295)'
     },
     {
@@ -80,7 +80,7 @@ window.RAZMERA_DATA = (function () {
       isNew: false,
       bestseller: true,
       discount: null,
-      image: null,
+      image: 'assets/products/p5.png',
       tone: 'linear-gradient(160deg,#E4D6C9,#B89E86)'
     },
     {
@@ -92,7 +92,7 @@ window.RAZMERA_DATA = (function () {
       isNew: false,
       bestseller: true,
       discount: null,
-      image: null,
+      image: 'assets/products/p6.png',
       tone: 'linear-gradient(160deg,#E7D2C6,#B08D77)'
     },
     {
@@ -104,7 +104,7 @@ window.RAZMERA_DATA = (function () {
       isNew: false,
       bestseller: true,
       discount: 'خصم ١٥٪',
-      image: null,
+      image: 'assets/products/p7.png',
       tone: 'linear-gradient(160deg,#E9E1D3,#BFAE8C)'
     },
     {
@@ -116,7 +116,7 @@ window.RAZMERA_DATA = (function () {
       isNew: false,
       bestseller: true,
       discount: null,
-      image: null,
+      image: 'assets/products/p8.png',
       tone: 'linear-gradient(160deg,#E3D5CB,#AC927E)'
     }
   ];
@@ -141,9 +141,20 @@ window.RAZMERA_DATA = (function () {
     }
   }
 
+  /* بحث بسيط بالاسم — مؤقت لحد ما يتربط بحث فعلي */
+  async function searchProducts(q) {
+    if (!q || !q.trim()) return [];
+    const needle = q.trim();
+    return PLACEHOLDER_PRODUCTS.filter(p =>
+      p.name.includes(needle) ||
+      (needle === 'لانجري' && p.category === 'lingerie') ||
+      (needle.includes('هوم') || needle.includes('بيت')) && p.category === 'homeware'
+    );
+  }
+
   async function getProductById(id) {
     return PLACEHOLDER_PRODUCTS.find(p => p.id === id) || null;
   }
 
-  return { getNewArrivals, getBestsellers, getProducts, getProductById };
+  return { getNewArrivals, getBestsellers, getProducts, searchProducts, getProductById };
 })();
