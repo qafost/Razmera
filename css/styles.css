@@ -621,3 +621,16 @@ body.static-nav .toast{ display:none; }
   animation:rz-spin 0.9s linear infinite;
 }
 @keyframes rz-spin{ to{ transform:rotate(360deg); } }
+
+/* ---------- صفحات قانونية مستقلة ---------- */
+.legal-wrap{ max-width:640px; margin:0 auto; padding:26px 22px 60px; }
+.legal-wrap .sp{ height:22px; width:auto; margin-bottom:10px; }
+.legal-wrap h1{ font-family:var(--font-ar); font-size:27px; font-weight:700; margin:0 0 4px; }
+.legal-wrap .legal-updated{ font-size:12.5px; color:var(--ink-soft); margin-bottom:16px; }
+.legal-wrap h3{ font-family:var(--font-ar); font-size:19px; font-weight:700; margin:20px 0 8px; }
+.legal-wrap p{ font-size:14.5px; color:var(--ink-soft); margin-bottom:12px; line-height:1.9; }
+.legal-wrap ul{ margin:0 18px 12px 0; padding:0; }
+.legal-wrap li{ font-size:14.5px; color:var(--ink-soft); line-height:1.9; }
+.legal-wrap a{ color:var(--gold-deep); text-decoration:underline; }
+.legal-wrap .legal-back{ margin-top:26px; padding-top:16px; border-top:1px solid var(--line); }
+.auth-terms a{ color:var(--gold-deep); text-decoration:underline; }
