@@ -1,5 +1,5 @@
 /* ============================================
-   RAZMERA — الصفحة الرئيسية
+   RAZMERA — الصفحة الرئيسية (v3)
    العرض والتفاعل فقط — البيانات جاية من js/data.js
    ============================================ */
 
@@ -8,99 +8,114 @@ function formatPrice(n) {
   return n.toLocaleString('en-EG') + ' ج.م';
 }
 
-/* بناء قسم "وصل حديثًا" */
-async function renderProducts() {
-  const wrap = document.getElementById('products');
+/* بطاقة منتج واحدة (HTML) */
+function productCard(p) {
+  const badge = p.discount
+    ? `<span class="badge sale">${p.discount}</span>`
+    : (p.isNew ? '<span class="badge">جديد</span>' : '');
+  const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
+  const img = p.image
+    ? `<img class="real" src="${p.image}" alt="${p.name}" loading="lazy">`
+    : `<img class="m" src="assets/logo-mark.png" alt="" aria-hidden="true">`;
+  return `
+    <article class="pcard reveal" data-id="${p.id}">
+      ${badge}
+      <button class="heart" data-wish="${p.id}" aria-label="أضيفي ${p.name} للمفضلة">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
+      </button>
+      <div class="ph" style="background:${p.tone}">${img}</div>
+      <div class="info">
+        <b>${p.name}</b>
+        <div class="row">
+          <span class="price">${formatPrice(p.price)}${oldPrice}</span>
+          <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${p.name} للسلة">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+        </div>
+      </div>
+    </article>`;
+}
+
+/* شريط "وصل حديثًا" */
+async function renderRail() {
+  const wrap = document.getElementById('rail');
   if (!wrap) return;
-
   const products = await window.RAZMERA_DATA.getNewArrivals();
-  const featured = products.find(p => p.featured);
-  const rest = products.filter(p => !p.featured);
-
-  let html = '';
-
-  if (featured) {
-    html += `
-      <article class="feature reveal">
-        <div class="ph" style="background:${featured.tone}">
-          <img src="assets/logo-mark.png" alt="" aria-hidden="true">
-        </div>
-        <div class="finfo">
-          <div class="tag">${featured.tag || 'مختار لكِ'}</div>
-          <b>${featured.name}</b>
-          <p>${featured.desc || ''}</p>
-          <div class="row">
-            <span class="price">${formatPrice(featured.price)}</span>
-            <button class="add-btn" data-add="${featured.id}" aria-label="أضيفي ${featured.name} للسلة">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-            </button>
-          </div>
-        </div>
-      </article>`;
-  }
-
-  html += '<div class="prod-grid">';
-  for (const p of rest) {
-    html += `
-      <article class="prod reveal">
-        ${p.isNew ? '<span class="badge">جديد</span>' : ''}
-        <div class="ph" style="background:${p.tone}">
-          <img src="assets/logo-mark.png" alt="" aria-hidden="true">
-        </div>
-        <div class="info">
-          <b>${p.name}</b>
-          <span class="price">${formatPrice(p.price)}</span>
-        </div>
-      </article>`;
-  }
-  html += '</div>';
-
-  wrap.innerHTML = html;
+  wrap.innerHTML = products.map(productCard).join('');
 }
 
-/* شريط البراند المتحرك: تكرار المحتوى للحركة المستمرة */
-function buildMarquee() {
-  const track = document.getElementById('marquee-track');
-  if (!track) return;
-  const unit = '<span>RAZMERA</span><i>✦</i><span>LINGERIE</span><i>✦</i><span>HOME WARE</span><i>✦</i>';
-  track.innerHTML = unit.repeat(6);
+/* شبكة "الأكثر مبيعًا" */
+async function renderGrid() {
+  const wrap = document.getElementById('grid');
+  if (!wrap) return;
+  const products = await window.RAZMERA_DATA.getBestsellers();
+  wrap.innerHTML = products.map(productCard).join('');
 }
 
-/* عداد السلة — حالة بسيطة دلوقتي، هتتربط بسيستم السلة الحقيقي */
-const cart = {
-  count: 0,
-  add(id) {
-    this.count++;
-    document.querySelectorAll('[data-cart-count]').forEach(el => {
-      el.textContent = this.count;
-      el.hidden = false;
-    });
-  }
-};
-
-function bindAddButtons() {
-  document.addEventListener('click', e => {
-    const btn = e.target.closest('[data-add]');
-    if (btn) cart.add(btn.dataset.add);
+/* فلاتر الأقسام: بتغيّر محتوى الشريط حسب الاختيار */
+function bindChips() {
+  const chips = document.getElementById('chips');
+  const rail = document.getElementById('rail');
+  if (!chips || !rail) return;
+  chips.addEventListener('click', async e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    chips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    const products = await window.RAZMERA_DATA.getProducts(chip.dataset.filter);
+    rail.innerHTML = products.map(productCard).join('');
+    rail.scrollTo({ left: 0, behavior: 'smooth' });
   });
 }
 
-/* الظهور التدريجي عند السكرول */
+/* السلة — حالة بسيطة دلوقتي، هتتربط بسيستم السلة الحقيقي */
+const cart = {
+  count: 0,
+  add(btn) {
+    this.count++;
+    document.querySelectorAll('[data-cart-count]').forEach(el => {
+      el.textContent = this.count.toLocaleString('ar-EG');
+      el.hidden = false;
+    });
+    if (btn) {
+      btn.classList.add('added');
+      setTimeout(() => btn.classList.remove('added'), 900);
+    }
+  }
+};
+
+/* المفضلة — تفعيل القلب محليًا لحد ما تتربط بحساب المستخدم */
+function bindCardActions() {
+  document.addEventListener('click', e => {
+    const add = e.target.closest('[data-add]');
+    if (add) { cart.add(add); return; }
+    const wish = e.target.closest('[data-wish]');
+    if (wish) wish.classList.toggle('on');
+  });
+}
+
+/* الظهور التدريجي عند السكرول — بينضاف للعناصر الجديدة كمان */
+let revealIO = null;
 function initReveal() {
-  const els = document.querySelectorAll('.reveal');
   if (!('IntersectionObserver' in window)) {
-    els.forEach(el => el.classList.add('in'));
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
     return;
   }
-  const io = new IntersectionObserver(entries => {
+  revealIO = new IntersectionObserver(entries => {
     for (const en of entries) {
       if (en.isIntersecting) {
         en.target.classList.add('in');
-        io.unobserve(en.target);
+        revealIO.unobserve(en.target);
       }
     }
   }, { threshold: 0.12 });
-  els.forEach(el => io.observe(el));
+  document.querySelectorAll('.reveal').forEach(el => revealIO.observe(el));
+
+  /* عناصر بتتبني بعدين (الفلاتر) */
+  const mo = new MutationObserver(() => {
+    document.querySelectorAll('.reveal:not(.in)').forEach(el => revealIO.observe(el));
+  });
+  mo.observe(document.body, { childList: true, subtree: true });
 }
 
 /* السنة الحالية في الفوتر */
@@ -121,10 +136,10 @@ function previewMode() {
 }
 
 async function init() {
-  buildMarquee();
-  bindAddButtons();
+  bindCardActions();
+  bindChips();
   setYear();
-  await renderProducts();
+  await Promise.all([renderRail(), renderGrid()]);
   initReveal();
   previewMode();
 }
