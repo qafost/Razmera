@@ -30,6 +30,6 @@ window.RAZMERA_FIREBASE_CONFIG = {
    (متظبط بالفعل — اللينك الحقيقي بتاعنا)
    ============================================ */
 window.RAZMERA_WHATSAPP = {
-  storeNumber: "15551888821", /* رقم تجريبي من Meta — يتبدل بالرقم الحقيقي قبل الإطلاق */
+  storeNumber: "201550218946",
   functionsUrl: "https://razmera-login.qavento-ltd.workers.dev"
 };
