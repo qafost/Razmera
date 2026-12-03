@@ -183,32 +183,77 @@ window.RAZMERA_AUTH = (function () {
     el.innerHTML = (spin ? '<span class="spinner"></span> ' : '') + html;
   }
 
+  function fetchWithTimeout(url, opts, ms) {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), ms);
+    return fetch(url, { ...opts, signal: ctl.signal }).finally(() => clearTimeout(t));
+  }
+
+  /* بنطلب الكود لحد ٤ محاولات، كل محاولة ٦ ثواني بالكتير */
+  async function fetchWaCode() {
+    const base = window.RAZMERA_WHATSAPP.functionsUrl;
+    for (let i = 0; i < 4; i++) {
+      try {
+        const r = await fetchWithTimeout(base + '/startWhatsAppLogin', { method: 'POST' }, 6000);
+        const data = await r.json();
+        if (data && data.code) return data.code;
+      } catch (e) { /* نجرّب تاني */ }
+      if (i < 3) await new Promise(res => setTimeout(res, 700));
+    }
+    return null;
+  }
+
+  /* كود جاهز من بدري (بيتجدد لو عدّى ٤ دقايق) */
+  let waPre = null; // { t, code, p }
+  function prewarmWaCode() {
+    if (!waConfigured()) return;
+    if (waPre && Date.now() - waPre.t < 4 * 60 * 1000) return;
+    const entry = { t: Date.now(), code: null, p: null };
+    entry.p = fetchWaCode().then(c => { entry.code = c; if (!c && waPre === entry) waPre = null; return c; });
+    waPre = entry;
+  }
+
+  function beginWaWait(code) {
+    waCode = code;
+    document.getElementById('wa-code').textContent = code;
+    setWaStatus('مستنيين رسالتك…', true);
+    pollWhatsAppLogin();
+  }
+
   async function startWhatsAppLogin() {
-    const ok = await init();
-    if (!ok) {
-      toast('تسجيل الدخول هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا');
-      return;
+    if (!ready) {
+      const ok = await init();
+      if (!ok) {
+        toast('تسجيل الدخول هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا');
+        return;
+      }
     }
     if (!waConfigured()) {
       toast('الدخول بالواتساب لسه بيتظبط — جرّبي رقم الموبايل أو جوجل');
       return;
     }
-    const base = window.RAZMERA_WHATSAPP.functionsUrl;
-    setWaStatus('بنجهّز الكود…', true);
     openView('view-wa-wait');
-    try {
-      const r = await fetch(base + '/startWhatsAppLogin', { method: 'POST' });
-      const data = await r.json();
-      if (!data.code) throw new Error('no code');
-      waCode = data.code;
-      document.getElementById('wa-code').textContent = waCode;
-      setWaStatus('مستنيين رسالتك…', true);
-      window.open(waDeepLink(waCode), '_blank');
-      pollWhatsAppLogin();
-    } catch (e) {
-      console.error(e);
-      setWaStatus('حصلت مشكلة — جرّبي تاني', false);
+    /* لو الكود جاهز نفتح واتساب فورًا من غير أي انتظار */
+    if (waPre && waPre.code && Date.now() - waPre.t < 4 * 60 * 1000) {
+      const code = waPre.code;
+      waPre = null;
+      window.open(waDeepLink(code), '_blank');
+      beginWaWait(code);
+      return;
     }
+    setWaStatus('بنجهّز الكود…', true);
+    let code = null;
+    if (waPre && Date.now() - waPre.t < 4 * 60 * 1000 && !waPre.code) {
+      code = await waPre.p; /* الطلب الجاري من بدري */
+      waPre = null;
+    }
+    if (!code) code = await fetchWaCode();
+    if (!code) {
+      setWaStatus('حصلت مشكلة — <button type="button" class="cta" id="wa-retry" style="margin-top:10px;">جرّبي تاني</button>', false);
+      return;
+    }
+    beginWaWait(code);
+    try { window.open(waDeepLink(code), '_blank'); } catch (e) { /* لو اتمنع الفتح */ }
   }
 
   let waClaimNow = null;
@@ -221,11 +266,11 @@ window.RAZMERA_AUTH = (function () {
       if (busy || !waPollTimer) return; /* مفيش طلبين فوق بعض */
       busy = true;
       try {
-        const r = await fetch(base + '/claimWhatsAppLogin', {
+        const r = await fetchWithTimeout(base + '/claimWhatsAppLogin', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code: waCode })
-        });
+        }, 5000);
         const data = await r.json();
         if (data.status === 'verified' && data.token) {
           stopWaPolling();
@@ -238,8 +283,9 @@ window.RAZMERA_AUTH = (function () {
         }
       } catch (e) {
         /* مشكلة نت لحظية — نكمل محاولات */
+      } finally {
+        busy = false;
       }
-      busy = false;
     };
     waClaimNow = claim;
     waPollTimer = setInterval(() => {
@@ -362,7 +408,7 @@ window.RAZMERA_AUTH = (function () {
 
       if (t.closest('#google-btn')) { signInWithGoogle(); return; }
 
-      if (t.closest('#wa-login-btn')) { startWhatsAppLogin(); return; }
+      if (t.closest('#wa-login-btn') || t.closest('#wa-retry')) { startWhatsAppLogin(); return; }
 
       if (t.closest('#wa-open-btn')) {
         if (waCode) window.open(waDeepLink(waCode), '_blank');
@@ -433,6 +479,7 @@ window.RAZMERA_AUTH = (function () {
 
   bind();
   init(); /* لو الإعدادات موجودة، يجهز من بدري */
+  if (window.RAZMERA_AUTH_STANDALONE) prewarmWaCode();
   updateAccountView();
 
   return { isSignedIn, sendCode, signInWithGoogle, signOut };
