@@ -175,6 +175,7 @@ window.RAZMERA_AUTH = (function () {
   function stopWaPolling() {
     clearInterval(waPollTimer);
     waPollTimer = null;
+    waClaimNow = null;
   }
 
   function setWaStatus(html, spin) {
@@ -210,17 +211,15 @@ window.RAZMERA_AUTH = (function () {
     }
   }
 
+  let waClaimNow = null;
   function pollWhatsAppLogin() {
     stopWaPolling();
     const base = window.RAZMERA_WHATSAPP.functionsUrl;
     let tries = 0;
-    waPollTimer = setInterval(async () => {
-      tries++;
-      if (tries > 100) { /* ٥ دقايق */
-        stopWaPolling();
-        setWaStatus('الكود انتهى — اطلبي كود جديد', false);
-        return;
-      }
+    let busy = false;
+    const claim = async () => {
+      if (busy || !waPollTimer) return; /* مفيش طلبين فوق بعض */
+      busy = true;
       try {
         const r = await fetch(base + '/claimWhatsAppLogin', {
           method: 'POST',
@@ -240,8 +239,25 @@ window.RAZMERA_AUTH = (function () {
       } catch (e) {
         /* مشكلة نت لحظية — نكمل محاولات */
       }
-    }, 3000);
+      busy = false;
+    };
+    waClaimNow = claim;
+    waPollTimer = setInterval(() => {
+      tries++;
+      if (tries > 300) { /* ٥ دقايق */
+        stopWaPolling();
+        setWaStatus('الكود انتهى — اطلبي كود جديد', false);
+        return;
+      }
+      claim();
+    }, 1000);
+    claim();
   }
+
+  /* أول ما العميلة ترجع من واتساب للتاب نعمل محاولة فورًا */
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && waClaimNow && waPollTimer) waClaimNow();
+  });
 
   /* ---------- الشاشات ---------- */
   function showOtpScreen(phone) {
