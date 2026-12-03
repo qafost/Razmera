@@ -479,7 +479,20 @@ window.RAZMERA_AUTH = (function () {
 
   bind();
   init(); /* لو الإعدادات موجودة، يجهز من بدري */
-  if (window.RAZMERA_AUTH_STANDALONE) prewarmWaCode();
+  if (window.RAZMERA_AUTH_STANDALONE) {
+    /* لينك الرجوع من واتساب: login.html?wa=الكود، يفتح شاشة الانتظار ويكمل التسجيل فورًا */
+    const deep = (new URLSearchParams(location.search).get('wa') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (deep && deep.length >= 6 && waConfigured()) {
+      init().then(ok => {
+        if (!ok) return;
+        openView('view-wa-wait');
+        beginWaWait(deep);
+        setWaStatus('بنأكّد رسالتك…', true);
+      });
+    } else {
+      prewarmWaCode();
+    }
+  }
   updateAccountView();
 
   return { isSignedIn, sendCode, signInWithGoogle, signOut };

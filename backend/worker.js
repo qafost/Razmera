@@ -6,7 +6,7 @@
 
    POST /startWhatsAppLogin
      الموقع بينده عليها — بتعمل كود مؤقت
-     وتحفظه في KV لمدة ٥ دقايق.
+     وتحفظه في Firestore لمدة ٥ دقايق.
 
    GET|POST /whatsappWebhook
      Meta بتناديه:
@@ -17,14 +17,22 @@
      الموقع بيسأل كل ٣ ثواني — لو الكود اتأكد،
      بيرجع Firebase custom token.
 
+   v2: حالة الكود بتتخزن في Firestore (collection: loginCodes)
+   بدل KV — لأن KV ممكن يرجّع نسخة قديمة لحد دقيقة.
+   الوصول بحساب الخدمة (بيتخطى قواعد Firestore، والعميل مش
+   بيقدر يقرأ المجموعة دي أصلًا).
+
    الإعدادات (Worker ← Settings):
      Variables and Secrets:
        FIREBASE_SERVICE_ACCOUNT  = محتوى ملف الـ JSON
          بتاع حساب الخدمة من Firebase (سري — سرّي)
        WHATSAPP_VERIFY_TOKEN     = أي كلمة سر تختارها
        WHATSAPP_APP_SECRET       = اختياري (توقيع الرسايل)
-     Bindings ← KV Namespace:
-       CODES = namespace اسمه razmera-codes
+       WHATSAPP_TOKEN            = اختياري: Access Token من Meta (WhatsApp ← API Setup).
+         لو موجود، بعد ما الكود يتأكد الووركر يبعت رد على واتساب فيه لينك
+         بيرجّعها لصفحة الدخول (login.html?wa=الكود). من غيره الدخول شغال عادي.
+       SITE_URL                  = اختياري، الافتراضي https://qafost.github.io/Razmera
+     (مفيش KV خلاص — مش محتاج Binding)
    ============================================ */
 
 const CODE_TTL_SECONDS = 300; /* الكود صالح ٥ دقايق */
@@ -115,6 +123,101 @@ async function createCustomToken(env, phone) {
   return unsigned + '.' + b64url(signature);
 }
 
+
+/* ---------- Firestore (REST) بحساب الخدمة ---------- */
+const COLLECTION = 'loginCodes';
+let cachedAccess = null; /* { token, exp } */
+
+async function accessToken(env) {
+  const nowMs = Date.now();
+  if (cachedAccess && cachedAccess.exp - 60000 > nowMs) return cachedAccess.token;
+  const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  const { key } = await signingKey(env);
+  const now = Math.floor(nowMs / 1000);
+  const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+  const payload = b64url(JSON.stringify({
+    iss: sa.client_email,
+    scope: 'https://www.googleapis.com/auth/datastore',
+    aud: 'https://oauth2.googleapis.com/token',
+    iat: now,
+    exp: now + 3600
+  }));
+  const unsigned = header + '.' + payload;
+  const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new TextEncoder().encode(unsigned));
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') +
+      '&assertion=' + encodeURIComponent(unsigned + '.' + b64url(sig))
+  });
+  if (!res.ok) throw new Error('oauth ' + res.status);
+  const data = await res.json();
+  cachedAccess = { token: data.access_token, exp: nowMs + (data.expires_in || 3600) * 1000 };
+  return cachedAccess.token;
+}
+
+function docUrl(env, code) {
+  const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  return 'https://firestore.googleapis.com/v1/projects/' + sa.project_id +
+    '/databases/(default)/documents/' + COLLECTION + '/' + code;
+}
+
+async function fsGet(env, code) {
+  const token = await accessToken(env);
+  const res = await fetch(docUrl(env, code), { headers: { Authorization: 'Bearer ' + token } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('fs get ' + res.status);
+  const doc = await res.json();
+  const f = doc.fields || {};
+  const data = {
+    status: f.status && f.status.stringValue,
+    phone: f.phone && f.phone.stringValue,
+    expiresAt: f.expiresAt && Number(f.expiresAt.integerValue)
+  };
+  if (data.expiresAt && data.expiresAt < Date.now()) return null; /* انتهت */
+  return data;
+}
+
+async function fsSet(env, code, data) {
+  const token = await accessToken(env);
+  const fields = {
+    status: { stringValue: data.status },
+    expiresAt: { integerValue: String(data.expiresAt) }
+  };
+  if (data.phone) fields.phone = { stringValue: data.phone };
+  const res = await fetch(docUrl(env, code), {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields })
+  });
+  if (!res.ok) throw new Error('fs set ' + res.status);
+}
+
+async function fsDelete(env, code) {
+  const token = await accessToken(env);
+  await fetch(docUrl(env, code), { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } });
+}
+
+/* ---------- رد واتساب فيه لينك الرجوع (اختياري، محتاج WHATSAPP_TOKEN) ---------- */
+async function sendLoginLink(env, metadata, to, code) {
+  if (!env.WHATSAPP_TOKEN) return;
+  const phoneId = (metadata && metadata.phone_number_id) || env.WHATSAPP_PHONE_NUMBER_ID;
+  if (!phoneId) return;
+  const site = (env.SITE_URL || 'https://qafost.github.io/Razmera').replace(/\/+$/, '');
+  const link = site + '/login.html?wa=' + encodeURIComponent(code);
+  const res = await fetch('https://graph.facebook.com/v21.0/' + phoneId + '/messages', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + env.WHATSAPP_TOKEN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      to: String(to).replace(/\D/g, ''),
+      type: 'text',
+      text: { preview_url: false, body: 'تمام ✅ استلمنا رسالتك.\nكمّلي تسجيل الدخول من هنا:\n' + link }
+    })
+  });
+  if (!res.ok) console.log('send link failed', res.status);
+}
+
 /* ---------- توقيع رسايل Meta (اختياري) ---------- */
 async function validSignature(env, request, rawBody) {
   if (!env.WHATSAPP_APP_SECRET) return true; /* مش متظبط — عدّي */
@@ -134,9 +237,7 @@ async function validSignature(env, request, rawBody) {
 /* ---------- المسارات ---------- */
 async function handleStart(env) {
   const code = makeCode();
-  await env.CODES.put('code:' + code, JSON.stringify({ status: 'pending' }), {
-    expirationTtl: CODE_TTL_SECONDS
-  });
+  await fsSet(env, code, { status: 'pending', expiresAt: Date.now() + CODE_TTL_SECONDS * 1000 });
   return json({ code, expiresInSeconds: CODE_TTL_SECONDS });
 }
 
@@ -145,15 +246,13 @@ async function handleClaim(env, request) {
   const code = String(body.code || '').toUpperCase().trim();
   if (!/^[A-Z0-9]{8}$/.test(code)) return json({ status: 'invalid' }, 400);
 
-  const raw = await env.CODES.get('code:' + code);
-  if (!raw) return json({ status: 'expired' });
-
-  const data = JSON.parse(raw);
+  const data = await fsGet(env, code);
+  if (!data) return json({ status: 'expired' });
   if (data.status !== 'verified') return json({ status: 'pending' });
 
   /* اتأكد — توكن استخدام مرة واحدة */
   const token = await createCustomToken(env, data.phone);
-  await env.CODES.delete('code:' + code);
+  await fsDelete(env, code);
   return json({ status: 'verified', token, phone: data.phone });
 }
 
@@ -188,20 +287,17 @@ async function handleWebhook(env, request) {
           const code = match[1].toUpperCase();
           const phone = '+' + String(msg.from).replace(/\D/g, '');
 
-          const key = 'code:' + code;
-          const raw = await env.CODES.get(key);
-          if (!raw) continue;
-          const data = JSON.parse(raw);
+          const data = await fsGet(env, code);
+          if (!data) continue;
           if (data.status === 'pending') {
-            /* نحط الكود تاني بنفس مدة الصلاحية المتبقية تقريبًا */
-            await env.CODES.put(key, JSON.stringify({ status: 'verified', phone }), {
-              expirationTtl: CODE_TTL_SECONDS
-            });
+            await fsSet(env, code, { status: 'verified', phone, expiresAt: data.expiresAt });
+            try { await sendLoginLink(env, change.value.metadata, msg.from, code); } catch (e) { console.log('link error', String(e)); }
           }
         }
       }
     }
   } catch (e) {
+    console.log('webhook error', String(e));
     /* أي خطأ — لازم نرد 200 عشان Meta متعيدش الإرسال */
   }
   return new Response('EVENT_RECEIVED', { status: 200 });
@@ -247,10 +343,11 @@ export default {
         } catch (e) { /* JSON مش سليم */ }
         return json({
           ok: true,
-          kvBinding: Boolean(env.CODES),
+          store: 'firestore',
           firebaseServiceAccount: serviceAccountOk,
           whatsappVerifyToken: Boolean(env.WHATSAPP_VERIFY_TOKEN),
-          whatsappAppSecret: Boolean(env.WHATSAPP_APP_SECRET)
+          whatsappAppSecret: Boolean(env.WHATSAPP_APP_SECRET),
+          whatsappToken: Boolean(env.WHATSAPP_TOKEN)
         });
       }
       return json({ error: 'not found' }, 404);
@@ -259,3 +356,4 @@ export default {
     }
   }
 };
+
