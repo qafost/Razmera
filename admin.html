@@ -157,6 +157,74 @@
     .ad-signout{ font-size:12px; color:var(--ink-soft); text-decoration:underline; background:none; }
     .ad-hint{ font-size:12px; color:var(--ink-soft); line-height:1.8; margin-top:8px; }
 
+    /* ---------- جداول + سايدبار (كمبيوتر) ---------- */
+    .sb{ display:none; }
+    .d-only{ display:none; }
+    .ad-table{ width:100%; border-collapse:separate; border-spacing:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; font-size:13.5px; }
+    .ad-table th{ text-align:right; font-weight:500; font-size:12px; color:var(--ink-soft); background:var(--cream); padding:11px 14px; border-bottom:1px solid var(--line); white-space:nowrap; }
+    .ad-table td{ padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:middle; }
+    .ad-table tr:last-child td{ border-bottom:0; }
+    .ad-table tbody tr:hover{ background:rgba(185,155,108,.07); }
+    .ad-table .num{ font-family:var(--font-latin); white-space:nowrap; }
+    .ad-table .act{ white-space:nowrap; text-align:left; }
+    .ad-table .act .ad-btn{ padding:5px 12px; font-size:12px; margin-inline-start:4px; }
+    .ad-table img.t-img{ width:42px; height:42px; border-radius:10px; object-fit:cover; background:var(--cream); display:block; }
+    .ad-kpis{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
+    .ad-kpi{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px; }
+    .ad-kpi span{ display:block; font-size:12px; color:var(--ink-soft); margin-bottom:4px; }
+    .ad-kpi b{ font-family:var(--font-latin); font-size:21px; color:var(--gold-deep); }
+    .ad-kpi.big{ background:var(--ink); border-color:var(--ink); }
+    .ad-kpi.big span{ color:#CFC6B4; } .ad-kpi.big b{ color:var(--gold); }
+    .diff-ok{ color:#2E6B3E; } .diff-bad{ color:#A33B2E; }
+    .inv-two{ display:block; }
+    .ad-pg-sub{ font-size:13px; color:var(--ink-soft); margin:-6px 0 14px; }
+
+    @media (min-width:960px){
+      body{ background:var(--cream); }
+      .site-header, .ad-tabs{ display:none !important; }
+      .m-only{ display:none !important; }
+      .d-only{ display:block; }
+      .sb{
+        display:flex; flex-direction:column; position:fixed; top:0; bottom:0; inset-inline-start:0; width:240px; z-index:70;
+        background:var(--ink); color:#EDEAE3; padding:22px 14px; overflow-y:auto;
+      }
+      .sb-logo{ text-align:center; padding:4px 0 18px; border-bottom:1px solid rgba(255,255,255,.1); margin-bottom:14px; }
+      .sb-logo img{ width:130px; filter:brightness(0) invert(1); opacity:.95; }
+      .sb-logo small{ display:block; margin-top:6px; font-size:11px; color:#A9A38F; letter-spacing:.08em; }
+      .sb-grp{ font-size:11px; color:#8B8574; margin:14px 10px 6px; }
+      .sb-item{
+        display:flex; align-items:center; gap:11px; width:100%; text-align:right; padding:10px 12px; border-radius:10px;
+        color:#D8D2C3; font-size:14px; position:relative; margin-bottom:2px;
+      }
+      .sb-item svg{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.4; flex:none; }
+      .sb-item:hover{ background:rgba(255,255,255,.07); }
+      .sb-item.on{ background:var(--gold); color:#161412; font-weight:500; }
+      .sb-badge{ margin-inline-start:auto; background:#C0452F; color:#fff; font-size:11px; border-radius:999px; padding:1px 8px; font-family:var(--font-latin); }
+      .sb-foot{ margin-top:auto; padding-top:14px; border-top:1px solid rgba(255,255,255,.1); font-size:11.5px; color:#A9A38F; }
+      .sb-foot button{ color:#EDEAE3; text-decoration:underline; font-size:12px; margin-top:6px; }
+      #ad-app .ad-wrap{ max-width:1180px; margin:0; margin-inline-start:240px; padding:28px 40px 60px; }
+      .ad-head h1{ font-size:28px; }
+      .ad-stats{ grid-template-columns:repeat(4,1fr); }
+      .ad-shortcuts{ grid-template-columns:repeat(6,1fr); }
+      .ad-kpis{ grid-template-columns:repeat(4,1fr); }
+      #view-home .ad-home-grid{ display:grid; grid-template-columns:1fr; gap:18px; }
+      #view-product-form, #view-category-form, #view-settings, #view-content{
+        display:grid; grid-template-columns:1fr 1fr; gap:0 22px; align-items:start;
+      }
+      #view-product-form > .ad-head, #view-category-form > .ad-head, #view-settings > .ad-head, #view-content > .ad-head,
+      #view-product-form > .cta, #view-category-form > .cta, #view-product-form > .ad-btn, #view-category-form > .ad-btn,
+      #view-product-form > p, #view-category-form > p, #view-content > p, #view-content > .cta, #view-settings > .cta{ grid-column:1/-1; }
+      #view-content > .cta, #view-product-form > .cta, #view-category-form > .cta, #view-settings > .cta{ max-width:320px; }
+      .inv-prev{ position:sticky; top:20px; align-self:start; }
+      .ad-order-actions .ad-btn{ cursor:pointer; }
+      .ad-prod .ad-btn, .ad-mrow{ cursor:pointer; }
+      #view-themes #themes-list{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+      #view-themes #themes-list .ad-order{ margin-bottom:0; }
+      .inv-two{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+    }
+    @media (min-width:960px) and (max-width:1200px){ .ad-shortcuts{ grid-template-columns:repeat(3,1fr); } }
+    @media (max-width:959px){ .inv-prev{ display:none; } }
+
     @media print{
       body *{ visibility:hidden; }
       #inv-print, #inv-print *{ visibility:visible; }
@@ -188,7 +256,23 @@
   </main>
 
   <div id="ad-app" hidden>
+  <aside class="sb no-print" id="sidebar">
+    <div class="sb-logo"><img src="assets/logo-wordmark.png" alt="RAZMERA"><small>لوحة التحكم</small></div>
+    <div class="sb-grp">العمليات اليومية</div>
+    <button class="sb-item" data-go="home" data-side="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z"/></svg>الرئيسية</button>
+    <button class="sb-item" data-go="orders" data-side="orders"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>الطلبات<span class="sb-badge" id="sb-new" hidden></span></button>
+    <button class="sb-item" data-go="invoices" data-side="invoices"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>الفواتير</button>
+    <button class="sb-item" data-go="shift" data-side="shift"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>قفل الوردية</button>
+    <div class="sb-grp">المتجر والموقع</div>
+    <button class="sb-item" data-go="products" data-side="products"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>المنتجات</button>
+    <button class="sb-item" data-go="categories" data-side="categories"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>الأقسام</button>
+    <button class="sb-item" data-go="content" data-side="content"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 16l9-9 2 2-9 9H6v-2z"/></svg>تعديل الموقع</button>
+    <button class="sb-item" data-go="themes" data-side="themes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="9" r="1"/><circle cx="14" cy="8" r="1"/></svg>المودات والمواسم</button>
+    <button class="sb-item" data-go="settings" data-side="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>الإعدادات</button>
+    <div class="sb-foot"><span id="sb-email" dir="ltr"></span><br><a href="index.html" style="color:#EDEAE3; text-decoration:underline; font-size:12px;">فتح المتجر</a><br><button id="sb-signout">تسجيل الخروج</button></div>
+  </aside>
 
+  
     <!-- الرئيسية -->
     <main class="ad-wrap" id="view-home" hidden>
       <div class="ad-head">
@@ -265,6 +349,7 @@
     <main class="ad-wrap" id="view-invoice-form" hidden>
       <div class="ad-head"><h1>فاتورة جديدة</h1></div>
       <input type="hidden" id="inf-order-code">
+      <div class="inv-two"><div>
       <section class="co-card">
         <h2 class="co-card-title">العميلة</h2>
         <div class="field"><label>الاسم</label><input id="inf-name" type="text"></div>
@@ -276,6 +361,7 @@
       </section>
       <section class="co-card">
         <h2 class="co-card-title">الأصناف</h2>
+        <datalist id="inv-products"></datalist>
         <div id="inf-items"></div>
         <button class="ad-btn" id="inf-add-item" type="button">+ صنف تاني</button>
         <div class="field" style="margin-top:12px; max-width:140px;">
@@ -286,6 +372,9 @@
         <div class="inv-total-line grand"><span>الإجمالي</span><b id="inf-total">٠ ج.م</b></div>
       </section>
       <button class="cta wide" id="inf-save">حفظ الفاتورة</button>
+      </div>
+      <div class="inv-prev"><div class="ad-sec-name" style="margin-top:0;">معاينة الفاتورة</div><div id="inf-preview"></div></div>
+      </div>
     </main>
 
     <!-- عرض فاتورة -->
@@ -435,6 +524,12 @@
         <div class="field"><label>قسم «الأكثر مبيعًا»</label><input id="ct-sec-best" type="text"></div>
         <div class="field"><label>جملة الفوتر</label><input id="ct-footer" type="text"></div>
       </section>
+      <section class="co-card">
+        <h2 class="co-card-title">شريط الوعود (تحت المنتجات)</h2>
+        <div class="field"><label>الوعد الأول</label><input id="ct-pr1" type="text"></div>
+        <div class="field"><label>الوعد التاني</label><input id="ct-pr2" type="text"></div>
+        <div class="field"><label>الوعد التالت</label><input id="ct-pr3" type="text"></div>
+      </section>
 
       <button class="cta wide" id="ct-save">حفظ المحتوى</button>
       <p class="trust-line">أول ما تحفظ، التعديلات بتظهر في المتجر على طول لكل الزوار.</p>
@@ -466,9 +561,46 @@
       </section>
     </main>
 
+    <!-- قفل الوردية -->
+    <main class="ad-wrap" id="view-shift" hidden>
+      <div class="ad-head"><h1>قفل الوردية</h1><button class="ad-btn" data-go="shift-history">سجل الورديات</button></div>
+      <p class="ad-pg-sub" id="shift-period"></p>
+      <div class="ad-kpis" id="shift-kpis"></div>
+      <div class="inv-two">
+        <section class="co-card">
+          <h2 class="co-card-title">الكاش</h2>
+          <div class="field"><label>العهدة اللي بدأت بيها (ج.م)</label><input id="sh-open" type="number" dir="ltr" style="text-align:left;" value="0"></div>
+          <div class="field"><label>مصروفات الوردية (ج.م)</label><input id="sh-exp" type="number" dir="ltr" style="text-align:left;" value="0"></div>
+          <div class="field"><label>الكاش الفعلي في الدرج (ج.م)</label><input id="sh-count" type="number" dir="ltr" style="text-align:left;" placeholder="عدّي الفلوس واكتبي الرقم"></div>
+          <div class="field"><label>ملاحظات (اختياري)</label><textarea id="sh-notes" rows="2"></textarea></div>
+        </section>
+        <section class="co-card">
+          <h2 class="co-card-title">الحساب</h2>
+          <div id="shift-calc"></div>
+          <button class="cta wide" id="sh-close" style="margin-top:12px;">قفل الوردية وحفظ التقرير</button>
+          <p class="ad-hint">بعد القفل بيتسجل تقرير ثابت ومش بيتعدل، والوردية الجاية بتبدأ من اللحظة دي.</p>
+        </section>
+      </div>
+    </main>
+
+    <!-- سجل الورديات -->
+    <main class="ad-wrap" id="view-shift-history" hidden>
+      <div class="ad-head"><h1>سجل الورديات</h1><button class="ad-btn solid" data-go="shift">+ وردية الحالية</button></div>
+      <div id="shift-history-list"></div>
+    </main>
+
+    <!-- تقرير وردية -->
+    <main class="ad-wrap" id="view-shift-view" hidden>
+      <div id="shift-view-body"></div>
+    </main>
+
     <!-- المزيد -->
     <main class="ad-wrap" id="view-more" hidden>
       <div class="ad-head"><h1>المزيد</h1></div>
+      <button class="ad-mrow" data-go="shift">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+        <span>قفل الوردية<small>ملخص اليوم والكاش وتقرير القفل</small></span><span class="go">‹</span>
+      </button>
       <button class="ad-mrow" data-go="categories">
         <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
         <span>الأقسام<small>إضافة وتعديل وحذف أقسام المتجر</small></span><span class="go">‹</span>

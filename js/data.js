@@ -212,6 +212,7 @@ window.RAZMERA_DATA = (function () {
     secCats: 'تسوّقي حسب القسم',
     secBest: 'الأكثر مبيعًا',
     footerTagline: 'صُنع بحب في القاهرة',
+    promises: ['تغليف سري', 'توصيل لكل المحافظات', 'الدفع عند الاستلام'],
     whatsapp: (window.RAZMERA_WHATSAPP || {}).storeNumber || '201550218946',
     deliveryFee: 100,
     theme: 'default'

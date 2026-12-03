@@ -78,9 +78,9 @@ async function initFirebase() {
 
 /* ---------- التنقل بين الشاشات ---------- */
 const VIEWS = ['home', 'orders', 'order', 'invoices', 'invoice-form', 'invoice-view',
-  'products', 'product-form', 'categories', 'category-form', 'content', 'themes', 'settings', 'more'];
+  'products', 'product-form', 'shift', 'shift-history', 'shift-view', 'categories', 'category-form', 'content', 'themes', 'settings', 'more'];
 const TAB_OF = {
-  home: 'home',
+  home: 'home', shift: 'more', 'shift-history': 'more', 'shift-view': 'more',
   orders: 'orders', order: 'orders',
   invoices: 'invoices', 'invoice-form': 'invoices', 'invoice-view': 'invoices',
   products: 'products', 'product-form': 'products',
@@ -95,6 +95,10 @@ function showView(name) {
   document.querySelectorAll('.ad-tab').forEach(t => {
     t.classList.toggle('on', t.dataset.v === TAB_OF[name]);
   });
+  const SIDE_OF = { order: 'orders', 'invoice-form': 'invoices', 'invoice-view': 'invoices', 'product-form': 'products',
+    'category-form': 'categories', 'shift-history': 'shift', 'shift-view': 'shift', more: 'home' };
+  document.querySelectorAll('.sb-item').forEach(t => t.classList.toggle('on', t.dataset.side === (SIDE_OF[name] || name)));
+  if (name === 'shift') { try { renderShift(); } catch (e) {} }
   window.scrollTo({ top: 0 });
 }
 
@@ -166,6 +170,7 @@ const DEMO_SETTINGS = {
   bannerCta: 'اكتشفي قصة رازميرا',
   secNew: 'وصل حديثًا', secCats: 'تسوّقي حسب القسم', secBest: 'الأكثر مبيعًا',
   footerTagline: 'صُنع بحب في القاهرة',
+  promises: ['تغليف سري', 'توصيل لكل المحافظات', 'الدفع عند الاستلام'],
   whatsapp: '201550218946', deliveryFee: 100, theme: 'default'
 };
 
@@ -200,6 +205,20 @@ function orderCard(o) {
     </div></div>`;
 }
 
+function orderTable(list) {
+  return `<table class="ad-table"><thead><tr><th>الطلب</th><th>العميلة</th><th>المحافظة</th><th>الأصناف</th><th>الإجمالي</th><th>التاريخ</th><th>الحالة</th><th></th></tr></thead><tbody>` +
+    list.map(o => `<tr>
+      <td class="num"><b>${esc(o.code)}</b></td>
+      <td><b>${esc(o.name)}</b><br><span class="num" dir="ltr" style="font-size:12px;color:var(--ink-soft)">${esc(o.phone)}</span></td>
+      <td>${esc(o.gov)}</td>
+      <td style="max-width:240px;font-size:12.5px;">${(o.items || []).map(it => esc(it.name) + ' ×' + arNum(it.qty)).join('، ')}</td>
+      <td class="num"><b>${formatPrice(o.total)}</b></td>
+      <td style="font-size:12.5px;white-space:nowrap;">${orderDate(o.createdAt)}</td>
+      <td>${orderChip(o.status)}</td>
+      <td class="act">${STATUS_FLOW[o.status] ? `<button class="ad-btn solid" data-advance="${esc(o.code)}">${ADVANCE_LABELS[o.status]}</button>` : ''}<button class="ad-btn" data-details="${esc(o.code)}">التفاصيل</button></td>
+    </tr>`).join('') + '</tbody></table>';
+}
+
 function renderOrders() {
   const now = new Date();
   const month = ordersCache.filter(o => { const d = new Date(o.createdAt); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear(); });
@@ -211,16 +230,22 @@ function renderOrders() {
   document.getElementById('orders-dot').hidden = newCount === 0;
   const empty = `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">مفيش طلبات هنا.</div>`;
   const list = ordersCache.filter(o => orderFilter === 'all' || o.status === orderFilter);
-  document.getElementById('orders-list').innerHTML = list.length ? list.map(orderCard).join('') : empty;
-  document.getElementById('home-orders').innerHTML = ordersCache.length ? ordersCache.slice(0, 3).map(orderCard).join('') : empty;
+  document.getElementById('orders-list').innerHTML = list.length
+    ? `<div class="m-only">${list.map(orderCard).join('')}</div><div class="d-only">${orderTable(list)}</div>` : empty;
+  document.getElementById('home-orders').innerHTML = ordersCache.length
+    ? `<div class="m-only">${ordersCache.slice(0, 3).map(orderCard).join('')}</div><div class="d-only">${orderTable(ordersCache.slice(0, 6))}</div>` : empty;
+  const sb = document.getElementById('sb-new');
+  if (sb) { sb.hidden = newCount === 0; sb.textContent = newCount; }
+  renderShift();
 }
 
 async function advanceOrder(code) {
   const o = ordersCache.find(x => x.code === code);
   if (!o || !STATUS_FLOW[o.status]) return;
   const next = STATUS_FLOW[o.status];
-  if (!DEMO) await fsMod.updateDoc(fsMod.doc(db, 'orders', code), { status: next });
-  o.status = next; renderOrders();
+  const upd = next === 'delivered' ? { status: next, deliveredAt: new Date().toISOString() } : { status: next };
+  if (!DEMO) await fsMod.updateDoc(fsMod.doc(db, 'orders', code), upd);
+  Object.assign(o, upd); renderOrders();
   if (!document.getElementById('view-order').hidden) renderOrderDetail(code);
   toast('اتحدّثت الحالة ✓');
 }
@@ -297,7 +322,12 @@ function renderInvoices() {
     wrap.innerHTML = `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">مفيش فواتير لسه. اعمليها من صفحة الطلب أو بزرار «فاتورة جديدة».</div>`;
     return;
   }
-  wrap.innerHTML = invoicesCache.map(inv => `
+  const tbl = `<div class="d-only"><table class="ad-table"><thead><tr><th>الرقم</th><th>العميلة</th><th>النوع</th><th>التاريخ</th><th>الإجمالي</th><th></th></tr></thead><tbody>` +
+    invoicesCache.map(inv => `<tr><td class="num"><b>${esc(inv.num)}</b></td><td>${esc(inv.name)}</td>
+      <td>${inv.orderCode ? 'للطلب <span class="num">' + esc(inv.orderCode) + '</span>' : 'يدوية'}</td><td>${orderDate(inv.createdAt)}</td>
+      <td class="num"><b>${formatPrice(inv.total)}</b></td>
+      <td class="act"><button class="ad-btn" data-inv-view="${esc(inv.num)}">عرض</button><a class="ad-btn gold" href="${invWaLink(inv)}" target="_blank" rel="noopener">واتساب</a><button class="ad-btn danger" data-inv-del-btn="${esc(inv.num)}">حذف</button></td></tr>`).join('') + '</tbody></table></div>';
+  wrap.innerHTML = tbl + '<div class="m-only">' + invoicesCache.map(inv => `
     <div class="ad-order">
       <div class="ad-order-top"><b dir="ltr">${esc(inv.num)}</b>
         <span class="ad-chip confirmed">${inv.orderCode ? 'للطلب ' + esc(inv.orderCode) : 'يدوية'}</span></div>
@@ -307,7 +337,7 @@ function renderInvoices() {
         <a class="ad-btn gold" href="${invWaLink(inv)}" target="_blank" rel="noopener">إرسال واتساب</a>
         <button class="ad-btn danger" data-inv-del-btn="${esc(inv.num)}">حذف</button>
       </div>
-    </div>`).join('');
+    </div>`).join('') + '</div>';
 }
 async function deleteInvoice(num) {
   if (!confirm(`حذف الفاتورة ${num} نهائيًا؟`)) return;
@@ -330,9 +360,11 @@ function openInvoiceForm(fromOrder) {
   renderInvItems(); calcInvTotals(); showView('invoice-form');
 }
 function renderInvItems() {
+  const dl = document.getElementById('inv-products');
+  if (dl) dl.innerHTML = productsCache.map(p => `<option value="${esc(p.name)}"></option>`).join('');
   document.getElementById('inf-items').innerHTML = invItems.map((it, i) => `
     <div class="inv-item-row">
-      <input type="text" placeholder="اسم الصنف" value="${esc(it.name)}" data-inv-name="${i}">
+      <input type="text" list="inv-products" placeholder="اسم الصنف" value="${esc(it.name)}" data-inv-name="${i}">
       <input type="number" min="1" value="${it.qty}" data-inv-qty="${i}" dir="ltr">
       <input type="number" min="0" placeholder="السعر" value="${it.price}" data-inv-price="${i}" dir="ltr">
       <button type="button" class="inv-del" data-inv-del="${i}" aria-label="حذف">×</button>
@@ -345,12 +377,23 @@ function readInvItems() {
     it.price = parseFloat(document.querySelector(`[data-inv-price="${i}"]`).value) || 0;
   });
 }
+function invPreview() {
+  const items = invItems.filter(it => it.name && it.price > 0);
+  const sub = invItems.reduce((s, it) => s + (it.price || 0) * it.qty, 0);
+  const del = parseFloat(document.getElementById('inf-delivery').value) || 0;
+  const inv = { num: 'مسودة', orderCode: document.getElementById('inf-order-code').value, createdAt: new Date().toISOString(),
+    name: document.getElementById('inf-name').value || '—', phone: document.getElementById('inf-phone').value,
+    gov: document.getElementById('inf-gov').value, address: document.getElementById('inf-address').value,
+    items, subtotal: sub, delivery: del, total: sub + del };
+  document.getElementById('inf-preview').innerHTML = invoiceCardHtml(inv, false);
+}
 function calcInvTotals() {
   readInvItems();
   const sub = invItems.reduce((s, it) => s + it.price * it.qty, 0);
   const del = parseFloat(document.getElementById('inf-delivery').value) || 0;
   document.getElementById('inf-subtotal').textContent = formatPrice(sub);
   document.getElementById('inf-total').textContent = formatPrice(sub + del);
+  invPreview();
 }
 async function nextInvoiceNumber() {
   if (DEMO) return 'INV-' + (1042 + invoicesCache.length + 1);
@@ -382,13 +425,9 @@ async function saveInvoice() {
   invoicesCache.unshift(inv);
   renderInvoices(); renderInvoiceView(inv.num); toast('الفاتورة اتسجلت ✓');
 }
-function renderInvoiceView(num) {
-  const inv = invoicesCache.find(x => x.num === num);
-  if (!inv) return;
+function invoiceCardHtml(inv, printId) {
   const wa = String(settingsCache.whatsapp || '201550218946');
-  document.getElementById('invoice-view-body').innerHTML = `
-    <div class="ad-head"><h1>فاتورة <span dir="ltr" style="font-family:var(--font-latin); font-size:19px;">${esc(inv.num)}</span></h1></div>
-    <div class="inv-card" id="inv-print">
+  return `<div class="inv-card" ${printId ? 'id="inv-print"' : ''}>
       <div class="inv-head">
         <img src="assets/logo-wordmark.png" alt="RAZMERA">
         <div class="inv-num"><b>${esc(inv.num)}</b><span>${orderDate(inv.createdAt)}</span></div>
@@ -411,7 +450,14 @@ function renderInvoiceView(num) {
         <div class="row grand"><span>الإجمالي</span><span>${formatPrice(inv.total)}</span></div>
       </div>
       <div class="inv-foot">رازميرا · لانجري وهوم وير · واتساب <span dir="ltr">+${esc(wa)}</span> · تغليف سري دايمًا</div>
-    </div>
+    </div>`;
+}
+function renderInvoiceView(num) {
+  const inv = invoicesCache.find(x => x.num === num);
+  if (!inv) return;
+  document.getElementById('invoice-view-body').innerHTML = `
+    <div class="ad-head"><h1>فاتورة <span dir="ltr" style="font-family:var(--font-latin); font-size:19px;">${esc(inv.num)}</span></h1></div>
+    ${invoiceCardHtml(inv, true)}
     <div class="ad-order-actions no-print" style="justify-content:center;">
       <a class="ad-btn solid" href="${invWaLink(inv)}" target="_blank" rel="noopener">إرسال للعميلة واتساب</a>
       <button class="ad-btn" onclick="window.print()">طباعة / PDF</button>
@@ -441,7 +487,13 @@ function renderProducts() {
     wrap.innerHTML = `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">مفيش منتجات متسجلة لسه. المتجر شغال دلوقتي بالمنتجات المؤقتة.</div>`;
     return;
   }
-  wrap.innerHTML = productsCache.map(p => `
+  const ptbl = `<div class="d-only"><table class="ad-table"><thead><tr><th></th><th>المنتج</th><th>القسم</th><th>السعر</th><th>الحالة</th><th></th></tr></thead><tbody>` +
+    productsCache.map(p => `<tr${p.hidden ? ' style="opacity:.55"' : ''}><td style="width:60px"><img class="t-img" src="${esc(p.image || 'assets/favicon.png')}" alt=""></td>
+      <td><b>${esc(p.name)}</b></td><td>${esc(catLabel(p.category))}</td>
+      <td class="num">${formatPrice(p.price)}${p.oldPrice ? ' <s style="color:var(--ink-soft)">' + Number(p.oldPrice).toLocaleString('en-EG') + '</s>' : ''}</td>
+      <td>${p.hidden ? 'مخفي' : 'ظاهر'}${p.isNew ? ' · جديد' : ''}${p.bestseller ? ' · الأكثر مبيعًا' : ''}</td>
+      <td class="act"><button class="ad-btn" data-prod-edit="${esc(p.id)}">تعديل</button></td></tr>`).join('') + '</tbody></table></div>';
+  wrap.innerHTML = ptbl + '<div class="m-only">' + productsCache.map(p => `
     <div class="ad-prod"${p.hidden ? ' style="opacity:.55"' : ''}>
       <img src="${esc(p.image || 'assets/favicon.png')}" alt="">
       <div class="ad-prod-info">
@@ -449,7 +501,7 @@ function renderProducts() {
         <span>${esc(catLabel(p.category))} · ${formatPrice(p.price)}${p.oldPrice ? ' · <s>' + Number(p.oldPrice).toLocaleString('en-EG') + '</s>' : ''}${p.isNew ? ' · <b style="color:var(--gold-deep)">جديد</b>' : ''}${p.bestseller ? ' · الأكثر مبيعًا' : ''}</span>
       </div>
       <button class="ad-btn" data-prod-edit="${esc(p.id)}">تعديل</button>
-    </div>`).join('');
+    </div>`).join('') + '</div>';
 }
 async function seedProducts() {
   const current = await window.RAZMERA_DATA.getProducts('all');
@@ -532,14 +584,19 @@ async function loadCategories() {
 }
 function renderCategories() {
   const wrap = document.getElementById('categories-list');
-  wrap.innerHTML = categoriesCache.map(c => {
+  const ctbl = `<div class="d-only"><table class="ad-table"><thead><tr><th></th><th>القسم</th><th>الوصف</th><th>الترتيب</th><th>المنتجات</th><th>الحالة</th><th></th></tr></thead><tbody>` +
+    categoriesCache.map(c => `<tr${c.hidden ? ' style="opacity:.55"' : ''}><td style="width:60px"><img class="t-img" src="${esc(c.image || 'assets/favicon.png')}" alt=""></td>
+      <td><b>${esc(c.name)}</b></td><td>${esc(c.subtitle || '')}</td><td class="num">${arNum(c.order ?? 0)}</td>
+      <td class="num">${arNum(productsCache.filter(p => p.category === c.id).length)}</td><td>${c.hidden ? 'مخفي' : 'ظاهر'}</td>
+      <td class="act"><button class="ad-btn" data-cat-edit="${esc(c.id)}">تعديل</button></td></tr>`).join('') + '</tbody></table></div>';
+  wrap.innerHTML = ctbl + '<div class="m-only">' + categoriesCache.map(c => {
     const n = productsCache.filter(p => p.category === c.id).length;
     return `<div class="ad-prod"${c.hidden ? ' style="opacity:.55"' : ''}>
       <img src="${esc(c.image || 'assets/favicon.png')}" alt="">
       <div class="ad-prod-info"><b>${esc(c.name)}${c.hidden ? ' (مخفي)' : ''}</b>
         <span>${esc(c.subtitle || '')} · ترتيب ${arNum(c.order ?? 0)} · ${arNum(n)} منتج</span></div>
       <button class="ad-btn" data-cat-edit="${esc(c.id)}">تعديل</button></div>`;
-  }).join('') || `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">مفيش أقسام لسه.</div>`;
+  }).join('') + '</div>' || '';
 }
 let editingCatId = null, catImageData;
 function openCategoryForm(id) {
@@ -626,6 +683,8 @@ async function fillContentForm() {
   setVal('ct-banner-title', s.bannerTitle); setVal('ct-banner-text', s.bannerText); setVal('ct-banner-cta', s.bannerCta);
   setVal('ct-sec-new', s.secNew); setVal('ct-sec-cats', s.secCats); setVal('ct-sec-best', s.secBest);
   setVal('ct-footer', s.footerTagline);
+  const pr = s.promises || [];
+  setVal('ct-pr1', pr[0]); setVal('ct-pr2', pr[1]); setVal('ct-pr3', pr[2]);
   for (const h of HERO_SLOTS) {
     const prev = document.getElementById(h.id + '-preview');
     prev.innerHTML = '<span>الافتراضية</span>';
@@ -645,6 +704,7 @@ async function saveContent() {
     bannerTitle: getVal('ct-banner-title'), bannerText: getVal('ct-banner-text'), bannerCta: getVal('ct-banner-cta'),
     secNew: getVal('ct-sec-new'), secCats: getVal('ct-sec-cats'), secBest: getVal('ct-sec-best'),
     footerTagline: getVal('ct-footer'),
+    promises: [getVal('ct-pr1'), getVal('ct-pr2'), getVal('ct-pr3')],
     updatedAt: new Date().toISOString()
   };
   try {
@@ -718,6 +778,7 @@ async function loadAll() {
   await Promise.all([loadProducts(), loadCategories().catch(() => {})]);
   renderProducts(); renderCategories();
   await Promise.all([loadOrders(), loadInvoices()]);
+  await loadShifts().catch(() => {});
   renderThemes(); fillSettings(); fillContentForm();
 }
 
@@ -728,6 +789,7 @@ function onUser(user) {
     gate.hidden = true; app.hidden = false;
     document.getElementById('ad-tabs').hidden = false;
     document.getElementById('owner-email').textContent = user.email;
+    document.getElementById('sb-email').textContent = user.email;
     showView('home');
     loadAll().catch(() => toast('في مشكلة في تحميل البيانات، راجعي النت أو الصلاحيات'));
   } else {
@@ -747,6 +809,144 @@ function bindImagePick(inputId, onData, maxDim) {
   });
 }
 
+
+/* ---------- قفل الوردية ---------- */
+let shiftsCache = [];
+const DEMO_SHIFTS = [
+  { id: 'S-20261202-2200', startedAt: new Date(Date.now() - 2 * 86400000).toISOString(), closedAt: new Date(Date.now() - 86400000).toISOString(),
+    newOrders: 4, deliveredCount: 3, cancelledCount: 1, ordersSales: 4260, cashOrders: 3300, manualSales: 650, invoicesCount: 2,
+    opening: 500, expenses: 120, expected: 4330, counted: 4330, diff: 0, notes: '' }
+];
+async function loadShifts() {
+  if (DEMO) { shiftsCache = DEMO_SHIFTS.slice(); renderShift(); return; }
+  const snap = await fsMod.getDocs(fsMod.collection(db, 'shifts'));
+  shiftsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => String(b.closedAt).localeCompare(String(a.closedAt)));
+  renderShift();
+}
+function shiftStart() {
+  if (shiftsCache.length) return new Date(shiftsCache[0].closedAt);
+  const d = new Date(); d.setHours(0, 0, 0, 0); return d;
+}
+function computeShift() {
+  const start = shiftStart();
+  const after = iso => iso && new Date(iso) >= start;
+  const inP = ordersCache.filter(o => after(o.createdAt));
+  const delivered = ordersCache.filter(o => o.status === 'delivered' && after(o.deliveredAt || o.createdAt));
+  const manual = invoicesCache.filter(i => !i.orderCode && after(i.createdAt));
+  return {
+    start,
+    newOrders: inP.length,
+    cancelledCount: inP.filter(o => o.status === 'cancelled').length,
+    ordersSales: inP.filter(o => o.status !== 'cancelled').reduce((s, o) => s + (o.total || 0), 0),
+    deliveredCount: delivered.length,
+    cashOrders: delivered.reduce((s, o) => s + (o.total || 0), 0),
+    manualSales: manual.reduce((s, i) => s + (i.total || 0), 0),
+    invoicesCount: invoicesCache.filter(i => after(i.createdAt)).length,
+    pendingCount: ordersCache.filter(o => o.status === 'shipped').length,
+    pendingCash: ordersCache.filter(o => o.status === 'shipped').reduce((s, o) => s + (o.total || 0), 0)
+  };
+}
+function fmtDT(d) {
+  return new Date(d).toLocaleString('ar-EG', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+}
+function shiftNums() {
+  const c = computeShift();
+  const opening = parseFloat(document.getElementById('sh-open').value) || 0;
+  const expenses = parseFloat(document.getElementById('sh-exp').value) || 0;
+  const countedRaw = document.getElementById('sh-count').value;
+  const counted = countedRaw === '' ? null : parseFloat(countedRaw) || 0;
+  const expected = opening + c.cashOrders + c.manualSales - expenses;
+  return { ...c, opening, expenses, counted, expected, diff: counted === null ? null : counted - expected };
+}
+function renderShift() {
+  const el = document.getElementById('shift-kpis');
+  if (!el) return;
+  const n = shiftNums();
+  document.getElementById('shift-period').textContent = 'الوردية الحالية من ' + fmtDT(n.start) + ' لحد دلوقتي';
+  const k = (label, val, cls) => `<div class="ad-kpi ${cls || ''}"><span>${label}</span><b>${val}</b></div>`;
+  el.innerHTML =
+    k('طلبات جديدة في الوردية', arNum(n.newOrders)) +
+    k('اتسلّمت', arNum(n.deliveredCount)) +
+    k('ملغية', arNum(n.cancelledCount)) +
+    k('فواتير اتعملت', arNum(n.invoicesCount)) +
+    k('مبيعات الطلبات', formatPrice(n.ordersSales)) +
+    k('كاش من الطلبات المسلّمة', formatPrice(n.cashOrders)) +
+    k('مبيعات يدوية (فواتير)', formatPrice(n.manualSales)) +
+    k('لسه في الطريق (مش اتحصّل)', arNum(n.pendingCount) + ' · ' + formatPrice(n.pendingCash));
+  const diffCls = n.diff === null ? '' : (n.diff === 0 ? 'diff-ok' : 'diff-bad');
+  const diffTxt = n.diff === null ? 'اكتبي الكاش الفعلي' : (n.diff === 0 ? 'مظبوط ✓' : (n.diff > 0 ? 'زيادة ' : 'عجز ') + formatPrice(Math.abs(n.diff)));
+  document.getElementById('shift-calc').innerHTML = `
+    <div class="inv-total-line"><span>العهدة</span><b>${formatPrice(n.opening)}</b></div>
+    <div class="inv-total-line"><span>+ كاش الطلبات المسلّمة</span><b>${formatPrice(n.cashOrders)}</b></div>
+    <div class="inv-total-line"><span>+ مبيعات يدوية</span><b>${formatPrice(n.manualSales)}</b></div>
+    <div class="inv-total-line"><span>− مصروفات</span><b>${formatPrice(n.expenses)}</b></div>
+    <div class="inv-total-line grand"><span>المفروض في الدرج</span><b>${formatPrice(n.expected)}</b></div>
+    <div class="inv-total-line"><span>الفعلي</span><b>${n.counted === null ? '—' : formatPrice(n.counted)}</b></div>
+    <div class="inv-total-line grand ${diffCls}"><span>الفرق</span><b>${diffTxt}</b></div>`;
+  const hist = document.getElementById('shift-history-list');
+  hist.innerHTML = shiftsCache.length ? `
+    <div class="d-only"><table class="ad-table"><thead><tr><th>الوردية</th><th>من</th><th>لحد</th><th>الطلبات</th><th>المبيعات</th><th>الفرق</th><th></th></tr></thead><tbody>
+    ${shiftsCache.map(s => `<tr><td class="num">${esc(s.id)}</td><td>${fmtDT(s.startedAt)}</td><td>${fmtDT(s.closedAt)}</td><td>${arNum(s.newOrders)}</td><td class="num">${formatPrice((s.ordersSales || 0) + (s.manualSales || 0))}</td><td class="num ${s.diff === 0 ? 'diff-ok' : 'diff-bad'}">${s.diff === 0 ? 'مظبوط' : formatPrice(s.diff)}</td><td class="act"><button class="ad-btn" data-shift-view="${esc(s.id)}">التقرير</button></td></tr>`).join('')}
+    </tbody></table></div>
+    <div class="m-only">${shiftsCache.map(s => `<div class="ad-order"><div class="ad-order-top"><b dir="ltr">${esc(s.id)}</b><span class="ad-chip ${s.diff === 0 ? 'confirmed' : 'cancelled'}">${s.diff === 0 ? 'مظبوط' : formatPrice(s.diff)}</span></div>
+      <div class="ad-order-meta">${fmtDT(s.closedAt)} · المبيعات <b>${formatPrice((s.ordersSales || 0) + (s.manualSales || 0))}</b></div>
+      <div class="ad-order-actions"><button class="ad-btn" data-shift-view="${esc(s.id)}">التقرير</button></div></div>`).join('')}</div>`
+    : `<div class="ad-order" style="text-align:center; color:var(--ink-soft); padding:26px;">مفيش ورديات مقفولة لسه.</div>`;
+}
+function openShift() {
+  const last = shiftsCache[0];
+  document.getElementById('sh-open').value = last ? last.counted : 0;
+  document.getElementById('sh-exp').value = 0;
+  document.getElementById('sh-count').value = '';
+  document.getElementById('sh-notes').value = '';
+  renderShift(); showView('shift');
+}
+async function closeShift() {
+  const n = shiftNums();
+  if (n.counted === null) { toast('اكتبي الكاش الفعلي الأول'); return; }
+  if (!confirm('قفل الوردية دلوقتي؟ التقرير مش هيتعدل بعد كده.')) return;
+  const now = new Date();
+  const p = x => String(x).padStart(2, '0');
+  const s = {
+    id: `S-${now.getFullYear()}${p(now.getMonth() + 1)}${p(now.getDate())}-${p(now.getHours())}${p(now.getMinutes())}`,
+    startedAt: n.start.toISOString(), closedAt: now.toISOString(),
+    newOrders: n.newOrders, deliveredCount: n.deliveredCount, cancelledCount: n.cancelledCount,
+    ordersSales: n.ordersSales, cashOrders: n.cashOrders, manualSales: n.manualSales, invoicesCount: n.invoicesCount,
+    opening: n.opening, expenses: n.expenses, expected: n.expected, counted: n.counted, diff: n.diff,
+    notes: document.getElementById('sh-notes').value.trim()
+  };
+  if (!DEMO) await fsMod.setDoc(fsMod.doc(db, 'shifts', s.id), s);
+  shiftsCache.unshift(s);
+  renderShiftView(s.id); toast('الوردية اتقفلت ✓');
+}
+function renderShiftView(id) {
+  const s = shiftsCache.find(x => x.id === id);
+  if (!s) return;
+  const row = (a, b, cls) => `<div class="row ${cls || ''}"><span>${a}</span><span>${b}</span></div>`;
+  document.getElementById('shift-view-body').innerHTML = `
+    <div class="ad-head"><h1>تقرير الوردية</h1><button class="ad-btn" data-go="shift-history">→ السجل</button></div>
+    <div class="inv-card" id="inv-print">
+      <div class="inv-head"><img src="assets/logo-wordmark.png" alt="RAZMERA">
+        <div class="inv-num"><b>${esc(s.id)}</b><span>${fmtDT(s.startedAt)} ← ${fmtDT(s.closedAt)}</span></div></div>
+      <div class="inv-meta"><b>طلبات جديدة:</b> ${arNum(s.newOrders)} · <b>اتسلّمت:</b> ${arNum(s.deliveredCount)} · <b>ملغية:</b> ${arNum(s.cancelledCount)} · <b>فواتير:</b> ${arNum(s.invoicesCount)}</div>
+      <div class="inv-totals">
+        ${row('مبيعات الطلبات', formatPrice(s.ordersSales))}
+        ${row('مبيعات يدوية', formatPrice(s.manualSales))}
+        ${row('العهدة', formatPrice(s.opening))}
+        ${row('كاش الطلبات المسلّمة', formatPrice(s.cashOrders))}
+        ${row('مصروفات', formatPrice(s.expenses))}
+        ${row('المفروض في الدرج', formatPrice(s.expected))}
+        ${row('الفعلي', formatPrice(s.counted))}
+        ${row('الفرق', s.diff === 0 ? 'مظبوط' : formatPrice(s.diff), 'grand')}
+      </div>
+      ${s.notes ? `<div class="inv-meta" style="margin-top:10px;"><b>ملاحظات:</b> ${esc(s.notes)}</div>` : ''}
+      <div class="inv-foot">رازميرا · تقرير قفل وردية</div>
+    </div>
+    <div class="ad-order-actions no-print" style="justify-content:center;"><button class="ad-btn solid" onclick="window.print()">طباعة / PDF</button></div>`;
+  showView('shift-view');
+}
+
 (async function init() {
   document.querySelectorAll('.ad-tab').forEach(t => {
     t.addEventListener('click', e => { e.preventDefault(); showView(t.dataset.v); });
@@ -756,7 +956,8 @@ function bindImagePick(inputId, onData, maxDim) {
   document.addEventListener('click', e => {
     const t = e.target;
     let m;
-    if ((m = t.closest('[data-go]'))) { showView(m.dataset.go); return; }
+    if ((m = t.closest('[data-shift-view]'))) { renderShiftView(m.dataset.shiftView); return; }
+    if ((m = t.closest('[data-go]'))) { m.dataset.go === 'shift' ? openShift() : showView(m.dataset.go); return; }
     if ((m = t.closest('[data-of]'))) {
       orderFilter = m.dataset.of;
       document.querySelectorAll('[data-of]').forEach(c => c.classList.toggle('active', c === m));
@@ -777,7 +978,15 @@ function bindImagePick(inputId, onData, maxDim) {
 
   document.getElementById('new-invoice').addEventListener('click', () => openInvoiceForm(null));
   document.getElementById('inf-add-item').addEventListener('click', () => { readInvItems(); invItems.push({ name: '', qty: 1, price: '' }); renderInvItems(); });
+  document.getElementById('inf-items').addEventListener('change', e => {
+    const m = e.target.dataset && e.target.dataset.invName;
+    if (m === undefined) return;
+    const p = productsCache.find(x => x.name === e.target.value.trim());
+    const pr = document.querySelector(`[data-inv-price="${m}"]`);
+    if (p && pr && !parseFloat(pr.value)) { pr.value = p.price; calcInvTotals(); }
+  });
   document.getElementById('inf-items').addEventListener('input', calcInvTotals);
+  ['inf-name', 'inf-phone', 'inf-gov', 'inf-address'].forEach(id => document.getElementById(id).addEventListener('input', invPreview));
   document.getElementById('inf-delivery').addEventListener('input', calcInvTotals);
   document.getElementById('inf-save').addEventListener('click', saveInvoice);
 
@@ -812,11 +1021,13 @@ function bindImagePick(inputId, onData, maxDim) {
       document.getElementById(h.id + '-preview').innerHTML = '<span>الافتراضية</span>';
     });
   });
+  ['sh-open', 'sh-exp', 'sh-count'].forEach(id => document.getElementById(id).addEventListener('input', renderShift));
+  document.getElementById('sh-close').addEventListener('click', closeShift);
   document.getElementById('ct-save').addEventListener('click', saveContent);
   document.getElementById('st-save').addEventListener('click', saveSettings);
 
   document.getElementById('gate-signin').addEventListener('click', signIn);
-  ['sign-out', 'st-signout'].forEach(id => document.getElementById(id).addEventListener('click', () => authMod && authMod.signOut(auth)));
+  ['sign-out', 'st-signout', 'sb-signout'].forEach(id => document.getElementById(id).addEventListener('click', () => authMod && authMod.signOut(auth)));
 
   if (DEMO) {
     document.getElementById('view-gate').hidden = true;
@@ -826,10 +1037,14 @@ function bindImagePick(inputId, onData, maxDim) {
     productsCache = DEMO_PRODUCTS;
     await loadCategories(); await loadOrders(); await loadInvoices(); renderProducts(); renderCategories();
     renderThemes(); fillSettings(); fillContentForm();
+    shiftsCache = DEMO_SHIFTS.slice(); document.getElementById('sb-email').textContent = ADMIN_EMAIL + ' (معاينة)';
+    if (params.get('view') === 'shift') openShift();
     const th = params.get('theme');
     if (th) { window.RAZMERA_THEMES.apply(th); settingsCache.theme = th; renderThemes(); }
     const v = params.get('view');
     if (v === 'order') renderOrderDetail('RZ-3FGA9');
+    else if (v === 'shift') openShift();
+    else if (v === 'shift-view') renderShiftView(DEMO_SHIFTS[0].id);
     else if (v === 'invoice-view') renderInvoiceView('INV-1042');
     else if (v === 'invoice-form') openInvoiceForm(DEMO_ORDERS[1]);
     else if (v === 'product-form') openProductForm('sample-1');

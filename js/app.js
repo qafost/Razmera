@@ -50,6 +50,7 @@ async function applySite() {
   set('banner-text', SITE.bannerText);
   set('banner-cta', SITE.bannerCta);
   set('footer-tagline', SITE.footerTagline);
+  (SITE.promises || []).forEach((t, i) => set('promise-' + (i + 1), t));
 
   /* صور الهيرو (متخزنة مضغوطة في Firestore media) */
   const setImg = async (key, id, show) => {
