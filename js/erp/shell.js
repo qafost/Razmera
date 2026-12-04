@@ -200,7 +200,29 @@
     $('gate').hidden = false; $('erp-app').hidden = true;
     if (msg) $('gate-msg').textContent = msg;
   }
-  $('gate-signin').addEventListener('click', () => ERP._auth && ERP._auth.signIn().catch(() => ERP.ui.toast('الدخول فشل، جرّبي تاني')));
+  /* الدخول: بعد ما ينجح بنعمل boot تاني على طول عشان يخش المنصة في نفس التشغيل
+     (قبل كده كان لازم يقفل التطبيق ويفتحه تاني عشان الحالة تتقرأ من جديد) */
+  $('gate-signin').addEventListener('click', async () => {
+    if (!ERP._auth) return;
+    const b = $('gate-signin');
+    b.disabled = true; b.textContent = 'جاري الدخول…';
+    let signed = false;
+    try {
+      await ERP._auth.signIn();
+      signed = true;
+      const u = await ERP._boot();
+      if (!u) { b.disabled = false; b.textContent = 'الدخول بحساب Google'; return showGate(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف. اطلبي من صاحب المتجر يضيفه من «الموظفين».' : 'الدخول تم بس مفيش حساب مرتبط.'); }
+      $('gate').hidden = true; $('erp-app').hidden = false;
+      buildChrome();
+      const want = new URLSearchParams(location.search).get('m');
+      ERP.open(want && ERP.modules[want] ? want : 'dashboard');
+    } catch (e) {
+      console.error(e);
+      if (signed) { location.reload(); return; }   /* دخل فعلاً: نعيد التحميل بدل ما نعلّقه على شاشة الدخول */
+      b.disabled = false; b.textContent = 'الدخول بحساب Google';
+      ERP.ui.toast('الدخول فشل، جرّبي تاني');
+    }
+  });
 
   (async function start() {
     let u = null;
