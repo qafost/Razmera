@@ -1176,3 +1176,78 @@ html[data-theme="ramadan"]{
 }
 html[data-theme="ramadan"] .bottomnav .item{ color:#C9C3B0; }
 html[data-theme="ramadan"] .bottomnav .item.active{ background:var(--gold); color:#151824; }
+
+/* ============ مراجع التصميم: صفحة المنتج + التنقل + الشرائح ============ */
+
+/* شرائح الأقسام: النشطة مصمتة غامقة، والباقي بحد رفيع */
+.chip{ background:transparent; box-shadow:none; border:1px solid var(--chrome-edge); color:var(--ink-soft); }
+.chip:hover{ background:var(--card); }
+.chip.active{ background:var(--ink); color:var(--surface); border-color:var(--ink); }
+html[data-theme="ramadan"] .chip.active{ border-color:var(--gold); }
+
+/* التنقل السفلي: أيقونات، والنشط دايرة غامقة */
+.bottomnav{ height:66px; padding:7px; max-width:420px; }
+.bottomnav .item{ flex:1; height:100%; background:none; }
+.bottomnav .item span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.bottomnav .item svg{ width:24px; height:24px; }
+.bottomnav .item.active{ flex:none; width:52px; height:52px; margin:0 6px; border-radius:50%; align-self:center; background:var(--ink); color:var(--surface); }
+.bottomnav{ justify-content:space-around; }
+
+/* صفحة المنتج */
+.fab{
+  width:46px; height:46px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,.86); color:#151412;
+  border:1px solid rgba(22,20,18,.12);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  box-shadow:0 6px 16px -8px rgba(22,20,18,.4);
+}
+.fab svg{ width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+.fab svg[viewBox] path[d^="M12 2a10"]{ stroke:none; fill:currentColor; }
+.pd-image{ position:relative; }
+.pd-image .fab{ position:absolute; top:22px; }
+.pd-image .fab-back{ right:22px; }
+.pd-image .fab-group{ position:absolute; top:22px; left:22px; display:flex; flex-direction:column; gap:10px; }
+.pd-image .fab-group .fab{ position:static; }
+.pd-image .heart.on{ background:#151412; color:#fff; }
+.pd-image .heart.on svg{ fill:currentColor; }
+#view-product .view-head{ display:none; }
+.pd-tags{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+.pd-tags .pd-cat{ margin-bottom:0; }
+.tag{ font-size:14px; font-weight:500; padding:6px 14px; border-radius:999px; background:var(--ink); color:var(--surface); }
+.tag.sale{ background:var(--gold); color:#151412; }
+html[data-theme="ramadan"] .tag{ background:var(--well); color:var(--ink); }
+
+/* شريط الإجراء: كيان واحد (سعر + عدّاد + إضافة) */
+.pd-bar{
+  position:fixed; z-index:5; inset-inline:var(--gutter); bottom:calc(14px + env(safe-area-inset-bottom,0px));
+  max-width:520px; margin-inline:auto;
+  display:flex; align-items:center; gap:6px;
+  padding:8px 8px 8px 8px; border-radius:999px;
+  background:var(--chrome-bg);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5); backdrop-filter:blur(22px) saturate(1.5);
+  border:1px solid var(--chrome-edge);
+  box-shadow:var(--chrome-hi), 0 14px 34px -14px rgba(22,20,18,.4);
+}
+.pd-total{ padding-inline:14px 6px; white-space:nowrap; }
+.pd-total b{ font-family:var(--font-ar); font-size:21px; font-weight:700; }
+.pd-bar .qty{ margin-inline-start:auto; border:0; height:38px; padding:0; gap:0; }
+.pd-bar .qty button{ width:30px; height:30px; }
+.pd-bar .qty button::before{ width:12px; height:12px; }
+.pd-bar .qty b{ min-width:24px; font-size:17px; }
+.pd-bar .cta{
+  flex:none; display:flex; align-items:center; gap:8px;
+  height:52px; padding:0 20px; border-radius:999px;
+  background:var(--ink); color:var(--surface); font-size:16.5px; font-weight:600;
+}
+.pd-bar .cta svg{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+html[data-theme="ramadan"] .pd-bar .cta{ background:var(--gold); color:#151824; }
+#view-product .view-body{ padding-bottom:120px; }
+@media (min-width:900px){
+  #view-product .view-head{ display:flex; }
+  .pd-image .fab-back{ display:none; }
+  .pd-bar{ position:static; margin:26px 0 0; max-width:none; grid-column:2; }
+  .pd-wrap{ grid-template-areas:"img info" "img bar" "img ."; grid-template-rows:auto auto 1fr; }
+  .pd-image{ grid-area:img; } .pd-info{ grid-area:info; position:static; } .pd-bar{ grid-area:bar; margin-top:0; }
+  #view-product .view-body{ padding-bottom:40px; }
+}

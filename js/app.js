@@ -293,6 +293,10 @@ async function renderCart() {
 
 /* ---------- تفاصيل منتج ---------- */
 let pdQty = 1;
+function pdTotal() {
+  const t = document.getElementById('pd-total');
+  if (t) t.textContent = formatPrice(Number(t.dataset.unit) * pdQty);
+}
 async function renderProduct(id) {
   const p = await DATA.getProductById(id);
   if (!p) return;
@@ -305,28 +309,41 @@ async function renderProduct(id) {
     .map(i => (document.getElementById('promise-' + i) || {}).textContent)
     .filter(Boolean)
     .map(t => `<span>${esc(t)}</span>`).join('');
+  const tags = [
+    p.isNew ? '<span class="tag">جديد</span>' : '',
+    p.bestseller ? '<span class="tag">الأكثر مبيعًا</span>' : '',
+    p.discount ? `<span class="tag sale">${esc(p.discount)}</span>` : ''
+  ].join('');
   document.getElementById('pd-body').innerHTML = `
     <div class="pd-wrap">
       <div class="pd-image">
         <img src="${esc(safeImg(p.image))}" alt="${esc(p.name)}">
-        <button class="heart${wished}" data-wish="${p.id}" aria-label="أضيفي للمفضلة">
-          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
+        <button class="fab fab-back" data-close-view aria-label="رجوع">
+          <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
         </button>
+        <div class="fab-group">
+          <button class="fab" data-share-product="${p.id}" aria-label="ابعتي المنتج على واتساب">${WA_ICON}</button>
+          <button class="fab heart${wished}" data-wish="${p.id}" aria-label="أضيفي للمفضلة">
+            <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
+          </button>
+        </div>
       </div>
       <div class="pd-info">
-        <p class="pd-cat">${esc(catName)}</p>
+        <div class="pd-tags"><span class="pd-cat">${esc(catName)}</span>${tags}</div>
         <h3 class="pd-name">${p.name}</h3>
         <p class="pd-price">${formatPrice(p.price)}${oldPrice}</p>
-        <div class="pd-actions">
-          <div class="qty">
-            <button data-pd-plus aria-label="زيادة">+</button>
-            <b id="pd-qty" aria-live="polite">١</b>
-            <button data-pd-minus aria-label="تقليل" disabled>−</button>
-          </div>
-          <button class="cta" data-pd-add="${p.id}">أضيفي للسلة</button>
-        </div>
-        <button class="share-btn" data-share-product="${p.id}">${WA_ICON} ابعتي المنتج على واتساب</button>
         ${facts ? `<div class="pd-facts">${facts}</div>` : ''}
+      </div>
+      <div class="pd-bar">
+        <div class="pd-total"><b id="pd-total" data-unit="${p.price}">${formatPrice(p.price)}</b></div>
+        <div class="qty">
+          <button data-pd-plus aria-label="زيادة">+</button>
+          <b id="pd-qty" aria-live="polite">١</b>
+          <button data-pd-minus aria-label="تقليل" disabled>−</button>
+        </div>
+        <button class="cta" data-pd-add="${p.id}">أضيفي للسلة
+          <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        </button>
       </div>
     </div>`;
 }
@@ -616,12 +633,16 @@ function bindGlobal() {
     if (t.closest('[data-pd-plus]')) {
       pdQty++;
       document.getElementById('pd-qty').textContent = pdQty.toLocaleString('ar-EG');
+      pdTotal();
       const mn = document.querySelector('[data-pd-minus]'); if (mn) mn.disabled = pdQty <= 1;
       return;
     }
     if (t.closest('[data-pd-minus]')) {
       pdQty = Math.max(1, pdQty - 1);
       document.getElementById('pd-qty').textContent = pdQty.toLocaleString('ar-EG');
+      pdTotal();
+      { const mn = document.querySelector('[data-pd-minus]'); if (mn) mn.disabled = pdQty <= 1; }
+      pdTotal();
       const mn = document.querySelector('[data-pd-minus]'); if (mn) mn.disabled = pdQty <= 1;
       return;
     }
