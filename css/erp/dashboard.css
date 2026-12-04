@@ -1,0 +1,24 @@
+/* أنماط وحدة dashboard (الرئيسية) — الوصول السريع. بادئة .m-dashboard
+   نفس جسر التوكنز: الجديد (--bg/--text/--accent) لو موجود وإلا الحالي. */
+:root{
+  --dq-surface:var(--surface);
+  --dq-text:var(--text, var(--ink));
+  --dq-muted:var(--muted, var(--soft));
+  --dq-accent:var(--accent, var(--gold));
+  --dq-accent-deep:var(--accent-deep, var(--gold-deep));
+  --dq-line:var(--line);
+  --dq-on-dark:var(--on-dark);
+  --dq-card:var(--card, var(--surface));
+}
+.m-dashboard-quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.m-dashboard-quick .dq{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--dq-line);
+  border-radius:16px;background:var(--dq-card);color:var(--dq-text);text-align:start;transition:border-color .15s,transform .15s}
+.m-dashboard-quick .dq:hover{border-color:var(--dq-accent);transform:translateY(-1px)}
+.m-dashboard-quick .dq svg{width:26px;height:26px;stroke:var(--dq-accent-deep);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.m-dashboard-quick .dq span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.m-dashboard-quick .dq b{font-size:14.5px}
+.m-dashboard-quick .dq small{color:var(--dq-muted);font-size:11.5px}
+.m-dashboard-quick .dq.primary{background:var(--dq-accent);border-color:var(--dq-accent)}
+.m-dashboard-quick .dq.primary b,.m-dashboard-quick .dq.primary small{color:var(--dq-on-dark)}
+.m-dashboard-quick .dq.primary small{opacity:.85}
+.m-dashboard-quick .dq.primary svg{stroke:var(--dq-on-dark)}
