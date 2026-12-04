@@ -285,25 +285,34 @@ async function renderProduct(id) {
   document.getElementById('pd-title').textContent = p.name;
   const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
   const wished = wishlist.has(p.id) ? ' on' : '';
+  const facts = [1, 2, 3]
+    .map(i => (document.getElementById('promise-' + i) || {}).textContent)
+    .filter(Boolean)
+    .map(t => `<span>${esc(t)}</span>`).join('');
   document.getElementById('pd-body').innerHTML = `
-    <div class="pd-image">
-      <img src="${p.image}" alt="${p.name}">
-      <button class="heart${wished}" data-wish="${p.id}" aria-label="أضيفي للمفضلة">
-        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
-      </button>
-    </div>
-    <h3 class="pd-name">${p.name}</h3>
-    <p class="pd-cat">${esc(catName)}</p>
-    <p class="pd-price">${formatPrice(p.price)}${oldPrice}</p>
-    <div class="pd-actions">
-      <div class="qty">
-        <button data-pd-minus aria-label="تقليل">−</button>
-        <b id="pd-qty">١</b>
-        <button data-pd-plus aria-label="زيادة">+</button>
+    <div class="pd-wrap">
+      <div class="pd-image">
+        <img src="${p.image}" alt="${p.name}">
+        <button class="heart${wished}" data-wish="${p.id}" aria-label="أضيفي للمفضلة">
+          <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
+        </button>
       </div>
-      <button class="cta" data-pd-add="${p.id}">أضيفي للسلة</button>
-    </div>
-    <button class="share-btn" data-share-product="${p.id}">${WA_ICON} ابعتي المنتج على واتساب</button>`;
+      <div class="pd-info">
+        <p class="pd-cat">${esc(catName)}</p>
+        <h3 class="pd-name">${p.name}</h3>
+        <p class="pd-price">${formatPrice(p.price)}${oldPrice}</p>
+        <div class="pd-actions">
+          <div class="qty">
+            <button data-pd-minus aria-label="تقليل">−</button>
+            <b id="pd-qty">١</b>
+            <button data-pd-plus aria-label="زيادة">+</button>
+          </div>
+          <button class="cta" data-pd-add="${p.id}">أضيفي للسلة</button>
+        </div>
+        <button class="share-btn" data-share-product="${p.id}">${WA_ICON} ابعتي المنتج على واتساب</button>
+        ${facts ? `<div class="pd-facts">${facts}</div>` : ''}
+      </div>
+    </div>`;
 }
 
 /* ---------- مشاركة على واتساب ----------

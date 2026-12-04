@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>RAZMERA — لانجري وهوم وير</title>
   <meta name="description" content="رازميرا — لانجري وهوم وير بخامات مختارة وتفاصيل فاخرة. تغليف سري، توصيل لكل المحافظات، والدفع عند الاستلام.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=12">
+  <link rel="stylesheet" href="css/store.css?v=1">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 </head>
@@ -25,11 +26,20 @@
 
   <!-- الهيدر -->
   <header class="site-header">
-    <button class="icon-btn" aria-label="بحث" data-open-search>
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    </button>
+    <div class="hd-start">
+      <nav class="main-nav" aria-label="الأقسام">
+        <button data-open-store="all">المتجر</button>
+        <button data-open-store="lingerie">لانجري</button>
+        <button data-open-store="homeware">هوم وير</button>
+        <button data-open-store="sale">العروض</button>
+      </nav>
+      <button class="icon-btn search-pill" aria-label="بحث" data-open-search>
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <span class="s-label">دوّري على منتج…</span>
+      </button>
+    </div>
     <a href="#" class="brand" data-home aria-label="RAZMERA — الرئيسية">
-      <img class="brandmark" src="assets/logo-mark.png" alt="RAZMERA">
+      <img class="brandmark" src="assets/logo-mark.svg" alt="RAZMERA" width="343" height="332">
     </a>
     <div class="header-icons">
       <button class="icon-btn" aria-label="حسابي" data-nav="account">
@@ -117,7 +127,7 @@
 
     <!-- بانر البراند -->
     <section class="banner reveal">
-      <img class="bwm" src="assets/logo-mark-cream.png" alt="" aria-hidden="true">
+      <img class="bwm" src="assets/logo-mark-cream.svg" alt="" aria-hidden="true">
       <div class="bcontent">
         <img class="sp" src="assets/sprig.png" alt="" aria-hidden="true">
         <h3 id="banner-title">قطع تُقتنى</h3>
@@ -157,7 +167,7 @@
 
   <!-- الفوتر -->
   <footer class="site-footer">
-    <img class="mono-f" src="assets/logo-mark-cream.png" alt="RM">
+    <img class="mono-f" src="assets/logo-mark-cream.svg" alt="RM">
     <div class="fest">LINGERIE &amp; HOME WARE</div>
     <nav class="links" aria-label="روابط">
       <button data-open-store="all">المتجر</button>
@@ -265,7 +275,7 @@
       <!-- زائر: لسه مش مسجل -->
       <div id="account-guest">
         <div class="account-hero">
-          <img src="assets/logo-mark.png" alt="RM">
+          <img src="assets/logo-mark.svg" alt="RM">
           <h3>أهلًا بيكِ في رازميرا</h3>
           <p>سجّلي دخولك عشان تحفظي المفضلة والطلبات على أي جهاز.</p>
         </div>
@@ -383,7 +393,7 @@
   <script src="js/firebase-config.js?v=10"></script>
   <script src="js/themes.js?v=10"></script>
   <script src="js/data.js?v=13"></script>
-  <script src="js/app.js?v=12"></script>
+  <script src="js/app.js?v=13"></script>
   <script src="js/hero.js?v=10"></script>
   <script src="js/auth.js?v=12"></script>
 </body>
