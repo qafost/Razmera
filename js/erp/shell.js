@@ -29,6 +29,25 @@
     { id: 'growth', label: 'التسويق', icon: 'tag', mods: ['marketing'] },
     { id: 'team', label: 'الفريق', icon: 'users', mods: ['staff', 'settings'] }
   ];
+  /* ---------- الثيم (فاتح/غامق) ---------- */
+  const THEME_KEY = 'razmera-theme';
+  const THEME_ICONS = {
+    sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.8 1.8M17 17l1.8 1.8M5.2 18.8L7 17M17 7l1.8-1.8"/>',
+    moon: '<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>'
+  };
+  function getTheme() { try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; } }
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* وضع خاص */ }
+    const b = document.getElementById('theme-toggle');
+    if (b) {
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (t === 'dark' ? THEME_ICONS.sun : THEME_ICONS.moon) + '</svg>';
+      b.setAttribute('aria-label', t === 'dark' ? 'الوضع الفاتح' : 'الوضع الغامق');
+      b.setAttribute('title', t === 'dark' ? 'الوضع الفاتح' : 'الوضع الغامق');
+    }
+  }
+  ERP.theme = { get: getTheme, set: applyTheme, toggle: () => applyTheme(getTheme() === 'dark' ? 'light' : 'dark') };
+
   const tabs = [];       // {key, mod, params, title, btn, pane}
   let active = null, seq = 0, groups = [];
 
@@ -61,7 +80,9 @@
     const bars = [];
     mods.forEach(m => [].concat(m.bar || []).forEach(b => bars.push({ m, b })));
     $('actions').innerHTML = bars.sort((x, y) => x.b.order - y.b.order).map(({ m, b }) =>
-      `<button class="act${b.end ? ' end' : ''}" data-mod="${m.id}"${b.params ? " data-params='" + JSON.stringify(b.params) + "'" : ''}>${b.label}</button>`).join('');
+      `<button class="act${b.end ? ' end' : ''}" data-mod="${m.id}"${b.params ? " data-params='" + JSON.stringify(b.params) + "'" : ''}>${b.label}</button>`).join('') +
+      '<button class="theme-toggle" id="theme-toggle" type="button"></button>';
+    applyTheme(getTheme());
     $('who').textContent = ERP.user.name + ' · ' + ERP.ROLES[ERP.user.role].label + (ERP.demo ? ' (تجربة)' : '');
   }
 
@@ -164,6 +185,7 @@
     const tb = t.closest('[data-tab]');
     if (tb) { activate(tb.dataset.tab); return; }
     if (t.closest('[data-newsale]')) { ERP.open('sales', null, true); return; }
+    if (t.closest('#theme-toggle')) { ERP.theme.toggle(); return; }
     const m = t.closest('[data-mod]');
     if (m) { closeFlyout(); ERP.open(m.dataset.mod, m.dataset.params ? JSON.parse(m.dataset.params) : undefined); return; }
     if (t.closest('#signout')) { if (ERP._auth) ERP._auth.signOut().then(() => location.reload()); else location.reload(); return; }

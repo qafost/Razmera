@@ -3,14 +3,14 @@
 .m-purchases .pur-btns{display:flex;gap:8px;flex-wrap:wrap}
 .m-purchases .pur-tabs{display:flex;gap:6px}
 .m-purchases .pur-tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px}
-.m-purchases .pur-tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.m-purchases .pur-tab.on{background:var(--solid);color:var(--on-solid);border-color:var(--solid)}
 .m-purchases .pur-scroll{overflow-x:auto}
 .m-purchases .pur-acts{white-space:nowrap}.m-purchases .pur-acts .erp-btn{padding:6px 12px;font-size:12px;margin-inline-end:4px}
 .m-purchases .pur-sup{display:flex;flex-direction:column;gap:4px;min-width:220px}
 .m-purchases .pur-search{position:relative;margin-bottom:10px}
-.m-purchases .pur-res{position:absolute;inset-inline:0;top:100%;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:5;max-height:300px;overflow:auto}
+.m-purchases .pur-res{position:absolute;inset-inline:0;top:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:5;max-height:300px;overflow:auto}
 .m-purchases .pur-res button{display:block;width:100%;text-align:start;padding:9px 12px;border-bottom:1px solid var(--line)}
-.m-purchases .pur-res button:hover{background:var(--cream)}
+.m-purchases .pur-res button:hover{background:var(--surface-2)}
 .m-purchases .pur-n{width:100px}
 .m-purchases .pur-foot{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;position:sticky;bottom:0}
 .m-purchases .pur-foot label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--soft);min-width:140px}

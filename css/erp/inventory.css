@@ -2,15 +2,15 @@
 .m-inventory .inv-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
 .m-inventory .inv-tabs{display:flex;gap:6px;flex-wrap:wrap}
 .m-inventory .inv-tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px}
-.m-inventory .inv-tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.m-inventory .inv-tab.on{background:var(--solid);color:var(--on-solid);border-color:var(--solid)}
 .m-inventory .inv-scroll{overflow-x:auto}
 .m-inventory .inv-badge{display:inline-block;min-width:34px;text-align:center;padding:2px 10px;border-radius:999px;font-weight:700;background:rgba(79,107,74,.14);color:var(--green)}
-.m-inventory .inv-badge.warn{background:rgba(185,155,108,.28);color:var(--gold-deep)}
+.m-inventory .inv-badge.warn{background:rgba(var(--accent-rgb),.28);color:var(--gold-deep)}
 .m-inventory .inv-badge.bad{background:rgba(163,59,46,.14);color:var(--red)}
 .m-inventory .inv-warn b{color:var(--gold-deep)}.m-inventory .inv-bad b{color:var(--red)}
 .m-inventory .inv-warn,.m-inventory .inv-bad{cursor:pointer}
 .m-inventory .inv-vs{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
-.m-inventory .inv-v{font-size:11px;background:var(--cream);border-radius:6px;padding:1px 7px;color:var(--soft)}
+.m-inventory .inv-v{font-size:11px;background:var(--surface-2);border-radius:6px;padding:1px 7px;color:var(--soft)}
 .m-inventory .inv-v.zero{color:var(--red)}
 .m-inventory .inv-acts{white-space:nowrap}.m-inventory .inv-acts .erp-btn{padding:6px 12px;font-size:12px;margin-inline-end:4px}
 .m-inventory .inv-pos{color:var(--green);font-weight:700}.m-inventory .inv-neg{color:var(--red);font-weight:700}

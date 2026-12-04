@@ -1,8 +1,8 @@
 /* أنماط وحدة accounts فقط. بادئة .m-accounts */
 .m-accounts-actions{align-items:center}
-.m-accounts-total{background:var(--ink)}
-.m-accounts-total span{color:#fff;opacity:.8}
-.m-accounts-total b{color:#fff}
+.m-accounts-total{background:var(--solid)}
+.m-accounts-total span{color:var(--on-solid);opacity:.8}
+.m-accounts-total b{color:var(--on-solid)}
 .m-accounts-neg{color:var(--red)}
 .m-accounts-pos{color:var(--green)}
 .m-accounts-pnl{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:12px}

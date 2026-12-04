@@ -2,7 +2,7 @@
 .m-returns .mr-tot{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
 .m-returns .mr-tot div{display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
 .m-returns .mr-tot span{color:var(--soft);font-size:12px}.m-returns .mr-tot b{font-size:18px}
-.m-returns .mr-tot .g{background:var(--ink);color:#fff;border-color:var(--ink)}.m-returns .mr-tot .g span{color:var(--cream)}
+.m-returns .mr-tot .g{background:var(--solid);color:var(--on-solid);border-color:var(--solid)}.m-returns .mr-tot .g span{color:var(--on-solid)}
 .m-returns .mr-pr{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .m-returns .mr-done{text-align:center;padding:30px}
 .m-returns .erp-card{overflow-x:auto}
