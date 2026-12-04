@@ -78,14 +78,14 @@ async function initFirebase() {
 
 /* ---------- التنقل بين الشاشات ---------- */
 const VIEWS = ['home', 'orders', 'order', 'invoices', 'invoice-form', 'invoice-view',
-  'products', 'product-form', 'shift', 'shift-history', 'shift-view', 'categories', 'category-form', 'content', 'themes', 'settings', 'more'];
+  'products', 'product-form', 'shift', 'shift-history', 'shift-view', 'categories', 'category-form', 'content', 'themes', 'settings', 'users', 'more'];
 const TAB_OF = {
   home: 'home', shift: 'more', 'shift-history': 'more', 'shift-view': 'more',
   orders: 'orders', order: 'orders',
   invoices: 'invoices', 'invoice-form': 'invoices', 'invoice-view': 'invoices',
   products: 'products', 'product-form': 'products',
   categories: 'more', 'category-form': 'more', content: 'more',
-  themes: 'more', settings: 'more', more: 'more'
+  themes: 'more', settings: 'more', users: 'more', more: 'more'
 };
 function showView(name) {
   VIEWS.forEach(v => {
@@ -99,6 +99,7 @@ function showView(name) {
     'category-form': 'categories', 'shift-history': 'shift', 'shift-view': 'shift', more: 'home' };
   document.querySelectorAll('.sb-item').forEach(t => t.classList.toggle('on', t.dataset.side === (SIDE_OF[name] || name)));
   if (name === 'shift') { try { renderShift(); } catch (e) {} }
+  if (name === 'users') { loadUsers().catch(() => {}); }
   window.scrollTo({ top: 0 });
 }
 
@@ -598,6 +599,76 @@ function renderCategories() {
       <button class="ad-btn" data-cat-edit="${esc(c.id)}">تعديل</button></div>`;
   }).join('') + '</div>' || '';
 }
+/* ---------- الأعضاء (users/{uid}) ---------- */
+let usersCache = [], usersDenied = false;
+
+function waLink(raw) {
+  let d = String(raw || '').replace(/[^\d]/g, '');
+  if (!d) return '';
+  if (d.indexOf('00') === 0) d = d.slice(2);
+  if (d.charAt(0) === '0') d = '20' + d.slice(1);
+  else if (d.indexOf('20') !== 0 && d.length <= 10) d = '20' + d;
+  return 'https://wa.me/' + d;
+}
+
+async function loadUsers() {
+  if (DEMO) {
+    usersCache = [
+      { uid: 'demo1', name: 'سارة أحمد', phone: '01012345678', email: 'sara@example.com', at: '2026-12-04T09:10:00Z' },
+      { uid: 'demo2', name: 'منة محمود', phone: '01198765432', email: 'menna@example.com', at: '2026-12-03T18:40:00Z' }
+    ];
+    usersDenied = false; renderUsers(); return;
+  }
+  try {
+    const snap = await fsMod.getDocs(fsMod.collection(db, 'users'));
+    usersCache = snap.docs.map(d => {
+      const v = d.data() || {};
+      return { uid: d.id, name: v.name || '', email: v.email || '', phone: v.phone || '',
+        at: v.phoneUpdatedAt || v.updatedAt || '' };
+    }).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+    usersDenied = false;
+  } catch (e) {
+    console.error('users', e);
+    usersDenied = true; usersCache = [];
+  }
+  renderUsers();
+}
+
+function renderUsers() {
+  const wrap = document.getElementById('users-list');
+  if (!wrap) return;
+  const cnt = document.getElementById('users-count');
+  if (usersDenied) {
+    if (cnt) cnt.textContent = '';
+    wrap.innerHTML = '<div class="ad-hint">صفحة الأعضاء محتاجة سطر واحد في قواعد Firestore (مرة واحدة من الكونسول):<br>' +
+      '<code dir="ltr" style="display:block;margin-top:8px;font-size:11.5px;white-space:pre-wrap;">allow read: if request.auth != null &amp;&amp; (request.auth.uid == uid || isAdmin());</code>' +
+      'جوه <code dir="ltr">match /users/{uid}</code></div>';
+    return;
+  }
+  const box = document.getElementById('users-search');
+  const q = (box && box.value || '').trim().toLowerCase();
+  const list = usersCache.filter(u => !q || (u.name + ' ' + u.phone + ' ' + u.email).toLowerCase().indexOf(q) > -1);
+  if (cnt) cnt.textContent = arNum(list.length) + ' عضو';
+  if (!list.length) {
+    wrap.innerHTML = '<div class="ad-hint">' + (usersCache.length ? 'مفيش نتايج للبحث.' : 'لسه مفيش أعضاء مسجّلين — أي حد بيدخل بجوجل ويحط رقمه بيظهر هنا.') + '</div>';
+    return;
+  }
+  const wa = u => {
+    const l = waLink(u.phone);
+    return l ? '<a class="ad-btn solid" href="' + l + '" target="_blank" rel="noopener">واتساب</a>' : '';
+  };
+  const name = u => esc(u.name || 'بدون اسم');
+  const phone = u => u.phone ? '<span dir="ltr">' + esc(u.phone) + '</span>' : '<span style="opacity:.45">—</span>';
+  wrap.innerHTML =
+    '<div class="d-only"><table class="ad-table"><thead><tr><th>الاسم</th><th>الموبايل</th><th>الإيميل</th><th></th></tr></thead><tbody>' +
+    list.map(u => '<tr><td><b>' + name(u) + '</b></td><td>' + phone(u) + '</td><td dir="ltr" style="font-size:12px;">' +
+      esc(u.email || '') + '</td><td class="act">' + wa(u) + '</td></tr>').join('') +
+    '</tbody></table></div>' +
+    '<div class="m-only">' + list.map(u =>
+      '<div class="ad-prod"><div class="ad-prod-info"><b>' + name(u) + '</b><span dir="ltr">' +
+      esc(u.phone || '—') + '</span></div>' + wa(u) + '</div>').join('') + '</div>';
+}
+
 let editingCatId = null, catImageData;
 function openCategoryForm(id) {
   const c = id ? categoriesCache.find(x => x.id === id) : null;
@@ -779,6 +850,7 @@ async function loadAll() {
   renderProducts(); renderCategories();
   await Promise.all([loadOrders(), loadInvoices()]);
   await loadShifts().catch(() => {});
+  await loadUsers().catch(() => {});
   renderThemes(); fillSettings(); fillContentForm();
 }
 
@@ -975,6 +1047,8 @@ function renderShiftView(id) {
     if ((m = t.closest('[data-theme-pick]'))) { pickTheme(m.dataset.themePick); return; }
     if ((m = t.closest('[data-inv-del]'))) { readInvItems(); invItems.splice(Number(m.dataset.invDel), 1); renderInvItems(); calcInvTotals(); return; }
   });
+
+  document.getElementById('users-search').addEventListener('input', renderUsers);
 
   document.getElementById('new-invoice').addEventListener('click', () => openInvoiceForm(null));
   document.getElementById('inf-add-item').addEventListener('click', () => { readInvItems(); invItems.push({ name: '', qty: 1, price: '' }); renderInvItems(); });

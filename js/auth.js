@@ -38,6 +38,7 @@ window.RAZMERA_AUTH = (function () {
         currentUser = user;
         updateAccountView();
         if (!user) return;
+        saveProfileToAccount();
         if (userPhone(user)) { finishSignIn(); return; }
         /* يمكن الرقم متسجل على الحساب نفسه من جهاز تاني */
         const remote = await loadPhoneFromAccount(user.uid);
@@ -122,6 +123,31 @@ window.RAZMERA_AUTH = (function () {
     ]);
   }
 
+  function profileFields() {
+    const u = auth && auth.currentUser;
+    const out = {};
+    if (u) {
+      if (u.displayName) out.name = u.displayName;
+      if (u.email) out.email = u.email;
+    }
+    return out;
+  }
+
+  /* بنسجّل الاسم والإيميل أول ما تدخل — عشان صفحة الأعضاء في اللوحة */
+  async function saveProfileToAccount() {
+    const u = auth && auth.currentUser;
+    if (!u) return;
+    const store = await accountStore();
+    if (!store) return;
+    try {
+      await withTimeout(store.fs.setDoc(
+        store.fs.doc(store.db, 'users', u.uid),
+        Object.assign({ updatedAt: new Date().toISOString() }, profileFields()),
+        { merge: true }
+      ), 6000);
+    } catch (e) { /* لو القواعد منعت، بنكمل عادي */ }
+  }
+
   /* بنحفظ الرقم على الحساب — لو القواعد منعت، بنكمل بالجهاز عادي */
   async function savePhoneToAccount(uid, phone) {
     const store = await accountStore();
@@ -129,7 +155,10 @@ window.RAZMERA_AUTH = (function () {
     try {
       await withTimeout(store.fs.setDoc(
         store.fs.doc(store.db, 'users', uid),
-        { phone: phone, phoneUpdatedAt: new Date().toISOString() },
+        Object.assign(
+          { phone: phone, phoneUpdatedAt: new Date().toISOString() },
+          profileFields()
+        ),
         { merge: true }
       ), 6000);
     } catch (e) { /* مش مشكلة — الرقم محفوظ على الجهاز */ }

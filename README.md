@@ -113,7 +113,8 @@ service cloud.firestore {
       allow read, write: if isAdmin();   // ترقيم الفواتير التسلسلي
     }
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;   // رقم الموبايل اللي بتكتبه العميلة
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());   // العميلة تشوف بياناتها، والأدمن يشوف صفحة الأعضاء
+      allow write: if request.auth != null && request.auth.uid == uid;                 // رقم الموبايل اللي بتكتبه العميلة
     }
   }
 }

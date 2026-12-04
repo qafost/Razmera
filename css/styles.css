@@ -61,6 +61,7 @@ button{ font-family:inherit; font-size:inherit; background:none; border:0; curso
   backdrop-filter:blur(8px);
 }
 .site-header .wordmark{ width:150px; }
+.site-header .brandmark{ height:38px; width:auto; display:block; }
 .icon-btn svg{ width:24px; height:24px; stroke:var(--ink); fill:none; stroke-width:1.35; }
 .icon-btn{ padding:4px; }
 .bagwrap{ position:relative; }
@@ -946,7 +947,8 @@ html[data-theme="eid_adha"]{
   --view-head-bg:rgba(242,233,228,.95); --heart-bg:rgba(249,241,235,.9);
   --hero-grad:linear-gradient(165deg,#EFD9CC 0%,#D3A184 50%,#A86451 100%);
 }
-html[data-theme="ramadan"] .wordmark{ filter:brightness(0) invert(1) opacity(.92); }
+html[data-theme="ramadan"] .wordmark,
+html[data-theme="ramadan"] .brandmark{ filter:brightness(0) invert(1) opacity(.92); }
 
 /* ===== hero: كابشن موبايل على كارت مقروء ===== */
 @media (max-width:959px){

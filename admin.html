@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=9">
+  <link rel="stylesheet" href="css/styles.css?v=10">
   <style>
     /* ---------- لوحة التحكم ---------- */
     .ad-wrap{ max-width:640px; margin:0 auto; padding:18px 16px 110px; }
@@ -239,7 +239,7 @@
       <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
     </a>
     <a href="index.html" class="brand" aria-label="RAZMERA">
-      <img class="wordmark" src="assets/logo-wordmark.png" alt="RAZMERA">
+      <img class="brandmark" src="assets/logo-mark.png" alt="RAZMERA">
     </a>
     <button class="ad-signout" id="sign-out">خروج</button>
   </header>
@@ -268,6 +268,7 @@
     <button class="sb-item" data-go="categories" data-side="categories"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>الأقسام</button>
     <button class="sb-item" data-go="content" data-side="content"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 16l9-9 2 2-9 9H6v-2z"/></svg>تعديل الموقع</button>
     <button class="sb-item" data-go="themes" data-side="themes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="9" cy="9" r="1"/><circle cx="14" cy="8" r="1"/></svg>المودات والمواسم</button>
+    <button class="sb-item" data-go="users" data-side="users"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c1.2-3 3.4-4.6 6-4.6s4.8 1.6 6 4.6"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18 20c-.4-1.6-1-2.9-2-3.9 2.6.2 4.4 1.8 5 3.9"/></svg>الأعضاء</button>
     <button class="sb-item" data-go="settings" data-side="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>الإعدادات</button>
     <div class="sb-foot"><span id="sb-email" dir="ltr"></span><br><a href="index.html" style="color:#EDEAE3; text-decoration:underline; font-size:12px;">فتح المتجر</a><br><button id="sb-signout">تسجيل الخروج</button></div>
   </aside>
@@ -595,11 +596,22 @@
     </main>
 
     <!-- المزيد -->
+    <!-- الأعضاء -->
+    <main class="ad-wrap" id="view-users" hidden>
+      <div class="ad-head"><h1>الأعضاء</h1><span class="ad-pg-sub" id="users-count"></span></div>
+      <div class="field" style="max-width:340px;"><input id="users-search" type="text" placeholder="دوّر بالاسم أو الموبايل"></div>
+      <div id="users-list"></div>
+    </main>
+
     <main class="ad-wrap" id="view-more" hidden>
       <div class="ad-head"><h1>المزيد</h1></div>
       <button class="ad-mrow" data-go="shift">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
         <span>قفل الوردية<small>ملخص اليوم والكاش وتقرير القفل</small></span><span class="go">‹</span>
+      </button>
+      <button class="ad-mrow" data-go="users">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c1.2-3 3.4-4.6 6-4.6s4.8 1.6 6 4.6"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18 20c-.4-1.6-1-2.9-2-3.9 2.6.2 4.4 1.8 5 3.9"/></svg>
+        <span>الأعضاء<small>المسجّلين وأرقام موبايلهم وواتساب</small></span><span class="go">‹</span>
       </button>
       <button class="ad-mrow" data-go="categories">
         <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
@@ -648,9 +660,9 @@
 
   <div class="toast" id="toast" hidden></div>
 
-  <script src="js/firebase-config.js?v=9"></script>
-  <script src="js/themes.js?v=9"></script>
-  <script src="js/data.js?v=9"></script>
-  <script src="js/admin.js"></script>
+  <script src="js/firebase-config.js?v=10"></script>
+  <script src="js/themes.js?v=10"></script>
+  <script src="js/data.js?v=10"></script>
+  <script src="js/admin.js?v=10"></script>
 </body>
 </html>
