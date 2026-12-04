@@ -182,6 +182,59 @@ async function saveOrderRemote(order, attempts = 2) {
   return false;
 }
 
+/* ---------- مراجعة الأسعار والمخزون قبل الحفظ ----------
+   مهما كان اللي في كاش الجهاز، قبل ما الطلب يتسجل بنقرا المنتجات
+   والتوصيل من Firestore. لو سعر أو توصيل اتغير بنحدّث الملخص
+   وبنطلب من العميلة تأكد تاني، ولو منتج خلص أو اتشال بنقولها. */
+async function verifyFresh() {
+  const problems = [];
+  let changed = false;
+  const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+  const db = fsMod.getFirestore(app);
+  const real = items.filter(it => !String(it.id).startsWith('sample-'));
+  const [snaps, st] = await withTimeout(Promise.all([
+    Promise.all(real.map(it => fsMod.getDoc(fsMod.doc(db, 'products', it.id)))),
+    fsMod.getDoc(fsMod.doc(db, 'settings', 'site'))
+  ]), 8000, null) || [null, null];
+  if (!snaps) throw new Error('verify-timeout');
+  const gone = [];
+  real.forEach((it, i) => {
+    const sn = snaps[i];
+    const p = sn.exists() ? sn.data() : null;
+    if (!p || p.hidden) { gone.push(it.id); problems.push(`«${it.name}» مبقاش متاح واتشال من طلبك.`); return; }
+    if (typeof p.stock === 'number' && p.stock < it.qty) {
+      if (p.stock <= 0) { gone.push(it.id); problems.push(`«${it.name}» خلص من المخزون واتشال من طلبك.`); return; }
+      it.qty = p.stock; changed = true;
+      problems.push(`المتاح من «${it.name}» ${arNum(p.stock)} بس، عدّلنا الكمية.`);
+    }
+    if (Number(p.price) !== Number(it.price)) {
+      problems.push(`سعر «${it.name}» اتغير من ${formatPrice(it.price)} لـ ${formatPrice(p.price)}.`);
+      it.price = Number(p.price); changed = true;
+    }
+    if (p.name && p.name !== it.name) { it.name = p.name; changed = true; }
+  });
+  if (st && st.exists() && st.data().deliveryFee !== '' && st.data().deliveryFee != null && Number(st.data().deliveryFee) >= 0
+      && Number(st.data().deliveryFee) !== DELIVERY_FEE) {
+    problems.push(`رسوم التوصيل اتغيرت لـ ${formatPrice(Number(st.data().deliveryFee))}.`);
+    DELIVERY_FEE = Number(st.data().deliveryFee); changed = true;
+  }
+  if (gone.length) {
+    items = items.filter(it => !gone.includes(it.id));
+    cartEntries = cartEntries.filter(([id]) => !gone.includes(id));
+    store.write('rz_cart', cartEntries);
+    changed = true;
+  }
+  if (changed) {
+    subtotal = items.reduce((sum, it) => sum + it.price * it.qty, 0);
+    cartEntries = items.map(it => [it.id, it.qty]);
+    store.write('rz_cart', cartEntries);
+    if (items.length) renderSummary();
+  }
+  return problems;
+}
+
 /* ---------- التأكيد ---------- */
 async function confirmOrder() {
   if (items.length === 0) return;
@@ -189,6 +242,36 @@ async function confirmOrder() {
   if (!form) {
     document.querySelector('.field.invalid')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
+  }
+
+  const errBox = document.getElementById('co-error');
+  if (!window.__errDefault) window.__errDefault = errBox.textContent;
+  const confirmBtn = document.getElementById('co-confirm');
+  if (!DEMO) {
+    confirmBtn.disabled = true;
+    confirmBtn.textContent = 'بنراجع الأسعار…';
+    let problems;
+    try { problems = await verifyFresh(); }
+    catch (e) {
+      errBox.hidden = false;
+      errBox.textContent = 'مقدرناش نتأكد من الأسعار دلوقتي، جرّبي تاني.';
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = `تأكيد الطلب · الإجمالي ${formatPrice(subtotal + DELIVERY_FEE)}`;
+      return;
+    }
+    if (problems.length) {
+      confirmBtn.disabled = false;
+      if (items.length === 0) {
+        document.getElementById('co-empty').hidden = false;
+        document.getElementById('co-form-view').hidden = true;
+        return;
+      }
+      errBox.hidden = false;
+      errBox.textContent = problems.join(' ') + ' راجعي الإجمالي واضغطي تأكيد تاني.';
+      errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    confirmBtn.disabled = false;
   }
 
   const order = {
@@ -205,6 +288,7 @@ async function confirmOrder() {
   const btn = document.getElementById('co-confirm');
   const err = document.getElementById('co-error');
   err.hidden = true;
+  err.textContent = window.__errDefault || err.textContent;
   btn.disabled = true;
   btn.textContent = 'بنأكد طلبك…';
 

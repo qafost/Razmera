@@ -64,14 +64,14 @@ function toast(msg) {
 
 /* ---------- نشر الباقة للمتجر ----------
    المتجر بيقرا باقة واحدة (settings/catalog_N) بدل كل منتج لوحده،
-   فلازم تتحدث بعد أي تعديل. بتتم لوحدها بعد ٨ ثواني من آخر تعديل. */
+   فلازم تتحدث بعد أي تعديل. بتتم لوحدها بعد ٣ ثواني من آخر تعديل. */
 const PUBLISH_PATHS = /^(products|categories|media)\/|^settings\/site$/;
 let _pubTimer = null;
 function wrapPublishHooks(ns) {
   const hook = fn => (ref, ...a) => {
     const res = fn(ref, ...a);
     if (ref && ref.path && PUBLISH_PATHS.test(ref.path)) {
-      Promise.resolve(res).then(() => { clearTimeout(_pubTimer); _pubTimer = setTimeout(() => publishCatalog(true), 8000); }).catch(() => {});
+      Promise.resolve(res).then(() => { clearTimeout(_pubTimer); _pubTimer = setTimeout(() => publishCatalog(true), 3000); }).catch(() => {});
     }
     return res;
   };
@@ -95,6 +95,7 @@ async function publishCatalog(silent) {
     for (let i = 0; i < parts; i++) {
       await fsMod.setDoc(fsMod.doc(db, 'settings', 'catalog_' + i), { parts, v, d: json.slice(i * SIZE, (i + 1) * SIZE) });
     }
+    await fsMod.setDoc(fsMod.doc(db, 'settings', 'catalog_v'), { v });   // آخر حاجة: المتاجر بتشوف النسخة الجديدة بعد ما الأجزاء تكمل
     const oldParts = old.exists() ? (old.data().parts || 1) : 0;
     for (let i = parts; i < oldParts; i++) await fsMod.deleteDoc(fsMod.doc(db, 'settings', 'catalog_' + i));
     if (!silent) toast(`اتنشر المتجر ✓ (${arNum(ps.size)} منتج)`);

@@ -131,19 +131,44 @@ window.RAZMERA_DATA = (function () {
   /* كاش على الجهاز ١٥ دقيقة: كل صفحة كانت بتقرا المنتجات والأقسام
      والإعدادات وصور الهيرو من Firestore من الأول، وده بيستهلك
      الحصة المجانية بسرعة مع زيارات كتير. الأدمن مش بيستخدم الكاش. */
-  const CACHE_MS = 15 * 60 * 1000;
+  const CACHE_MS = 15 * 60 * 1000;   // للصور بس (الهيرو)
   const CACHE_ON = !/admin/i.test(location.pathname);
-  function cacheGet(key) {
+  /* المنتجات والأقسام والإعدادات بتتخزن مع رقم نسخة، وكل صفحة بتسأل
+     مستند صغير (settings/catalog_v = قراءة واحدة) — لو الرقم اتغير بتجيب
+     الجديد فورًا. السؤال بيتكرر بحد أقصى كل ٢٠ ثانية بين الصفحات. */
+  const VER_MS = 20 * 1000;
+  function cacheGet(key, ver) {
     if (!CACHE_ON) return null;
     try {
       const o = JSON.parse(localStorage.getItem('rz_c_' + key));
-      if (o && Date.now() - o.t < CACHE_MS) return o.v;
-    } catch (e) { /* مفيش كاش */ }
-    return null;
+      if (!o) return null;
+      if (key.startsWith('media_')) return Date.now() - o.t < CACHE_MS ? o.v : null;
+      if (ver === undefined) return o.v;            // مقدرناش نسأل (أوفلاين): الأحدث المتاح
+      return ver && o.ver === ver ? o.v : null;      // null = مفيش باقة منشورة، يبقى من غير كاش
+    } catch (e) { return null; }
   }
-  function cacheSet(key, v) {
+  function cacheSet(key, v, ver) {
     if (!CACHE_ON) return;
-    try { localStorage.setItem('rz_c_' + key, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* التخزين ممتلي */ }
+    try { localStorage.setItem('rz_c_' + key, JSON.stringify({ t: Date.now(), v, ver: ver || null })); } catch (e) { /* التخزين ممتلي */ }
+  }
+  let _verP = null;
+  function getVersion() {
+    if (!CACHE_ON) return Promise.resolve(null);
+    if (_verP) return _verP;
+    _verP = (async () => {
+      try {
+        const last = JSON.parse(localStorage.getItem('rz_c_ver'));
+        if (last && Date.now() - last.t < VER_MS) return last.v;
+      } catch (e) { /* نسأل */ }
+      try {
+        const { db, fs } = await getDb();
+        const snap = await withTimeout(fs.getDoc(fs.doc(db, 'settings', 'catalog_v')), 6000);
+        const v = snap.exists() ? String(snap.data().v) : null;
+        try { localStorage.setItem('rz_c_ver', JSON.stringify({ t: Date.now(), v })); } catch (e) {}
+        return v;
+      } catch (e) { return undefined; }
+    })();
+    return _verP;
   }
 
   /* الباقة: الأدمن بينشر المنتجات والأقسام والإعدادات في مستند واحد
@@ -165,7 +190,9 @@ window.RAZMERA_DATA = (function () {
           for (const sn of rest) { if (!sn.exists()) return null; docs.push(sn.data()); }
         }
         if (docs.some(d => d.v !== f.v)) return null; // نشر شغال في نفس اللحظة
-        return JSON.parse(docs.map(d => d.d).join(''));
+        const out = JSON.parse(docs.map(d => d.d).join(''));
+        out.__v = String(f.v);
+        return out;
       } catch (e) { return null; }
     })();
     return _bundleP;
@@ -175,12 +202,13 @@ window.RAZMERA_DATA = (function () {
 
   async function fetchCatalog() {
     if (_catalog !== null) return _catalog;
-    const hit = cacheGet('catalog');
+    const ver = await getVersion();
+    const hit = cacheGet('catalog', ver);
     if (hit) { _catalog = hit; return _catalog; }
     const bun = await loadBundle();
     if (bun && Array.isArray(bun.products) && bun.products.length) {
       _catalog = bun.products.filter(p => !p.hidden);
-      if (_catalog.length) { cacheSet('catalog', _catalog); return _catalog; }
+      if (_catalog.length) { cacheSet('catalog', _catalog, bun.__v); return _catalog; }
     }
     try {
       const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
@@ -194,7 +222,6 @@ window.RAZMERA_DATA = (function () {
         .map(d => ({ id: d.id, ...d.data() }))
         .filter(p => !p.hidden);
       _catalog = live.length ? live : [];
-      if (live.length) cacheSet('catalog', _catalog);
     } catch (e) {
       _catalog = [];
     }
@@ -292,7 +319,8 @@ window.RAZMERA_DATA = (function () {
   async function getSiteSettings() {
     if (_settings) return _settings;
     _settings = { ...DEFAULT_SETTINGS };
-    const hit = cacheGet('settings');
+    const ver = await getVersion();
+    const hit = cacheGet('settings', ver);
     if (hit) { Object.assign(_settings, hit); return _settings; }
     const bun = await loadBundle();
     if (bun && bun.settings) {
@@ -301,7 +329,7 @@ window.RAZMERA_DATA = (function () {
         if (d[k] !== undefined && d[k] !== null && d[k] !== '') _settings[k] = d[k];
       }
       if (Array.isArray(d.announce) && d.announce.some(x => x && x.trim())) _settings.announce = d.announce;
-      cacheSet('settings', _settings);
+      cacheSet('settings', _settings, bun.__v);
       return _settings;
     }
     try {
@@ -315,7 +343,6 @@ window.RAZMERA_DATA = (function () {
         if (Array.isArray(d.announce) && d.announce.some(x => x && x.trim())) {
           _settings.announce = d.announce;
         }
-        cacheSet('settings', _settings);
       }
     } catch (e) { /* الافتراضي شغال */ }
     return _settings;
@@ -325,12 +352,13 @@ window.RAZMERA_DATA = (function () {
   async function getCategories() {
     if (_categories) return _categories;
     _categories = DEFAULT_CATEGORIES;
-    const hit = cacheGet('categories');
+    const ver = await getVersion();
+    const hit = cacheGet('categories', ver);
     if (hit) { _categories = hit; return _categories; }
     const bun = await loadBundle();
     if (bun && Array.isArray(bun.categories) && bun.categories.length) {
       const live = bun.categories.filter(c => !c.hidden).sort((a, b) => (a.order || 99) - (b.order || 99));
-      if (live.length) { _categories = live; cacheSet('categories', live); return _categories; }
+      if (live.length) { _categories = live; cacheSet('categories', live, bun.__v); return _categories; }
     }
     try {
       const { db, fs } = await getDb();
@@ -339,7 +367,7 @@ window.RAZMERA_DATA = (function () {
         .map(d => ({ id: d.id, ...d.data() }))
         .filter(c => !c.hidden)
         .sort((a, b) => (a.order || 99) - (b.order || 99));
-      if (live.length) { _categories = live; cacheSet('categories', live); }
+      if (live.length) { _categories = live; }
     } catch (e) { /* الافتراضي شغال */ }
     return _categories;
   }
