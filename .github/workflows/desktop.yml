@@ -1,10 +1,14 @@
 name: desktop-linux
 
-# بيبني تطبيق سطح المكتب لنظام لينكس (AppImage + deb) وينشره في Releases
+# بيبني تطبيق سطح المكتب لنظام لينكس (AppImage + deb) وينشره في Releases.
+# بيتشغّل على أي تغيير في desktop/ على main، أو يدويًا من تبويب Actions.
+# (التشغيل على tag كان بيفشل في خطوة checkout: couldn't find remote ref <sha>)
 on:
   push:
-    tags:
-      - 'desktop-v*'
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop.yml'
   workflow_dispatch:
 
 permissions:
@@ -15,6 +19,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -49,25 +55,31 @@ jobs:
           releaseBody: 'نسخة سطح المكتب من برنامج إدارة المتجر (لينكس: AppImage و deb). نفس الكود اللي على الويب، بس بيشتغل من غير إنترنت وبيحفظ نسخة محلية.'
           releaseDraft: false
           prerelease: false
-          args: --target x86_64-unknown-linux-gnu
 
       - name: Smoke test (headless) + screenshot
         run: |
           set -x
-          BIN=$(find desktop/src-tauri/target/x86_64-unknown-linux-gnu/release -maxdepth 1 -type f -name 'razmera-desktop' | head -1)
-          echo "bin=$BIN"
           export WEBKIT_DISABLE_COMPOSITING_MODE=1
           export WEBKIT_DISABLE_DMABUF_RENDERER=1
+          APPDIR=$(find desktop/src-tauri/target -type d -name appimage -path '*bundle*' | head -1)
+          APPIMAGE=$(find desktop/src-tauri/target -type f -name '*.AppImage' | head -1)
+          BIN=$(find desktop/src-tauri/target -type f -name 'razmera-desktop' -path '*/release/*' -perm -u+x | head -1)
+          echo "appdir=$APPDIR appimage=$APPIMAGE bin=$BIN"
+          ls -la desktop/src-tauri/target/release/bundle 2>/dev/null || true
+          chmod +x "$APPIMAGE" 2>/dev/null || true
           xvfb-run -a --server-args="-screen 0 1400x900x24" bash -c "
-            '$BIN' > /tmp/app.log 2>&1 &
+            if [ -n '$APPIMAGE' ]; then
+              '$APPIMAGE' --appimage-extract-and-run > /tmp/app.log 2>&1 &
+            else
+              '$BIN' > /tmp/app.log 2>&1 &
+            fi
             APP=\$!
-            sleep 25
+            sleep 30
             import -window root /tmp/razmera-desktop.png || true
-            kill \$APP || true
+            kill \$APP 2>/dev/null || true
           "
           ls -la /tmp/razmera-desktop.png || true
-          tail -50 /tmp/app.log || true
-          cp /tmp/app.log ./desktop-app.log || true
+          tail -60 /tmp/app.log || true
 
       - name: Upload screenshot to release
         env:

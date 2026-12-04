@@ -18,14 +18,14 @@
 **AppImage:**
 
 ```bash
-chmod +x Razmera_0.1.1_amd64.AppImage
-./Razmera_0.1.1_amd64.AppImage
+chmod +x Razmera_0.1.2_amd64.AppImage
+./Razmera_0.1.2_amd64.AppImage
 ```
 
 **deb:**
 
 ```bash
-sudo apt install ./Razmera_0.1.1_amd64.deb
+sudo apt install ./Razmera_0.1.2_amd64.deb
 ```
 
 بعدها التطبيق بيظهر في قائمة البرامج باسم **Razmera**.
