@@ -62,12 +62,54 @@ function toast(msg) {
   }, 2200);
 }
 
+/* ---------- نشر الباقة للمتجر ----------
+   المتجر بيقرا باقة واحدة (settings/catalog_N) بدل كل منتج لوحده،
+   فلازم تتحدث بعد أي تعديل. بتتم لوحدها بعد ٨ ثواني من آخر تعديل. */
+const PUBLISH_PATHS = /^(products|categories|media)\/|^settings\/site$/;
+let _pubTimer = null;
+function wrapPublishHooks(ns) {
+  const hook = fn => (ref, ...a) => {
+    const res = fn(ref, ...a);
+    if (ref && ref.path && PUBLISH_PATHS.test(ref.path)) {
+      Promise.resolve(res).then(() => { clearTimeout(_pubTimer); _pubTimer = setTimeout(() => publishCatalog(true), 8000); }).catch(() => {});
+    }
+    return res;
+  };
+  return { ...ns, setDoc: hook(ns.setDoc), updateDoc: hook(ns.updateDoc), deleteDoc: hook(ns.deleteDoc) };
+}
+async function publishCatalog(silent) {
+  if (DEMO) { if (!silent) toast('تجربة بس — مفيش نشر'); return; }
+  try {
+    const [ps, cs, st, old] = await Promise.all([
+      fsMod.getDocs(fsMod.collection(db, 'products')),
+      fsMod.getDocs(fsMod.collection(db, 'categories')),
+      fsMod.getDoc(fsMod.doc(db, 'settings', 'site')),
+      fsMod.getDoc(fsMod.doc(db, 'settings', 'catalog_0'))
+    ]);
+    const json = JSON.stringify({
+      products: ps.docs.map(d => ({ id: d.id, ...d.data() })),
+      categories: cs.docs.map(d => ({ id: d.id, ...d.data() })),
+      settings: st.exists() ? st.data() : {}
+    });
+    const SIZE = 400000, parts = Math.max(1, Math.ceil(json.length / SIZE)), v = Date.now();
+    for (let i = 0; i < parts; i++) {
+      await fsMod.setDoc(fsMod.doc(db, 'settings', 'catalog_' + i), { parts, v, d: json.slice(i * SIZE, (i + 1) * SIZE) });
+    }
+    const oldParts = old.exists() ? (old.data().parts || 1) : 0;
+    for (let i = parts; i < oldParts; i++) await fsMod.deleteDoc(fsMod.doc(db, 'settings', 'catalog_' + i));
+    if (!silent) toast(`اتنشر المتجر ✓ (${arNum(ps.size)} منتج)`);
+  } catch (e) {
+    console.error('publish', e);
+    toast('النشر فشل — جرّبي زرار «نشر المتجر» من الإعدادات');
+  }
+}
+
 /* ---------- Firebase ---------- */
 let db = null, auth = null, fsMod = null, authMod = null;
 async function initFirebase() {
   if (db) return;
   const appMod = await import(FB + 'firebase-app.js');
-  fsMod = await import(FB + 'firebase-firestore.js');
+  fsMod = wrapPublishHooks(await import(FB + 'firebase-firestore.js'));
   authMod = await import(FB + 'firebase-auth.js');
   const app = appMod.getApps().length
     ? appMod.getApp()
@@ -987,10 +1029,10 @@ function onUser(user) {
   }
 }
 
-function bindImagePick(inputId, onData, maxDim) {
+function bindImagePick(inputId, onData, maxDim, target) {
   document.getElementById(inputId).addEventListener('change', async e => {
     const f = e.target.files[0];
-    if (f) onData(await compressImage(f, maxDim, 700000));
+    if (f) onData(await compressImage(f, maxDim, target || 700000));
   });
 }
 
@@ -1381,7 +1423,7 @@ async function posRecordSale(t) {
     uploadedImageData = d;
     document.getElementById('pf-preview').innerHTML = `<img src="${d}" alt="">`;
     document.getElementById('pf-image-url').value = '';
-  }, 900);
+  }, 600, 50000);   // صغيرة عشان باقة المتجر تفضل خفيفة
   ['pf-new', 'pf-best', 'pf-hidden', 'cf-hidden'].forEach(id => {
     document.getElementById(id).addEventListener('click', () => document.getElementById(id).classList.toggle('on'));
   });
@@ -1392,7 +1434,7 @@ async function posRecordSale(t) {
   bindImagePick('cf-image-file', d => {
     catImageData = d;
     document.getElementById('cf-preview').innerHTML = `<img src="${d}" alt="">`;
-  }, 700);
+  }, 500, 40000);
 
   HERO_SLOTS.forEach(h => {
     bindImagePick(h.id + '-file', d => {
@@ -1409,6 +1451,7 @@ async function posRecordSale(t) {
   document.getElementById('ct-save').addEventListener('click', saveContent);
   document.getElementById('st-save').addEventListener('click', saveSettings);
   document.getElementById('st-sync').addEventListener('click', backfillPublic);
+  document.getElementById('st-publish').addEventListener('click', () => publishCatalog(false));
 
   document.getElementById('gate-signin').addEventListener('click', signIn);
   ['sign-out', 'st-signout', 'sb-signout'].forEach(id => document.getElementById(id).addEventListener('click', () => authMod && authMod.signOut(auth)));

@@ -146,12 +146,42 @@ window.RAZMERA_DATA = (function () {
     try { localStorage.setItem('rz_c_' + key, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* التخزين ممتلي */ }
   }
 
+  /* الباقة: الأدمن بينشر المنتجات والأقسام والإعدادات في مستند واحد
+     أو كذا جزء (settings/catalog_0..n) فالزيارة الأولى بتقرا ٣-٤ مستندات
+     بدل ٤٠+. لو الباقة مش موجودة أو ناقصة بنرجع للقراءة القديمة. */
+  let _bundleP = null;
+  function loadBundle() {
+    if (_bundleP) return _bundleP;
+    _bundleP = (async () => {
+      try {
+        const { db, fs } = await getDb();
+        const get = i => withTimeout(fs.getDoc(fs.doc(db, 'settings', 'catalog_' + i)), 9000);
+        const first = await get(0);
+        if (!first.exists()) return null;
+        const f = first.data();
+        const docs = [f];
+        if (f.parts > 1) {
+          const rest = await Promise.all(Array.from({ length: f.parts - 1 }, (_, i) => get(i + 1)));
+          for (const sn of rest) { if (!sn.exists()) return null; docs.push(sn.data()); }
+        }
+        if (docs.some(d => d.v !== f.v)) return null; // نشر شغال في نفس اللحظة
+        return JSON.parse(docs.map(d => d.d).join(''));
+      } catch (e) { return null; }
+    })();
+    return _bundleP;
+  }
+
   let _catalog = null; // null = لسه مش متجرب، [] = فشل أو فاضي
 
   async function fetchCatalog() {
     if (_catalog !== null) return _catalog;
     const hit = cacheGet('catalog');
     if (hit) { _catalog = hit; return _catalog; }
+    const bun = await loadBundle();
+    if (bun && Array.isArray(bun.products) && bun.products.length) {
+      _catalog = bun.products.filter(p => !p.hidden);
+      if (_catalog.length) { cacheSet('catalog', _catalog); return _catalog; }
+    }
     try {
       const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
       const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
@@ -264,6 +294,16 @@ window.RAZMERA_DATA = (function () {
     _settings = { ...DEFAULT_SETTINGS };
     const hit = cacheGet('settings');
     if (hit) { Object.assign(_settings, hit); return _settings; }
+    const bun = await loadBundle();
+    if (bun && bun.settings) {
+      const d = bun.settings;
+      for (const k of Object.keys(DEFAULT_SETTINGS)) {
+        if (d[k] !== undefined && d[k] !== null && d[k] !== '') _settings[k] = d[k];
+      }
+      if (Array.isArray(d.announce) && d.announce.some(x => x && x.trim())) _settings.announce = d.announce;
+      cacheSet('settings', _settings);
+      return _settings;
+    }
     try {
       const { db, fs } = await getDb();
       const snap = await withTimeout(fs.getDoc(fs.doc(db, 'settings', 'site')));
@@ -287,6 +327,11 @@ window.RAZMERA_DATA = (function () {
     _categories = DEFAULT_CATEGORIES;
     const hit = cacheGet('categories');
     if (hit) { _categories = hit; return _categories; }
+    const bun = await loadBundle();
+    if (bun && Array.isArray(bun.categories) && bun.categories.length) {
+      const live = bun.categories.filter(c => !c.hidden).sort((a, b) => (a.order || 99) - (b.order || 99));
+      if (live.length) { _categories = live; cacheSet('categories', live); return _categories; }
+    }
     try {
       const { db, fs } = await getDb();
       const snap = await withTimeout(fs.getDocs(fs.collection(db, 'categories')));
