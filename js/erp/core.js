@@ -187,6 +187,19 @@
   /* نفس الطلب لو اتطلب مرتين في نفس اللحظة (شاشة بتحمّل + تاب:open) = قراءة واحدة */
   const inflight = {};
 
+  /* لو المستخدم اللي داخل اتغير (مالك ← كاشير مثلًا) نمسح الكاش المحلي
+     عشان محدش يشوف مستندات محفوظة من حساب تاني (الكاش مش بيعدي على الرولز). */
+  async function identityCheck(who) {
+    const prev = LS.get('rz.who');
+    if (prev && prev !== who) {
+      LS.keys('rz.meta.').forEach(k => LS.del(k));
+      LS.keys('rz.col.').forEach(k => LS.del(k));
+      LS.keys('rz.adm.').forEach(k => LS.del(k));
+      try { await FS.clearIndexedDbPersistence(); } catch (e) { /* تاب تاني مفتوح */ }
+    }
+    LS.set('rz.who', who);
+  }
+
   function makeDb(app) {
     if (NOCACHE) return FS.getFirestore(app);
     try {
@@ -392,12 +405,12 @@
     return new Promise(resolve => AU.onAuthStateChanged(auth, async u => {
       if (!u || !u.email) return resolve(null);
       const email = u.email.toLowerCase();
-      if (email === ERP.ownerEmail) { ERP.user = { email, name: u.displayName || 'المالك', role: 'owner' }; return resolve(ERP.user); }
+      if (email === ERP.ownerEmail) { ERP.user = { email, name: u.displayName || 'المالك', role: 'owner' }; await identityCheck(email + '|owner'); return resolve(ERP.user); }
       try {
         const s = await FS.getDoc(FS.doc(db, 'staff', email));
         countReads(1, 'staff');
         const d = s.exists() ? s.data() : null;
-        if (d && d.active !== false && ROLES[d.role]) { ERP.user = { email, name: d.name || u.displayName || email, role: d.role }; return resolve(ERP.user); }
+        if (d && d.active !== false && ROLES[d.role]) { ERP.user = { email, name: d.name || u.displayName || email, role: d.role }; await identityCheck(email + '|' + d.role); return resolve(ERP.user); }
       } catch (e) { /* مفيش صلاحية قراءة = مش موظف */ }
       ERP.deniedEmail = email; AU.signOut(auth); resolve(null);
     }));
