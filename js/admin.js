@@ -78,14 +78,14 @@ async function initFirebase() {
 
 /* ---------- التنقل بين الشاشات ---------- */
 const VIEWS = ['home', 'orders', 'order', 'invoices', 'invoice-form', 'invoice-view',
-  'products', 'product-form', 'shift', 'shift-history', 'shift-view', 'categories', 'category-form', 'content', 'themes', 'settings', 'users', 'more'];
+  'products', 'product-form', 'shift', 'shift-history', 'shift-view', 'categories', 'category-form', 'content', 'themes', 'settings', 'users', 'pos', 'more'];
 const TAB_OF = {
   home: 'home', shift: 'more', 'shift-history': 'more', 'shift-view': 'more',
   orders: 'orders', order: 'orders',
   invoices: 'invoices', 'invoice-form': 'invoices', 'invoice-view': 'invoices',
   products: 'products', 'product-form': 'products',
   categories: 'more', 'category-form': 'more', content: 'more',
-  themes: 'more', settings: 'more', users: 'more', more: 'more'
+  themes: 'more', settings: 'more', users: 'users', pos: 'pos', more: 'more'
 };
 function showView(name) {
   VIEWS.forEach(v => {
@@ -100,6 +100,7 @@ function showView(name) {
   document.querySelectorAll('.sb-item').forEach(t => t.classList.toggle('on', t.dataset.side === (SIDE_OF[name] || name)));
   if (name === 'shift') { try { renderShift(); } catch (e) {} }
   if (name === 'users') { loadUsers().catch(() => {}); }
+  if (name === 'pos') { renderPos(); setTimeout(() => { const c = document.getElementById('pos-code'); if (c && window.matchMedia('(min-width:960px)').matches) c.focus(); }, 60); }
   window.scrollTo({ top: 0 });
 }
 
@@ -478,6 +479,64 @@ function catLabel(id) {
   const c = categoriesCache.find(x => x.id === id);
   return c ? c.name : (id || 'من غير قسم');
 }
+function stockBadge(p) {
+  if (typeof p.stock !== 'number') return '';
+  if (p.stock <= 0) return ' · <b style="color:#A33B2E">خلص</b>';
+  if (p.stock <= 3) return ' · <b style="color:#A33B2E">باقي ' + arNum(p.stock) + '</b>';
+  return ' · <span style="color:var(--ink-soft)">مخزون ' + arNum(p.stock) + '</span>';
+}
+
+function nextProductCode() {
+  let max = 1000;
+  productsCache.forEach(p => { const n = parseInt(String(p.code || ''), 10); if (n > max) max = n; });
+  return String(max + 1);
+}
+
+async function ensureCodes() {
+  const missing = productsCache.filter(p => !String(p.code || '').trim());
+  if (!missing.length) { toast('كل المنتجات عندها أكواد'); return; }
+  let max = 1000;
+  productsCache.forEach(p => { const n = parseInt(String(p.code || ''), 10); if (n > max) max = n; });
+  for (const p of missing) {
+    max += 1;
+    p.code = String(max);
+    if (!DEMO) await fsMod.updateDoc(fsMod.doc(db, 'products', p.id), { code: p.code });
+  }
+  renderProducts();
+  toast('اتولد ' + arNum(missing.length) + ' كود');
+}
+
+function csvCell(v) {
+  return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+}
+
+function downloadCsv(filename, rows) {
+  const csv = '\uFEFF' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+function exportProducts() {
+  if (!productsCache.length) { toast('مفيش منتجات'); return; }
+  downloadCsv('razmera-products-' + new Date().toISOString().slice(0, 10) + '.csv',
+    [['الكود', 'الاسم', 'القسم', 'السعر', 'المخزون', 'ظاهر']].concat(
+      productsCache.map(p => [p.code || '', p.name, catLabel(p.category), p.price,
+        typeof p.stock === 'number' ? p.stock : '', p.hidden ? 'لا' : 'أيوة'])));
+  toast('اتنزّل ملف المنتجات');
+}
+
+function exportOrders() {
+  if (!ordersCache.length) { toast('مفيش طلبات'); return; }
+  downloadCsv('razmera-orders-' + new Date().toISOString().slice(0, 10) + '.csv',
+    [['الكود', 'التاريخ', 'الاسم', 'الموبايل', 'المحافظة', 'الإجمالي', 'الحالة']].concat(
+      ordersCache.map(o => [o.code, o.createdAt, o.name, o.phone, o.gov, o.total, o.status])));
+  toast('اتنزّل ملف الطلبات');
+}
+
 function renderProducts() {
   const wrap = document.getElementById('products-list');
   const seedBtn = document.getElementById('seed-products');
@@ -490,16 +549,17 @@ function renderProducts() {
   }
   const ptbl = `<div class="d-only"><table class="ad-table"><thead><tr><th></th><th>المنتج</th><th>القسم</th><th>السعر</th><th>الحالة</th><th></th></tr></thead><tbody>` +
     productsCache.map(p => `<tr${p.hidden ? ' style="opacity:.55"' : ''}><td style="width:60px"><img class="t-img" src="${esc(p.image || 'assets/favicon.png')}" alt=""></td>
-      <td><b>${esc(p.name)}</b></td><td>${esc(catLabel(p.category))}</td>
+      <td><b>${esc(p.name)}</b><br><span style="font-family:var(--font-latin); font-size:11.5px; color:var(--ink-soft);">${p.code ? '#' + esc(p.code) : '—'}</span></td>
+      <td>${esc(catLabel(p.category))}</td>
       <td class="num">${formatPrice(p.price)}${p.oldPrice ? ' <s style="color:var(--ink-soft)">' + Number(p.oldPrice).toLocaleString('en-EG') + '</s>' : ''}</td>
-      <td>${p.hidden ? 'مخفي' : 'ظاهر'}${p.isNew ? ' · جديد' : ''}${p.bestseller ? ' · الأكثر مبيعًا' : ''}</td>
+      <td>${p.hidden ? 'مخفي' : 'ظاهر'}${p.isNew ? ' · جديد' : ''}${p.bestseller ? ' · الأكثر مبيعًا' : ''}${stockBadge(p)}</td>
       <td class="act"><button class="ad-btn" data-prod-edit="${esc(p.id)}">تعديل</button></td></tr>`).join('') + '</tbody></table></div>';
   wrap.innerHTML = ptbl + '<div class="m-only">' + productsCache.map(p => `
     <div class="ad-prod"${p.hidden ? ' style="opacity:.55"' : ''}>
       <img src="${esc(p.image || 'assets/favicon.png')}" alt="">
       <div class="ad-prod-info">
-        <b>${esc(p.name)}${p.hidden ? ' (مخفي)' : ''}</b>
-        <span>${esc(catLabel(p.category))} · ${formatPrice(p.price)}${p.oldPrice ? ' · <s>' + Number(p.oldPrice).toLocaleString('en-EG') + '</s>' : ''}${p.isNew ? ' · <b style="color:var(--gold-deep)">جديد</b>' : ''}${p.bestseller ? ' · الأكثر مبيعًا' : ''}</span>
+        <b>${esc(p.name)}${p.hidden ? ' (مخفي)' : ''}${stockBadge(p)}</b>
+        <span>${p.code ? '#' + esc(p.code) + ' · ' : ''}${esc(catLabel(p.category))} · ${formatPrice(p.price)}${p.oldPrice ? ' · <s>' + Number(p.oldPrice).toLocaleString('en-EG') + '</s>' : ''}${p.isNew ? ' · <b style="color:var(--gold-deep)">جديد</b>' : ''}${p.bestseller ? ' · الأكثر مبيعًا' : ''}</span>
       </div>
       <button class="ad-btn" data-prod-edit="${esc(p.id)}">تعديل</button>
     </div>`).join('') + '</div>';
@@ -525,6 +585,8 @@ function openProductForm(id) {
   document.getElementById('pf-name').value = p?.name || '';
   document.getElementById('pf-price').value = p?.price ?? '';
   document.getElementById('pf-oldprice').value = p?.oldPrice ?? '';
+  document.getElementById('pf-code').value = p ? (p.code || '') : nextProductCode();
+  document.getElementById('pf-stock').value = (p && typeof p.stock === 'number') ? p.stock : '';
   const sel = document.getElementById('pf-category');
   const cats = categoriesCache.slice();
   if (p?.category && !cats.find(c => c.id === p.category)) cats.push({ id: p.category, name: p.category });
@@ -552,6 +614,11 @@ async function saveProduct() {
     category: document.getElementById('pf-category').value,
     description: document.getElementById('pf-desc').value.trim() || null,
     image: uploadedImageData || imageUrl || (existing && existing.image) || null,
+    code: document.getElementById('pf-code').value.trim() || null,
+    stock: (function () {
+      const v = document.getElementById('pf-stock').value.trim();
+      return v === '' ? null : Math.max(0, parseInt(v, 10) || 0);
+    })(),
     isNew: readSwitch('pf-new'),
     bestseller: readSwitch('pf-best'),
     hidden: readSwitch('pf-hidden'),
@@ -862,7 +929,7 @@ function onUser(user) {
     document.getElementById('ad-tabs').hidden = false;
     document.getElementById('owner-email').textContent = user.email;
     document.getElementById('sb-email').textContent = user.email;
-    showView('home');
+    showView('pos');
     loadAll().catch(() => toast('في مشكلة في تحميل البيانات، راجعي النت أو الصلاحيات'));
   } else {
     app.hidden = true; gate.hidden = false;
@@ -1019,6 +1086,169 @@ function renderShiftView(id) {
   showView('shift-view');
 }
 
+
+/* ---------- الشيت (كل الأقسام) + الشريط ---------- */
+const SECTIONS = [
+  { v: 'pos', label: 'بيع جديد', d: 'M6 8h12l-1 12H7L6 8zM9 8V6a3 3 0 0 1 6 0v2M12 12v4M10 14h4' },
+  { v: 'home', label: 'الرئيسية', d: 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z' },
+  { v: 'orders', label: 'الطلبات', d: 'M6 8h12l-1 12H7L6 8zM9 8V6a3 3 0 0 1 6 0v2' },
+  { v: 'invoices', label: 'الفواتير', d: 'M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21zM9 8h6M9 12h6' },
+  { v: 'products', label: 'المنتجات', d: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5' },
+  { v: 'categories', label: 'الأقسام', d: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' },
+  { v: 'users', label: 'الأعضاء', d: 'M9 5a3.4 3.4 0 1 0 0 6.8A3.4 3.4 0 0 0 9 5zM3 20c1.2-3 3.4-4.6 6-4.6s4.8 1.6 6 4.6M16 5.2a3.4 3.4 0 0 1 0 6.6' },
+  { v: 'shift', label: 'قفل الوردية', d: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2' },
+  { v: 'content', label: 'تعديل الموقع', d: 'M4 20h16M6 16l9-9 2 2-9 9H6v-2z' },
+  { v: 'themes', label: 'المودات', d: 'M12 4a8 8 0 1 0 0 16c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5 3-1 3-3-2.5-3-6-3z' },
+  { v: 'settings', label: 'الإعدادات', d: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3' }
+];
+
+function buildSheet() {
+  const grid = document.getElementById('sheet-grid');
+  if (!grid) return;
+  grid.innerHTML = SECTIONS.map(s =>
+    '<button class="sheet-tile" data-go="' + s.v + '"><svg viewBox="0 0 24 24"><path d="' + s.d + '"/></svg>' + s.label + '</button>'
+  ).join('');
+}
+
+function openSheet() {
+  const bd = document.getElementById('sheet-bd'), sh = document.getElementById('sheet');
+  if (!bd || !sh) return;
+  buildSheet();
+  document.querySelectorAll('.sheet-tile').forEach(t => t.classList.toggle('on', !document.getElementById('view-' + t.dataset.go).hidden));
+  bd.hidden = false; sh.hidden = false;
+}
+function closeSheet() {
+  const bd = document.getElementById('sheet-bd'), sh = document.getElementById('sheet');
+  if (bd) bd.hidden = true;
+  if (sh) sh.hidden = true;
+}
+
+/* ---------- البيع (POS) ---------- */
+let posLines = [];
+
+function posFindByCode(code) {
+  const c = String(code || '').trim();
+  if (!c) return null;
+  return productsCache.find(p => String(p.code || '').trim() === c) ||
+         productsCache.find(p => String(p.id || '').trim() === c) || null;
+}
+
+function posAddProduct(p) {
+  if (!p) return;
+  const line = posLines.find(l => l.id === p.id);
+  if (line) line.qty += 1;
+  else posLines.push({ id: p.id, name: p.name, price: Number(p.price) || 0, qty: 1, stock: p.stock });
+  renderPos();
+  const c = document.getElementById('pos-code');
+  if (c) { c.value = ''; c.focus(); }
+  const q = document.getElementById('pos-q');
+  if (q) q.value = '';
+  renderPosResults('');
+}
+
+function posTotal() {
+  const sub = posLines.reduce((s, l) => s + l.price * l.qty, 0);
+  const d = parseFloat(document.getElementById('pos-disc').value) || 0;
+  return { sub, disc: Math.min(d, sub), total: Math.max(0, sub - Math.min(d, sub)) };
+}
+
+function renderPosResults(q) {
+  const box = document.getElementById('pos-results');
+  if (!box) return;
+  const term = String(q || '').trim().toLowerCase();
+  if (!term) { box.innerHTML = ''; return; }
+  const hits = productsCache.filter(p => String(p.name || '').toLowerCase().indexOf(term) > -1).slice(0, 6);
+  box.innerHTML = hits.length ? hits.map(p =>
+    '<button class="pos-hit" data-pos-add="' + esc(p.id) + '"><b>' + esc(p.name) + '</b><span dir="ltr">' +
+    (p.code ? '#' + esc(p.code) + ' · ' : '') + formatPrice(p.price) + '</span></button>'
+  ).join('') : '<div class="ad-hint">مفيش منتج بالاسم ده.</div>';
+}
+
+function renderPos() {
+  const box = document.getElementById('pos-lines');
+  if (!box) return;
+  if (!posLines.length) {
+    box.innerHTML = '<div class="pos-empty">اكتب كود المنتج فوق وأضفه، أو دوّر بالاسم.<br>الأصناف هتظهر هنا والفواتير هتتطبع في الآخر.</div>';
+  } else {
+    box.innerHTML = posLines.map((l, i) =>
+      '<div class="pos-line"><div class="pos-line-info"><b>' + esc(l.name) + '</b><span>' + formatPrice(l.price) + '</span></div>' +
+      '<div style="display:flex; align-items:center; gap:10px;"><div class="pos-qty">' +
+      '<button data-pos-qty="' + i + '" data-d="-1">−</button><b>' + arNum(l.qty) + '</b><button data-pos-qty="' + i + '" data-d="1">+</button></div>' +
+      '<span class="pos-line-sum">' + formatPrice(l.price * l.qty) + '</span>' +
+      '<button data-pos-del="' + i + '" aria-label="حذف" style="color:#A33B2E; font-size:17px;">×</button></div></div>'
+    ).join('');
+  }
+  const t = posTotal();
+  document.getElementById('pos-total').textContent = formatPrice(t.total);
+  const cnt = document.getElementById('pos-count');
+  if (cnt) cnt.textContent = arNum(posLines.length) + ' صنف';
+}
+
+function posClear() {
+  posLines = [];
+  const d = document.getElementById('pos-disc'); if (d) d.value = 0;
+  ['pos-name', 'pos-phone', 'pos-q', 'pos-code'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  renderPos(); renderPosResults('');
+}
+
+function posPrint() {
+  if (!posLines.length) { toast('ضيف صنف الأول'); return; }
+  const t = posTotal();
+  const name = document.getElementById('pos-name').value.trim();
+  const phone = document.getElementById('pos-phone').value.trim();
+  const now = new Date();
+  const rows = posLines.map(l =>
+    '<tr><td>' + esc(l.name) + '</td><td>' + arNum(l.qty) + '</td><td>' + formatPrice(l.price * l.qty) + '</td></tr>'
+  ).join('');
+  const html = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>إيصال رازميرا</title>' +
+    '<style>@page{size:80mm auto;margin:4mm}body{font-family:"Tajawal",system-ui,sans-serif;font-size:12px;color:#161412;margin:0}' +
+    '.h{text-align:center;margin-bottom:6px}.h img{height:34px}.h b{display:block;font-size:14px;margin-top:2px}' +
+    '.m{font-size:11px;color:#555;text-align:center;margin-bottom:8px}' +
+    'table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:3px 0;font-size:11.5px}' +
+    'th{border-bottom:1px dashed #bbb;font-weight:500;color:#555}' +
+    '.tot{margin-top:8px;border-top:1px dashed #bbb;padding-top:6px;display:flex;justify-content:space-between;font-size:14px;font-weight:700}' +
+    '.sm{font-size:11px;color:#555;display:flex;justify-content:space-between;margin-top:2px}' +
+    '.f{text-align:center;margin-top:10px;font-size:11px;color:#555}</style></head><body>' +
+    '<div class="h"><img src="' + location.origin + location.pathname.replace(/admin\.html.*$/, '') + 'assets/logo-mark.png" alt="">' +
+    '<b>رازميرا — RAZMERA</b></div>' +
+    '<div class="m">' + now.toLocaleDateString('ar-EG') + ' · ' + now.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) + '</div>' +
+    (name || phone ? '<div class="m">' + esc(name) + (phone ? ' · ' + esc(phone) : '') + '</div>' : '') +
+    '<table><thead><tr><th>الصنف</th><th>كمية</th><th>إجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    '<div class="sm"><span>المجموع</span><span>' + formatPrice(t.sub) + '</span></div>' +
+    (t.disc ? '<div class="sm"><span>خصم</span><span>−' + formatPrice(t.disc) + '</span></div>' : '') +
+    '<div class="tot"><span>الإجمالي</span><span>' + formatPrice(t.total) + '</span></div>' +
+    '<div class="f">شكرًا لتعاملك مع رازميرا 🤍<br>الاستبدال خلال 14 يوم بالتيكت</div>' +
+    '</body></html>';
+  const w = window.open('', '_blank', 'width=380,height=620');
+  if (!w) { toast('المتصفح منع نافذة الطباعة — اسمح بالنوافذ المنبثقة'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  w.focus();
+  setTimeout(() => { try { w.print(); } catch (e) {} }, 350);
+  posRecordSale(t);
+}
+
+async function posRecordSale(t) {
+  const name = document.getElementById('pos-name').value.trim() || 'بيع في المحل';
+  const phone = document.getElementById('pos-phone').value.trim();
+  const items = posLines.map(l => ({ name: l.name, qty: l.qty, price: l.price }));
+  try {
+    const num = await nextInvoiceNumber();
+    const inv = { num, createdAt: new Date().toISOString(), name, phone, gov: '', address: '',
+      items, subtotal: t.sub, delivery: 0, discount: t.disc, total: t.total, source: 'pos' };
+    if (!DEMO) {
+      await fsMod.setDoc(fsMod.doc(db, 'invoices', num), inv);
+      posLines.forEach(l => { const p = productsCache.find(x => x.id === l.id); if (p && typeof p.stock === 'number') p.stock = Math.max(0, p.stock - l.qty); });
+    }
+    invoicesCache.unshift(inv);
+    renderInvoices();
+    posClear();
+    toast('البيع اتسجل ✓');
+  } catch (e) {
+    console.error('pos sale', e);
+    toast('الإيصال اتطبع بس السجل مااتحفظش');
+  }
+}
+
 (async function init() {
   document.querySelectorAll('.ad-tab').forEach(t => {
     t.addEventListener('click', e => { e.preventDefault(); showView(t.dataset.v); });
@@ -1029,7 +1259,14 @@ function renderShiftView(id) {
     const t = e.target;
     let m;
     if ((m = t.closest('[data-shift-view]'))) { renderShiftView(m.dataset.shiftView); return; }
-    if ((m = t.closest('[data-go]'))) { m.dataset.go === 'shift' ? openShift() : showView(m.dataset.go); return; }
+    if ((m = t.closest('[data-go]'))) { closeSheet(); m.dataset.go === 'shift' ? openShift() : showView(m.dataset.go); return; }
+    if ((m = t.closest('[data-pos-add]'))) { posAddProduct(productsCache.find(p => p.id === m.dataset.posAdd)); return; }
+    if ((m = t.closest('[data-pos-qty]'))) {
+      const i = Number(m.dataset.posQty), d = Number(m.dataset.d);
+      if (posLines[i]) { posLines[i].qty = Math.max(1, posLines[i].qty + d); renderPos(); }
+      return;
+    }
+    if ((m = t.closest('[data-pos-del]'))) { posLines.splice(Number(m.dataset.posDel), 1); renderPos(); return; }
     if ((m = t.closest('[data-of]'))) {
       orderFilter = m.dataset.of;
       document.querySelectorAll('[data-of]').forEach(c => c.classList.toggle('active', c === m));
@@ -1050,6 +1287,29 @@ function renderShiftView(id) {
 
   document.getElementById('users-search').addEventListener('input', renderUsers);
 
+  /* الشيت والبيع */
+  document.getElementById('open-sheet').addEventListener('click', openSheet);
+  document.getElementById('fab-sheet').addEventListener('click', openSheet);
+  document.getElementById('sheet-close').addEventListener('click', closeSheet);
+  document.getElementById('sheet-bd').addEventListener('click', closeSheet);
+  document.getElementById('pos-add').addEventListener('click', () => {
+    const el = document.getElementById('pos-code');
+    const p = posFindByCode(el.value);
+    if (!p) { toast('مفيش منتج بالكود ده'); return; }
+    posAddProduct(p);
+  });
+  document.getElementById('pos-code').addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const p = posFindByCode(e.target.value);
+    if (!p) { toast('مفيش منتج بالكود ده'); return; }
+    posAddProduct(p);
+  });
+  document.getElementById('pos-q').addEventListener('input', e => renderPosResults(e.target.value));
+  document.getElementById('pos-disc').addEventListener('input', renderPos);
+  document.getElementById('pos-clear').addEventListener('click', posClear);
+  document.getElementById('pos-print').addEventListener('click', posPrint);
+
   document.getElementById('new-invoice').addEventListener('click', () => openInvoiceForm(null));
   document.getElementById('inf-add-item').addEventListener('click', () => { readInvItems(); invItems.push({ name: '', qty: 1, price: '' }); renderInvItems(); });
   document.getElementById('inf-items').addEventListener('change', e => {
@@ -1066,6 +1326,8 @@ function renderShiftView(id) {
 
   document.getElementById('new-product').addEventListener('click', () => openProductForm(null));
   document.getElementById('seed-products').addEventListener('click', seedProducts);
+  document.getElementById('ensure-codes').addEventListener('click', ensureCodes);
+  document.getElementById('export-products').addEventListener('click', exportProducts);
   document.getElementById('pf-save').addEventListener('click', saveProduct);
   document.getElementById('pf-delete').addEventListener('click', deleteProduct);
   bindImagePick('pf-image-file', d => {

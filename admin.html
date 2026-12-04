@@ -232,6 +232,7 @@
       .no-print{ display:none !important; }
     }
   </style>
+  <link rel="stylesheet" href="css/admin-pos.css?v=2">
 </head>
 <body>
   <header class="site-header no-print">
@@ -241,7 +242,12 @@
     <a href="index.html" class="brand" aria-label="RAZMERA">
       <img class="brandmark" src="assets/logo-mark.png" alt="RAZMERA">
     </a>
-    <button class="ad-signout" id="sign-out">خروج</button>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button class="icon-btn" id="open-sheet" aria-label="كل الأقسام">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+      </button>
+      <button class="ad-signout" id="sign-out">خروج</button>
+    </div>
   </header>
 
   <!-- بوابة الدخول -->
@@ -274,6 +280,36 @@
   </aside>
 
   
+    <!-- البيع (POS) -->
+    <main class="ad-wrap pos" id="view-pos" hidden>
+      <div class="ad-head"><h1>بيع جديد</h1><span class="ad-pg-sub" style="margin:0;" id="pos-count">٠ صنف</span></div>
+      <div class="pos-grid">
+        <div class="pos-left">
+          <div class="pos-scan">
+            <input id="pos-code" inputmode="numeric" autocomplete="off" placeholder="اكتب كود المنتج" dir="ltr">
+            <button class="ad-btn gold" id="pos-add">إضافة</button>
+          </div>
+          <input id="pos-q" class="pos-q" type="search" placeholder="أو دوّر باسم المنتج…" autocomplete="off">
+          <div id="pos-results" class="pos-results"></div>
+        </div>
+        <div class="pos-right">
+          <div id="pos-lines" class="pos-lines"></div>
+          <div class="pos-cust">
+            <input id="pos-name" placeholder="اسم العميلة (اختياري)">
+            <input id="pos-phone" inputmode="tel" dir="ltr" placeholder="موبايل (اختياري)">
+          </div>
+          <div class="pos-foot">
+            <div class="pos-disc"><span>خصم</span><input id="pos-disc" type="number" min="0" value="0" dir="ltr"></div>
+            <div class="pos-total"><span>الإجمالي</span><b id="pos-total">٠</b></div>
+            <div class="pos-actions">
+              <button class="ad-btn" id="pos-clear">تفريغ</button>
+              <button class="ad-btn solid" id="pos-print">طباعة الإيصال</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
     <!-- الرئيسية -->
     <main class="ad-wrap" id="view-home" hidden>
       <div class="ad-head">
@@ -390,6 +426,10 @@
         <button class="ad-btn solid" id="new-product">+ منتج جديد</button>
       </div>
       <button class="ad-btn gold" id="seed-products" hidden style="margin-bottom:12px;">استيراد المنتجات الحالية من المتجر كنقطة بداية</button>
+      <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+        <button class="ad-btn" id="ensure-codes">توليد أكواد ناقصة</button>
+        <button class="ad-btn" id="export-products">تصدير CSV</button>
+      </div>
       <div id="products-list"></div>
     </main>
 
@@ -401,6 +441,10 @@
         <div style="display:flex; gap:10px;">
           <div class="field" style="flex:1;"><label>السعر (ج.م)</label><input id="pf-price" type="number" dir="ltr" style="text-align:left;"></div>
           <div class="field" style="flex:1;"><label>سعر قبل الخصم (اختياري)</label><input id="pf-oldprice" type="number" dir="ltr" style="text-align:left;" placeholder="—"></div>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <div class="field" style="flex:1;"><label>كود المنتج (للبيع السريع)</label><input id="pf-code" type="text" dir="ltr" style="text-align:left;" placeholder="مثال 1001"></div>
+          <div class="field" style="flex:1;"><label>المخزون (اختياري)</label><input id="pf-stock" type="number" dir="ltr" style="text-align:left;" placeholder="—"></div>
         </div>
         <div class="field">
           <label>القسم</label>
@@ -635,9 +679,9 @@
 
   <!-- شريط التبويبات -->
   <nav class="ad-tabs no-print" id="ad-tabs" hidden>
-    <a class="ad-tab on" data-v="home" href="#">
-      <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z"/></svg>
-      الرئيسية
+    <a class="ad-tab on" data-v="pos" href="#">
+      <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/><path d="M12 12v4M10 14h4"/></svg>
+      بيع
     </a>
     <a class="ad-tab" data-v="orders" href="#">
       <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
@@ -652,17 +696,31 @@
       <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg>
       الفواتير
     </a>
+    <a class="ad-tab" data-v="users" href="#">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M3 20c1.2-3 3.4-4.6 6-4.6s4.8 1.6 6 4.6"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18 20c-.4-1.6-1-2.9-2-3.9 2.6.2 4.4 1.8 5 3.9"/></svg>
+      الأعضاء
+    </a>
     <a class="ad-tab" data-v="more" href="#">
       <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
       المزيد
     </a>
   </nav>
+  <button class="ad-fab no-print" id="fab-sheet" aria-label="كل الأقسام">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+
+  <div class="sheet-bd no-print" id="sheet-bd" hidden></div>
+  <section class="sheet no-print" id="sheet" hidden aria-label="كل الأقسام">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head"><b>كل الأقسام</b><button id="sheet-close" aria-label="قفل">×</button></div>
+    <div class="sheet-grid" id="sheet-grid"></div>
+  </section>
 
   <div class="toast" id="toast" hidden></div>
 
   <script src="js/firebase-config.js?v=10"></script>
   <script src="js/themes.js?v=10"></script>
   <script src="js/data.js?v=10"></script>
-  <script src="js/admin.js?v=10"></script>
+  <script src="js/admin.js?v=11"></script>
 </body>
 </html>
