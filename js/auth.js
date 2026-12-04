@@ -16,7 +16,6 @@ window.RAZMERA_AUTH = (function () {
   let authMod = null;
   let ready = false;
   let currentUser = null;
-  let mode = 'signin'; /* signin | signup */
   let phoneStepOpen = false;
 
   /* هل الإعدادات اتحطت؟ */
@@ -91,76 +90,22 @@ window.RAZMERA_AUTH = (function () {
     return u.email || u.displayName || '';
   }
 
-  /* ---------- الإيميل: دخول / تسجيل ---------- */
-  function setMode(next) {
-    mode = next === 'signup' ? 'signup' : 'signin';
-    const cta = document.getElementById('email-submit');
-    const toggle = document.getElementById('auth-mode-toggle');
-    const pass = document.getElementById('pass-input');
-    if (cta) cta.textContent = mode === 'signup' ? 'إنشاء حساب' : 'تسجيل الدخول';
-    if (toggle) toggle.textContent = mode === 'signup'
-      ? 'عندك حساب بالفعل؟ سجّلي دخول'
-      : 'ماعندكيش حساب؟ سجّلي حساب جديد';
-    if (pass) pass.setAttribute('autocomplete', mode === 'signup' ? 'new-password' : 'current-password');
-  }
-
-  function emailError(e) {
-    const code = (e && e.code) || '';
-    if (code.indexOf('email-already-in-use') > -1) return 'الإيميل ده متسجل قبل كده — سجّلي دخول';
-    if (code.indexOf('invalid-email') > -1) return 'اكتبي إيميل صحيح';
-    if (code.indexOf('weak-password') > -1) return 'كلمة السر لازم ٦ حروف على الأقل';
-    if (code.indexOf('wrong-password') > -1 || code.indexOf('invalid-credential') > -1 || code.indexOf('user-not-found') > -1) return 'الإيميل أو كلمة السر غلط';
-    if (code.indexOf('too-many-requests') > -1) return 'محاولات كتير — استني شوية وجرّبي تاني';
-    if (code.indexOf('operation-not-allowed') > -1) return 'الدخول بالإيميل لسه بيتفعّل — جرّبي الواتساب دلوقتي';
-    if (code.indexOf('unauthorized-domain') > -1) return 'الدومين مش مسموح في Firebase — بلّغينا';
-    if (code.indexOf('network') > -1) return 'النت فصل — جرّبي تاني';
-    return 'حصلت مشكلة — جرّبي تاني';
-  }
-
-  async function submitEmail() {
-    const emailEl = document.getElementById('email-input');
-    const passEl = document.getElementById('pass-input');
-    const email = ((emailEl && emailEl.value) || '').trim();
-    const pass = (passEl && passEl.value) || '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('اكتبي إيميل صحيح'); return; }
-    if (pass.length < 6) { toast('كلمة السر ٦ حروف على الأقل'); return; }
+  /* ---------- Google ---------- */
+  async function signInWithGoogle() {
     const ok = await init();
     if (!ok) {
       toast('تسجيل الدخول هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا');
       return;
     }
-    const btn = document.getElementById('email-submit');
-    if (btn) btn.disabled = true;
     try {
-      if (mode === 'signup') {
-        await authMod.createUserWithEmailAndPassword(auth, email, pass);
-      } else {
-        await authMod.signInWithEmailAndPassword(auth, email, pass);
-      }
+      const provider = new authMod.GoogleAuthProvider();
+      await authMod.signInWithPopup(auth, provider);
       /* onAuthStateChanged هياخدها من هنا: شاشة الرقم أو الترحيب */
     } catch (e) {
-      console.error(e);
-      toast(emailError(e));
-    } finally {
-      if (btn) btn.disabled = false;
-    }
-  }
-
-  async function resetPassword() {
-    const el = document.getElementById('email-input');
-    const email = ((el && el.value) || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast('اكتبي إيميلك في الخانة الأول، وبعدين اضغطي نسيتي كلمة السر');
-      return;
-    }
-    const ok = await init();
-    if (!ok) { toast('هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا'); return; }
-    try {
-      await authMod.sendPasswordResetEmail(auth, email);
-      toast('بعتنالك لينك تغيير كلمة السر على الإيميل');
-    } catch (e) {
-      console.error(e);
-      toast(emailError(e));
+      if (e && e.code !== 'auth/popup-closed-by-user') {
+        console.error(e);
+        toast('حصلت مشكلة — جرّبي تاني');
+      }
     }
   }
 
@@ -381,7 +326,7 @@ window.RAZMERA_AUTH = (function () {
       const nameEl = document.getElementById('profile-name');
       if (nameEl) nameEl.textContent = u.displayName || 'عميلة رازميرا';
       const methodEl = document.getElementById('profile-method');
-      if (methodEl) methodEl.textContent = waUid ? 'مسجلة بالواتساب' : 'مسجلة بالإيميل';
+      if (methodEl) methodEl.textContent = waUid ? 'مسجلة بالواتساب' : 'مسجلة بحساب Google';
       const photo = document.getElementById('profile-photo');
       if (photo && u.photoURL) {
         photo.innerHTML = '';
@@ -408,9 +353,7 @@ window.RAZMERA_AUTH = (function () {
         return;
       }
 
-      if (t.closest('#email-submit')) { submitEmail(); return; }
-      if (t.closest('#auth-mode-toggle')) { setMode(mode === 'signup' ? 'signin' : 'signup'); return; }
-      if (t.closest('#forgot-btn')) { resetPassword(); return; }
+      if (t.closest('#google-btn')) { signInWithGoogle(); return; }
       if (t.closest('#save-phone-btn')) { savePhone(); return; }
 
       if (t.closest('#wa-login-btn') || t.closest('#wa-retry')) { startWhatsAppLogin(); return; }
@@ -432,13 +375,6 @@ window.RAZMERA_AUTH = (function () {
       if (t.closest('#signout-btn')) { signOut(); return; }
     });
 
-    /* إنتر يبعت من خانة الإيميل أو كلمة السر */
-    ['email-input', 'pass-input'].forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener('keydown', ev => { if (ev.key === 'Enter') submitEmail(); });
-    });
-
     /* خانة الرقم: أرقام بس */
     const phoneInput = document.getElementById('profile-phone');
     if (phoneInput) {
@@ -453,7 +389,6 @@ window.RAZMERA_AUTH = (function () {
   function isSignedIn() { return !!currentUser; }
 
   bind();
-  setMode('signin');
   init();
   if (window.RAZMERA_AUTH_STANDALONE) {
     /* لينك الرجوع من واتساب: login.html?wa=الكود */
@@ -471,5 +406,5 @@ window.RAZMERA_AUTH = (function () {
   }
   updateAccountView();
 
-  return { isSignedIn, submitEmail, signOut, setMode };
+  return { isSignedIn, signInWithGoogle, signOut };
 })();
