@@ -1,0 +1,174 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /* ---------- الأدوار ----------
+       المالك = الإيميل المحدد. الموظف = مستند staff/{email} فيه role و active.
+       الأدوار: owner, cashier, warehouse, accountant */
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    function isAdmin() { return signedIn() && email() == 'qavento.ltd@gmail.com'; }
+    function staffDoc() { return get(/databases/$(database)/documents/staff/$(email())).data; }
+    function isStaff() { return signedIn() && exists(/databases/$(database)/documents/staff/$(email())) && staffDoc().active != false; }
+    function role() { return isAdmin() ? 'owner' : (isStaff() ? staffDoc().role : 'none'); }
+    function hasRole(list) { return role() in list; }
+    function anyStaff() { return hasRole(['owner', 'cashier', 'warehouse', 'accountant']); }
+
+    /* ---------- الموظفين ---------- */
+    match /staff/{id} {
+      allow read: if isAdmin() || (signedIn() && email() == id);
+      allow write: if isAdmin();
+    }
+
+    /* ---------- المتجر (زي ما هو) ---------- */
+    match /orders/{code} {
+      allow create: if request.resource.data.status == 'new';
+      allow get, list: if hasRole(['owner', 'warehouse', 'cashier']);
+      allow update: if hasRole(['owner', 'warehouse']);
+      allow delete: if isAdmin();
+    }
+    match /orders_public/{code} {
+      allow get: if true;
+      allow create: if request.resource.data.status == 'new';
+      allow list, delete: if isAdmin();
+      allow update: if hasRole(['owner', 'warehouse']);
+    }
+    match /products/{id} {
+      allow get, list: if true;
+      allow write: if hasRole(['owner', 'warehouse']);
+      /* الكاشير يخصم المخزون بس (مع الفاتورة) */
+      allow update: if hasRole(['cashier']) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock', 'variants', 'updatedAt']);
+    }
+    match /categories/{id} {
+      allow get, list: if true;
+      allow write: if hasRole(['owner', 'warehouse']);
+    }
+    match /settings/{id} {
+      allow get, list: if true;
+      allow write: if isAdmin();
+    }
+    match /media/{id} {
+      allow get: if true;
+      allow write: if isAdmin();
+    }
+    match /users/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    /* ---------- الفواتير القديمة (لوحة الأدمن الحالية) ---------- */
+    match /invoices/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /invoices_public/{token} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if hasRole(['owner', 'cashier']);
+    }
+    match /shifts/{id} {
+      allow read, create, update: if hasRole(['owner', 'cashier']);
+      allow delete: if isAdmin();
+    }
+
+    /* ---------- ERP: المبيعات والعملاء ---------- */
+    match /sales/{id} {
+      allow read: if hasRole(['owner', 'cashier', 'accountant']);
+      allow create: if hasRole(['owner', 'cashier']);
+      allow update, delete: if isAdmin();          // الكاشير مبيعدّلش فاتورة اتحفظت (المرتجع هو الطريق)
+    }
+    match /salesReturns/{id} {
+      allow read: if hasRole(['owner', 'cashier', 'accountant']);
+      allow create: if hasRole(['owner', 'cashier']);
+      allow update, delete: if isAdmin();
+    }
+    match /customers/{id} {
+      allow read: if anyStaff();
+      allow create, update: if hasRole(['owner', 'cashier']);
+      allow delete: if isAdmin();
+    }
+    match /loyaltyLog/{id} {
+      allow read: if hasRole(['owner', 'cashier', 'accountant']);
+      allow create: if hasRole(['owner', 'cashier']);
+    }
+
+    /* ---------- ERP: المخزون والمشتريات ---------- */
+    match /stockMoves/{id} {
+      allow read: if hasRole(['owner', 'warehouse', 'accountant']);
+      allow create: if anyStaff();                 // سجل حركة: بيتكتب ومبيتعدّلش
+    }
+    match /stocktakes/{id} {
+      allow read, create, update: if hasRole(['owner', 'warehouse']);
+      allow delete: if isAdmin();
+    }
+    match /costs/{productId} {                     // التكلفة هنا بعيد عن المنتج العام والكاشير
+      allow read: if hasRole(['owner', 'warehouse', 'accountant']);
+      allow write: if hasRole(['owner', 'warehouse', 'accountant']);
+    }
+    match /suppliers/{id} {
+      allow read, create, update: if hasRole(['owner', 'warehouse', 'accountant']);
+      allow delete: if isAdmin();
+    }
+    match /purchases/{id} {
+      allow read: if hasRole(['owner', 'warehouse', 'accountant']);
+      allow create, update: if hasRole(['owner', 'warehouse']);
+      allow delete: if isAdmin();
+    }
+    match /purchaseOrders/{id} {
+      allow read, create, update: if hasRole(['owner', 'warehouse']);
+      allow delete: if isAdmin();
+    }
+
+    /* ---------- ERP: الحسابات ---------- */
+    match /vouchers/{id} {
+      allow read: if hasRole(['owner', 'accountant']);
+      allow create: if hasRole(['owner', 'accountant', 'cashier']);   // الكاشير يسجّل سند مصروف من الوردية
+      allow update, delete: if hasRole(['owner', 'accountant']);
+    }
+    match /cashboxes/{id} {
+      allow read: if hasRole(['owner', 'accountant', 'cashier']);
+      allow write: if hasRole(['owner', 'accountant']);
+    }
+    match /cashTx/{id} {
+      allow read: if hasRole(['owner', 'accountant']);
+      allow create: if anyStaff();
+    }
+    match /salaries/{id} {
+      allow read, write: if hasRole(['owner', 'accountant']);
+    }
+    match /monthCloses/{id} {
+      allow read, write: if hasRole(['owner', 'accountant']);
+    }
+    match /dailyStats/{day} {                      // مبيعات وعدد وطرق دفع. من غير تكلفة أو ربح.
+      allow read: if hasRole(['owner', 'accountant', 'cashier']);
+      allow create, update: if anyStaff();
+      allow delete: if isAdmin();
+    }
+
+    /* ---------- ERP: التسويق والإعدادات ---------- */
+    match /coupons/{code} {
+      allow get: if true;                          // المتجر يتحقق من الكود (مفيش list)
+      allow list: if anyStaff();
+      allow write: if isAdmin();
+    }
+    match /offers/{id} {
+      allow get, list: if true;
+      allow write: if isAdmin();
+    }
+    match /shippers/{id} {
+      allow read: if hasRole(['owner', 'warehouse', 'cashier']);
+      allow write: if hasRole(['owner', 'warehouse']);
+    }
+    match /erpSettings/{id} {
+      allow read: if anyStaff();
+      allow write: if isAdmin();
+    }
+    match /counters/{id} {
+      allow read, create, update: if anyStaff();
+      allow delete: if isAdmin();
+    }
+    match /auditLog/{id} {
+      allow read: if isAdmin();
+      allow create: if anyStaff();
+    }
+  }
+}
