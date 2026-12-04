@@ -129,6 +129,14 @@ window.RAZMERA_AUTH = (function () {
     if (u) {
       if (u.displayName) out.name = u.displayName;
       if (u.email) out.email = u.email;
+      /* طريقة الدخول وتاريخ التسجيل — لصفحة الأعضاء في اللوحة */
+      const pd = (u.providerData && u.providerData[0] && u.providerData[0].providerId) || '';
+      const wa = authPhone(u);
+      out.provider = wa ? 'whatsapp' : (pd === 'google.com' ? 'google' : (pd || 'other'));
+      if (wa) out.phone = wa;
+      const m = u.metadata || {};
+      try { if (m.creationTime) out.joinedAt = new Date(m.creationTime).toISOString(); } catch (e) {}
+      try { if (m.lastSignInTime) out.lastLoginAt = new Date(m.lastSignInTime).toISOString(); } catch (e) {}
     }
     return out;
   }

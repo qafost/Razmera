@@ -770,8 +770,8 @@ function waLink(raw) {
 async function loadUsers() {
   if (DEMO) {
     usersCache = [
-      { uid: 'demo1', name: 'سارة أحمد', phone: '01012345678', email: 'sara@example.com', at: '2026-12-04T09:10:00Z' },
-      { uid: 'demo2', name: 'منة محمود', phone: '01198765432', email: 'menna@example.com', at: '2026-12-03T18:40:00Z' }
+      { uid: 'demo1', name: 'سارة أحمد', phone: '01001234567', email: 'sara@example.com', provider: 'google', joinedAt: '2026-12-04T09:10:00Z', lastAt: '2026-12-04T09:10:00Z' },
+      { uid: '+201198765432', name: '', phone: '+201198765432', email: '', provider: 'whatsapp', joinedAt: '2026-12-03T18:40:00Z', lastAt: '2026-12-03T18:40:00Z' }
     ];
     usersDenied = false; renderUsers(); return;
   }
@@ -779,9 +779,12 @@ async function loadUsers() {
     const snap = await fsMod.getDocs(fsMod.collection(db, 'users'));
     usersCache = snap.docs.map(d => {
       const v = d.data() || {};
-      return { uid: d.id, name: v.name || '', email: v.email || '', phone: v.phone || '',
-        at: v.phoneUpdatedAt || v.updatedAt || '' };
-    }).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+      const waUid = /^\+?\d{10,15}$/.test(d.id);     // دخول واتساب: الـ uid هو الرقم
+      const provider = v.provider || (waUid ? 'whatsapp' : (v.email ? 'google' : ''));
+      return { uid: d.id, name: v.name || '', email: v.email || '',
+        phone: v.phone || (waUid ? d.id : ''), provider,
+        joinedAt: v.joinedAt || '', lastAt: v.lastLoginAt || v.phoneUpdatedAt || v.updatedAt || '' };
+    }).sort((a, b) => String(b.joinedAt || b.lastAt || '').localeCompare(String(a.joinedAt || a.lastAt || '')));
     usersDenied = false;
   } catch (e) {
     console.error('users', e);
@@ -803,26 +806,50 @@ function renderUsers() {
   }
   const box = document.getElementById('users-search');
   const q = (box && box.value || '').trim().toLowerCase();
-  const list = usersCache.filter(u => !q || (u.name + ' ' + u.phone + ' ' + u.email).toLowerCase().indexOf(q) > -1);
+  const list = usersCache.filter(u => !q || (u.name + ' ' + u.phone + ' ' + localPh(u.phone) + ' ' + u.email).toLowerCase().indexOf(q) > -1);
   if (cnt) cnt.textContent = arNum(list.length) + ' عضو';
   if (!list.length) {
     wrap.innerHTML = '<div class="ad-hint">' + (usersCache.length ? 'مفيش نتايج للبحث.' : 'لسه مفيش أعضاء مسجّلين — أي حد بيدخل بجوجل ويحط رقمه بيظهر هنا.') + '</div>';
     return;
   }
   const wa = u => {
-    const l = waLink(u.phone);
+    const l = u.phone ? waLink(localPh(u.phone)) : '';
     return l ? '<a class="ad-btn solid" href="' + l + '" target="_blank" rel="noopener">واتساب</a>' : '';
   };
-  const name = u => esc(u.name || 'بدون اسم');
-  const phone = u => u.phone ? '<span dir="ltr">' + esc(u.phone) + '</span>' : '<span style="opacity:.45">—</span>';
+  const name = u => esc(u.name || (u.provider === 'whatsapp' ? 'دخلت بالواتساب' : 'بدون اسم'));
+  const phone = u => u.phone ? '<span dir="ltr">' + esc(localPh(u.phone)) + '</span>' : '<span style="opacity:.45">لسه ماحطّتش رقمها</span>';
+  const dash = '<span style="opacity:.45">—</span>';
+  const prov = u => u.provider === 'whatsapp' ? 'واتساب' : u.provider === 'google' ? 'جوجل' : (u.provider || '—');
+  const joined = u => u.joinedAt ? orderDate(u.joinedAt) : (u.lastAt ? 'آخر نشاط ' + orderDate(u.lastAt) : '—');
+  const orders = u => userOrders(u);
+  const ordSum = u => { const o = orders(u); return o.length ? arNum(o.length) + ' · ' + formatPrice(o.filter(x => x.status !== 'cancelled').reduce((t, x) => t + (x.total || 0), 0)) : dash; };
+  const ordList = u => { const o = orders(u); return o.length ? '<div style="margin-top:8px;display:grid;gap:6px;">' + o.map(x =>
+    '<button class="ad-btn" style="justify-content:space-between;width:100%;" data-details="' + esc(x.code) + '"><span dir="ltr">' + esc(x.code) + '</span><span>' +
+    orderDate(x.createdAt) + ' · ' + formatPrice(x.total || 0) + ' · ' + (STATUS_LABELS[x.status] || esc(x.status)) + '</span></button>').join('') + '</div>' : ''; };
   wrap.innerHTML =
-    '<div class="d-only"><table class="ad-table"><thead><tr><th>الاسم</th><th>الموبايل</th><th>الإيميل</th><th></th></tr></thead><tbody>' +
+    '<div class="d-only"><table class="ad-table"><thead><tr><th>الاسم</th><th>الموبايل</th><th>الإيميل</th><th>الدخول</th><th>التسجيل</th><th>الطلبات</th><th></th></tr></thead><tbody>' +
     list.map(u => '<tr><td><b>' + name(u) + '</b></td><td>' + phone(u) + '</td><td dir="ltr" style="font-size:12px;">' +
-      esc(u.email || '') + '</td><td class="act">' + wa(u) + '</td></tr>').join('') +
+      (esc(u.email) || dash) + '</td><td>' + prov(u) + '</td><td>' + joined(u) + '</td><td>' + ordSum(u) + '</td><td class="act">' + wa(u) + '</td></tr>' +
+      (orders(u).length ? '<tr><td colspan="7" style="padding-top:0;">' + ordList(u) + '</td></tr>' : '')).join('') +
     '</tbody></table></div>' +
     '<div class="m-only">' + list.map(u =>
-      '<div class="ad-prod"><div class="ad-prod-info"><b>' + name(u) + '</b><span dir="ltr">' +
-      esc(u.phone || '—') + '</span></div>' + wa(u) + '</div>').join('') + '</div>';
+      '<div class="ad-order"><div class="ad-order-top"><b>' + name(u) + '</b><span class="ad-chip confirmed">' + prov(u) + '</span></div>' +
+      '<div class="ad-order-meta"><span dir="ltr">' + (u.phone ? esc(localPh(u.phone)) : 'لسه ماحطّتش رقمها') + '</span>' +
+      (u.email ? '<br><span dir="ltr">' + esc(u.email) + '</span>' : '') +
+      '<br>التسجيل: ' + joined(u) + '<br>الطلبات: ' + ordSum(u) + '</div>' + ordList(u) +
+      '<div class="ad-order-actions">' + wa(u) + '</div></div>').join('') + '</div>';
+}
+
+/* رقم بصيغة محلية (01…) من +20… أو 20… أو 01… */
+function localPh(raw) {
+  const d = String(raw || '').replace(/\D/g, '');
+  if (d.length >= 10) return '0' + d.slice(-10);
+  return d;
+}
+function userOrders(u) {
+  if (!u.phone) return [];
+  const key = localPh(u.phone);
+  return ordersCache.filter(o => localPh(o.phone) === key).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
 }
 
 let editingCatId = null, catImageData;
