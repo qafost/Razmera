@@ -103,6 +103,10 @@
       }
       const redraw = () => { drawRows(); drawTotals(); };
 
+      /* سير الكيبورد: بعد الإضافة المؤشر يروح لكمية السطر ويحدد الرقم، Enter يرجّع للبحث والقائمة مقفولة */
+      let skipOpen = false;
+      function focusQty(i) { const el = $('[data-q="' + i + '"]'); if (el) { el.focus(); el.select(); const tr = el.closest('tr'); if (tr && tr.scrollIntoView) tr.scrollIntoView({ block: 'nearest' }); } }
+      function focusSearch() { const q = $('[data-f="q"]'); if (!q) return; skipOpen = true; q.focus(); skipOpen = false; const r = $('.ms-results'); if (r) r.hidden = true; }
       async function addProduct(id, variant) {
         const p = prodOf(id); if (!p.id) return;
         if (!variant && Array.isArray(p.variants) && p.variants.length) {
@@ -114,6 +118,7 @@
         const ex = st.lines.find(l => l.id === id && (l.variant || '') === (variant || ''));
         if (ex) ex.qty++; else st.lines.push({ id, name: p.name, variant: variant || null, qty: 1, unit: p.unit || 'قطعة', price: unitPrice(p), basePrice: p.price, disc: offerPct(p), note: '' });
         redraw();
+        focusQty(st.lines.indexOf(ex || st.lines[st.lines.length - 1]));
       }
       /* البحث: الكود/الباركود تطابق تام أو بادئة، وباقي الحقول (الاسم، الماركة، القسم، أي نص) بالاحتواء */
       const CODE_KEYS = ['code', 'sku', 'barcode', 'id'];
@@ -232,11 +237,16 @@
         if (f === 'list') { st.list = ev.target.value; reprice(); drawSide(); redraw(); }
         if (f === 'box') st.box = ev.target.value;
       });
-      root.addEventListener('focusin', ev => { if (ev.target.dataset.f === 'q') search(ev.target.value); });
+      root.addEventListener('focusin', ev => { if (ev.target.dataset.f === 'q' && !skipOpen) search(ev.target.value); });
       root.addEventListener('click', ev => { if (ev.target.dataset.f === 'q') search(ev.target.value); });
       document.addEventListener('click', ev => { if (!root.isConnected) return; const r = $('.ms-results'); if (r && !r.hidden && !ev.target.closest('.ms-prod')) r.hidden = true; });
       root.addEventListener('keydown', ev => {
         if (ev.key === 'Escape') { const r = $('.ms-results'); if (r) r.hidden = true; closeMenu(); }
+        if (ev.key === 'Enter' && ev.target.dataset.q !== undefined) {
+          ev.preventDefault(); const i = +ev.target.dataset.q, n = Math.floor(+ev.target.value);
+          if (n >= 1) st.lines[i].qty = n; else st.lines.splice(i, 1);
+          st.coupon = null; redraw(); focusSearch(); return;
+        }
         if (ev.key === 'Enter' && ev.target.dataset.f === 'q') { const l = match(ev.target.value); if (l.length && ev.target.value.trim()) { addProduct(l[0].id); ev.target.value = ''; $('.ms-results').hidden = true; } }
       });
       document.addEventListener('keydown', ev => {
