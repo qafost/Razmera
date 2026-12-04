@@ -947,3 +947,19 @@ html[data-theme="eid_adha"]{
   --hero-grad:linear-gradient(165deg,#EFD9CC 0%,#D3A184 50%,#A86451 100%);
 }
 html[data-theme="ramadan"] .wordmark{ filter:brightness(0) invert(1) opacity(.92); }
+
+/* ===== hero: كابشن موبايل على كارت مقروء ===== */
+@media (max-width:959px){
+  .hero-content{
+    inset-inline:16px; bottom:54px;
+    padding:14px 16px 16px; border-radius:18px;
+    background:linear-gradient(to top, rgba(18,15,12,.84), rgba(18,15,12,.46));
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    color:#F6F3EC;
+  }
+  .hero-title{ color:#F6F3EC; text-shadow:0 2px 18px rgba(0,0,0,.45); margin-bottom:14px; }
+  .hero-eyebrow{ color:#D9BE93; }
+  .hero-cta{ background:rgba(246,243,236,.14); color:#F6F3EC; border-color:rgba(217,190,147,.85); }
+  .hero-dots{ bottom:20px; inset-inline-start:18px; }
+  .hero-progress{ display:none; }
+}
