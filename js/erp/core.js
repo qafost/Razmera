@@ -7,6 +7,21 @@
 (function () {
   const FB = window.RAZMERA_SDK_BASE || 'https://www.gstatic.com/firebasejs/10.12.2/';
   const IS_DESKTOP = !!window.__RAZMERA_DESKTOP__;
+  /* تشخيص تطبيق سطح المكتب: لو التشغيل وقف أكتر من 6 ثواني بنعرض خطوات البوت على الشاشة */
+  const DBG = [];
+  const dbg = m => { DBG.push(((performance.now() / 1000) | 0) + 's ' + m); };
+  if (IS_DESKTOP) {
+    window.addEventListener('error', e => dbg('ERR ' + e.message));
+    window.addEventListener('unhandledrejection', e => dbg('REJ ' + ((e.reason && e.reason.message) || e.reason)));
+    window.__ERP_BOOTED = false;
+    setTimeout(() => {
+      if (window.__ERP_BOOTED) return;
+      const d = document.createElement('pre');
+      d.style.cssText = 'position:fixed;inset:auto 0 0 0;max-height:60vh;overflow:auto;background:#111;color:#7CFC9A;font:12px monospace;z-index:99999;margin:0;padding:10px;direction:ltr;white-space:pre-wrap';
+      d.textContent = 'BOOT STALLED (desktop)\n' + DBG.join('\n');
+      document.body.appendChild(d);
+    }, 6000);
+  }
   const ERP = (window.ERP = {
     demo: new URLSearchParams(location.search).has('demo'),
     ownerEmail: ((window.RAZMERA_ADMIN || {}).email || '').toLowerCase(),
@@ -205,7 +220,7 @@
     if (NOCACHE) return FS.getFirestore(app);
     try {
       return FS.initializeFirestore(app, {
-        localCache: FS.persistentLocalCache({ tabManager: FS.persistentMultipleTabManager(), cacheSizeBytes: 40 * 1024 * 1024 })
+        localCache: FS.persistentLocalCache({ tabManager: IS_DESKTOP ? FS.persistentSingleTabManager({}) : FS.persistentMultipleTabManager(), cacheSizeBytes: 40 * 1024 * 1024 })
       });
     } catch (e) { console.warn('كاش دائم مش متاح، كاش الذاكرة', e && e.message); return FS.getFirestore(app); }
   }
@@ -409,11 +424,14 @@
   /* ---------- Firebase + الدخول ---------- */
   ERP._boot = async function () {
     if (ERP.demo) { ERP.user = { email: 'demo@razmera', name: 'تجربة', role: new URLSearchParams(location.search).get('role') || 'owner' }; ERP.seedDemo && ERP.seedDemo(); return ERP.user; }
-    const appMod = await import(FB + 'firebase-app.js');
-    FS = await import(FB + 'firebase-firestore.js');
-    AU = await import(FB + 'firebase-auth.js');
-    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
-    db = makeDb(app); auth = AU.getAuth(app);
+    dbg('boot start, SDK base ' + FB + ', origin ' + location.origin);
+    const appMod = await import(FB + 'firebase-app.js'); dbg('app sdk loaded');
+    FS = await import(FB + 'firebase-firestore.js'); dbg('firestore sdk loaded');
+    AU = await import(FB + 'firebase-auth.js'); dbg('auth sdk loaded');
+    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG); dbg('app initialised');
+    db = makeDb(app); dbg('firestore ready');
+    if (IS_DESKTOP) { try { auth = AU.initializeAuth(app, { persistence: AU.browserLocalPersistence }); } catch (e) { dbg('initializeAuth failed: ' + e.message); auth = AU.getAuth(app); } } else auth = AU.getAuth(app);
+    dbg('auth ready');
     ERP._auth = {
       signIn: () => IS_DESKTOP ? desktopSignIn() : AU.signInWithPopup(auth, new AU.GoogleAuthProvider()),
       signOut: () => AU.signOut(auth),
@@ -426,6 +444,7 @@
       return ERP.user;
     }
     return new Promise(resolve => AU.onAuthStateChanged(auth, async u => {
+      window.__ERP_BOOTED = true; dbg('auth state: ' + (u ? 'signed in' : 'signed out'));
       if (!u || !u.email) return resolve(null);
       const email = u.email.toLowerCase();
       if (email === ERP.ownerEmail) { ERP.user = { email, name: u.displayName || 'المالك', role: 'owner' }; await identityCheck(email + '|owner'); return resolve(ERP.user); }
