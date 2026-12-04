@@ -41,7 +41,7 @@
     let t = !m.multi && !forceNew ? tabs.find(x => x.mod === id) : null;
     if (!t) {
       const key = id + ':' + (++seq);
-      const pane = document.createElement('div'); pane.className = 'tabpane'; pane.hidden = true; pane.dataset.mod = id;
+      const pane = document.createElement('div'); pane.className = 'tabpane'; pane.hidden = true; pane.dataset.pane = id;
       $('panes').appendChild(pane);
       t = { key, mod: id, params: params || {}, title: m.title, pane };
       tabs.push(t);

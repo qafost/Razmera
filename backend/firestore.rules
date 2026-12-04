@@ -110,7 +110,8 @@ service cloud.firestore {
     }
     match /purchases/{id} {
       allow read: if hasRole(['owner', 'warehouse', 'accountant']);
-      allow create, update: if hasRole(['owner', 'warehouse']);
+      allow create, update: if hasRole(['owner', 'warehouse'])
+        || (hasRole(['accountant']) && request.resource.data.kind == 'payment');   // المحاسب يسجّل سندات دفع للموردين بس
       allow delete: if isAdmin();
     }
     match /purchaseOrders/{id} {
@@ -125,8 +126,9 @@ service cloud.firestore {
       allow update, delete: if hasRole(['owner', 'accountant']);
     }
     match /cashboxes/{id} {
-      allow read: if hasRole(['owner', 'accountant', 'cashier']);
+      allow read: if hasRole(['owner', 'accountant', 'cashier', 'warehouse']);
       allow write: if hasRole(['owner', 'accountant']);
+      allow create, update: if hasRole(['cashier', 'warehouse']) && request.resource.data.keys().hasOnly(['balance', 'updatedAt']);   // البيع والمشتريات بتحرّك رصيد الخزنة بس
     }
     match /cashTx/{id} {
       allow read: if hasRole(['owner', 'accountant']);

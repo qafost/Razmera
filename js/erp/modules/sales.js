@@ -35,7 +35,7 @@
         products = (await ERP.data.list('products')).filter(p => !p.hidden);
         settings.priceLists = await ERP.api.settings.get('priceLists'); settings.points = await ERP.api.settings.get('points');
         if (ERP.api.marketing) offers = await ERP.api.marketing.activeOffers().catch(() => []);
-        boxes = await ERP.data.list('cashboxes').catch(() => []);
+        boxes = ERP.api.accounts && ERP.api.accounts.boxes ? await ERP.api.accounts.boxes().catch(() => []) : [];
       } catch (er) { console.error(er); }
 
       const pctOf = id => ((settings.priceLists.find(p => p.id === id) || {}).discountPct) || 0;
@@ -58,7 +58,7 @@
           '<label>التاريخ<input readonly value="' + e(U.date(new Date(), true)) + '"></label>' +
           '<label>طريقة الدفع<select data-f="pay">' + Object.entries(PAY).map(([k, v]) => '<option value="' + k + '"' + (st.pay === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
           '<label>قائمة الأسعار<select data-f="list">' + settings.priceLists.map(p => '<option value="' + p.id + '"' + (st.list === p.id ? ' selected' : '') + '>' + e(p.label) + '</option>').join('') + '</select></label>' +
-          '<label>الخزنة<select data-f="box">' + (boxes.length ? boxes.map(b => '<option value="' + b.id + '"' + (st.box === b.id ? ' selected' : '') + '>' + e(b.name) + '</option>').join('') : '<option value="">الخزنة الرئيسية</option>') + '</select></label>' +
+          '<label>الخزنة<select data-f="box"><option value="">حسب طريقة الدفع</option>' + (boxes.length ? boxes.map(b => '<option value="' + b.id + '"' + (st.box === b.id ? ' selected' : '') + '>' + e(b.name) + '</option>').join('') : '<option value="">الخزنة الرئيسية</option>') + '</select></label>' +
           '<label>كود خصم<div class="ms-inl"><input data-f="couponIn" dir="ltr" value="' + e(st.coupon ? st.coupon.code : '') + '"><button class="ms-ic" data-act="coupon">تطبيق</button></div></label>' +
           '<label>ملاحظات<textarea rows="2" data-f="notes">' + e(st.notes) + '</textarea></label>' +
           '<label class="chk"><input type="checkbox" data-f="wa"> ابعتي الفاتورة على واتساب بعد الحفظ</label><p class="erp-muted">المخزن: الرئيسي · الموظف: ' + e(ERP.user.name) + '</p>';
@@ -132,8 +132,8 @@
           if (st.cust) ops.push(...(ERP.api.customers ? ERP.api.customers.purchaseOps({ id: st.cust.id, net: c.net, points: c.points }) : []));
           if (st.coupon && ERP.api.marketing) ops.push(...ERP.api.marketing.useOps(st.coupon.code));
           if (ERP.api.accounts && ERP.api.accounts.cashOp) {
-            if (st.pay === 'split') { if (split.cash) ops.push(...ERP.api.accounts.cashOp({ box: st.box, amount: split.cash, type: 'sale', ref: id, method: 'cash' })); }
-            else ops.push(...ERP.api.accounts.cashOp({ box: st.box, amount: c.net, type: 'sale', ref: id, method: st.pay }));
+            if (st.pay === 'split') { if (split.cash) ops.push(...ERP.api.accounts.cashOp({ box: st.box || 'cash', amount: split.cash, type: 'sale', ref: id })); }
+            else ops.push(...ERP.api.accounts.cashOp({ box: st.box || st.pay, amount: c.net, type: 'sale', ref: id }));
           }
           await ERP.data.batch(ops);
           sale.id = id;
