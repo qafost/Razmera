@@ -154,10 +154,10 @@ const DEMO_INVOICES = [
     subtotal: 2260, delivery: 100, total: 2360 }
 ];
 const DEMO_PRODUCTS = [
-  { id: 'sample-1', name: 'طقم ساتان كلاسيك', price: 850, category: 'lingerie', isNew: true, image: 'assets/products/p1.png' },
-  { id: 'sample-2', name: 'روب حرير بحزام', price: 960, oldPrice: 1200, category: 'lingerie', discount: 'خصم ٢٠٪', image: 'assets/products/p2.png' },
-  { id: 'sample-3', name: 'قميص نوم قطن', price: 650, category: 'pajamas', isNew: true, image: 'assets/products/p3.png' },
-  { id: 'sample-5', name: 'طقم سرير قطن مصري', price: 2400, category: 'homeware', image: 'assets/products/p5.png' }
+  { id: 'sample-1', code: '1001', stock: 8, name: 'طقم ساتان كلاسيك', price: 850, category: 'lingerie', isNew: true, image: 'assets/products/p1.png' },
+  { id: 'sample-2', code: '1002', stock: 3, name: 'روب حرير بحزام', price: 960, oldPrice: 1200, category: 'lingerie', discount: 'خصم ٢٠٪', image: 'assets/products/p2.png' },
+  { id: 'sample-3', code: '1003', stock: 12, name: 'قميص نوم قطن', price: 650, category: 'pajamas', isNew: true, image: 'assets/products/p3.png' },
+  { id: 'sample-5', code: '1005', stock: 0, name: 'طقم سرير قطن مصري', price: 2400, category: 'homeware', image: 'assets/products/p5.png' }
 ];
 const DEMO_CATEGORIES = [
   { id: 'lingerie', name: 'لانجري', subtitle: 'قطع ناعمة بتفاصيل فاخرة', order: 1, hidden: false, image: null },
@@ -1386,7 +1386,7 @@ async function posRecordSale(t) {
     else if (v === 'product-form') openProductForm('sample-1');
     else if (v === 'category-form') openCategoryForm('pajamas');
     else if (v) showView(v);
-    else showView('home');
+    else showView('pos');
     return;
   }
   await initFirebase();
