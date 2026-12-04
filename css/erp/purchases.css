@@ -3,7 +3,7 @@
 .m-purchases .pur-btns{display:flex;gap:8px;flex-wrap:wrap}
 .m-purchases .pur-tabs{display:flex;gap:6px}
 .m-purchases .pur-tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px}
-.m-purchases .pur-tab.on{background:var(--ink);color:var(--gold);border-color:var(--ink)}
+.m-purchases .pur-tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .m-purchases .pur-scroll{overflow-x:auto}
 .m-purchases .pur-acts{white-space:nowrap}.m-purchases .pur-acts .erp-btn{padding:6px 12px;font-size:12px;margin-inline-end:4px}
 .m-purchases .pur-sup{display:flex;flex-direction:column;gap:4px;min-width:220px}

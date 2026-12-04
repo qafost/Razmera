@@ -1,7 +1,7 @@
 /* أنماط وحدة orders فقط */
 .m-orders .mo-tabs,.m-orders .mo-filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .m-orders .mo-tabs button,.m-orders .mo-filters button{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px}
-.m-orders .mo-tabs button.on,.m-orders .mo-filters button.on{background:var(--ink);color:var(--gold);border-color:var(--ink)}
+.m-orders .mo-tabs button.on,.m-orders .mo-filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .m-orders .mo-filters i{font-style:normal;background:var(--gold);color:var(--ink);border-radius:999px;padding:0 6px;font-size:11px;margin-inline-start:4px}
 .m-orders .mo-q{max-width:280px;margin-inline-start:auto}
 .m-orders .mo-body{display:flex;flex-direction:column;gap:12px}

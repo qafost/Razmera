@@ -2,7 +2,7 @@
 .m-reports-range{align-items:center}
 .m-reports-range label{min-width:150px}
 .m-reports-range input{direction:ltr;text-align:end}
-.m-reports-range .erp-btn.on{background:var(--ink);color:var(--gold);border-color:var(--ink)}
+.m-reports-range .erp-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .m-reports-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line)}
 .m-reports-tabs button{padding:9px 18px;border-radius:10px 10px 0 0;font-size:13px;opacity:.7}
 .m-reports-tabs button.on{background:#fff;border:1px solid var(--line);border-bottom-color:#fff;margin-bottom:-1px;font-weight:700;opacity:1}
@@ -16,6 +16,6 @@
 .m-reports-neg{color:var(--red)}
 .m-reports-pos{color:var(--green)}
 .m-reports-total{background:var(--ink)}
-.m-reports-total span{color:var(--gold);opacity:.8}
-.m-reports-total b{color:var(--gold)}
+.m-reports-total span{color:#fff;opacity:.8}
+.m-reports-total b{color:#fff}
 .m-reports-low td{background:rgba(163,59,46,.08)}

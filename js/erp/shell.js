@@ -1,5 +1,5 @@
 /* ============================================================
-   RAZMERA ERP — shell.js: الشريط الجانبي + الشريط العلوي + التابات + الدخول.
+   RAZMERA ERP — shell.js: الشريط الجانبي (بمجموعات) + الشريط العلوي + التابات + الدخول.
    مفيش وحدة تعدّل الملف ده.
    ============================================================ */
 (function () {
@@ -18,20 +18,86 @@
     tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
     receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/>'
   };
+  /* مجموعات الشريط الجانبي: كل زرار بيفتح مجموعته (أو الشاشة نفسها لو لوحده) */
+  const GROUPS = [
+    { id: 'home', label: 'الرئيسية', icon: 'home', mods: ['dashboard'] },
+    { id: 'sell', label: 'البيع', icon: 'cart', mods: ['sales'] },
+    { id: 'stock', label: 'المخزون', icon: 'box', mods: ['inventory', 'purchases', 'suppliers'] },
+    { id: 'orders', label: 'الطلبات', icon: 'receipt', mods: ['orders'] },
+    { id: 'people', label: 'العملاء', icon: 'user', mods: ['customers'] },
+    { id: 'money', label: 'الحسابات', icon: 'card', mods: ['accounts', 'reports'] },
+    { id: 'growth', label: 'التسويق', icon: 'tag', mods: ['marketing'] },
+    { id: 'team', label: 'الفريق', icon: 'users', mods: ['staff', 'settings'] }
+  ];
   const tabs = [];       // {key, mod, params, title, btn, pane}
-  let active = null, seq = 0;
+  let active = null, seq = 0, groups = [];
 
   function allowed(m) { return !m.perm || ERP.can(m.perm); }
 
+  function buildGroups(mods) {
+    const railMods = mods.filter(m => m.rail);
+    const byId = {}; railMods.forEach(m => byId[m.id] = m);
+    const out = [], used = new Set();
+    GROUPS.forEach(g => {
+      const list = g.mods.filter(id => byId[id]);
+      if (!list.length) return;
+      list.forEach(id => used.add(id));
+      out.push({ id: g.id, label: g.label, icon: g.icon, mods: list });
+    });
+    railMods.filter(m => !used.has(m.id)).sort((a, b) => a.rail.order - b.rail.order).forEach(m =>
+      out.push({ id: 'x-' + m.id, label: m.rail.label, icon: m.rail.icon, mods: [m.id] }));
+    return out;
+  }
+
   function buildChrome() {
     const mods = Object.values(ERP.modules).filter(allowed);
-    $('rail-items').innerHTML = mods.filter(m => m.rail).sort((a, b) => a.rail.order - b.rail.order).map(m =>
-      `<button class="ri" data-mod="${m.id}" title="${m.rail.label}"><svg viewBox="0 0 24 24">${ICONS[m.rail.icon] || ICONS.box}</svg><span>${m.rail.label}</span></button>`).join('');
+    groups = buildGroups(mods);
+    $('rail-items').innerHTML = groups.map(g => {
+      const one = g.mods.length === 1;
+      return `<button class="ri" data-group="${g.id}" aria-expanded="false" title="${g.label}">` +
+        `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[g.icon] || ICONS.box}</svg>` +
+        `<span>${g.label}</span>${one ? '' : '<i class="ri-caret" aria-hidden="true"></i>'}</button>`;
+    }).join('');
     const bars = [];
     mods.forEach(m => [].concat(m.bar || []).forEach(b => bars.push({ m, b })));
     $('actions').innerHTML = bars.sort((x, y) => x.b.order - y.b.order).map(({ m, b }) =>
       `<button class="act${b.end ? ' end' : ''}" data-mod="${m.id}"${b.params ? " data-params='" + JSON.stringify(b.params) + "'" : ''}>${b.label}</button>`).join('');
     $('who').textContent = ERP.user.name + ' · ' + ERP.ROLES[ERP.user.role].label + (ERP.demo ? ' (تجربة)' : '');
+  }
+
+  function activeMod() { const t = tabs.find(x => x.key === active); return t && t.mod; }
+
+  function closeFlyout() {
+    const f = document.querySelector('.rail-flyout');
+    if (f) f.remove();
+    const bd = document.querySelector('.rail-backdrop');
+    if (bd) bd.remove();
+    document.querySelectorAll('[data-group]').forEach(b => {
+      b.setAttribute('aria-expanded', 'false');
+      b.classList.remove('open');
+    });
+  }
+
+  function openFlyout(gid) {
+    const g = groups.find(x => x.id === gid);
+    if (!g || g.mods.length < 2) return;
+    closeFlyout();
+    const el = document.createElement('div');
+    el.className = 'rail-flyout';
+    el.dataset.group = g.id;
+    const cur = activeMod();
+    el.innerHTML = `<div class="rf-h">${g.label}</div>` + g.mods.map(id => {
+      const m = ERP.modules[id];
+      return `<button class="rf-item${id === cur ? ' on' : ''}" data-mod="${id}">` +
+        `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[(m.rail && m.rail.icon) || g.icon] || ICONS.box}</svg>` +
+        `<span>${m.title}</span></button>`;
+    }).join('');
+    const bd = document.createElement('div');
+    bd.className = 'rail-backdrop';
+    $('erp-app').appendChild(bd);
+    $('erp-app').appendChild(el);
+    const btn = document.querySelector(`[data-group="${g.id}"]`);
+    if (btn) { btn.setAttribute('aria-expanded', 'true'); btn.classList.add('open'); }
   }
 
   ERP.open = function (id, params, forceNew) {
@@ -60,7 +126,11 @@
     active = key;
     tabs.forEach(t => t.pane.hidden = t.key !== key);
     const t = tabs.find(x => x.key === key);
-    document.querySelectorAll('.ri,.act').forEach(b => b.classList.toggle('on', !!t && b.dataset.mod === t.mod));
+    document.querySelectorAll('.act').forEach(b => b.classList.toggle('on', !!t && b.dataset.mod === t.mod));
+    document.querySelectorAll('[data-group]').forEach(b => {
+      const g = groups.find(x => x.id === b.dataset.group);
+      b.classList.toggle('on', !!t && !!g && g.mods.includes(t.mod));
+    });
     renderTabs();
   }
   function closeTab(key) {
@@ -69,19 +139,38 @@
     if (active === key) { if (tabs.length) activate(tabs[Math.max(0, i - 1)].key); else ERP.open('dashboard'); } else renderTabs();
   }
   function renderTabs() {
-    $('tabs').innerHTML = tabs.map(t => `<div class="tab${t.key === active ? ' on' : ''}" data-tab="${t.key}">${ERP.ui.esc(t.title)}${tabs.length > 1 && t.mod !== 'dashboard' ? `<i data-close="${t.key}">×</i>` : ''}</div>`).join('') +
+    $('tabs').innerHTML = tabs.map(t => `<div class="tab${t.key === active ? ' on' : ''}" data-tab="${t.key}">` +
+      `<span class="tab-t">${ERP.ui.esc(t.title)}</span>` +
+      (tabs.length > 1 && t.mod !== 'dashboard'
+        ? `<button class="tab-x" data-close="${t.key}" title="إغلاق التبويب" aria-label="إغلاق التبويب">` +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+        : '') + '</div>').join('') +
       (ERP.modules.sales && allowed(ERP.modules.sales) ? '<button class="tab add" data-newsale>+ فاتورة جديدة</button>' : '');
   }
 
   document.addEventListener('click', e => {
     const t = e.target;
-    const c = t.closest('[data-close]'); if (c) { closeTab(c.dataset.close); return; }
-    const tb = t.closest('[data-tab]'); if (tb) { activate(tb.dataset.tab); return; }
+    const c = t.closest('[data-close]');
+    if (c) { e.stopPropagation(); closeTab(c.dataset.close); return; }
+    const grp = t.closest('[data-group]');
+    if (grp) {
+      const g = groups.find(x => x.id === grp.dataset.group);
+      if (!g) return;
+      if (g.mods.length === 1) { closeFlyout(); ERP.open(g.mods[0]); return; }
+      const open = document.querySelector('.rail-flyout');
+      if (open && open.dataset.group === g.id) closeFlyout(); else openFlyout(g.id);
+      return;
+    }
+    const tb = t.closest('[data-tab]');
+    if (tb) { activate(tb.dataset.tab); return; }
     if (t.closest('[data-newsale]')) { ERP.open('sales', null, true); return; }
-    const m = t.closest('[data-mod]'); if (m) { ERP.open(m.dataset.mod, m.dataset.params ? JSON.parse(m.dataset.params) : undefined); return; }
-    if (t.closest('#signout')) { if (ERP._auth) ERP._auth.signOut().then(() => location.reload()); else location.reload(); }
+    const m = t.closest('[data-mod]');
+    if (m) { closeFlyout(); ERP.open(m.dataset.mod, m.dataset.params ? JSON.parse(m.dataset.params) : undefined); return; }
+    if (t.closest('#signout')) { if (ERP._auth) ERP._auth.signOut().then(() => location.reload()); else location.reload(); return; }
+    if (!t.closest('.rail-flyout')) closeFlyout();
   });
   document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeFlyout();
     if (e.key === 'F11') { e.preventDefault(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
   });
 
