@@ -93,11 +93,61 @@
        nextNo(name)                    -> رقم تسلسلي ذرّي من counters/{name}
      الوضع التجريبي: كل ده في الذاكرة.
      ============================================================ */
-  const TTL = 60000;
+  /* ============================================================
+     تقليل القراءات (الحصة المجانية ٥٠ ألف قراءة في اليوم)
+     ١) كاش Firestore دائم: initializeFirestore + persistentLocalCache،
+        فالمستندات بتتخزن في المتصفح وقراءتها من الكاش = صفر قراءة.
+     ٢) كاش المتصفح مع وقت صلاحية لكل مجموعة (localStorage): إعادة فتح الشاشة
+        بقت من الكاش، والنسخة القديمة بتتعرض فورًا وبتتحدّث في الخلفية.
+     ٣) مزامنة بالفرق: المجموعات اللي كل كتابتها بتعدي على ERP.data بنجيب
+        منها بس اللي updatedAt بتاعه أحدث من آخر مرة (مش المجموعة كلها).
+     ?nocache في اللينك بيطفي كل ده (للمقارنة والقياس بس).
+     ============================================================ */
+  const NOCACHE = new URLSearchParams(location.search).has('nocache');
+  const CACHE_TTL = {                 // مدة الصلاحية بالميلي ثانية
+    cashboxes: 30000, stockMoves: 30000, dailyStats: 30000,
+    orders: 120000, shifts: 120000, sales: 120000, salesReturns: 120000, vouchers: 120000, cashTx: 120000,
+    purchases: 180000, purchaseOrders: 180000, users: 120000,
+    customers: 300000, products: 300000, costs: 300000, coupons: 300000, offers: 300000,
+    suppliers: 600000, categories: 600000, staff: 600000, salaries: 600000, monthCloses: 600000,
+    settings: 600000, erpSettings: 600000, counters: 0
+  };
+  const TTL_DEFAULT = 120000;
+  /* المجموعات اللي مفيش حد بيكتب فيها غير ERP.data أو الأدمن (والأدمن بيحط updatedAt).
+     دي بس اللي بتتزامن بالفرق؛ أي مجموعة بيحط فيها كود تاني (زي orders من المتجر)
+     بتفضل قراءة عادية عشان ما نضيّعش مستندات جديدة. */
+  const MIRROR = new Set(['products', 'categories', 'customers', 'suppliers', 'staff', 'coupons', 'offers',
+    'costs', 'cashboxes', 'salaries', 'monthCloses', 'purchases', 'purchaseOrders', 'sales',
+    'salesReturns', 'vouchers', 'stockMoves', 'shifts', 'dailyStats']);
+  const FULL_SYNC_MS = 6 * 3600 * 1000;   // كل ٦ ساعات قراءة كاملة (بتمسك أي حذف من جهاز تاني)
+  const PAGE_MAX = 500;
+
+  /* ---------- عدّاد القراءات (للقياس: مستند = قراءة) ---------- */
+  const meter = { reads: 0, cached: 0, queries: 0, byCol: {} };
+  const countReads = (n, col) => { if (!n) return; meter.reads += n; meter.byCol[col] = (meter.byCol[col] || 0) + n; };
+  ERP.meter = {
+    reset() { meter.reads = 0; meter.cached = 0; meter.queries = 0; Object.keys(meter.byCol).forEach(k => delete meter.byCol[k]); },
+    summary() { return { reads: meter.reads, cached: meter.cached, queries: meter.queries, byCol: Object.assign({}, meter.byCol) }; }
+  };
+
   let FS = null, db = null, auth = null, AU = null;
   const mem = {};                       // الوضع التجريبي: col -> Map(id -> doc)
   const cache = {};                     // col|key -> {at, rows}
-  ERP._cacheClear = col => Object.keys(cache).forEach(k => { if (k.startsWith(col + '|')) delete cache[k]; });
+  const gets = {};                      // col/id -> {at, row}
+  const MK = key => 'rz.meta.' + key;
+  const COLKEY = col => 'rz.col.' + col;
+  const LS = {
+    get(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* المتصفح رافض */ } },
+    del(k) { try { localStorage.removeItem(k); } catch (e) { /* */ } },
+    keys(prefix) { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(prefix) === 0) out.push(k); } } catch (e) { /* */ } return out; }
+  };
+  ERP._cacheClear = col => {
+    Object.keys(cache).forEach(k => { if (k.startsWith(col + '|')) delete cache[k]; });
+    Object.keys(gets).forEach(k => { if (k.startsWith(col + '/')) delete gets[k]; });
+    LS.keys('rz.meta.' + col + '|').forEach(k => { const v = LS.get(k) || {}; v.at = 1; LS.set(k, v); });  // نسخة قديمة تتعرض وتتحدث في الخلفية
+    LS.del(COLKEY(col));
+  };
   const rid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
   const stamp = (data, isNew) => {
     const o = Object.assign({}, data);
@@ -113,33 +163,148 @@
   };
   const toFs = data => { const o = {}; for (const k in data) { const v = data[k]; o[k] = v && v.__inc !== undefined ? FS.increment(v.__inc) : v; } return o; };
 
-  ERP.data = {
-    async list(col, opt) {
-      opt = opt || {};
-      const key = col + '|' + JSON.stringify([opt.where || null, opt.orderBy || null, opt.max || null]);
+  const rowsOf = s => s.docs.map(d => Object.assign({ id: d.id }, d.data()));
+  const queryOf = (col, opt) => {
+    const parts = [FS.collection(db, col)];
+    if (opt.where) parts.push(FS.where(opt.where[0], opt.where[1], opt.where[2]));
+    if (opt.orderBy) { const [f, dir] = [].concat(opt.orderBy); parts.push(FS.orderBy(f, dir || 'asc')); }
+    if (opt.max) parts.push(FS.limit(opt.max));
+    return parts.length > 1 ? FS.query(...parts) : parts[0];
+  };
+  const applyLocal = (rows, opt) => {
+    let out = rows;
+    if (opt.where) {
+      const [f, op, v] = opt.where;
+      out = out.filter(r => op === '==' ? r[f] === v : op === '>=' ? r[f] >= v : op === '<=' ? r[f] <= v : op === '>' ? r[f] > v : op === '<' ? r[f] < v : true);
+    }
+    if (opt.orderBy) { const [f, dir] = [].concat(opt.orderBy); out = out.slice().sort((a, b) => (a[f] > b[f] ? 1 : -1) * (dir === 'desc' ? -1 : 1)); }
+    if (opt.max) out = out.slice(0, opt.max);
+    return out;
+  };
+  const cacheDocs = async q => { try { const s = await FS.getDocsFromCache(q); return s; } catch (e) { return null; } };
+  const cacheDoc = async ref => { try { const s = await FS.getDocFromCache(ref); return s; } catch (e) { return null; } };
+
+  /* نفس الطلب لو اتطلب مرتين في نفس اللحظة (شاشة بتحمّل + تاب:open) = قراءة واحدة */
+  const inflight = {};
+
+  function makeDb(app) {
+    if (NOCACHE) return FS.getFirestore(app);
+    try {
+      return FS.initializeFirestore(app, {
+        localCache: FS.persistentLocalCache({ tabManager: FS.persistentMultipleTabManager(), cacheSizeBytes: 40 * 1024 * 1024 })
+      });
+    } catch (e) { console.warn('كاش دائم مش متاح، كاش الذاكرة', e && e.message); return FS.getFirestore(app); }
+  }
+
+  /* قراءة من السيرفر (أو مزامنة بالفرق للمجموعات المِرور) */
+  async function refresh(col, opt, key, q) {
+    meter.queries++;
+    if (!NOCACHE && MIRROR.has(col) && !opt.where && !opt.max) return mirrorSync(col, key, opt);
+    const s = await FS.getDocs(q);
+    countReads(s.size, col);
+    const rows = rowsOf(s);
+    const at = Date.now();
+    LS.set(MK(key), { at, empty: !rows.length });
+    LS.set(COLKEY(col), { at });
+    cache[key] = { at, rows };
+    return rows.slice();
+  }
+
+  async function mirrorSync(col, key, opt) {
+    const m = LS.get(MK(key)) || {};
+    const now = Date.now();
+    let wm = Number(m.watermark) || 0;
+    const full = !m.fullAt || now - m.fullAt > FULL_SYNC_MS;
+    if (full) {
+      const s = await FS.getDocs(FS.collection(db, col));
+      countReads(s.size, col);
+      s.docs.forEach(d => { const u = Number((d.data() || {}).updatedAt) || 0; if (u > wm) wm = u; });
+      m.fullAt = now;
+    } else {
+      for (let i = 0; i < 20; i++) {
+        const s = await FS.getDocs(FS.query(FS.collection(db, col), FS.where('updatedAt', '>', wm), FS.orderBy('updatedAt'), FS.limit(PAGE_MAX)));
+        countReads(s.size, col);
+        s.docs.forEach(d => { const u = Number((d.data() || {}).updatedAt) || 0; if (u > wm) wm = u; });
+        if (s.size < PAGE_MAX) break;
+      }
+    }
+    m.watermark = wm; m.at = now;
+    LS.set(MK(key), m); LS.set(COLKEY(col), { at: now });
+    let rows = [];
+    const c = await cacheDocs(FS.collection(db, col));
+    if (c) rows = rowsOf(c);
+    /* لو كاش المتصفح ناقص (اتمسح أو اتحذف منه حاجة) نقرا المجموعة كاملة مرة واحدة */
+    if (!rows.length || (m.fullCount && rows.length < m.fullCount * 0.9)) {
+      const s = await FS.getDocs(FS.collection(db, col));
+      countReads(s.size, col);
+      rows = rowsOf(s); m.fullAt = Date.now(); m.fullCount = rows.length; LS.set(MK(key), m);
+    } else if (full) { m.fullCount = rows.length; LS.set(MK(key), m); }
+    const out = applyLocal(rows, opt);
+    cache[key] = { at: now, rows: out };
+    return out.slice();
+  }
+
+  async function listInner(col, opt, key) {
+      const ttl = opt.ttl != null ? opt.ttl : (CACHE_TTL[col] != null ? CACHE_TTL[col] : TTL_DEFAULT);
+      const now = Date.now();
       const hit = cache[key];
-      if (hit && !opt.force && Date.now() - hit.at < TTL) return hit.rows;
+      if (hit && !opt.force && now - hit.at < ttl) return hit.rows.slice();
       let rows;
       if (ERP.demo) {
         rows = [...(mem[col] || new Map()).values()].map(d => Object.assign({}, d));
-        if (opt.where) { const [f, op, v] = opt.where; rows = rows.filter(r => op === '==' ? r[f] === v : op === '>=' ? r[f] >= v : op === '<=' ? r[f] <= v : op === '>' ? r[f] > v : op === '<' ? r[f] < v : true); }
-        if (opt.orderBy) { const [f, dir] = [].concat(opt.orderBy); rows.sort((a, b) => (a[f] > b[f] ? 1 : -1) * (dir === 'desc' ? -1 : 1)); }
-        if (opt.max) rows = rows.slice(0, opt.max);
-      } else {
-        const parts = [FS.collection(db, col)];
-        if (opt.where) parts.push(FS.where(opt.where[0], opt.where[1], opt.where[2]));
-        if (opt.orderBy) { const [f, dir] = [].concat(opt.orderBy); parts.push(FS.orderBy(f, dir || 'asc')); }
-        if (opt.max) parts.push(FS.limit(opt.max));
-        const snap = await FS.getDocs(parts.length > 1 ? FS.query(...parts) : parts[0]);
-        rows = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+        rows = applyLocal(rows, opt);
+        cache[key] = { at: now, rows };
+        return rows.slice();
       }
-      cache[key] = { at: Date.now(), rows };
-      return rows;
+      const q = queryOf(col, opt);
+      if (!NOCACHE && !opt.force) {
+        const m = LS.get(MK(key)) || {};
+        if (m.at && now - m.at < ttl) {
+          const s = await cacheDocs(q);
+          if (s && (s.size || m.empty)) { meter.cached++; const r = rowsOf(s); cache[key] = { at: m.at, rows: r }; return r.slice(); }
+        }
+        if (m.at) {   // نسخة قديمة: تتعرض فورًا والتحديث في الخلفية (المستخدم مش مستني)
+          const s = await cacheDocs(q);
+          if (s && (s.size || m.empty)) {
+            meter.cached++; const r = rowsOf(s); cache[key] = { at: m.at, rows: r };
+            refresh(col, opt, key, q).catch(() => {});
+            return r.slice();
+          }
+        }
+      }
+      return refresh(col, opt, key, q);
+  }
+
+  ERP.data = {
+    list(col, opt) {
+      opt = opt || {};
+      const key = col + '|' + JSON.stringify([opt.where || null, opt.orderBy || null, opt.max || null]);
+      if (!NOCACHE && inflight[key]) return inflight[key];
+      const p = listInner(col, opt, key);
+      inflight[key] = p;
+      const done = () => { if (inflight[key] === p) delete inflight[key]; };
+      p.then(done, done);
+      return p;
     },
     async get(col, id) {
       if (ERP.demo) { const d = (mem[col] || new Map()).get(id); return d ? Object.assign({}, d) : null; }
+      const ttl = CACHE_TTL[col] != null ? CACHE_TTL[col] : TTL_DEFAULT;
+      const gk = col + '/' + id;
+      const h = gets[gk];
+      if (h && Date.now() - h.at < ttl) return h.row;
+      if (!NOCACHE) {
+        const cm = LS.get(COLKEY(col)) || {};
+        if (cm.at && Date.now() - cm.at < ttl) {
+          const c = await cacheDoc(FS.doc(db, col, id));
+          if (c && c.exists()) { meter.cached++; const row = Object.assign({ id: c.id }, c.data()); gets[gk] = { at: Date.now(), row }; return row; }
+        }
+      }
       const s = await FS.getDoc(FS.doc(db, col, id));
-      return s.exists() ? Object.assign({ id: s.id }, s.data()) : null;
+      countReads(1, col);
+      const row = s.exists() ? Object.assign({ id: s.id }, s.data()) : null;
+      LS.set(COLKEY(col), { at: Date.now() });
+      if (row) gets[gk] = { at: Date.now(), row };
+      return row;
     },
     async save(col, id, data) {
       const isNew = !id; id = id || rid();
@@ -181,7 +346,8 @@
       const ref = FS.doc(db, 'counters', name);
       return FS.runTransaction(db, async tx => { const s = await tx.get(ref); const n = ((s.exists() && s.data().n) || 0) + 1; tx.set(ref, { n }, { merge: true }); return n; });
     },
-    _mem: mem
+    _mem: mem,
+    _makeDb: makeDb
   };
 
   /* ============================================================
@@ -215,14 +381,21 @@
     FS = await import(FB + 'firebase-firestore.js');
     AU = await import(FB + 'firebase-auth.js');
     const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
-    db = FS.getFirestore(app); auth = AU.getAuth(app);
+    db = makeDb(app); auth = AU.getAuth(app);
     ERP._auth = { signIn: () => AU.signInWithPopup(auth, new AU.GoogleAuthProvider()), signOut: () => AU.signOut(auth) };
+    /* وضع القياس على المحاكي: محلي بس (127.0.0.1) — مبيأثرش على اللايف */
+    if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('emu')) {
+      FS.connectFirestoreEmulator(db, '127.0.0.1', 8181);
+      ERP.user = { email: 'emu@razmera', name: 'قياس', role: new URLSearchParams(location.search).get('role') || 'owner' };
+      return ERP.user;
+    }
     return new Promise(resolve => AU.onAuthStateChanged(auth, async u => {
       if (!u || !u.email) return resolve(null);
       const email = u.email.toLowerCase();
       if (email === ERP.ownerEmail) { ERP.user = { email, name: u.displayName || 'المالك', role: 'owner' }; return resolve(ERP.user); }
       try {
         const s = await FS.getDoc(FS.doc(db, 'staff', email));
+        countReads(1, 'staff');
         const d = s.exists() ? s.data() : null;
         if (d && d.active !== false && ROLES[d.role]) { ERP.user = { email, name: d.name || u.displayName || email, role: d.role }; return resolve(ERP.user); }
       } catch (e) { /* مفيش صلاحية قراءة = مش موظف */ }

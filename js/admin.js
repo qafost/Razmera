@@ -69,7 +69,12 @@ const PUBLISH_PATHS = /^(products|categories|media)\/|^settings\/site$/;
 let _pubTimer = null;
 function wrapPublishHooks(ns) {
   const hook = fn => (ref, ...a) => {
+    /* updatedAt على كل كتابة: الـ ERP بيعتمد عليه عشان يجيب الجديد بس */
+    if (ref && ref.path && a.length && a[0] && typeof a[0] === 'object' && !Array.isArray(a[0])) {
+      a = [Object.assign({}, a[0], { updatedAt: Date.now() })].concat(a.slice(1));
+    }
     const res = fn(ref, ...a);
+    if (ref && ref.path) admCacheClear(String(ref.path).split('/')[0]);
     if (ref && ref.path && PUBLISH_PATHS.test(ref.path)) {
       Promise.resolve(res).then(() => { clearTimeout(_pubTimer); _pubTimer = setTimeout(() => publishCatalog(true), 3000); }).catch(() => {});
     }
@@ -105,6 +110,42 @@ async function publishCatalog(silent) {
   }
 }
 
+/* ---------- كاش القراءة (تقليل قراءات Firestore) ----------
+   نفس فكرة الـ ERP: بنقرا من كاش المتصفح لو لسه صالح، وبنعرض القديم
+   فورًا ونجيب الجديد في الخلفية. أي كتابة بتلغي كاش المجموعة. */
+const RC_TTL = { orders: 60000, invoices: 60000, products: 300000, categories: 600000, users: 120000, shifts: 60000 };
+const RC = name => 'rz.adm.' + name;
+function lsGet(k) { try { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function admCacheClear(col) { try { localStorage.removeItem(RC(col)); } catch (e) {} }
+const _admFlight = {};
+const ADM = window.ADM_METER = { reads: 0, cached: 0 };
+async function admCacheDocs(col) { try { return await fsMod.getDocsFromCache(fsMod.collection(db, col)); } catch (e) { return null; } }
+function admRefresh(col) {
+  if (_admFlight[col]) return _admFlight[col];
+  _admFlight[col] = fsMod.getDocs(fsMod.collection(db, col))
+    .then(() => { lsSet(RC(col), { at: Date.now() }); })
+    .catch(() => {})
+    .then(() => { delete _admFlight[col]; });
+  return _admFlight[col];
+}
+async function readCol(col) {
+  const ttl = RC_TTL[col] || 120000;
+  const meta = lsGet(RC(col)) || {};
+  if (Date.now() - (meta.at || 0) < ttl) {
+    const s = await admCacheDocs(col);
+    if (s && s.size) { ADM.cached++; return s.docs; }
+  }
+  if (meta.at) {
+    const s = await admCacheDocs(col);
+    if (s && s.size) { ADM.cached++; admRefresh(col); return s.docs; }
+  }
+  const s = await fsMod.getDocs(fsMod.collection(db, col));
+  ADM.reads += s.size;
+  lsSet(RC(col), { at: Date.now() });
+  return s.docs;
+}
+
 /* ---------- Firebase ---------- */
 let db = null, auth = null, fsMod = null, authMod = null;
 async function initFirebase() {
@@ -115,7 +156,11 @@ async function initFirebase() {
   const app = appMod.getApps().length
     ? appMod.getApp()
     : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
-  db = fsMod.getFirestore(app);
+  try {
+    db = fsMod.initializeFirestore(app, {
+      localCache: fsMod.persistentLocalCache({ tabManager: fsMod.persistentMultipleTabManager(), cacheSizeBytes: 40 * 1024 * 1024 })
+    });
+  } catch (e) { db = fsMod.getFirestore(app); }
   auth = authMod.getAuth(app);
 }
 
@@ -229,8 +274,8 @@ let orderFilter = 'all';
 /* ---------- الطلبات ---------- */
 async function loadOrders() {
   if (DEMO) { ordersCache = DEMO_ORDERS; renderOrders(); return; }
-  const snap = await fsMod.getDocs(fsMod.collection(db, 'orders'));
-  ordersCache = snap.docs.map(d => d.data())
+  const docs = await readCol('orders');
+  ordersCache = docs.map(d => d.data())
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   renderOrders();
 }
@@ -389,8 +434,8 @@ function renderOrderDetail(code) {
 /* ---------- الفواتير ---------- */
 async function loadInvoices() {
   if (DEMO) { invoicesCache = DEMO_INVOICES; renderInvoices(); return; }
-  const snap = await fsMod.getDocs(fsMod.collection(db, 'invoices'));
-  invoicesCache = snap.docs.map(d => d.data())
+  const docs = await readCol('invoices');
+  invoicesCache = docs.map(d => d.data())
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   renderInvoices();
 }
@@ -560,8 +605,8 @@ function renderInvoiceView(num) {
 /* ---------- المنتجات ---------- */
 async function loadProducts() {
   if (DEMO) { productsCache = DEMO_PRODUCTS; renderProducts(); return; }
-  const snap = await fsMod.getDocs(fsMod.collection(db, 'products'));
-  productsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const docs = await readCol('products');
+  productsCache = docs.map(d => ({ id: d.id, ...d.data() }));
   renderProducts();
 }
 function catLabel(id) {
@@ -733,8 +778,8 @@ async function deleteProduct() {
 /* ---------- الأقسام ---------- */
 async function loadCategories() {
   if (DEMO) { categoriesCache = DEMO_CATEGORIES.map(c => ({ ...c })); renderCategories(); return; }
-  const snap = await fsMod.getDocs(fsMod.collection(db, 'categories'));
-  categoriesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+  const docs = await readCol('categories');
+  categoriesCache = docs.map(d => ({ id: d.id, ...d.data() }))
     .sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
   if (categoriesCache.length === 0) categoriesCache = (window.RAZMERA_DATA.DEFAULT_CATEGORIES || []).map(c => ({ ...c, _default: true }));
   renderCategories();
@@ -776,8 +821,8 @@ async function loadUsers() {
     usersDenied = false; renderUsers(); return;
   }
   try {
-    const snap = await fsMod.getDocs(fsMod.collection(db, 'users'));
-    usersCache = snap.docs.map(d => {
+    const docs = await readCol('users');
+    usersCache = docs.map(d => {
       const v = d.data() || {};
       const waUid = /^\+?\d{10,15}$/.test(d.id);     // دخول واتساب: الـ uid هو الرقم
       const provider = v.provider || (waUid ? 'whatsapp' : (v.email ? 'google' : ''));
@@ -1133,8 +1178,8 @@ const DEMO_SHIFTS = [
 ];
 async function loadShifts() {
   if (DEMO) { shiftsCache = DEMO_SHIFTS.slice(); renderShift(); return; }
-  const snap = await fsMod.getDocs(fsMod.collection(db, 'shifts'));
-  shiftsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+  const docs = await readCol('shifts');
+  shiftsCache = docs.map(d => ({ id: d.id, ...d.data() }))
     .sort((a, b) => String(b.closedAt).localeCompare(String(a.closedAt)));
   renderShift();
 }
@@ -1570,6 +1615,12 @@ async function posRecordSale(t) {
     return;
   }
   await initFirebase();
+  /* وضع القياس على المحاكي: محلي بس (127.0.0.1) */
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('emu')) {
+    fsMod.connectFirestoreEmulator(db, '127.0.0.1', 8181);
+    onUser({ email: ADMIN_EMAIL || 'emu@razmera' });
+    return;
+  }
   authMod.onAuthStateChanged(auth, onUser);
 })();
 
