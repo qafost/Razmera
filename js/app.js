@@ -8,6 +8,22 @@
 
 const DATA = window.RAZMERA_DATA;
 
+/* ---------- الصور ----------
+   الصورة بتظهر بس لو من مصدر مسموح: ملفات الموقع نفسه (assets/)،
+   صور مضغوطة متخزنة (data:image)، أو تخزين Firebase بتاع المشروع.
+   أي رابط تاني (موقع غريب، صورة من نتيجة بحث...) بيتستبدل بصورة رزميرا. */
+const FALLBACK_IMG = 'assets/products/p1.png';
+const IMG_OK = /^(assets\/|data:image\/|blob:|https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/razmera-eg[.\/]|https:\/\/[a-z0-9-]+\.firebasestorage\.app\/)/i;
+function safeImg(u) {
+  return (typeof u === 'string' && IMG_OK.test(u.trim())) ? u.trim() : FALLBACK_IMG;
+}
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (t && t.tagName === 'IMG' && !t.dataset.fb && !t.closest('.site-header, footer')) {
+    t.dataset.fb = '1'; t.src = FALLBACK_IMG;
+  }
+}, true);
+
 /* ---------- أدوات ---------- */
 function formatPrice(n) {
   return n.toLocaleString('en-EG') + ' ج.م';
@@ -57,7 +73,7 @@ async function applySite() {
     if (!key) return;
     const data = await DATA.getMedia(key);
     const el = document.getElementById(id);
-    if (data && el) {
+    if (data && el && /^data:image\//i.test(data)) {
       el.src = data;
       if (show) el.hidden = false;
     }
@@ -94,7 +110,7 @@ async function renderCatTiles() {
   const cats = await DATA.getCategories();
   wrap.innerHTML = cats.map((c, i) => `
     <button class="cat c${(i % 4) + 1} reveal" data-open-store="${esc(c.id)}">
-      ${c.image ? `<img class="cimg" src="${esc(c.image)}" alt="" loading="lazy">` : ''}
+      ${c.image ? `<img class="cimg" src="${esc(safeImg(c.image))}" alt="" loading="lazy">` : ''}
       <span class="label"><b>${esc(c.name)}</b><span>${esc(c.subtitle || '')}</span></span>
     </button>`).join('');
 }
@@ -121,7 +137,7 @@ function productCard(p) {
     : (p.isNew ? '<span class="badge">جديد</span>' : '');
   const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
   const img = p.image
-    ? `<img class="real" src="${p.image}" alt="${p.name}" loading="lazy">`
+    ? `<img class="real" src="${esc(safeImg(p.image))}" alt="${p.name}" loading="lazy">`
     : '';
   const wished = wishlist.has(p.id) ? ' on' : '';
   return `
@@ -255,7 +271,7 @@ async function renderCart() {
     total += p.price * qty;
     html += `
       <div class="cart-item">
-        <img src="${p.image}" alt="${p.name}">
+        <img src="${esc(safeImg(p.image))}" alt="${esc(p.name)}">
         <div class="ci-info">
           <b>${p.name}</b>
           <span class="price">${formatPrice(p.price)}</span>
@@ -292,7 +308,7 @@ async function renderProduct(id) {
   document.getElementById('pd-body').innerHTML = `
     <div class="pd-wrap">
       <div class="pd-image">
-        <img src="${p.image}" alt="${p.name}">
+        <img src="${esc(safeImg(p.image))}" alt="${esc(p.name)}">
         <button class="heart${wished}" data-wish="${p.id}" aria-label="أضيفي للمفضلة">
           <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
         </button>
