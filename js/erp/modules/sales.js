@@ -101,7 +101,30 @@
         $('.ms-totals').innerHTML = '<div class="t"><span>العدد</span><b>' + U.num(c.n) + '</b></div><div class="t"><span>الإجمالي</span><b>' + U.num(c.sub) + '</b></div><div class="t"><span>الخصم</span><b>' + U.num(c.lineDiscount + c.couponDiscount) + '</b></div><div class="t"><span>النقاط</span><b>' + U.num(c.points) + '</b></div>' +
           '<div class="net"><span>الصافي</span><b>' + U.money(c.net) + '</b></div><button class="save" data-act="save">حفظ <kbd>F2</kbd></button>';
       }
-      const redraw = () => { drawRows(); drawTotals(); };
+      /* الرسم بيعيد بناء الجدول فبيمسح التركيز. بناخد علامة العنصر المركز قبل الرسم ونرجّعها بعده */
+      function focusKey(el) {
+        if (!el || !el.dataset) return '';
+        if (el.dataset.f === 'q') return 'q';
+        if (el.dataset.q !== undefined) return 'qty:' + el.dataset.q;
+        if (el.dataset.d !== undefined) return 'disc:' + el.dataset.d;
+        if (el.dataset.n !== undefined) return 'note:' + el.dataset.n;
+        return '';
+      }
+      function restoreFocus(k) {
+        if (!k) return;
+        const [t, i] = k.split(':');
+        let el = null;
+        if (t === 'q') el = $('[data-f="q"]');
+        else if (t === 'qty') el = $('[data-q="' + i + '"]');
+        else if (t === 'disc') el = $('[data-d="' + i + '"]');
+        else if (t === 'note') el = $('[data-n="' + i + '"]');
+        if (!el) return;
+        skipOpen = true;
+        el.focus();
+        try { if (t === 'qty') el.select(); else el.setSelectionRange(el.value.length, el.value.length); } catch (_) {}
+        skipOpen = false;
+      }
+      const redraw = () => { const k = focusKey(document.activeElement); drawRows(); drawTotals(); restoreFocus(k); };
 
       /* سير الكيبورد: بعد الإضافة المؤشر يروح لكمية السطر ويحدد الرقم، Enter يرجّع للبحث والقائمة مقفولة */
       let skipOpen = false;
@@ -116,6 +139,17 @@
           return;
         }
         const ex = st.lines.find(l => l.id === id && (l.variant || '') === (variant || ''));
+        const vr = variant && Array.isArray(p.variants) ? p.variants.find(v => (v.label || v.key) === variant) : null;
+        const stock = vr && typeof vr.stock === 'number' ? vr.stock : (typeof p.stock === 'number' ? p.stock : null);
+        const inInv = ex ? ex.qty : 0;
+        if (stock !== null && inInv + 1 > stock) {
+          const ok = await new Promise(res => {
+            U.modal({ title: stock <= 0 ? 'المنتج خلصان من المخزون' : 'الكمية هتعدّي المخزون',
+              body: '<p><b>' + e(p.name) + (variant ? ' (' + e(variant) + ')' : '') + '</b><br>المخزون دلوقتي: <b>' + U.num(stock) + '</b>' + (inInv ? ' · في الفاتورة: <b>' + U.num(inInv) + '</b>' : '') + '<br>لو أضفته المخزون هيبقى بالسالب.</p>',
+              actions: [{ label: 'ألغِ', onClick: () => res(false) }, { label: 'أضيفه', primary: true, onClick: () => res(true) }] });
+          });
+          if (!ok) { focusSearch(); return; }
+        }
         if (ex) ex.qty++; else st.lines.push({ id, name: p.name, variant: variant || null, qty: 1, unit: p.unit || 'قطعة', price: unitPrice(p), basePrice: p.price, disc: offerPct(p), note: '' });
         redraw();
         focusQty(st.lines.indexOf(ex || st.lines[st.lines.length - 1]));
@@ -156,22 +190,26 @@
         if (over.length && !(await U.confirm('في أصناف أكتر من المخزون (' + over.map(l => l.name).join('، ') + '). تكمّلي؟'))) return;
         st.saving = true;
         try {
-          const n = await ERP.data.nextNo('sales'), id = 'S' + n, now = Date.now(), day = U.dayKey();
+          const now = Date.now(), day = U.dayKey();
           const lines = st.lines.map(l => ({ id: l.id, name: l.name, variant: l.variant, qty: l.qty, unit: l.unit, price: l.price, disc: l.disc || 0, total: lineTotal(l), note: l.note || '' }));
-          const sale = { no: n, lines, subtotal: Math.round(c.sub * 100) / 100, lineDiscount: c.lineDiscount, couponCode: st.coupon ? st.coupon.code : null, couponDiscount: c.couponDiscount, discount: c.lineDiscount + c.couponDiscount, net: c.net, points: c.points, pay: st.pay, split, priceList: st.list, customerId: st.cust ? st.cust.id : null, customerName: st.cust ? st.cust.name : null, customerPhone: st.cust ? st.cust.phone || null : null, box: st.box, notes: st.notes, status: 'done', createdAt: now };
-          const ops = [{ op: 'set', col: 'sales', id, data: sale }];
-          lines.forEach(l => ops.push(...stockOps(l, id)));
-          const stats = { salesCount: ERP.inc(1), salesTotal: ERP.inc(c.net), salesDiscount: ERP.inc(sale.discount) };
-          if (st.pay === 'split') { stats.pay_cash = ERP.inc(split.cash); stats.pay_vodafone = ERP.inc(split.vodafone); stats.pay_instapay = ERP.inc(split.instapay); } else stats['pay_' + st.pay] = ERP.inc(c.net);
-          lines.forEach(l => { stats['units_' + l.id] = ERP.inc((stats['units_' + l.id] ? stats['units_' + l.id].__inc : 0) + l.qty); stats['rev_' + l.id] = ERP.inc((stats['rev_' + l.id] ? stats['rev_' + l.id].__inc : 0) + l.total); });
-          ops.push({ op: 'update', col: 'dailyStats', id: day, data: stats });
-          if (st.cust) ops.push(...(ERP.api.customers ? ERP.api.customers.purchaseOps({ id: st.cust.id, net: c.net, points: c.points }) : []));
-          if (st.coupon && ERP.api.marketing) ops.push(...ERP.api.marketing.useOps(st.coupon.code));
-          if (ERP.api.accounts && ERP.api.accounts.cashOp) {
-            if (st.pay === 'split') { if (split.cash) ops.push(...ERP.api.accounts.cashOp({ box: st.box || 'cash', amount: split.cash, type: 'sale', ref: id })); }
-            else ops.push(...ERP.api.accounts.cashOp({ box: st.box || st.pay, amount: c.net, type: 'sale', ref: id }));
-          }
-          await ERP.data.batch(ops);
+          let sale = null, id = null;
+          await ERP.data.batchWithNo('sales', n => {
+            id = 'S' + n;
+            sale = { no: n, lines, subtotal: Math.round(c.sub * 100) / 100, lineDiscount: c.lineDiscount, couponCode: st.coupon ? st.coupon.code : null, couponDiscount: c.couponDiscount, discount: c.lineDiscount + c.couponDiscount, net: c.net, points: c.points, pay: st.pay, split, priceList: st.list, customerId: st.cust ? st.cust.id : null, customerName: st.cust ? st.cust.name : null, customerPhone: st.cust ? st.cust.phone || null : null, box: st.box, notes: st.notes, status: 'done', createdAt: now };
+            const ops = [{ op: 'set', col: 'sales', id, data: sale }];
+            lines.forEach(l => ops.push(...stockOps(l, id)));
+            const stats = { salesCount: ERP.inc(1), salesTotal: ERP.inc(c.net), salesDiscount: ERP.inc(sale.discount) };
+            if (st.pay === 'split') { stats.pay_cash = ERP.inc(split.cash); stats.pay_vodafone = ERP.inc(split.vodafone); stats.pay_instapay = ERP.inc(split.instapay); } else stats['pay_' + st.pay] = ERP.inc(c.net);
+            lines.forEach(l => { stats['units_' + l.id] = ERP.inc((stats['units_' + l.id] ? stats['units_' + l.id].__inc : 0) + l.qty); stats['rev_' + l.id] = ERP.inc((stats['rev_' + l.id] ? stats['rev_' + l.id].__inc : 0) + l.total); });
+            ops.push({ op: 'update', col: 'dailyStats', id: day, data: stats });
+            if (st.cust) ops.push(...(ERP.api.customers ? ERP.api.customers.purchaseOps({ id: st.cust.id, net: c.net, points: c.points }) : []));
+            if (st.coupon && ERP.api.marketing) ops.push(...ERP.api.marketing.useOps(st.coupon.code));
+            if (ERP.api.accounts && ERP.api.accounts.cashOp) {
+              if (st.pay === 'split') { if (split.cash) ops.push(...ERP.api.accounts.cashOp({ box: st.box || 'cash', amount: split.cash, type: 'sale', ref: id })); }
+              else ops.push(...ERP.api.accounts.cashOp({ box: st.box || st.pay, amount: c.net, type: 'sale', ref: id }));
+            }
+            return ops;
+          });
           sale.id = id;
           lines.forEach(l => { const p = prodOf(l.id); if (typeof p.stock === 'number') p.stock -= l.qty; });
           ERP.events.emit('sale:saved', { sale });
@@ -218,8 +256,6 @@
         }
         const ra = t.closest('[data-ra]');
         if (ra) { const act = ROW_ACTIONS.find(a => a.id === ra.dataset.ra), i = +ra.dataset.i; closeMenu(); if (act) act.run(i); return; }
-        const tr = t.closest('tr[data-row]');
-        if (tr && !t.closest('input,button,select,textarea')) { openMenu(+tr.dataset.row, tr); return; }
         if (!t.closest('.ms-menu')) closeMenu();
       });
       root.addEventListener('input', ev => {
@@ -232,21 +268,42 @@
       });
       root.addEventListener('change', ev => {
         const f = ev.target.dataset.f;
-        if (ev.target.dataset.q !== undefined) { const i = +ev.target.dataset.q, n = Math.floor(+ev.target.value); if (n >= 1) st.lines[i].qty = n; else st.lines.splice(i, 1); st.coupon = null; redraw(); return; }
+        if (ev.target.dataset.q !== undefined) {
+          if (ev.target === qtyDone) { qtyDone = null; return; }   /* اتظبطت في commitQty - متتنفذش تاني */
+          const i = +ev.target.dataset.q, n = Math.floor(+ev.target.value); if (n >= 1) st.lines[i].qty = n; else st.lines.splice(i, 1); st.coupon = null; redraw(); return;
+        }
         if (f === 'pay') { st.pay = ev.target.value; if (st.pay === 'split') splitDialog(calc().net); }
         if (f === 'list') { st.list = ev.target.value; reprice(); drawSide(); redraw(); }
         if (f === 'box') st.box = ev.target.value;
       });
+      /* كليك يمين على سطر = قائمة الإجراءات (الكليك الشمال تحديد عادي) */
+      root.addEventListener('contextmenu', ev => {
+        const tr = ev.target.closest && ev.target.closest('tr[data-row]'); if (!tr) return;
+        ev.preventDefault(); openMenu(+tr.dataset.row, tr);
+      });
       root.addEventListener('focusin', ev => { if (ev.target.dataset.f === 'q' && !skipOpen) search(ev.target.value); });
       root.addEventListener('click', ev => { if (ev.target.dataset.f === 'q') search(ev.target.value); });
       document.addEventListener('click', ev => { if (!root.isConnected) return; const r = $('.ms-results'); if (r && !r.hidden && !ev.target.closest('.ms-prod')) r.hidden = true; });
+      const isEnter = ev => ev.key === 'Enter' || ev.code === 'Enter' || ev.code === 'NumpadEnter' || ev.keyCode === 13;
+      /* تثبيت الكمية ورجوع المؤشر للبحث (القايمة مقفولة). بتتنادى من keydown وkeyup احتياطي */
+      let qtyDone = null;
+      function commitQty(el) {
+        const i = +el.dataset.q, n = Math.floor(+el.value);
+        if (st.lines[i]) { if (n >= 1) st.lines[i].qty = n; else st.lines.splice(i, 1); }
+        st.coupon = null; qtyDone = el; redraw(); focusSearch();
+        setTimeout(focusSearch, 0);   // لو حاجة سحبت التركيز بعد الرسم
+        setTimeout(focusSearch, 60);
+      }
+      let enterDownOn = null;
+      root.addEventListener('keydown', ev => { enterDownOn = isEnter(ev) ? ev.target : null; }, true);
+      root.addEventListener('keyup', ev => {
+        /* احتياطي: لو الكيدوان اتبلع، وEnter اتضغط على نفس خانة الكمية وهي لسه موجودة */
+        if (isEnter(ev) && enterDownOn && enterDownOn === ev.target && ev.target.isConnected && ev.target.dataset.q !== undefined) commitQty(ev.target);
+        enterDownOn = null;
+      });
       root.addEventListener('keydown', ev => {
         if (ev.key === 'Escape') { const r = $('.ms-results'); if (r) r.hidden = true; closeMenu(); }
-        if (ev.key === 'Enter' && ev.target.dataset.q !== undefined) {
-          ev.preventDefault(); const i = +ev.target.dataset.q, n = Math.floor(+ev.target.value);
-          if (n >= 1) st.lines[i].qty = n; else st.lines.splice(i, 1);
-          st.coupon = null; redraw(); focusSearch(); return;
-        }
+        if (isEnter(ev) && ev.target.dataset && ev.target.dataset.q !== undefined) { ev.preventDefault(); commitQty(ev.target); return; }
         if (ev.key === 'Enter' && ev.target.dataset.f === 'q') { const l = match(ev.target.value); if (l.length && ev.target.value.trim()) { addProduct(l[0].id); ev.target.value = ''; $('.ms-results').hidden = true; } }
       });
       document.addEventListener('keydown', ev => {

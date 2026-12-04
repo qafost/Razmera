@@ -375,6 +375,25 @@
       const ref = FS.doc(db, 'counters', name);
       return FS.runTransaction(db, async tx => { const s = await tx.get(ref); const n = ((s.exists() && s.data().n) || 0) + 1; tx.set(ref, { n }, { merge: true }); return n; });
     },
+    /* رقم تسلسلي + كل الكتابات في معاملة واحدة (٢ رحلة للسيرفر بدل ٣): build(n) بترجّع مصفوفة ops ولازم تكون نقية */
+    async batchWithNo(name, build) {
+      if (ERP.demo) { const n = await ERP.data.nextNo(name); await ERP.data.batch(build(n)); return n; }
+      const ref = FS.doc(db, 'counters', name), touched = new Set(['counters']);
+      const n = await FS.runTransaction(db, async tx => {
+        const s = await tx.get(ref); const n = ((s.exists() && s.data().n) || 0) + 1;
+        const ops = build(n); if (ops.length > 400) throw new Error('batch أكبر من 400 عملية');
+        tx.set(ref, { n }, { merge: true });
+        for (const o of ops) {
+          const r = FS.doc(db, o.col, o.id); touched.add(o.col);
+          if (o.op === 'delete') tx.delete(r);
+          else if (o.op === 'update') tx.set(r, toFs(Object.assign({}, o.data, { updatedAt: Date.now() })), { merge: true });
+          else tx.set(r, toFs(stamp(o.data, true)), { merge: true });
+        }
+        return n;
+      });
+      touched.forEach(c => ERP._cacheClear(c));
+      return n;
+    },
     _mem: mem,
     _makeDb: makeDb
   };
