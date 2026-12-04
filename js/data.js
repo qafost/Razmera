@@ -128,10 +128,30 @@ window.RAZMERA_DATA = (function () {
      بنرجع للـ Placeholder. النتيجة بتتخزن في الذاكرة
      لمدة تحميل الصفحة بس.
      ------------------------------------------------- */
+  /* كاش على الجهاز ١٥ دقيقة: كل صفحة كانت بتقرا المنتجات والأقسام
+     والإعدادات وصور الهيرو من Firestore من الأول، وده بيستهلك
+     الحصة المجانية بسرعة مع زيارات كتير. الأدمن مش بيستخدم الكاش. */
+  const CACHE_MS = 15 * 60 * 1000;
+  const CACHE_ON = !/admin/i.test(location.pathname);
+  function cacheGet(key) {
+    if (!CACHE_ON) return null;
+    try {
+      const o = JSON.parse(localStorage.getItem('rz_c_' + key));
+      if (o && Date.now() - o.t < CACHE_MS) return o.v;
+    } catch (e) { /* مفيش كاش */ }
+    return null;
+  }
+  function cacheSet(key, v) {
+    if (!CACHE_ON) return;
+    try { localStorage.setItem('rz_c_' + key, JSON.stringify({ t: Date.now(), v })); } catch (e) { /* التخزين ممتلي */ }
+  }
+
   let _catalog = null; // null = لسه مش متجرب، [] = فشل أو فاضي
 
   async function fetchCatalog() {
     if (_catalog !== null) return _catalog;
+    const hit = cacheGet('catalog');
+    if (hit) { _catalog = hit; return _catalog; }
     try {
       const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
       const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
@@ -144,6 +164,7 @@ window.RAZMERA_DATA = (function () {
         .map(d => ({ id: d.id, ...d.data() }))
         .filter(p => !p.hidden);
       _catalog = live.length ? live : [];
+      if (live.length) cacheSet('catalog', _catalog);
     } catch (e) {
       _catalog = [];
     }
@@ -241,6 +262,8 @@ window.RAZMERA_DATA = (function () {
   async function getSiteSettings() {
     if (_settings) return _settings;
     _settings = { ...DEFAULT_SETTINGS };
+    const hit = cacheGet('settings');
+    if (hit) { Object.assign(_settings, hit); return _settings; }
     try {
       const { db, fs } = await getDb();
       const snap = await withTimeout(fs.getDoc(fs.doc(db, 'settings', 'site')));
@@ -252,6 +275,7 @@ window.RAZMERA_DATA = (function () {
         if (Array.isArray(d.announce) && d.announce.some(x => x && x.trim())) {
           _settings.announce = d.announce;
         }
+        cacheSet('settings', _settings);
       }
     } catch (e) { /* الافتراضي شغال */ }
     return _settings;
@@ -261,6 +285,8 @@ window.RAZMERA_DATA = (function () {
   async function getCategories() {
     if (_categories) return _categories;
     _categories = DEFAULT_CATEGORIES;
+    const hit = cacheGet('categories');
+    if (hit) { _categories = hit; return _categories; }
     try {
       const { db, fs } = await getDb();
       const snap = await withTimeout(fs.getDocs(fs.collection(db, 'categories')));
@@ -268,7 +294,7 @@ window.RAZMERA_DATA = (function () {
         .map(d => ({ id: d.id, ...d.data() }))
         .filter(c => !c.hidden)
         .sort((a, b) => (a.order || 99) - (b.order || 99));
-      if (live.length) _categories = live;
+      if (live.length) { _categories = live; cacheSet('categories', live); }
     } catch (e) { /* الافتراضي شغال */ }
     return _categories;
   }
@@ -282,11 +308,12 @@ window.RAZMERA_DATA = (function () {
   async function getMedia(key) {
     if (!key) return null;
     if (key in _mediaCache) return _mediaCache[key];
-    let data = null;
+    let data = cacheGet('media_' + key);
+    if (data) { _mediaCache[key] = data; return data; }
     try {
       const { db, fs } = await getDb();
       const snap = await withTimeout(fs.getDoc(fs.doc(db, 'media', key)), 8000);
-      if (snap.exists()) data = snap.data().data || null;
+      if (snap.exists()) { data = snap.data().data || null; if (data) cacheSet('media_' + key, data); }
     } catch (e) { /* مفيش صورة */ }
     _mediaCache[key] = data;
     return data;
