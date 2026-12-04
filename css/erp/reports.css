@@ -19,3 +19,9 @@
 .m-reports-total span{color:var(--on-solid);opacity:.8}
 .m-reports-total b{color:var(--on-solid)}
 .m-reports-low td{background:rgba(163,59,46,.08)}
+
+@media (min-width:1101px){
+/* الشاشة بتملا الارتفاع والتقرير بيسكرول جوه #r-body */
+.m-reports #r-body{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.m-reports #r-body>*{flex:none}
+}

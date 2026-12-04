@@ -2,3 +2,8 @@
 .m-settings .chip{display:inline-flex;gap:6px;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin:0 0 6px 6px;font-size:13px}
 .m-settings .chip i{font-style:normal;cursor:pointer;opacity:.5}
 .m-settings .erp-card{margin-bottom:10px}
+
+@media (min-width:1101px){
+.m-settings #st-body{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.m-settings #st-body>*{flex:none}
+}

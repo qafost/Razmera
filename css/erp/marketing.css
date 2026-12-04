@@ -2,3 +2,8 @@
 .m-mk-msg{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:12px;color:var(--soft)}
 .m-mk-row{display:flex;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.m-mk-row span:first-child{flex:1}
 .m-marketing a.erp-btn{text-decoration:none;color:inherit}
+
+@media (min-width:1101px){
+.m-marketing #mk-body{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.m-marketing #mk-body>*{flex:none}
+}

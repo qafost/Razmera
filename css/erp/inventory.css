@@ -20,3 +20,11 @@
 .inv-line{display:flex;gap:6px;align-items:center;margin:6px 0}.inv-line input{flex:1}
 .erp-modal-card:has(.inv-form){max-width:560px;max-height:90vh;overflow:auto}
 @media (max-width:820px){.inv-form{grid-template-columns:1fr}}
+
+@media (min-width:1101px){
+/* الشاشة بتملا الارتفاع والجداول الطويلة بتسكرول جوه #iv-body */
+.m-inventory #iv-body{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.m-inventory #iv-body>*{flex:none}
+.m-inventory #iv-body>.inv-scroll{flex:1 0 auto;overflow:visible}
+.m-inventory .erp-table th{top:0}
+}

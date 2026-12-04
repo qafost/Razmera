@@ -11,3 +11,10 @@
 .m-orders .mo-chip{padding:3px 10px;border-radius:999px;font-size:12px;background:rgba(0,0,0,.06)}
 .m-orders .mo-chip.s-new{background:rgba(var(--accent-rgb),.3)}.m-orders .mo-chip.s-delivered{background:rgba(79,107,74,.2);color:var(--green)}.m-orders .mo-chip.s-cancelled{background:rgba(163,59,46,.15);color:var(--red)}
 .m-orders .mo-det p{margin:6px 0}
+
+@media (min-width:1101px){
+/* الشاشة بتملا الارتفاع والجدول بيسكرول جوه .mo-body والفلاتر ثابتة فوقه */
+.m-orders .mo-body{flex:1 1 0;min-height:0;overflow:auto}
+.m-orders .mo-filters{position:sticky;top:0;z-index:3;background:var(--surface);padding-bottom:8px}
+.m-orders .erp-table th{top:var(--mo-f,53px)}
+}
