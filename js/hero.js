@@ -24,24 +24,6 @@
   if (!slides.length) return;
   hero.classList.add('anim');
 
-  /* خلفية مموّهة من نفس صورة السلايد (بتتحدّث لو الصورة اتغيّرت من اللوحة) */
-  slides.forEach(function (s) {
-    const media = s.querySelector('.hero-media');
-    const img = media && media.querySelector('img');
-    if (!media || !img) return;
-    const bd = document.createElement('div');
-    bd.className = 'hero-backdrop';
-    bd.setAttribute('aria-hidden', 'true');
-    const sync = function () {
-      const src = img.getAttribute('src');
-      if (src) bd.style.backgroundImage = 'url("' + src + '")';
-    };
-    sync();
-    media.insertBefore(bd, img);
-    if (window.MutationObserver) {
-      new MutationObserver(sync).observe(img, { attributes: true, attributeFilter: ['src'] });
-    }
-  });
 
   if (slides.length < 2) {
     if (content) content.classList.add('in');
