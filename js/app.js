@@ -319,9 +319,9 @@ async function renderProduct(id) {
         <p class="pd-price">${formatPrice(p.price)}${oldPrice}</p>
         <div class="pd-actions">
           <div class="qty">
-            <button data-pd-minus aria-label="تقليل">−</button>
-            <b id="pd-qty">١</b>
             <button data-pd-plus aria-label="زيادة">+</button>
+            <b id="pd-qty" aria-live="polite">١</b>
+            <button data-pd-minus aria-label="تقليل" disabled>−</button>
           </div>
           <button class="cta" data-pd-add="${p.id}">أضيفي للسلة</button>
         </div>
@@ -616,11 +616,13 @@ function bindGlobal() {
     if (t.closest('[data-pd-plus]')) {
       pdQty++;
       document.getElementById('pd-qty').textContent = pdQty.toLocaleString('ar-EG');
+      const mn = document.querySelector('[data-pd-minus]'); if (mn) mn.disabled = pdQty <= 1;
       return;
     }
     if (t.closest('[data-pd-minus]')) {
       pdQty = Math.max(1, pdQty - 1);
       document.getElementById('pd-qty').textContent = pdQty.toLocaleString('ar-EG');
+      const mn = document.querySelector('[data-pd-minus]'); if (mn) mn.disabled = pdQty <= 1;
       return;
     }
     const pdAdd = t.closest('[data-pd-add]');
