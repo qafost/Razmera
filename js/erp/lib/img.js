@@ -61,6 +61,6 @@
   function load(el) { el.setAttribute('data-bgdone', '1'); const u = el.getAttribute('data-bg'); if (!u) return; const i = new Image(); i.onload = () => { el.style.backgroundImage = 'url("' + u.replace(/"/g, '%22') + '")'; el.classList.add('ok'); }; i.src = RZ.img.src(u, el.getAttribute('data-size') || 'thumb'); }
 
   const st = document.createElement('style');
-  st.textContent = '.rz-img{display:inline-block;background:#efe6d6;border-radius:8px;overflow:hidden;vertical-align:middle;flex:none}.rz-img img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}.rz-img.ok img{opacity:1}[data-bg]{background:#efe6d6 center/cover no-repeat}';
+  st.textContent = '.rz-img{display:inline-block;background:var(--accent-soft);border-radius:8px;overflow:hidden;vertical-align:middle;flex:none}.rz-img img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}.rz-img.ok img{opacity:1}[data-bg]{background:#efe6d6 center/cover no-repeat}';
   document.head.appendChild(st);
 })();

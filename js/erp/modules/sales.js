@@ -90,7 +90,7 @@
           st.lines.map((l, i) => { const p = prodOf(l.id), tracked = typeof p.stock === 'number', over = tracked && l.qty > p.stock;
             return '<tr data-row="' + i + '"><td><input class="qt" type="number" inputmode="numeric" min="1" step="1" value="' + l.qty + '" data-q="' + i + '"></td>' +
               '<td>' + e(l.name) + (l.variant ? ' <small>(' + e(l.variant) + ')</small>' : '') + '<small class="ms-unit">' + e(l.unit || 'قطعة') + '</small></td>' +
-              '<td><span class="ms-thumb"' + (p.image ? ' style="background-image:url(\'' + e(p.image) + '\')"' : '') + '></span></td>' +
+              '<td>' + RZ.img.html(p.image, { w: 34, h: 34, size: 'thumb' }) + '</td>' +
               '<td>' + U.num(l.price) + '</td><td><input type="number" min="0" max="100" value="' + (l.disc || 0) + '" data-d="' + i + '"></td>' +
               '<td class="tot"><b>' + U.num(lineTotal(l)) + '</b></td><td><input class="nt" value="' + e(l.note || '') + '" data-n="' + i + '" placeholder="ملاحظة"></td>' +
               '<td>' + (tracked ? U.num(p.stock) : '-') + '</td><td>' + (over ? '<span class="ms-warn">أكتر من المخزون</span>' : tracked && p.stock <= (p.minStock || 3) ? '<span class="ms-warn">مخزون قليل</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
@@ -172,7 +172,7 @@
       function search(q, open) {
         const box = $('.ms-results'), list = match(q);
         box.hidden = false;
-        box.innerHTML = list.slice(0, 300).map(p => '<button class="ms-res" data-add="' + p.id + '"><span class="ms-thumb sm"' + (p.image ? ' style="background-image:url(\'' + e(p.image) + '\')"' : '') + '></span><code>' + e(p.code || p.sku || p.barcode || p.id) + '</code><b>' + e(p.name) + '</b>' + '<span>' + (typeof p.stock === 'number' ? 'مخزون ' + U.num(p.stock) : '') + '</span><span>' + U.money(unitPrice(p)) + '</span></button>').join('') || '<div class="ms-res"><span>مفيش منتج مطابق</span></div>';
+        box.innerHTML = list.slice(0, 300).map(p => '<button class="ms-res" data-add="' + p.id + '">' + RZ.img.html(p.image, { w: 28, h: 28, size: 'thumb' }) + '<code>' + e(p.code || p.sku || p.barcode || p.id) + '</code><b>' + e(p.name) + '</b>' + '<span>' + (typeof p.stock === 'number' ? 'مخزون ' + U.num(p.stock) : '') + '</span><span>' + U.money(unitPrice(p)) + '</span></button>').join('') || '<div class="ms-res"><span>مفيش منتج مطابق</span></div>';
         return list;
       }
       const reprice = () => { st.lines.forEach(l => { const p = prodOf(l.id); if (p.id) l.price = unitPrice(p); }); if (st.coupon) st.coupon = null; };

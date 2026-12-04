@@ -136,7 +136,7 @@ img{max-width:100%;height:auto}
 .tab.add{color:#fff;font-weight:700;background:var(--accent);opacity:.9}
 .tab.add:hover{opacity:1}
 .panes{flex:1;min-height:0;background:var(--bg);overflow:auto}
-.tabpane{min-height:100%}
+.tabpane{height:100%;min-height:0;display:flex;flex-direction:column}
 .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
 .gate-card{text-align:center;background:var(--surface);border-radius:24px;padding:44px 32px;max-width:400px;box-shadow:var(--shadow-lg)}
 .gate-card .logo{font-family:'Marcellus',serif;color:var(--accent);letter-spacing:3px}
