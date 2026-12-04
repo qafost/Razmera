@@ -235,6 +235,31 @@ async function verifyFresh() {
   return problems;
 }
 
+/* بعد الطلب: لو العضوة موافقة على حفظ النشاط بنسجّل إن سلتها اتفضّت
+   وبنحفظ سلة آخر طلب، عشان الأدمن يشوف الحالة الحالية فورًا.
+   مفيش أي حاجة بتتكتب لو مش مسجلة دخول أو مش موافقة. */
+async function syncMemberActivityAfterOrder(order) {
+  const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+  const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+  const auth = authMod.getAuth(app);
+  if (auth.authStateReady) await auth.authStateReady();
+  const u = auth.currentUser;
+  if (!u) return;
+  const db = fsMod.getFirestore(app);
+  const ref = fsMod.doc(db, 'users', u.uid);
+  const snap = await fsMod.getDoc(ref);
+  const d = snap.exists() ? snap.data() : {};
+  if (!(d.consent && d.consent.activity === true)) return;
+  await fsMod.setDoc(ref, { activity: {
+    lastVisit: new Date().toISOString(),
+    cart: [],
+    lastOrder: { code: order.code, at: order.createdAt, total: order.total,
+      items: order.items.map(it => ({ id: String(it.id), name: it.name, qty: it.qty, price: it.price })) }
+  } }, { merge: true });
+}
+
 /* ---------- التأكيد ---------- */
 async function confirmOrder() {
   if (items.length === 0) return;
@@ -306,6 +331,7 @@ async function confirmOrder() {
     store.write('rz_cart', []);
   }
 
+  if (!DEMO) syncMemberActivityAfterOrder(order).catch(() => {});
   showSuccess(order);
 }
 

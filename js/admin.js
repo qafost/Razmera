@@ -770,7 +770,7 @@ function waLink(raw) {
 async function loadUsers() {
   if (DEMO) {
     usersCache = [
-      { uid: 'demo1', name: 'سارة أحمد', phone: '01001234567', email: 'sara@example.com', provider: 'google', consent: true, consentAt: '2026-12-04T09:11:00Z', activity: { lastVisit: '2026-12-04T11:50:00Z', cart: [{ id: 'sample-1', qty: 1 }, { id: 'sample-3', qty: 2 }], wishlist: ['sample-2'] }, joinedAt: '2026-12-04T09:10:00Z', lastAt: '2026-12-04T09:10:00Z' },
+      { uid: 'demo1', name: 'سارة أحمد', phone: '01001234567', email: 'sara@example.com', provider: 'google', consent: true, consentAt: '2026-12-04T09:11:00Z', activity: { lastVisit: '2026-12-04T11:50:00Z', cart: [{ id: 'sample-1', qty: 1 }, { id: 'sample-3', qty: 2 }], wishlist: ['sample-2'], lastOrder: { code: 'RZ-3FGA9', at: '2026-12-04T11:30:00Z', total: 950, items: [{ id: 'sample-1', name: 'طقم ساتان كلاسيك', qty: 1, price: 850 }] } }, joinedAt: '2026-12-04T09:10:00Z', lastAt: '2026-12-04T09:10:00Z' },
       { uid: '+201198765432', name: '', phone: '+201198765432', email: '', provider: 'whatsapp', joinedAt: '2026-12-03T18:40:00Z', lastAt: '2026-12-03T18:40:00Z' }
     ];
     usersDenied = false; renderUsers(); return;
@@ -878,8 +878,10 @@ function renderUserProfile(uid) {
     '<section class="co-card"><h2 class="co-card-title">نشاطها (بموافقتها)</h2>' + (u.consent && u.activity ? (() => {
       const pn = id => { const p = productsCache.find(x => x.id === id); return p ? esc(p.name) : esc(id); };
       const cart = (u.activity.cart || []), wish = (u.activity.wishlist || []);
-      return row('آخر زيارة', u.activity.lastVisit ? fmtDT(u.activity.lastVisit) : '—') +
-        row('السلة', cart.length ? cart.map(c => pn(c.id) + ' ×' + arNum(c.qty)).join('<br>') : 'فاضية') +
+      return row('آخر نشاط مسجّل', u.activity.lastVisit ? fmtDT(u.activity.lastVisit) : '—') +
+        row('السلة دلوقتي', cart.length ? cart.map(c => pn(c.id) + ' ×' + arNum(c.qty)).join('<br>') : 'فاضية') +
+        (u.activity.lastOrder ? row('سلة آخر طلب', '<span dir="ltr">' + esc(u.activity.lastOrder.code) + '</span> · ' + fmtDT(u.activity.lastOrder.at) + '<br>' +
+          (u.activity.lastOrder.items || []).map(it => esc(it.name) + ' ×' + arNum(it.qty)).join('<br>') + '<br>' + formatPrice(u.activity.lastOrder.total || 0)) : '') +
         row('المفضلة', wish.length ? wish.map(pn).join('<br>') : 'فاضية') +
         row('وافقت بتاريخ', u.consentAt ? fmtDT(u.consentAt) : '—');
     })() : u.consent ? '<div class="ad-hint">وافقت، ولسه مفيش نشاط اتسجل.</div>'
