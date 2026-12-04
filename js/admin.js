@@ -770,7 +770,7 @@ function waLink(raw) {
 async function loadUsers() {
   if (DEMO) {
     usersCache = [
-      { uid: 'demo1', name: 'سارة أحمد', phone: '01001234567', email: 'sara@example.com', provider: 'google', joinedAt: '2026-12-04T09:10:00Z', lastAt: '2026-12-04T09:10:00Z' },
+      { uid: 'demo1', name: 'سارة أحمد', phone: '01001234567', email: 'sara@example.com', provider: 'google', consent: true, consentAt: '2026-12-04T09:11:00Z', activity: { lastVisit: '2026-12-04T11:50:00Z', cart: [{ id: 'sample-1', qty: 1 }, { id: 'sample-3', qty: 2 }], wishlist: ['sample-2'] }, joinedAt: '2026-12-04T09:10:00Z', lastAt: '2026-12-04T09:10:00Z' },
       { uid: '+201198765432', name: '', phone: '+201198765432', email: '', provider: 'whatsapp', joinedAt: '2026-12-03T18:40:00Z', lastAt: '2026-12-03T18:40:00Z' }
     ];
     usersDenied = false; renderUsers(); return;
@@ -783,6 +783,7 @@ async function loadUsers() {
       const provider = v.provider || (waUid ? 'whatsapp' : (v.email ? 'google' : ''));
       return { uid: d.id, name: v.name || '', email: v.email || '',
         phone: v.phone || (waUid ? d.id : ''), provider,
+        consent: !!(v.consent && v.consent.activity === true), consentAt: (v.consent && v.consent.at) || '', activity: v.activity || null,
         joinedAt: v.joinedAt || '', lastAt: v.lastLoginAt || v.phoneUpdatedAt || v.updatedAt || '' };
     }).sort((a, b) => String(b.joinedAt || b.lastAt || '').localeCompare(String(a.joinedAt || a.lastAt || '')));
     usersDenied = false;
@@ -874,6 +875,15 @@ function renderUserProfile(uid) {
       row('طريقة الدخول', prov) +
       row('تاريخ التسجيل', u.joinedAt ? fmtDT(u.joinedAt) : 'هيظهر في أول دخول جديد') +
       row('آخر دخول', u.lastAt ? fmtDT(u.lastAt) : '—') + '</section>' +
+    '<section class="co-card"><h2 class="co-card-title">نشاطها (بموافقتها)</h2>' + (u.consent && u.activity ? (() => {
+      const pn = id => { const p = productsCache.find(x => x.id === id); return p ? esc(p.name) : esc(id); };
+      const cart = (u.activity.cart || []), wish = (u.activity.wishlist || []);
+      return row('آخر زيارة', u.activity.lastVisit ? fmtDT(u.activity.lastVisit) : '—') +
+        row('السلة', cart.length ? cart.map(c => pn(c.id) + ' ×' + arNum(c.qty)).join('<br>') : 'فاضية') +
+        row('المفضلة', wish.length ? wish.map(pn).join('<br>') : 'فاضية') +
+        row('وافقت بتاريخ', u.consentAt ? fmtDT(u.consentAt) : '—');
+    })() : u.consent ? '<div class="ad-hint">وافقت، ولسه مفيش نشاط اتسجل.</div>'
+         : '<div class="ad-hint">ما وافقتش على حفظ السلة والمفضلة، فمفيش بيانات نشاط. (لو سحبت موافقتها بتتمسح.)</div>') + '</section>' +
     '<section class="co-card"><h2 class="co-card-title">ملخصها</h2>' +
       row('عدد الطلبات', arNum(ords.length)) + row('اتسلّمت', arNum(delivered)) + row('اتلغت', arNum(cancelled)) +
       row('إجمالي ما طلبته (من غير الملغي)', formatPrice(spent)) +
@@ -890,7 +900,7 @@ function renderUserProfile(uid) {
     (invs.length ? '<section class="co-card"><h2 class="co-card-title">فواتيرها</h2>' + invs.map(i =>
       '<div class="co-row"><span dir="ltr">' + esc(i.num) + ' · ' + orderDate(i.createdAt) + '</span><b>' + formatPrice(i.total || 0) +
       ' <button class="ad-btn" data-inv-view="' + esc(i.num) + '">عرض</button></b></div>').join('') + '</section>' : '') +
-    '<p class="ad-hint">الصفحة دي بتعرض بس اللي هي سجّلته بنفسها في المتجر: بيانات الحساب وطلباتها وفواتيرها. السلة والمفضلة بتفضل على جهازها ومش بتتسجّل (زي سياسة الخصوصية).</p>';
+    '<p class="ad-hint">الصفحة دي بتعرض بس اللي هي سجّلته بنفسها في المتجر: بيانات الحساب وطلباتها وفواتيرها، والسلة والمفضلة وآخر زيارة بس لو هي وافقت (زي سياسة الخصوصية).</p>';
   showView('user');
 }
 function userOrders(u) {

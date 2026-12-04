@@ -111,8 +111,8 @@ const store = {
 const wishlist = new Set(store.read('rz_wishlist', []));
 const cart = new Map(store.read('rz_cart', [])); // id -> qty
 
-function saveWishlist() { store.write('rz_wishlist', [...wishlist]); }
-function saveCart() { store.write('rz_cart', [...cart]); }
+function saveWishlist() { store.write('rz_wishlist', [...wishlist]); if (window.RZ_activityChanged) window.RZ_activityChanged(); }
+function saveCart() { store.write('rz_cart', [...cart]); if (window.RZ_activityChanged) window.RZ_activityChanged(); }
 
 /* ---------- بطاقة منتج ---------- */
 function productCard(p) {

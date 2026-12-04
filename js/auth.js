@@ -154,7 +154,78 @@ window.RAZMERA_AUTH = (function () {
         { merge: true }
       ), 6000);
     } catch (e) { /* لو القواعد منعت، بنكمل عادي */ }
+    /* موافقة اتحطت قبل الدخول (المربع في صفحة الدخول) */
+    let pending = false;
+    try { pending = localStorage.getItem('rz_consent_pending') === '1'; } catch (e) {}
+    if (pending) {
+      try { localStorage.removeItem('rz_consent_pending'); } catch (e) {}
+      if (await setConsent(true)) return;
+    }
+    await loadConsent();
+    if (consentOn) scheduleActivity(3000);
   }
+
+  /* ---------- نشاط العضوة (اختياري — بموافقتها بس) ----------
+     السلة والمفضلة وآخر زيارة بتتحفظ على حسابها لو وافقت. الموافقة
+     بتتسجل في users/{uid}.consent، والبيانات في users/{uid}.activity،
+     وبتتمسح فورًا لو سحبت الموافقة. الكتابة متأخرة ١٥ ثانية وبتتجمّع. */
+  let consentOn = false, actTimer = null, actDirty = false, actLast = '';
+  function readLS(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; } }
+  async function loadConsent() {
+    const u = auth && auth.currentUser;
+    const store = await accountStore();
+    if (!u || !store) return;
+    try {
+      const snap = await withTimeout(store.fs.getDoc(store.fs.doc(store.db, 'users', u.uid)), 6000);
+      const d = snap && snap.exists() ? snap.data() : {};
+      consentOn = !!(d.consent && d.consent.activity === true);
+    } catch (e) { /* نفترض مفيش موافقة */ }
+    updateAccountView();
+  }
+  async function setConsent(on) {
+    const u = auth && auth.currentUser;
+    const store = await accountStore();
+    if (!u || !store) return false;
+    try {
+      const data = { consent: { activity: !!on, at: new Date().toISOString() } };
+      if (!on) data.activity = store.fs.deleteField();
+      await withTimeout(store.fs.setDoc(store.fs.doc(store.db, 'users', u.uid), data, { merge: true }), 6000);
+      consentOn = !!on;
+      actLast = '';
+      if (on) scheduleActivity(500); else { clearTimeout(actTimer); actDirty = false; }
+      toast(on ? 'تمام، هنحفظ سلتك ومفضلتك' : 'اتلغى، ومسحنا اللي كان محفوظ');
+      return true;
+    } catch (e) {
+      toast('ما قدرناش نحفظ الاختيار — جرّبي تاني');
+      return false;
+    }
+  }
+  function scheduleActivity(ms) {
+    if (!consentOn || !auth || !auth.currentUser) return;
+    actDirty = true;
+    clearTimeout(actTimer);
+    actTimer = setTimeout(flushActivity, ms == null ? 15000 : ms);
+  }
+  async function flushActivity() {
+    actDirty = false;
+    const u = auth && auth.currentUser;
+    if (!consentOn || !u) return;
+    const payload = { cart: readLS('rz_cart').map(c => ({ id: String(c[0]), qty: Number(c[1]) || 1 })), wishlist: readLS('rz_wishlist').map(String) };   // Firestore ما بيقبلش مصفوفة جوه مصفوفة
+    const sig = JSON.stringify(payload);
+    let visited = false;
+    try { visited = !!sessionStorage.getItem('rz_act_visit'); } catch (e) {}
+    if (sig === actLast && visited) return;
+    const store = await accountStore();
+    if (!store) return;
+    try {
+      await withTimeout(store.fs.setDoc(store.fs.doc(store.db, 'users', u.uid),
+        { activity: Object.assign({ lastVisit: new Date().toISOString() }, payload) }, { merge: true }), 6000);
+      actLast = sig;
+      try { sessionStorage.setItem('rz_act_visit', '1'); } catch (e) {}
+    } catch (e) { /* مش مشكلة */ }
+  }
+  window.RZ_activityChanged = () => scheduleActivity(15000);
+  window.addEventListener('pagehide', () => { if (actDirty) flushActivity(); });
 
   /* بنحفظ الرقم على الحساب — لو القواعد منعت، بنكمل بالجهاز عادي */
   async function savePhoneToAccount(uid, phone) {
@@ -468,6 +539,8 @@ window.RAZMERA_AUTH = (function () {
       if (nameEl) nameEl.textContent = u.displayName || 'عميلة رازميرا';
       const methodEl = document.getElementById('profile-method');
       if (methodEl) methodEl.textContent = waUid ? 'مسجلة بالواتساب' : 'مسجلة بحساب Google';
+      const ct = document.getElementById('consent-toggle');
+      if (ct) ct.checked = consentOn;
       const photo = document.getElementById('profile-photo');
       if (photo && u.photoURL) {
         photo.innerHTML = '';
@@ -485,6 +558,16 @@ window.RAZMERA_AUTH = (function () {
 
   /* ---------- ربط الأحداث ---------- */
   function bind() {
+    document.addEventListener('change', e => {
+      const t = e.target;
+      if (t && t.id === 'consent-activity') {
+        try { t.checked ? localStorage.setItem('rz_consent_pending', '1') : localStorage.removeItem('rz_consent_pending'); } catch (err) {}
+      }
+      if (t && t.id === 'consent-toggle') {
+        const want = t.checked;
+        setConsent(want).then(ok => { if (!ok) t.checked = !want; });
+      }
+    });
     document.addEventListener('click', e => {
       const t = e.target;
 
