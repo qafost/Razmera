@@ -121,14 +121,14 @@ async function initFirebase() {
 
 /* ---------- التنقل بين الشاشات ---------- */
 const VIEWS = ['home', 'orders', 'order', 'invoices', 'invoice-form', 'invoice-view',
-  'products', 'product-form', 'shift', 'shift-history', 'shift-view', 'categories', 'category-form', 'content', 'themes', 'settings', 'users', 'pos', 'more'];
+  'products', 'product-form', 'shift', 'shift-history', 'shift-view', 'categories', 'category-form', 'content', 'themes', 'settings', 'users', 'user', 'pos', 'more'];
 const TAB_OF = {
   home: 'home', shift: 'more', 'shift-history': 'more', 'shift-view': 'more',
   orders: 'orders', order: 'orders',
   invoices: 'invoices', 'invoice-form': 'invoices', 'invoice-view': 'invoices',
   products: 'products', 'product-form': 'products',
   categories: 'more', 'category-form': 'more', content: 'more',
-  themes: 'more', settings: 'more', users: 'users', pos: 'pos', more: 'more'
+  themes: 'more', settings: 'more', users: 'users', user: 'users', pos: 'pos', more: 'more'
 };
 function showView(name) {
   VIEWS.forEach(v => {
@@ -139,7 +139,7 @@ function showView(name) {
     t.classList.toggle('on', t.dataset.v === TAB_OF[name]);
   });
   const SIDE_OF = { order: 'orders', 'invoice-form': 'invoices', 'invoice-view': 'invoices', 'product-form': 'products',
-    'category-form': 'categories', 'shift-history': 'shift', 'shift-view': 'shift', more: 'home' };
+    'category-form': 'categories', user: 'users', 'shift-history': 'shift', 'shift-view': 'shift', more: 'home' };
   document.querySelectorAll('.sb-item').forEach(t => t.classList.toggle('on', t.dataset.side === (SIDE_OF[name] || name)));
   if (name === 'shift') { try { renderShift(); } catch (e) {} }
   if (name === 'users') { loadUsers().catch(() => {}); }
@@ -828,7 +828,7 @@ function renderUsers() {
     orderDate(x.createdAt) + ' · ' + formatPrice(x.total || 0) + ' · ' + (STATUS_LABELS[x.status] || esc(x.status)) + '</span></button>').join('') + '</div>' : ''; };
   wrap.innerHTML =
     '<div class="d-only"><table class="ad-table"><thead><tr><th>الاسم</th><th>الموبايل</th><th>الإيميل</th><th>الدخول</th><th>التسجيل</th><th>الطلبات</th><th></th></tr></thead><tbody>' +
-    list.map(u => '<tr><td><b>' + name(u) + '</b></td><td>' + phone(u) + '</td><td dir="ltr" style="font-size:12px;">' +
+    list.map(u => '<tr><td><button class="ad-btn" data-user="' + esc(u.uid) + '"><b>' + name(u) + '</b></button></td><td>' + phone(u) + '</td><td dir="ltr" style="font-size:12px;">' +
       (esc(u.email) || dash) + '</td><td>' + prov(u) + '</td><td>' + joined(u) + '</td><td>' + ordSum(u) + '</td><td class="act">' + wa(u) + '</td></tr>' +
       (orders(u).length ? '<tr><td colspan="7" style="padding-top:0;">' + ordList(u) + '</td></tr>' : '')).join('') +
     '</tbody></table></div>' +
@@ -837,7 +837,7 @@ function renderUsers() {
       '<div class="ad-order-meta"><span dir="ltr">' + (u.phone ? esc(localPh(u.phone)) : 'لسه ماحطّتش رقمها') + '</span>' +
       (u.email ? '<br><span dir="ltr">' + esc(u.email) + '</span>' : '') +
       '<br>التسجيل: ' + joined(u) + '<br>الطلبات: ' + ordSum(u) + '</div>' + ordList(u) +
-      '<div class="ad-order-actions">' + wa(u) + '</div></div>').join('') + '</div>';
+      '<div class="ad-order-actions"><button class="ad-btn" data-user="' + esc(u.uid) + '">الملف الكامل</button>' + wa(u) + '</div></div>').join('') + '</div>';
 }
 
 /* رقم بصيغة محلية (01…) من +20… أو 20… أو 01… */
@@ -845,6 +845,53 @@ function localPh(raw) {
   const d = String(raw || '').replace(/\D/g, '');
   if (d.length >= 10) return '0' + d.slice(-10);
   return d;
+}
+function userInvoices(u) {
+  if (!u.phone) return [];
+  const key = localPh(u.phone);
+  return invoicesCache.filter(i => localPh(i.phone) === key).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+function renderUserProfile(uid) {
+  const u = usersCache.find(x => x.uid === uid);
+  const box = document.getElementById('user-detail');
+  if (!u || !box) return;
+  const ords = userOrders(u), invs = userInvoices(u);
+  const live = ords.filter(o => o.status !== 'cancelled');
+  const spent = live.reduce((t, o) => t + (o.total || 0), 0);
+  const delivered = ords.filter(o => o.status === 'delivered').length;
+  const cancelled = ords.filter(o => o.status === 'cancelled').length;
+  const last = ords[0], first = ords[ords.length - 1];
+  const prov = u.provider === 'whatsapp' ? 'واتساب' : u.provider === 'google' ? 'جوجل' : (u.provider || '—');
+  const ph = u.phone ? localPh(u.phone) : '';
+  const waBtn = (text, cls) => { const l = ph ? waLink(ph) + (text ? '?text=' + encodeURIComponent(text) : '') : ''; return l ? '<a class="ad-btn ' + (cls || 'solid') + '" href="' + l + '" target="_blank" rel="noopener">واتساب</a>' : ''; };
+  const row = (k, v) => '<div class="co-row"><span>' + k + '</span><b>' + v + '</b></div>';
+  const nm = u.name || (u.provider === 'whatsapp' ? 'دخلت بالواتساب' : 'بدون اسم');
+  box.innerHTML =
+    '<div class="ad-head"><h1>' + esc(nm) + '</h1>' + waBtn('أهلاً ' + (u.name || '') + '، معاكي رازميرا 🌸') + '</div>' +
+    '<section class="co-card"><h2 class="co-card-title">بياناتها</h2>' +
+      row('الموبايل', ph ? '<span dir="ltr">' + esc(ph) + '</span>' : 'لسه ماحطّتش رقمها') +
+      row('الإيميل', u.email ? '<span dir="ltr">' + esc(u.email) + '</span>' : '—') +
+      row('طريقة الدخول', prov) +
+      row('تاريخ التسجيل', u.joinedAt ? fmtDT(u.joinedAt) : 'هيظهر في أول دخول جديد') +
+      row('آخر دخول', u.lastAt ? fmtDT(u.lastAt) : '—') + '</section>' +
+    '<section class="co-card"><h2 class="co-card-title">ملخصها</h2>' +
+      row('عدد الطلبات', arNum(ords.length)) + row('اتسلّمت', arNum(delivered)) + row('اتلغت', arNum(cancelled)) +
+      row('إجمالي ما طلبته (من غير الملغي)', formatPrice(spent)) +
+      row('متوسط الطلب', live.length ? formatPrice(Math.round(spent / live.length)) : '—') +
+      row('أول طلب', first ? orderDate(first.createdAt) : '—') + row('آخر طلب', last ? orderDate(last.createdAt) : '—') + '</section>' +
+    '<section class="co-card"><h2 class="co-card-title">طلباتها</h2>' + (ords.length ? ords.map(o =>
+      '<div class="ad-order"><div class="ad-order-top"><b dir="ltr">' + esc(o.code) + '</b>' + orderChip(o.status) + '</div>' +
+      '<div class="ad-order-meta">' + fmtDT(o.createdAt) + ' · <b>' + formatPrice(o.total || 0) + '</b><br>' +
+      (o.items || []).map(it => esc(it.name) + ' ×' + arNum(it.qty)).join(' + ') +
+      (o.address ? '<br>' + esc((o.gov ? o.gov + ' — ' : '') + o.address) : '') +
+      (o.notes ? '<br>ملاحظات: ' + esc(o.notes) : '') + '</div>' +
+      '<div class="ad-order-actions"><button class="ad-btn" data-details="' + esc(o.code) + '">فتح الطلب</button>' +
+      waBtn('بخصوص طلبك ' + o.code + ' من رازميرا', 'gold') + '</div></div>').join('') : '<div class="ad-hint">مفيش طلبات بنفس رقمها لسه.</div>') + '</section>' +
+    (invs.length ? '<section class="co-card"><h2 class="co-card-title">فواتيرها</h2>' + invs.map(i =>
+      '<div class="co-row"><span dir="ltr">' + esc(i.num) + ' · ' + orderDate(i.createdAt) + '</span><b>' + formatPrice(i.total || 0) +
+      ' <button class="ad-btn" data-inv-view="' + esc(i.num) + '">عرض</button></b></div>').join('') + '</section>' : '') +
+    '<p class="ad-hint">الصفحة دي بتعرض بس اللي هي سجّلته بنفسها في المتجر: بيانات الحساب وطلباتها وفواتيرها. السلة والمفضلة بتفضل على جهازها ومش بتتسجّل (زي سياسة الخصوصية).</p>';
+  showView('user');
 }
 function userOrders(u) {
   if (!u.phone) return [];
@@ -1371,6 +1418,7 @@ async function posRecordSale(t) {
     t.addEventListener('click', e => { e.preventDefault(); showView(t.dataset.v); });
   });
   document.getElementById('back-to-orders').addEventListener('click', () => showView('orders'));
+  document.getElementById('back-to-users').addEventListener('click', () => showView('users'));
 
   document.addEventListener('click', e => {
     const t = e.target;
@@ -1390,6 +1438,7 @@ async function posRecordSale(t) {
       renderOrders(); return;
     }
     if ((m = t.closest('[data-advance]'))) { advanceOrder(m.dataset.advance); return; }
+    if ((m = t.closest('[data-user]'))) { renderUserProfile(m.dataset.user); return; }
     if ((m = t.closest('[data-details]'))) { renderOrderDetail(m.dataset.details); return; }
     if ((m = t.closest('[data-cancel]'))) { cancelOrder(m.dataset.cancel); return; }
     if ((m = t.closest('[data-del-order]'))) { deleteOrder(m.dataset.delOrder); return; }
