@@ -241,12 +241,49 @@ function renderOrders() {
   renderShift();
 }
 
+/* ---------- النسخ العامة (تتبّع الطلب / لينك الفاتورة) ---------- */
+function publicOrderData(o, extra) {
+  return Object.assign({
+    code: o.code, createdAt: o.createdAt, status: o.status,
+    items: (o.items || []).map(it => ({ name: it.name, price: it.price, qty: it.qty })),
+    subtotal: o.subtotal, delivery: o.delivery ?? 0, total: o.total
+  }, extra || {});
+}
+async function syncPublicOrder(o, upd) {
+  try {
+    await fsMod.setDoc(fsMod.doc(db, 'orders_public', o.code), publicOrderData(o, upd));
+  } catch (e) { console.warn('orders_public', e); }
+}
+function newInvoiceToken() {
+  const b = new Uint8Array(16); crypto.getRandomValues(b);
+  return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+}
+async function syncPublicInvoice(inv) {
+  if (!inv.token) return;
+  try { await fsMod.setDoc(fsMod.doc(db, 'invoices_public', inv.token), inv); }
+  catch (e) { console.warn('invoices_public', e); }
+}
+async function backfillPublic() {
+  if (DEMO) { toast('تجربة بس — مفيش مزامنة'); return; }
+  if (!confirm('مزامنة الطلبات والفواتير القديمة للنسخ العامة؟')) return;
+  let n = 0, f = 0;
+  for (const o of ordersCache) {
+    try { await fsMod.setDoc(fsMod.doc(db, 'orders_public', o.code), publicOrderData(o)); n++; } catch (e) { f++; }
+  }
+  for (const inv of invoicesCache) {
+    try {
+      if (!inv.token) { inv.token = newInvoiceToken(); await fsMod.updateDoc(fsMod.doc(db, 'invoices', inv.num), { token: inv.token }); }
+      await fsMod.setDoc(fsMod.doc(db, 'invoices_public', inv.token), inv); n++;
+    } catch (e) { f++; }
+  }
+  toast(f ? `تمت مزامنة ${arNum(n)} وفشل ${arNum(f)}` : `تمت مزامنة ${arNum(n)} ✓`);
+}
 async function advanceOrder(code) {
   const o = ordersCache.find(x => x.code === code);
   if (!o || !STATUS_FLOW[o.status]) return;
   const next = STATUS_FLOW[o.status];
   const upd = next === 'delivered' ? { status: next, deliveredAt: new Date().toISOString() } : { status: next };
-  if (!DEMO) await fsMod.updateDoc(fsMod.doc(db, 'orders', code), upd);
+  if (!DEMO) { await fsMod.updateDoc(fsMod.doc(db, 'orders', code), upd); await syncPublicOrder(o, upd); }
   Object.assign(o, upd); renderOrders();
   if (!document.getElementById('view-order').hidden) renderOrderDetail(code);
   toast('اتحدّثت الحالة ✓');
@@ -254,12 +291,15 @@ async function advanceOrder(code) {
 async function cancelOrder(code) {
   const o = ordersCache.find(x => x.code === code);
   if (!o || !confirm(`إلغاء الطلب ${code}؟`)) return;
-  if (!DEMO) await fsMod.updateDoc(fsMod.doc(db, 'orders', code), { status: 'cancelled' });
+  if (!DEMO) { await fsMod.updateDoc(fsMod.doc(db, 'orders', code), { status: 'cancelled' }); await syncPublicOrder(o, { status: 'cancelled' }); }
   o.status = 'cancelled'; renderOrders(); renderOrderDetail(code); toast('اتلغى الطلب');
 }
 async function deleteOrder(code) {
   if (!confirm(`حذف الطلب ${code} نهائيًا؟ مش هترجعه تاني.`)) return;
-  if (!DEMO) await fsMod.deleteDoc(fsMod.doc(db, 'orders', code));
+  if (!DEMO) {
+    await fsMod.deleteDoc(fsMod.doc(db, 'orders', code));
+    try { await fsMod.deleteDoc(fsMod.doc(db, 'orders_public', code)); } catch (e) { /* مفيش نسخة */ }
+  }
   ordersCache = ordersCache.filter(x => x.code !== code);
   renderOrders(); showView('orders'); toast('اتحذف الطلب');
 }
@@ -313,7 +353,8 @@ async function loadInvoices() {
 }
 function invoiceUrl(num) {
   const base = location.origin + location.pathname.replace(/[^/]*$/, '');
-  return `${base}invoice.html?num=${encodeURIComponent(num)}`;
+  const inv = invoicesCache.find(x => x.num === num);
+  return inv && inv.token ? `${base}invoice.html?t=${inv.token}` : `${base}invoice.html?num=${encodeURIComponent(num)}`;
 }
 function invWaLink(inv) {
   return waLink(inv.phone, 'فاتورتك من رازميرا رقم ' + inv.num + ' بإجمالي ' + formatPrice(inv.total) + ' (دفع عند الاستلام) — التفاصيل: ' + invoiceUrl(inv.num));
@@ -343,7 +384,11 @@ function renderInvoices() {
 }
 async function deleteInvoice(num) {
   if (!confirm(`حذف الفاتورة ${num} نهائيًا؟`)) return;
-  if (!DEMO) await fsMod.deleteDoc(fsMod.doc(db, 'invoices', num));
+  if (!DEMO) {
+    const old = invoicesCache.find(x => x.num === num);
+    await fsMod.deleteDoc(fsMod.doc(db, 'invoices', num));
+    if (old && old.token) { try { await fsMod.deleteDoc(fsMod.doc(db, 'invoices_public', old.token)); } catch (e) { /* مفيش */ } }
+  }
   invoicesCache = invoicesCache.filter(x => x.num !== num);
   renderInvoices(); showView('invoices'); toast('اتحذفت الفاتورة');
 }
@@ -416,6 +461,7 @@ async function saveInvoice() {
   const del = parseFloat(document.getElementById('inf-delivery').value) || 0;
   const inv = {
     num: await nextInvoiceNumber(),
+    token: newInvoiceToken(),
     orderCode: document.getElementById('inf-order-code').value.trim() || null,
     createdAt: new Date().toISOString(),
     name, phone: document.getElementById('inf-phone').value.trim(),
@@ -423,7 +469,7 @@ async function saveInvoice() {
     address: document.getElementById('inf-address').value.trim(),
     items, subtotal: sub, delivery: del, total: sub + del
   };
-  if (!DEMO) await fsMod.setDoc(fsMod.doc(db, 'invoices', inv.num), inv);
+  if (!DEMO) { await fsMod.setDoc(fsMod.doc(db, 'invoices', inv.num), inv); await syncPublicInvoice(inv); }
   invoicesCache.unshift(inv);
   renderInvoices(); renderInvoiceView(inv.num); toast('الفاتورة اتسجلت ✓');
 }
@@ -1233,10 +1279,11 @@ async function posRecordSale(t) {
   const items = posLines.map(l => ({ name: l.name, qty: l.qty, price: l.price }));
   try {
     const num = await nextInvoiceNumber();
-    const inv = { num, createdAt: new Date().toISOString(), name, phone, gov: '', address: '',
+    const inv = { num, token: newInvoiceToken(), createdAt: new Date().toISOString(), name, phone, gov: '', address: '',
       items, subtotal: t.sub, delivery: 0, discount: t.disc, total: t.total, source: 'pos' };
     if (!DEMO) {
       await fsMod.setDoc(fsMod.doc(db, 'invoices', num), inv);
+      await syncPublicInvoice(inv);
       posLines.forEach(l => { const p = productsCache.find(x => x.id === l.id); if (p && typeof p.stock === 'number') p.stock = Math.max(0, p.stock - l.qty); });
     }
     invoicesCache.unshift(inv);
@@ -1361,6 +1408,7 @@ async function posRecordSale(t) {
   document.getElementById('sh-close').addEventListener('click', closeShift);
   document.getElementById('ct-save').addEventListener('click', saveContent);
   document.getElementById('st-save').addEventListener('click', saveSettings);
+  document.getElementById('st-sync').addEventListener('click', backfillPublic);
 
   document.getElementById('gate-signin').addEventListener('click', signIn);
   ['sign-out', 'st-signout', 'sb-signout'].forEach(id => document.getElementById(id).addEventListener('click', () => authMod && authMod.signOut(auth)));

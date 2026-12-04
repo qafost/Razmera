@@ -56,6 +56,10 @@ async function fetchRemoteOrder(code) {
       ? appMod.getApp()
       : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
     const db = fsMod.getFirestore(app);
+    try {
+      const pub = await fsMod.getDoc(fsMod.doc(db, 'orders_public', code));
+      if (pub.exists()) return pub.data();
+    } catch (e) { /* قواعد قديمة */ }
     const snap = await fsMod.getDoc(fsMod.doc(db, 'orders', code));
     return snap.exists() ? snap.data() : null;
   } catch (e) {

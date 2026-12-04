@@ -15,7 +15,9 @@
     } catch (e) { return ''; }
   }
 
-  const num = new URLSearchParams(location.search).get('num');
+  const qs = new URLSearchParams(location.search);
+  const token = qs.get('t');
+  const num = token ? 'فاتورة' : qs.get('num');
   const body = document.getElementById('inv-body');
 
   function showMsg(title, text) {
@@ -75,7 +77,8 @@
     const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
     const db = fsMod.getFirestore(app);
     const snap = await Promise.race([
-      fsMod.getDoc(fsMod.doc(db, 'invoices', num)),
+      token ? fsMod.getDoc(fsMod.doc(db, 'invoices_public', token))
+            : fsMod.getDoc(fsMod.doc(db, 'invoices', num)),
       new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 8000))
     ]);
     if (!snap.exists()) {
@@ -88,7 +91,7 @@
       if (st.exists() && st.data().whatsapp) whatsapp = st.data().whatsapp;
     } catch (e) { /* الرقم الافتراضي */
     }
-    render({ num, ...snap.data() }, whatsapp);
+    render({ num: snap.data().num || num, ...snap.data() }, whatsapp);
   }).catch(() => {
     showMsg(num, 'حصلت مشكلة في تحميل الفاتورة — جرّبي تاني بعد شوية.');
   });

@@ -79,11 +79,16 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null && request.auth.token.email == 'qavento.ltd@gmail.com';
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email == 'qavento.ltd@gmail.com';
     }
     match /orders/{code} {
-      allow get: if true;            // العميلة تتبع طلبها برقمه
-      allow create: if true;         // الموقع يحفظ الطلب لحظة التأكيد
+      allow create: if request.resource.data.status == 'new';   // الموقع يحفظ الطلب لحظة التأكيد
+      allow get, list, update, delete: if isAdmin();            // بيانات العميلة للأدمن بس
+    }
+    match /orders_public/{code} {
+      allow get: if true;            // تتبّع الطلب برقمه: حالة وأصناف بس
+      allow create: if request.resource.data.status == 'new';
       allow list, update, delete: if isAdmin();
     }
     match /products/{id} {
@@ -91,8 +96,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
     match /invoices/{id} {
-      allow get: if true;            // لينك الفاتورة يفتح برقمها
-      allow list, create, update, delete: if isAdmin();
+      allow read, write: if isAdmin();   // الفاتورة الأصلية للأدمن بس
+    }
+    match /invoices_public/{token} {
+      allow get: if true;            // لينك الفاتورة بتوكن عشوائي مش بيتخمّن
+      allow list, write: if isAdmin();
     }
     match /categories/{id} {
       allow get, list: if true;      // أقسام المتجر

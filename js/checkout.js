@@ -164,6 +164,15 @@ async function saveOrderRemote(order, attempts = 2) {
           : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
         const db = fsMod.getFirestore(app);
         await fsMod.setDoc(fsMod.doc(db, 'orders', order.code), order);
+        /* نسخة التتبّع العامة: حالة وأصناف وإجمالي من غير بيانات شخصية.
+           منفصلة عشان لو فشلت الطلب نفسه ميضيعش. */
+        try {
+          await fsMod.setDoc(fsMod.doc(db, 'orders_public', order.code), {
+            code: order.code, createdAt: order.createdAt, status: order.status,
+            items: order.items.map(it => ({ name: it.name, price: it.price, qty: it.qty })),
+            subtotal: order.subtotal, delivery: order.delivery, total: order.total
+          });
+        } catch (e) { /* قواعد قديمة — التتبّع هيرجع للنسخة الأصلية */ }
         return true;
       })(), 8000, false);
       if (ok) return true;
