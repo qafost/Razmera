@@ -63,9 +63,9 @@ async function applySite() {
     }
   };
   await Promise.all([
-    setImg(SITE.heroMain, 'hero-main-img', true),
-    setImg(SITE.heroTile1, 'hero-tile-1', false),
-    setImg(SITE.heroTile2, 'hero-tile-2', false)
+    setImg(SITE.heroMain, 'hero-slide-1', true),
+    setImg(SITE.heroTile1, 'hero-slide-2', false),
+    setImg(SITE.heroTile2, 'hero-slide-3', false)
   ]);
 }
 

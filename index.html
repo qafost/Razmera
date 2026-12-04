@@ -44,31 +44,41 @@
 
   <main id="home">
 
-    <!-- الهيرو: صور بس -->
-    <section class="hero">
-      <div class="hero-grid">
-        <div class="hero-main">
-          <img class="himg" id="hero-main-img" alt="" hidden>
-          <svg class="bot" viewBox="0 0 240 330" fill="none" aria-hidden="true">
-            <g stroke="#F6F3EC" stroke-width="1.1" opacity=".7">
-              <path d="M120 320 C 120 230 120 165 120 90"/>
-              <path d="M120 262 C 92 247 75 222 73 191 C 100 201 115 224 120 262Z"/>
-              <path d="M120 222 C 148 207 165 182 167 151 C 140 161 125 184 120 222Z"/>
-              <path d="M120 182 C 97 170 83 151 81 126 C 103 134 116 153 120 182Z" opacity=".7"/>
-              <path d="M120 142 C 143 130 157 111 159 86 C 137 94 124 113 120 142Z" opacity=".7"/>
-            </g>
-            <circle cx="120" cy="78" r="3.5" fill="#F6F3EC" opacity=".7"/>
-          </svg>
-        </div>
-        <div class="hero-side">
-          <div class="tile t1"><img id="hero-tile-1" src="assets/products/p3.png" alt="من المجموعة الجديدة" loading="lazy"></div>
-          <div class="tile t2"><img id="hero-tile-2" src="assets/products/p6.png" alt="من المجموعة الجديدة" loading="lazy"></div>
-        </div>
+    <!-- الهيرو: سلايدر أوتوماتيك -->
+    <section class="hero" id="hero" aria-roledescription="carousel" aria-label="مجموعة رازميرا">
+      <div class="hero-track" id="hero-track">
+        <article class="hero-slide is-active" aria-roledescription="slide" aria-label="١ من ٣">
+          <div class="hero-media">
+            <img id="hero-slide-1" src="assets/products/p3.png" alt="من المجموعة الجديدة">
+          </div>
+        </article>
+        <article class="hero-slide" aria-roledescription="slide" aria-label="٢ من ٣" aria-hidden="true">
+          <div class="hero-media">
+            <img id="hero-slide-2" src="assets/products/p6.png" alt="من المجموعة الجديدة" loading="lazy">
+          </div>
+        </article>
+        <article class="hero-slide" aria-roledescription="slide" aria-label="٣ من ٣" aria-hidden="true">
+          <div class="hero-media">
+            <img id="hero-slide-3" src="assets/products/p1.png" alt="من المجموعة الجديدة" loading="lazy">
+          </div>
+        </article>
       </div>
-      <a href="#new" class="hero-caption">
-        <span class="cap"><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="hero-cap-text">مجموعة الموسم الجديدة</span></span>
-        <span class="go" id="hero-cap-go">تسوّقي الآن ←</span>
-      </a>
+
+      <div class="hero-veil" aria-hidden="true"></div>
+
+      <div class="hero-content" id="hero-content">
+        <span class="hero-eyebrow"><img src="assets/sprig.png" alt="" aria-hidden="true">رازميرا</span>
+        <h1 class="hero-title" id="hero-cap-text">مجموعة الموسم الجديدة</h1>
+        <a href="#new" class="hero-cta" id="hero-cap-go">تسوّقي الآن ←</a>
+      </div>
+
+      <div class="hero-dots" id="hero-dots" role="tablist" aria-label="صور المجموعة">
+        <button class="hero-dot is-active" role="tab" aria-selected="true" aria-label="الصورة ١"></button>
+        <button class="hero-dot" role="tab" aria-selected="false" aria-label="الصورة ٢"></button>
+        <button class="hero-dot" role="tab" aria-selected="false" aria-label="الصورة ٣"></button>
+      </div>
+
+      <div class="hero-progress" aria-hidden="true"><i id="hero-bar"></i></div>
     </section>
 
     <!-- فلاتر الأقسام -->
@@ -369,6 +379,7 @@
   <script src="js/themes.js"></script>
   <script src="js/data.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/hero.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>
