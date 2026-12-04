@@ -302,7 +302,66 @@ async function renderProduct(id) {
         <button data-pd-plus aria-label="زيادة">+</button>
       </div>
       <button class="cta" data-pd-add="${p.id}">أضيفي للسلة</button>
-    </div>`;
+    </div>
+    <button class="share-btn" data-share-product="${p.id}">${WA_ICON} ابعتي المنتج على واتساب</button>`;
+}
+
+/* ---------- مشاركة على واتساب ----------
+   لو الـ Worker متحدّث (/health بيرجع share) بنبعت لينك بمعاينة غنية
+   (صورة + اسم + سعر). لو لأ بنبعت لينك المتجر العادي — يشتغل في الحالتين. */
+const WA_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.2-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.3z"/></svg>';
+let _shareBase = null;
+async function shareBase() {
+  if (_shareBase !== null) return _shareBase;
+  _shareBase = '';
+  try {
+    const u = (window.RAZMERA_WHATSAPP || {}).functionsUrl;
+    if (u) {
+      const c = new AbortController(); setTimeout(() => c.abort(), 4000);
+      const r = await fetch(u + '/health', { signal: c.signal });
+      const j = await r.json();
+      if (j && j.share) _shareBase = u;
+    }
+  } catch (e) { /* الـ Worker مش متحدّث — بنكمل بلينك المتجر */ }
+  return _shareBase;
+}
+const STORE_URL = location.origin + location.pathname.replace(/index\.html$/, '');
+async function shareOnWhatsApp(kind, id) {
+  const base = await shareBase();
+  let text, link;
+  if (kind === 'product') {
+    const p = await DATA.getProductById(id);
+    if (!p) return;
+    link = base ? base + '/p/' + encodeURIComponent(id) : STORE_URL + '?p=' + encodeURIComponent(id);
+    text = p.name + ' — ' + formatPrice(p.price) + '\n' + link;
+  } else {
+    const q = [...cart].map(([i, n]) => i + ':' + n).join(',');
+    if (!q) return;
+    link = base ? base + '/c?i=' + encodeURIComponent(q) : STORE_URL + '?cart=' + encodeURIComponent(q);
+    text = 'سلتي من RAZMERA\n' + link;
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+}
+/* لينكات واردة: ?p=ID يفتح المنتج، ?cart=id:qty,.. يملا السلة */
+async function openSharedLinks() {
+  const q = new URLSearchParams(location.search);
+  const pid = q.get('p');
+  const c = q.get('cart');
+  if (c) {
+    let added = 0;
+    for (const part of c.split(',').slice(0, 30)) {
+      const [id, n] = part.split(':');
+      if (!id || cart.has(id)) continue;
+      const p = await DATA.getProductById(id);
+      if (!p) continue;
+      cart.set(id, Math.max(1, Math.min(99, parseInt(n, 10) || 1)));
+      added++;
+    }
+    if (added) { saveCart(); updateCartBadge(); openDrawer(); }
+  } else if (pid) {
+    const p = await DATA.getProductById(pid);
+    if (p) { await renderProduct(pid); openView('view-product'); }
+  }
 }
 
 /* ---------- صفحات المعلومات ---------- */
@@ -500,6 +559,10 @@ function bindGlobal() {
     const info = t.closest('[data-open-info]');
     if (info) { openInfo(info.dataset.openInfo); return; }
 
+    const shp = t.closest('[data-share-product]');
+    if (shp) { shareOnWhatsApp('product', shp.dataset.shareProduct); return; }
+    if (t.closest('[data-share-cart]')) { shareOnWhatsApp('cart'); return; }
+
     if (t.closest('[data-open-cart]')) { openDrawer(); return; }
     if (t.closest('[data-close-drawer]') || t.id === 'scrim') { closeDrawer(); return; }
 
@@ -648,6 +711,7 @@ async function init() {
   await Promise.all([renderRail('new'), renderGrid()]);
   initReveal();
   previewMode();
+  openSharedLinks();
 }
 
 init();

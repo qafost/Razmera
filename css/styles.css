@@ -967,3 +967,14 @@ html[data-theme="ramadan"] .brandmark{ filter:brightness(0) invert(1) opacity(.9
   .hero-dots{ bottom:20px; inset-inline-start:18px; }
   .hero-progress{ display:none; }
 }
+
+/* ---------- زر المشاركة على واتساب ---------- */
+.share-btn{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; margin-top:12px; padding:12px 18px;
+  background:transparent; color:var(--ink); border:1px solid var(--line);
+  border-radius:999px; font-size:14px; font-family:var(--font-body);
+  transition:background .2s, transform .15s;
+}
+.share-btn:active{ transform:scale(.97); background:var(--surface); }
+.share-btn svg{ color:var(--gold-deep); flex:none; }

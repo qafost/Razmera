@@ -303,6 +303,121 @@ async function handleWebhook(env, request) {
   return new Response('EVENT_RECEIVED', { status: 200 });
 }
 
+/* ---------- مشاركة المنتجات والسلة (معاينة غنية في واتساب) ----------
+   واتساب مبيشغّلش جافاسكريبت — فبيقرا وسوم og من الـ HTML مباشرة.
+   المسارات:
+     GET /p/:id        صفحة معاينة منتج (وبعدها بتحوّل للمتجر)
+     GET /c?i=id:qty,  صفحة معاينة السلة
+     GET /img/:id      صورة المنتج (بتفك الصورة المخزّنة base64)
+   بتقرا باقة الكتالوج (settings/catalog_N) من Firestore قراءة عامة،
+   وبتخزّنها ٥ دقايق عشان تقلّل القراءات. */
+const SITE_URL = 'https://qafost.github.io/Razmera/';
+const PROJECT_ID = 'razmera-eg';
+let shareCache = { at: 0, products: null };
+
+function fsVal(v) {
+  if (!v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return v.doubleValue;
+  return null;
+}
+
+async function loadShareCatalog() {
+  if (shareCache.products && Date.now() - shareCache.at < 300000) return shareCache.products;
+  const base = 'https://firestore.googleapis.com/v1/projects/' + PROJECT_ID + '/databases/(default)/documents/settings/catalog_';
+  const get = async i => {
+    const r = await fetch(base + i);
+    if (!r.ok) return null;
+    const f = (await r.json()).fields || {};
+    return { parts: fsVal(f.parts) || 1, v: fsVal(f.v), d: fsVal(f.d) || '' };
+  };
+  const first = await get(0);
+  if (!first) return shareCache.products || [];
+  const docs = [first];
+  for (let i = 1; i < first.parts; i++) {
+    const d = await get(i);
+    if (!d) return shareCache.products || [];
+    docs.push(d);
+  }
+  let list = [];
+  try { list = JSON.parse(docs.map(d => d.d).join('')).products || []; } catch (e) { list = []; }
+  shareCache = { at: Date.now(), products: list.filter(p => !p.hidden) };
+  return shareCache.products;
+}
+
+function escH(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+const egp = n => Number(n || 0).toLocaleString('en-EG') + ' ج.م';
+
+function absImage(p, origin) {
+  if (!p || !p.image) return origin + '/img/_logo';
+  if (/^https?:\/\//i.test(p.image)) return p.image;
+  if (p.image.startsWith('data:')) return origin + '/img/' + encodeURIComponent(p.id);
+  return SITE_URL + p.image.replace(/^\.?\//, '');
+}
+
+function ogPage(o) {
+  const html = '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
+    '<title>' + escH(o.title) + '</title>' +
+    '<meta property="og:type" content="website">' +
+    '<meta property="og:site_name" content="RAZMERA">' +
+    '<meta property="og:locale" content="ar_EG">' +
+    '<meta property="og:title" content="' + escH(o.title) + '">' +
+    '<meta property="og:description" content="' + escH(o.desc) + '">' +
+    '<meta property="og:image" content="' + escH(o.image) + '">' +
+    '<meta property="og:url" content="' + escH(o.url) + '">' +
+    '<meta name="twitter:card" content="summary_large_image">' +
+    '<meta http-equiv="refresh" content="0;url=' + escH(o.go) + '">' +
+    '</head><body style="font-family:sans-serif;text-align:center;padding:40px">' +
+    '<p><a href="' + escH(o.go) + '">افتحي المتجر</a></p>' +
+    '<script>location.replace(' + JSON.stringify(o.go) + ')</script></body></html>';
+  return new Response(html, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' } });
+}
+
+async function handleShare(url) {
+  const origin = url.origin;
+  const parts = url.pathname.split('/').filter(Boolean);
+  const list = await loadShareCatalog();
+
+  if (parts[0] === 'img') {
+    const id = decodeURIComponent(parts[1] || '');
+    const p = list.find(x => x.id === id);
+    if (!p || !p.image) return Response.redirect(SITE_URL + 'assets/logo-mark.png', 302);
+    if (/^https?:\/\//i.test(p.image)) return Response.redirect(p.image, 302);
+    const m = /^data:([^;,]+);base64,(.*)$/s.exec(p.image);
+    if (!m) return Response.redirect(SITE_URL + 'assets/logo-mark.png', 302);
+    const bin = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0));
+    return new Response(bin, { headers: { 'Content-Type': m[1], 'Cache-Control': 'public, max-age=86400' } });
+  }
+
+  if (parts[0] === 'p') {
+    const id = decodeURIComponent(parts[1] || '');
+    const p = list.find(x => x.id === id);
+    const go = SITE_URL + '?p=' + encodeURIComponent(id);
+    if (!p) return ogPage({ title: 'RAZMERA', desc: 'لانجري وهوم وير', image: SITE_URL + 'assets/logo-mark.png', url: url.href, go: SITE_URL });
+    const price = egp(p.price) + (p.oldPrice ? ' (بدل ' + egp(p.oldPrice) + ')' : '');
+    return ogPage({ title: p.name + ' — RAZMERA', desc: price + ' · الدفع عند الاستلام · تغليف سري', image: absImage(p, origin), url: url.href, go });
+  }
+
+  if (parts[0] === 'c') {
+    const items = (url.searchParams.get('i') || '').split(',').map(s => s.split(':')).filter(a => a[0]).slice(0, 30);
+    let n = 0, total = 0, first = null;
+    for (const [id, q] of items) {
+      const p = list.find(x => x.id === id);
+      const qty = Math.max(1, Math.min(99, parseInt(q, 10) || 1));
+      if (!p) continue;
+      n += qty; total += p.price * qty;
+      if (!first) first = p;
+    }
+    const go = SITE_URL + '?cart=' + encodeURIComponent(items.map(a => a[0] + ':' + (a[1] || 1)).join(','));
+    if (!n) return ogPage({ title: 'RAZMERA', desc: 'لانجري وهوم وير', image: SITE_URL + 'assets/logo-mark.png', url: url.href, go: SITE_URL });
+    return ogPage({ title: 'سلتي في RAZMERA (' + n + ' قطع)', desc: 'الإجمالي ' + egp(total) + ' · الدفع عند الاستلام', image: absImage(first, origin), url: url.href, go });
+  }
+  return null;
+}
+
 /* ---------- نقطة الدخول ---------- */
 export default {
   async fetch(request, env) {
@@ -331,6 +446,10 @@ export default {
       if (url.pathname === '/whatsappWebhook') {
         return await handleWebhook(env, request);
       }
+      if (request.method === 'GET' && /^\/(p|c|img)(\/|$)/.test(url.pathname)) {
+        const r = await handleShare(url);
+        if (r) return r;
+      }
       if (url.pathname === '/') {
         return new Response('RAZMERA WhatsApp login worker — شغال ✓', { status: 200 });
       }
@@ -343,6 +462,7 @@ export default {
         } catch (e) { /* JSON مش سليم */ }
         return json({
           ok: true,
+          share: true,
           store: 'firestore',
           firebaseServiceAccount: serviceAccountOk,
           whatsappVerifyToken: Boolean(env.WHATSAPP_VERIFY_TOKEN),
