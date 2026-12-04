@@ -29,7 +29,7 @@
       const no = ++seqNo; ctx.setTitle('فاتورة ' + U.num(no));
       const st = { lines: [], cust: null, pay: 'cash', split: {}, list: 'retail', box: '', notes: '', coupon: null, saving: false };
       let products = [], settings = { priceLists: [], points: { earnPerEgp: 100 } }, offers = [], boxes = [];
-      root.innerHTML = '<div class="m-sales"><aside class="ms-side"></aside><div class="ms-work"><div class="ms-entry"></div><div class="ms-grid" hidden></div><div class="ms-tbl-wrap"></div></div><footer class="ms-totals"></footer></div>';
+      root.innerHTML = '<div class="m-sales"><aside class="ms-side"></aside><div class="ms-work"><div class="ms-entry"></div><div class="ms-tbl-wrap"></div></div><footer class="ms-totals"></footer></div>';
       const $ = s => root.querySelector(s);
       try {
         products = (await ERP.data.list('products')).filter(p => !p.hidden);
@@ -65,17 +65,35 @@
       }
       function drawEntry() {
         $('.ms-entry').innerHTML = '<div class="ms-cust"><label>العميلة</label><div class="ms-inl"><input readonly data-act="pickc" value="' + e(st.cust ? st.cust.name + (st.cust.type === 'wholesale' ? ' (جملة)' : '') : '') + '" placeholder="اضغطي لاختيار عميلة (اختياري)"><button class="ms-ic" data-act="pickc">+</button></div></div>' +
-          '<div class="ms-prod"><label>المنتج <kbd>F9</kbd></label><div class="ms-inl"><input data-f="q" placeholder="اكتبي اسم المنتج أو الكود أو امسحي الباركود" autocomplete="off"></div><div class="ms-results" hidden></div></div>' +
-          '<button class="ms-touch" data-act="touch">شاشة اللمس</button>';
+          '<div class="ms-prod"><label>المنتج <kbd>F9</kbd></label><div class="ms-inl"><input data-f="q" placeholder="اضغطي لعرض كل المنتجات، أو اكتبي الكود أو الاسم أو الماركة" autocomplete="off"></div><div class="ms-results" hidden></div></div>';
       }
-      function drawGrid() {
-        $('.ms-grid').innerHTML = products.slice(0, 60).map(p => '<button class="ms-card" data-add="' + p.id + '"><div class="ms-th"' + (p.image ? ' style="background-image:url(\'' + e(p.image) + '\')"' : '') + '></div><b>' + e(p.name) + '</b><span>' + U.money(unitPrice(p)) + '</span></button>').join('') || '<p class="erp-muted">مفيش منتجات.</p>';
+      /* قائمة الإجراءات لما تدوسي على سطر. غيّري المصفوفة دي بس لو الشكل اتغيّر */
+      const ROW_ACTIONS = [
+        { id: 'edit', label: 'تعديل', run: i => { const el = $('[data-q="' + i + '"]'); if (el) { el.focus(); el.select(); } } },
+        { id: 'note', label: 'ملاحظة', run: i => { const el = $('[data-n="' + i + '"]'); if (el) el.focus(); } },
+        { id: 'delete', label: 'حذف', danger: true, run: i => { st.lines.splice(i, 1); st.coupon = null; redraw(); } }
+      ];
+      function closeMenu() { const m = $('.ms-menu'); if (m) m.remove(); }
+      function openMenu(i, tr) {
+        closeMenu();
+        const m = document.createElement('div'); m.className = 'ms-menu';
+        m.innerHTML = ROW_ACTIONS.map(a => '<button class="' + (a.danger ? 'dg' : '') + '" data-ra="' + a.id + '" data-i="' + i + '">' + a.label + '</button>').join('');
+        root.appendChild(m);
+        const r = tr.getBoundingClientRect(), mw = m.offsetWidth;
+        let left = r.left + r.width / 2 - mw / 2; left = Math.max(6, Math.min(left, window.innerWidth - mw - 6));
+        m.style.left = left + 'px'; m.style.top = Math.min(r.bottom - 4, window.innerHeight - m.offsetHeight - 6) + 'px';
       }
       function drawRows() {
+        closeMenu();
         const w = $('.ms-tbl-wrap');
-        w.innerHTML = '<table class="ms-tbl"><thead><tr><th>المنتج</th><th>الكمية</th><th>الوحدة</th><th>السعر</th><th>خصم %</th><th>الإجمالي</th><th>ملاحظات</th><th>المخزون</th><th>تنبيه</th><th></th></tr></thead><tbody>' +
+        w.innerHTML = '<table class="ms-tbl"><thead><tr><th>الكمية</th><th>المنتج</th><th>صورة</th><th>السعر</th><th>خصم %</th><th>الإجمالي</th><th>ملاحظات</th><th>المخزون</th><th>تنبيه</th></tr></thead><tbody>' +
           st.lines.map((l, i) => { const p = prodOf(l.id), tracked = typeof p.stock === 'number', over = tracked && l.qty > p.stock;
-            return '<tr><td>' + e(l.name) + (l.variant ? ' <small>(' + e(l.variant) + ')</small>' : '') + '</td><td><span class="ms-qty"><button data-m="' + i + '">−</button><b>' + U.num(l.qty) + '</b><button data-p="' + i + '">+</button></span></td><td>' + e(l.unit || 'قطعة') + '</td><td>' + U.num(l.price) + '</td><td><input type="number" min="0" max="100" value="' + (l.disc || 0) + '" data-d="' + i + '"></td><td><b>' + U.num(lineTotal(l)) + '</b></td><td><input class="nt" value="' + e(l.note || '') + '" data-n="' + i + '" placeholder="ملاحظة"></td><td>' + (tracked ? U.num(p.stock) : '-') + '</td><td>' + (over ? '<span class="ms-warn">أكتر من المخزون</span>' : tracked && p.stock <= (p.minStock || 3) ? '<span class="ms-warn">مخزون قليل</span>' : '') + '</td><td><button class="ms-del" data-x="' + i + '">×</button></td></tr>'; }).join('') + '</tbody></table>' +
+            return '<tr data-row="' + i + '"><td><input class="qt" type="number" inputmode="numeric" min="1" step="1" value="' + l.qty + '" data-q="' + i + '"></td>' +
+              '<td>' + e(l.name) + (l.variant ? ' <small>(' + e(l.variant) + ')</small>' : '') + '<small class="ms-unit">' + e(l.unit || 'قطعة') + '</small></td>' +
+              '<td><span class="ms-thumb"' + (p.image ? ' style="background-image:url(\'' + e(p.image) + '\')"' : '') + '></span></td>' +
+              '<td>' + U.num(l.price) + '</td><td><input type="number" min="0" max="100" value="' + (l.disc || 0) + '" data-d="' + i + '"></td>' +
+              '<td class="tot"><b>' + U.num(lineTotal(l)) + '</b></td><td><input class="nt" value="' + e(l.note || '') + '" data-n="' + i + '" placeholder="ملاحظة"></td>' +
+              '<td>' + (tracked ? U.num(p.stock) : '-') + '</td><td>' + (over ? '<span class="ms-warn">أكتر من المخزون</span>' : tracked && p.stock <= (p.minStock || 3) ? '<span class="ms-warn">مخزون قليل</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
           (st.lines.length ? '' : '<div class="ms-empty">الفاتورة فاضية. دوري على منتج فوق وهيتضاف هنا.</div>');
       }
       function drawTotals() {
@@ -97,12 +115,25 @@
         if (ex) ex.qty++; else st.lines.push({ id, name: p.name, variant: variant || null, qty: 1, unit: p.unit || 'قطعة', price: unitPrice(p), basePrice: p.price, disc: offerPct(p), note: '' });
         redraw();
       }
-      function search(q) {
-        const box = $('.ms-results'); q = q.trim().toLowerCase();
-        if (!q) { box.hidden = true; return []; }
-        const list = products.filter(p => String(p.name).toLowerCase().includes(q) || String(p.code || '').toLowerCase() === q || String(p.barcode || '') === q || String(p.id) === q).slice(0, 12);
+      /* البحث: الكود/الباركود تطابق تام أو بادئة، وباقي الحقول (الاسم، الماركة، القسم، أي نص) بالاحتواء */
+      const CODE_KEYS = ['code', 'sku', 'barcode', 'id'];
+      const textOf = p => Object.keys(p).filter(k => k !== 'image' && k !== 'images' && typeof p[k] !== 'object' || k === 'tags').map(k => Array.isArray(p[k]) ? p[k].join(' ') : String(p[k])).join(' ').toLowerCase();
+      function match(q) {
+        q = q.trim().toLowerCase();
+        if (!q) return products.slice(0, 300);
+        const exact = [], prefix = [], other = [];
+        products.forEach(p => {
+          const codes = CODE_KEYS.map(k => String(p[k] == null ? '' : p[k]).toLowerCase()).filter(Boolean);
+          if (codes.includes(q)) exact.push(p);
+          else if (codes.some(c => c.startsWith(q))) prefix.push(p);
+          else if (textOf(p).includes(q)) other.push(p);
+        });
+        return exact.concat(prefix, other);
+      }
+      function search(q, open) {
+        const box = $('.ms-results'), list = match(q);
         box.hidden = false;
-        box.innerHTML = list.map(p => '<button class="ms-res" data-add="' + p.id + '"><b>' + e(p.name) + '</b><span>' + e(p.code || '') + (typeof p.stock === 'number' ? ' · مخزون ' + U.num(p.stock) : '') + '</span><span>' + U.money(unitPrice(p)) + '</span></button>').join('') || '<div class="ms-res"><span>مفيش منتج بالاسم ده</span></div>';
+        box.innerHTML = list.slice(0, 300).map(p => '<button class="ms-res" data-add="' + p.id + '"><span class="ms-thumb sm"' + (p.image ? ' style="background-image:url(\'' + e(p.image) + '\')"' : '') + '></span><code>' + e(p.code || p.sku || p.barcode || p.id) + '</code><b>' + e(p.name) + '</b>' + '<span>' + (typeof p.stock === 'number' ? 'مخزون ' + U.num(p.stock) : '') + '</span><span>' + U.money(unitPrice(p)) + '</span></button>').join('') || '<div class="ms-res"><span>مفيش منتج مطابق</span></div>';
         return list;
       }
       const reprice = () => { st.lines.forEach(l => { const p = prodOf(l.id); if (p.id) l.price = unitPrice(p); }); if (st.coupon) st.coupon = null; };
@@ -166,12 +197,11 @@
 
       root.addEventListener('click', async ev => {
         const t = ev.target;
-        const add = t.closest('[data-add]'); if (add) { addProduct(add.dataset.add); $('.ms-results').hidden = true; const q = $('[data-f="q"]'); q.value = ''; q.focus(); return; }
+        const add = t.closest('[data-add]'); if (add) { addProduct(add.dataset.add); $('.ms-results').hidden = true; const q = $('[data-f="q"]'); q.value = ''; return; }
         const a = t.closest('[data-act]');
         if (a) {
           const act = a.dataset.act;
           if (act === 'save') save();
-          if (act === 'touch') { const g = $('.ms-grid'); g.hidden = !g.hidden; if (!g.hidden) drawGrid(); }
           if (act === 'pickc') ERP.api.customers && ERP.api.customers.pick(c => { st.cust = c; if (c && c.type === 'wholesale' && settings.priceLists.find(p => p.id === 'wholesale')) st.list = 'wholesale'; reprice(); drawEntry(); drawSide(); redraw(); });
           if (act === 'coupon') {
             const code = $('[data-f="couponIn"]').value;
@@ -181,33 +211,40 @@
           }
           return;
         }
-        const m = t.dataset.m, p = t.dataset.p, x = t.dataset.x;
-        if (m !== undefined) { if (--st.lines[+m].qty <= 0) st.lines.splice(+m, 1); st.coupon = null; redraw(); }
-        if (p !== undefined) { st.lines[+p].qty++; st.coupon = null; redraw(); }
-        if (x !== undefined) { st.lines.splice(+x, 1); st.coupon = null; redraw(); }
+        const ra = t.closest('[data-ra]');
+        if (ra) { const act = ROW_ACTIONS.find(a => a.id === ra.dataset.ra), i = +ra.dataset.i; closeMenu(); if (act) act.run(i); return; }
+        const tr = t.closest('tr[data-row]');
+        if (tr && !t.closest('input,button,select,textarea')) { openMenu(+tr.dataset.row, tr); return; }
+        if (!t.closest('.ms-menu')) closeMenu();
       });
       root.addEventListener('input', ev => {
         const t = ev.target;
         if (t.dataset.f === 'q') search(t.value);
-        if (t.dataset.d !== undefined) { st.lines[+t.dataset.d].disc = Math.max(0, Math.min(100, +t.value || 0)); drawTotals(); const tot = t.closest('tr').children[5]; if (tot) tot.innerHTML = '<b>' + U.num(lineTotal(st.lines[+t.dataset.d])) + '</b>'; }
+        if (t.dataset.d !== undefined) { st.lines[+t.dataset.d].disc = Math.max(0, Math.min(100, +t.value || 0)); drawTotals(); const tot = t.closest('tr').querySelector('.tot'); if (tot) tot.innerHTML = '<b>' + U.num(lineTotal(st.lines[+t.dataset.d])) + '</b>'; }
+        if (t.dataset.q !== undefined) { const n = Math.floor(+t.value); if (n >= 1) { st.lines[+t.dataset.q].qty = n; st.coupon = null; drawTotals(); const tot = t.closest('tr').querySelector('.tot'); if (tot) tot.innerHTML = '<b>' + U.num(lineTotal(st.lines[+t.dataset.q])) + '</b>'; } }
         if (t.dataset.n !== undefined) st.lines[+t.dataset.n].note = t.value;
         if (t.dataset.f === 'notes') st.notes = t.value;
       });
       root.addEventListener('change', ev => {
         const f = ev.target.dataset.f;
+        if (ev.target.dataset.q !== undefined) { const i = +ev.target.dataset.q, n = Math.floor(+ev.target.value); if (n >= 1) st.lines[i].qty = n; else st.lines.splice(i, 1); st.coupon = null; redraw(); return; }
         if (f === 'pay') { st.pay = ev.target.value; if (st.pay === 'split') splitDialog(calc().net); }
-        if (f === 'list') { st.list = ev.target.value; reprice(); drawSide(); redraw(); drawGrid(); }
+        if (f === 'list') { st.list = ev.target.value; reprice(); drawSide(); redraw(); }
         if (f === 'box') st.box = ev.target.value;
       });
+      root.addEventListener('focusin', ev => { if (ev.target.dataset.f === 'q') search(ev.target.value); });
+      root.addEventListener('click', ev => { if (ev.target.dataset.f === 'q') search(ev.target.value); });
+      document.addEventListener('click', ev => { if (!root.isConnected) return; const r = $('.ms-results'); if (r && !r.hidden && !ev.target.closest('.ms-prod')) r.hidden = true; });
       root.addEventListener('keydown', ev => {
-        if (ev.key === 'Enter' && ev.target.dataset.f === 'q') { const l = search(ev.target.value); if (l.length) { addProduct(l[0].id); ev.target.value = ''; $('.ms-results').hidden = true; } }
+        if (ev.key === 'Escape') { const r = $('.ms-results'); if (r) r.hidden = true; closeMenu(); }
+        if (ev.key === 'Enter' && ev.target.dataset.f === 'q') { const l = match(ev.target.value); if (l.length && ev.target.value.trim()) { addProduct(l[0].id); ev.target.value = ''; $('.ms-results').hidden = true; } }
       });
       document.addEventListener('keydown', ev => {
         if (root.hidden || !root.isConnected) return;
         if (ev.key === 'F9') { ev.preventDefault(); const q = $('[data-f="q"]'); q && q.focus(); }
         if (ev.key === 'F2') { ev.preventDefault(); save(); }
       });
-      drawSide(); drawEntry(); drawGrid(); redraw();
+      drawSide(); drawEntry(); redraw();
       setTimeout(() => { const q = $('[data-f="q"]'); q && q.focus(); }, 50);
     }
   });
