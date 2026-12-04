@@ -35,3 +35,22 @@
 .dash-list li:last-child{border-bottom:0;padding-bottom:0}
 .dash-list b{color:var(--text);font-size:var(--fs-md)}
 @media (max-width:900px){.dash-grid{grid-template-columns:1fr}}
+
+/* ---------- بلاطات الوصول السريع: نفس الحشو والترتيب في كل البلاطات ---------- */
+.dq{padding:var(--s4);gap:var(--s4);justify-content:space-between;min-height:84px}
+.dq-t{gap:4px;min-width:0}
+.dq-t b{font-size:var(--fs-md);line-height:1.25;color:var(--text)}
+.dq-t small{font-size:var(--fs-xs);color:var(--muted);line-height:1.4}
+.dq.primary{padding:var(--s4);box-shadow:0 10px 24px rgba(var(--accent-rgb),.28)}
+.dq.primary .dq-t b{font-size:var(--fs-lg)}
+.dq.primary .dq-t small{font-size:var(--fs-xs);color:rgba(255,255,255,.84)}
+.dq.primary .dq-ic{width:44px;height:44px}
+.dq.primary .dq-ic svg{width:22px;height:22px}
+html[data-theme="dark"] .dq.primary .dq-t b{color:#141024}
+html[data-theme="dark"] .dq.primary .dq-t small{color:rgba(20,16,36,.72)}
+
+/* ---------- حالات فاضية ---------- */
+.dash-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  min-height:190px;height:100%;text-align:center;color:var(--muted);font-size:var(--fs-sm);padding:var(--s4)}
+.dash-empty b{color:var(--text);font-size:var(--fs-md);font-weight:700}
+.dash-none{padding:26px 14px;text-align:center;color:var(--muted);font-size:var(--fs-sm);line-height:1.7}

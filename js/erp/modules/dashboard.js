@@ -20,8 +20,8 @@ ERP.register({
     root.innerHTML = '<div class="m-dashboard erp-page">' +
       (QUICK.length ? '<div class="dash-quick">' + QUICK.map(q =>
         '<button class="dq' + (q.primary ? ' primary' : '') + '" data-qmod="' + q.mod + '"' + (q.forceNew ? ' data-qnew="1"' : '') + '>' +
-        '<span class="dq-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[q.icon] || ICONS.box) + '</svg></span>' +
-        '<span class="dq-t"><b>' + q.label + '</b><small>' + q.desc + '</small></span></button>').join('') + '</div>' : '') +
+        '<span class="dq-t"><small>' + q.desc + '</small><b>' + q.label + '</b></span>' +
+        '<span class="dq-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[q.icon] || ICONS.box) + '</svg></span></button>').join('') + '</div>' : '') +
       '<div class="dash-kpis" id="d-cards"></div>' +
       '<div class="dash-grid">' +
         '<section class="erp-card dash-chart"><header class="card-h"><h3>آخر ٧ أيام</h3><span class="card-sub">إجمالي المبيعات اليومي</span></header>' +
@@ -37,39 +37,45 @@ ERP.register({
     const t = days.find(d => d.id === today) || {};
     const y = days.find(d => d.id === U.dayKey(new Date(Date.now() - 864e5))) || {};
 
-    const trend = (now, before) => {
+    /* invert = المؤشر اللي زيادته وحشة (مصروفات، مرتجعات): اللون يتبع الفايدة مش اتجاه السهم */
+    const trend = (now, before, invert) => {
       const a = Number(now) || 0, b = Number(before) || 0;
-      if (!b) return a ? '<span class="kpi-t up">جديد النهارده</span>' : '<span class="kpi-t flat">مفيش حركة</span>';
+      if (!b) return a ? '<span class="kpi-t flat">جديد النهارده</span>' : '<span class="kpi-t flat">مفيش حركة</span>';
       const pct = Math.round(((a - b) / b) * 100);
       if (!pct) return '<span class="kpi-t flat">زي امبارح</span>';
-      return '<span class="kpi-t ' + (pct > 0 ? 'up' : 'down') + '">' + (pct > 0 ? '▲ ' : '▼ ') + U.num(Math.abs(pct)) + '٪ عن امبارح</span>';
+      const good = invert ? pct < 0 : pct > 0;
+      return '<span class="kpi-t ' + (good ? 'up' : 'down') + '">' + (pct > 0 ? '▲ ' : '▼ ') + U.num(Math.abs(pct)) + '٪ عن امبارح</span>';
     };
-    const kpi = (label, value, now, before) =>
-      '<div class="kpi"><span class="kpi-l">' + label + '</span><b class="kpi-v">' + value + '</b>' + trend(now, before) + '</div>';
+    const kpi = (label, value, now, before, invert) =>
+      '<div class="kpi"><span class="kpi-l">' + label + '</span><b class="kpi-v">' + value + '</b>' + trend(now, before, invert) + '</div>';
 
     root.querySelector('#d-cards').innerHTML =
       kpi('مبيعات النهارده', U.money(t.salesTotal || 0), t.salesTotal, y.salesTotal) +
       kpi('عدد الفواتير', U.num(t.salesCount || 0), t.salesCount, y.salesCount) +
-      kpi('مصروفات النهارده', U.money(t.expensesTotal || 0), t.expensesTotal, y.expensesTotal) +
-      kpi('مرتجعات', U.money(t.returnsTotal || 0), t.returnsTotal, y.returnsTotal);
+      kpi('مصروفات النهارده', U.money(t.expensesTotal || 0), t.expensesTotal, y.expensesTotal, true) +
+      kpi('مرتجعات', U.money(t.returnsTotal || 0), t.returnsTotal, y.returnsTotal, true);
 
     const max = Math.max(1, ...days.map(d => Number(d.salesTotal) || 0));
-    root.querySelector('#d-week').innerHTML = days.length
+    const anySales = days.some(d => (Number(d.salesTotal) || 0) > 0);
+    root.querySelector('#d-week').innerHTML = anySales
       ? days.map(d => {
           const v = Number(d.salesTotal) || 0;
-          return '<div class="bar"><i style="height:' + Math.max(4, Math.round((v / max) * 100)) + '%"></i>' +
+          return '<div class="bar" title="' + U.money(v) + '"><i style="height:' + Math.max(3, Math.round((v / max) * 100)) + '%"></i>' +
             '<small>' + d.id.slice(5).replace('-', '/') + '</small></div>';
         }).join('')
-      : '<div class="erp-empty">لسه مفيش مبيعات مسجّلة.</div>';
+      : '<div class="dash-empty"><b>لسه مفيش مبيعات في آخر ٧ أيام</b><span>أول ما تسجّلي فاتورة، الرسم البياني هيبدأ يظهر هنا.</span></div>';
 
     const avg = t.salesCount ? (Number(t.salesTotal) || 0) / Number(t.salesCount) : 0;
     const cash = Number(t.pay_cash) || 0;
     const row = (l, v) => '<li><span>' + l + '</span><b>' + v + '</b></li>';
-    root.querySelector('#d-list').innerHTML =
-      row('متوسط الفاتورة', U.money(avg)) +
-      row('كاش', U.money(cash)) +
-      row('فودافون كاش', U.money(Number(t.pay_vodafone) || 0)) +
-      row('انستاباي', U.money(Number(t.pay_instapay) || 0)) +
-      row('صافي اليوم', U.money((Number(t.salesTotal) || 0) - (Number(t.expensesTotal) || 0) - (Number(t.returnsTotal) || 0)));
+    const active = (Number(t.salesCount) || 0) > 0 || (Number(t.salesTotal) || 0) > 0 ||
+      (Number(t.expensesTotal) || 0) > 0 || (Number(t.returnsTotal) || 0) > 0;
+    root.querySelector('#d-list').innerHTML = active
+      ? row('متوسط الفاتورة', U.money(avg)) +
+        row('كاش', U.money(cash)) +
+        row('فودافون كاش', U.money(Number(t.pay_vodafone) || 0)) +
+        row('انستاباي', U.money(Number(t.pay_instapay) || 0)) +
+        row('صافي اليوم', U.money((Number(t.salesTotal) || 0) - (Number(t.expensesTotal) || 0) - (Number(t.returnsTotal) || 0)))
+      : '<li class="dash-none">لسه مفيش حركة النهارده. أول فاتورة هتظهر هنا.</li>';
   }
 });
