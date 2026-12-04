@@ -112,6 +112,9 @@ service cloud.firestore {
     match /counters/{id} {
       allow read, write: if isAdmin();   // ترقيم الفواتير التسلسلي
     }
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;   // رقم الموبايل اللي بتكتبه العميلة
+    }
   }
 }
 ```

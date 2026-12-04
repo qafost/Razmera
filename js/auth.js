@@ -34,14 +34,20 @@ window.RAZMERA_AUTH = (function () {
       const app = appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
       auth = authMod.getAuth(app);
       auth.languageCode = 'ar';
-      authMod.onAuthStateChanged(auth, user => {
+      authMod.onAuthStateChanged(auth, async user => {
         currentUser = user;
         updateAccountView();
         if (!user) return;
-        if (!userPhone(user)) { openPhoneStep(); return; }
-        phoneStepOpen = false;
-        closeAuthViews();
-        if (window.RAZMERA_AUTH_STANDALONE) showWelcome();
+        if (userPhone(user)) { finishSignIn(); return; }
+        /* يمكن الرقم متسجل على الحساب نفسه من جهاز تاني */
+        const remote = await loadPhoneFromAccount(user.uid);
+        if (remote) {
+          try { localStorage.setItem(phoneKey(user.uid), remote); } catch (e) {}
+          updateAccountView();
+          finishSignIn();
+          return;
+        }
+        openPhoneStep();
       });
       ready = true;
       return true;
@@ -90,6 +96,62 @@ window.RAZMERA_AUTH = (function () {
     return u.email || u.displayName || '';
   }
 
+  /* ---------- مزامنة الرقم مع الحساب نفسه (Firestore) ---------- */
+  let fsMod = null;
+  let fsDb = null;
+
+  async function accountStore() {
+    if (fsDb) return { fs: fsMod, db: fsDb };
+    try {
+      const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+      fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+      let app = null;
+      try { app = appMod.getApp(); } catch (e) { app = appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG); }
+      fsDb = fsMod.getFirestore(app);
+      return { fs: fsMod, db: fsDb };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function withTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms))
+    ]);
+  }
+
+  /* بنحفظ الرقم على الحساب — لو القواعد منعت، بنكمل بالجهاز عادي */
+  async function savePhoneToAccount(uid, phone) {
+    const store = await accountStore();
+    if (!store) return;
+    try {
+      await withTimeout(store.fs.setDoc(
+        store.fs.doc(store.db, 'users', uid),
+        { phone: phone, phoneUpdatedAt: new Date().toISOString() },
+        { merge: true }
+      ), 6000);
+    } catch (e) { /* مش مشكلة — الرقم محفوظ على الجهاز */ }
+  }
+
+  async function loadPhoneFromAccount(uid) {
+    const store = await accountStore();
+    if (!store) return '';
+    try {
+      const snap = await withTimeout(store.fs.getDoc(store.fs.doc(store.db, 'users', uid)), 6000);
+      const data = snap && snap.exists ? snap.data() : null;
+      return (data && data.phone) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function finishSignIn() {
+    phoneStepOpen = false;
+    closeAuthViews();
+    if (window.RAZMERA_AUTH_STANDALONE) showWelcome();
+  }
+
   /* ---------- Google ---------- */
   async function signInWithGoogle() {
     const ok = await init();
@@ -125,6 +187,7 @@ window.RAZMERA_AUTH = (function () {
     if (!phone) { toast('اكتبي رقم موبايل مصري صحيح (١١ رقم يبدأ بـ 01)'); return; }
     if (!currentUser) { toast('سجّلي الدخول الأول'); return; }
     try { localStorage.setItem(phoneKey(currentUser.uid), phone); } catch (e) {}
+    savePhoneToAccount(currentUser.uid, phone);
     phoneStepOpen = false;
     updateAccountView();
     toast('تم حفظ رقمك ✓');
