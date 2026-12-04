@@ -660,9 +660,9 @@ async function deleteCategory() {
 
 /* ---------- محتوى الموقع ---------- */
 const HERO_SLOTS = [
-  { key: 'hero-main', field: 'heroMain', id: 'ct-hero-main' },
-  { key: 'hero-t1', field: 'heroTile1', id: 'ct-hero-t1' },
-  { key: 'hero-t2', field: 'heroTile2', id: 'ct-hero-t2' }
+  { key: 'hero-slide-1', field: 'heroMain', id: 'ct-hero-main' },
+  { key: 'hero-slide-2', field: 'heroTile1', id: 'ct-hero-t1' },
+  { key: 'hero-slide-3', field: 'heroTile2', id: 'ct-hero-t2' }
 ];
 let pendingHero = {}; // field -> dataUrl | null (null = إزالة)
 
