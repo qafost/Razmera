@@ -1,0 +1,88 @@
+name: desktop-linux
+
+# بيبني تطبيق سطح المكتب لنظام لينكس (AppImage + deb) وينشره في Releases
+on:
+  push:
+    tags:
+      - 'desktop-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Linux build deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
+            xvfb imagemagick libfuse2
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: npm install
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build bundles + publish release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: desktop
+          tagName: desktop-v__VERSION__
+          releaseName: 'RAZMERA Desktop v__VERSION__'
+          releaseBody: 'نسخة سطح المكتب من برنامج إدارة المتجر (لينكس: AppImage و deb). نفس الكود اللي على الويب، بس بيشتغل من غير إنترنت وبيحفظ نسخة محلية.'
+          releaseDraft: false
+          prerelease: false
+          args: --target x86_64-unknown-linux-gnu
+
+      - name: Smoke test (headless) + screenshot
+        run: |
+          set -x
+          BIN=$(find desktop/src-tauri/target/x86_64-unknown-linux-gnu/release -maxdepth 1 -type f -name 'razmera-desktop' | head -1)
+          echo "bin=$BIN"
+          export WEBKIT_DISABLE_COMPOSITING_MODE=1
+          export WEBKIT_DISABLE_DMABUF_RENDERER=1
+          xvfb-run -a --server-args="-screen 0 1400x900x24" bash -c "
+            '$BIN' > /tmp/app.log 2>&1 &
+            APP=\$!
+            sleep 25
+            import -window root /tmp/razmera-desktop.png || true
+            kill \$APP || true
+          "
+          ls -la /tmp/razmera-desktop.png || true
+          tail -50 /tmp/app.log || true
+          cp /tmp/app.log ./desktop-app.log || true
+
+      - name: Upload screenshot to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="desktop-v$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")"
+          if [ -f /tmp/razmera-desktop.png ]; then
+            gh release upload "$TAG" /tmp/razmera-desktop.png --clobber || true
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-linux-artifacts
+          path: |
+            /tmp/razmera-desktop.png
+            /tmp/app.log
+          if-no-files-found: warn

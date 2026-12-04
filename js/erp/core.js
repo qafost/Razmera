@@ -5,7 +5,8 @@
    الوضع التجريبي (?demo): كل البيانات في الذاكرة، مفيش اتصال بـ Firestore.
    ============================================================ */
 (function () {
-  const FB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const FB = window.RAZMERA_SDK_BASE || 'https://www.gstatic.com/firebasejs/10.12.2/';
+  const IS_DESKTOP = !!window.__RAZMERA_DESKTOP__;
   const ERP = (window.ERP = {
     demo: new URLSearchParams(location.search).has('demo'),
     ownerEmail: ((window.RAZMERA_ADMIN || {}).email || '').toLowerCase(),
@@ -387,6 +388,24 @@
     }
   };
 
+  /* ---------- الدخول على سطح المكتب: المتصفح العادي بيرجّع التوكن على 127.0.0.1 ---------- */
+  async function desktopSignIn() {
+    const T = window.__TAURI__;
+    if (!T) throw new Error('مفيش جسر مع النظام');
+    await T.core.invoke('start_login');
+    const tok = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('انتهت مهلة الدخول — جرّبي تاني')), 300000);
+      T.event.listen('login-token', ev => {
+        clearTimeout(timer);
+        const p = (ev && ev.payload) || {};
+        if (p.id_token) resolve(p);
+        else reject(new Error(p.error || 'الدخول اتلغى'));
+      });
+    });
+    const cred = AU.GoogleAuthProvider.credential(tok.id_token, tok.access_token || null);
+    await AU.signInWithCredential(auth, cred);
+  }
+
   /* ---------- Firebase + الدخول ---------- */
   ERP._boot = async function () {
     if (ERP.demo) { ERP.user = { email: 'demo@razmera', name: 'تجربة', role: new URLSearchParams(location.search).get('role') || 'owner' }; ERP.seedDemo && ERP.seedDemo(); return ERP.user; }
@@ -395,7 +414,11 @@
     AU = await import(FB + 'firebase-auth.js');
     const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
     db = makeDb(app); auth = AU.getAuth(app);
-    ERP._auth = { signIn: () => AU.signInWithPopup(auth, new AU.GoogleAuthProvider()), signOut: () => AU.signOut(auth) };
+    ERP._auth = {
+      signIn: () => IS_DESKTOP ? desktopSignIn() : AU.signInWithPopup(auth, new AU.GoogleAuthProvider()),
+      signOut: () => AU.signOut(auth),
+      desktop: IS_DESKTOP
+    };
     /* وضع القياس على المحاكي: محلي بس (127.0.0.1) — مبيأثرش على اللايف */
     if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('emu')) {
       FS.connectFirestoreEmulator(db, '127.0.0.1', 8181);

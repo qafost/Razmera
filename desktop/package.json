@@ -1,0 +1,14 @@
+{
+  "name": "razmera-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "RAZMERA ERP desktop shell (Tauri 2)",
+  "scripts": {
+    "prepare": "node prepare-dist.mjs",
+    "tauri": "tauri",
+    "build": "node prepare-dist.mjs && tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0"
+  }
+}
