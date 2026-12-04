@@ -1,1 +1,4 @@
-/* أنماط وحدة marketing فقط. استخدمي بادئة .m-marketing */
+.m-mk-tabs{display:flex;gap:8px}
+.m-mk-msg{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-size:12px;color:var(--soft)}
+.m-mk-row{display:flex;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.m-mk-row span:first-child{flex:1}
+.m-marketing a.erp-btn{text-decoration:none;color:inherit}

@@ -1,13 +1,105 @@
 /* ============================================================
-   وحدة: orders  (طلبات الموقع والشحن)
-   الملف ده بتاعك لوحدك. متعدّلش حاجة برّاه (core.js / shell.js / erp.css مشتركين).
-   بتملك collections: orders(read/update status), shippers, deliveryFees(via erpSettings)
-   العقد: طلبات الموقع (collection orders الموجودة) + مراحل (جديد، متجهّز، خرج، اتسلّم، اتلغى) + مناديب + رسوم محافظات + ورقة تجهيز. تخصم المخزون عند "متجهّز".
+   وحدة: orders (طلبات الموقع والشحن)
+   بتملك: orders (تحديث الحالة بس)، orders_public (مزامنة الحالة)، shippers.
+   مراحل: new → confirmed (متجهّز، بيخصم المخزون) → shipped → delivered / cancelled.
+   الخصم/الرجوع بيتم عبر ERP.api.inventory.moveOps. عند التسليم: ERP.stats ordersCount/ordersTotal.
    ============================================================ */
-ERP.register({
-  id: 'orders', title: "طلبات الموقع والشحن", perm: 'orders', rail: { label: "طلبات", icon: 'receipt', order: 25 },
-  render(root, ctx) {
-    /* TODO: ارسم الشاشة جوه root. استخدم ERP.data / ERP.ui / ERP.can. ctx.params فيها اللي اتبعت من الشريط العلوي. */
-    root.innerHTML = '<div class="erp-empty"><h2>طلبات الموقع والشحن</h2><p>الشاشة دي لسه ما اتبنتش.</p></div>';
-  }
-});
+(function () {
+  const ST = { new: 'جديد', confirmed: 'متجهّز', shipped: 'في الطريق', delivered: 'اتسلّم', cancelled: 'ملغي' };
+  const NEXT = { new: 'confirmed', confirmed: 'shipped', shipped: 'delivered' };
+  const NEXT_LABEL = { new: 'تجهيز الطلب', confirmed: 'خرج للشحن', shipped: 'تم التسليم' };
+  ERP.api.orders = ERP.api.orders || {};
+  ERP.api.orders.openCount = async () => (await ERP.data.list('orders', { orderBy: ['createdAt', 'desc'], max: 200 })).filter(o => o.status === 'new').length;
+
+  ERP.register({
+    id: 'orders', title: 'طلبات الموقع والشحن', perm: 'orders.view', rail: { label: 'طلبات', icon: 'receipt', order: 25 },
+    render(root) {
+      const U = ERP.ui, E = U.esc, canAct = ERP.can('orders');
+      let tab = 'orders', filter = 'all', q = '';
+      root.innerHTML = '<div class="m-orders erp-page"><h2 class="erp-h">طلبات الموقع والشحن</h2>' +
+        '<div class="mo-tabs"><button data-t="orders" class="on">الطلبات</button>' + (canAct ? '<button data-t="shippers">المناديب</button>' : '') + '</div><div class="mo-body"></div></div>';
+      const body = root.querySelector('.mo-body');
+      root.querySelectorAll('.mo-tabs button').forEach(b => b.onclick = () => {
+        tab = b.dataset.t; root.querySelectorAll('.mo-tabs button').forEach(x => x.classList.toggle('on', x === b)); draw(true);
+      });
+
+      const itemsText = o => (o.items || []).map(i => E(i.name) + ' × ' + U.num(i.qty)).join('، ');
+      async function setStatus(o, next) {
+        const ops = [], upd = { status: next };
+        if (next === 'delivered') upd.deliveredAt = new Date().toISOString();
+        if (next === 'confirmed' && !o.stockDeducted) {
+          const mv = ERP.api.inventory && ERP.api.inventory.moveOps;
+          const real = (o.items || []).filter(i => i.id && !String(i.id).startsWith('sample-'));
+          if (real.length && !mv) { if (!ERP.demo) { U.toast('وحدة المخزون لسه مش جاهزة، مقدرش أخصم'); return false; } }
+          else if (mv) { real.forEach(i => ops.push(...mv({ productId: i.id, variant: i.variant, qty: -i.qty, type: 'sale', ref: o.code }))); upd.stockDeducted = true; }
+        }
+        if (next === 'cancelled' && o.stockDeducted) {
+          const mv = ERP.api.inventory && ERP.api.inventory.moveOps;
+          if (!mv && !ERP.demo) { U.toast('وحدة المخزون لسه مش جاهزة، مقدرش أرجّع المخزون'); return false; }
+          if (mv) { (o.items || []).filter(i => i.id && !String(i.id).startsWith('sample-')).forEach(i => ops.push(...mv({ productId: i.id, variant: i.variant, qty: i.qty, type: 'return', ref: o.code }))); upd.stockDeducted = false; }
+        }
+        ops.push({ op: 'update', col: 'orders', id: o.id, data: upd });
+        await ERP.data.batch(ops);
+        try { await ERP.data.save('orders_public', o.id, { status: next, deliveredAt: upd.deliveredAt }); } catch (e) { /* التتبع العام اختياري */ }
+        if (next === 'delivered') ERP.stats.add(U.dayKey(), { ordersCount: 1, ordersTotal: Number(o.total) || 0 });
+        if (ops.length > 1) ERP.events.emit('stock:changed', {});
+        return true;
+      }
+      function packing(o) {
+        const w = window.open('', '_blank'); if (!w) return U.toast('اسمحي بالنوافذ المنبثقة');
+        w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>ورقة تجهيز ' + E(o.code) + '</title><style>body{font-family:Tajawal,sans-serif;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:8px;text-align:right}h2{margin:0 0 8px}</style></head><body>' +
+          '<h2>ورقة تجهيز ' + E(o.code) + '</h2><p>' + E(o.name) + ' · ' + E(o.phone) + '<br>' + E(o.gov) + ' · ' + E(o.address) + '</p>' +
+          '<table><tr><th>المنتج</th><th>الكمية</th><th>تم</th></tr>' + (o.items || []).map(i => '<tr><td>' + E(i.name) + (i.variant ? ' (' + E(i.variant) + ')' : '') + '</td><td>' + U.num(i.qty) + '</td><td></td></tr>').join('') + '</table>' +
+          '<p>المطلوب تحصيله: <b>' + U.money(o.total) + '</b></p>' + (o.notes ? '<p>ملاحظات: ' + E(o.notes) + '</p>' : '') + '<script>window.print()<\/script></body></html>');
+        w.document.close();
+      }
+      async function details(o) {
+        const shippers = canAct ? await ERP.data.list('shippers') : [];
+        const m = U.modal({
+          title: 'طلب ' + o.code,
+          body: '<div class="mo-det"><p><b>' + E(o.name) + '</b> · <span dir="ltr">' + E(o.phone) + '</span></p><p>' + E(o.gov) + ' · ' + E(o.address) + '</p>' +
+            (o.notes ? '<p class="erp-muted">ملاحظات: ' + E(o.notes) + '</p>' : '') +
+            '<table class="erp-table"><tbody>' + (o.items || []).map(i => '<tr><td>' + E(i.name) + '</td><td>' + U.num(i.qty) + '</td><td>' + U.money(i.price * i.qty) + '</td></tr>').join('') + '</tbody></table>' +
+            '<p>التوصيل ' + U.money(o.delivery || 0) + ' · الإجمالي <b>' + U.money(o.total) + '</b></p><p>الحالة: <b>' + (ST[o.status] || E(o.status)) + '</b></p>' +
+            (canAct && o.status !== 'delivered' && o.status !== 'cancelled' ? '<label>المندوب<select id="mo-ship"><option value="">—</option>' + shippers.map(s => '<option value="' + E(s.id) + '"' + (o.shipperId === s.id ? ' selected' : '') + '>' + E(s.name) + '</option>').join('') + '</select></label>' : o.shipperName ? '<p>المندوب: ' + E(o.shipperName) + '</p>' : '') + '</div>',
+          actions: [{ label: 'ورقة تجهيز', onClick: () => { packing(o); return false; } }, { label: 'إغلاق' }].concat(canAct && o.status !== 'delivered' && o.status !== 'cancelled' ? [{
+            label: 'حفظ المندوب', primary: true, onClick: async b => {
+              const id = b.querySelector('#mo-ship').value, s = shippers.find(x => x.id === id);
+              await ERP.data.batch([{ op: 'update', col: 'orders', id: o.id, data: { shipperId: id || null, shipperName: s ? s.name : null } }]); U.toast('اتحفظ'); draw(true);
+            } }] : [])
+        });
+      }
+      async function drawOrders(force) {
+        if (ERP.demo && !(await ERP.data.list('orders')).length) {
+          const mk = (c, st, ago, items, gov, nm) => ERP.data.save('orders', c, { code: c, status: st, createdAt: new Date(Date.now() - ago * 864e5).toISOString(), items, subtotal: items.reduce((t, i) => t + i.price * i.qty, 0), delivery: 100, total: items.reduce((t, i) => t + i.price * i.qty, 0) + 100, name: nm, phone: '01001234567', gov, address: 'شارع الهرم، برج النور، الدور ٥', notes: '' });
+          await mk('RZ-3FGA9', 'new', 0, [{ id: '1001', name: 'طقم ساتان كلاسيك', price: 850, qty: 1 }], 'الجيزة', 'سارة محمد');
+          await mk('RZ-KP2WD', 'confirmed', 1, [{ id: '1002', name: 'روب حرير بحزام', price: 960, qty: 1 }, { id: '1003', name: 'قميص نوم قطن', price: 650, qty: 2 }], 'القاهرة', 'منى علي');
+          await mk('RZ-Q8MTB', 'shipped', 2, [{ id: '1005', name: 'طقم سرير قطن مصري', price: 1450, qty: 1 }], 'الإسكندرية', 'هبة السيد');
+        }
+        let rows = await ERP.data.list('orders', { orderBy: ['createdAt', 'desc'], max: 200, force });
+        const counts = {}; rows.forEach(o => counts[o.status] = (counts[o.status] || 0) + 1);
+        const vis = rows.filter(o => (filter === 'all' || o.status === filter) && (!q || (o.code + ' ' + o.name + ' ' + o.phone).toLowerCase().includes(q)));
+        body.innerHTML = '<div class="mo-filters">' + [['all', 'الكل']].concat(Object.entries(ST)).map(([k, v]) => '<button data-f="' + k + '" class="' + (filter === k ? 'on' : '') + '">' + v + (k !== 'all' && counts[k] ? ' <i>' + U.num(counts[k]) + '</i>' : '') + '</button>').join('') +
+          '<input class="mo-q" placeholder="بحث بالكود أو الاسم أو التليفون" value="' + E(q) + '"></div>' +
+          (vis.length ? '<table class="erp-table"><thead><tr><th>الكود</th><th>العميلة</th><th>المحافظة</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th>المندوب</th><th></th></tr></thead><tbody>' +
+            vis.map(o => '<tr><td dir="ltr">' + E(o.code) + '<div class="erp-muted">' + U.date(o.createdAt, true) + '</div></td><td>' + E(o.name) + '<div class="erp-muted" dir="ltr">' + E(o.phone) + '</div></td><td>' + E(o.gov) + '</td><td class="mo-items">' + itemsText(o) + '</td><td>' + U.money(o.total) + '</td><td><span class="mo-chip s-' + E(o.status) + '">' + (ST[o.status] || E(o.status)) + '</span></td><td>' + E(o.shipperName || '—') + '</td><td class="mo-act"><button class="erp-btn" data-d="' + E(o.id) + '">تفاصيل</button>' +
+              (canAct && NEXT[o.status] ? '<button class="erp-btn primary" data-n="' + E(o.id) + '">' + NEXT_LABEL[o.status] + '</button>' : '') + (canAct && (o.status === 'new' || o.status === 'confirmed') ? '<button class="erp-btn mo-del" data-c="' + E(o.id) + '">إلغاء</button>' : '') + '</td></tr>').join('') + '</tbody></table>'
+            : '<div class="erp-empty"><p>مفيش طلبات بالشكل ده.</p></div>');
+        body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; drawOrders(); });
+        const qi = body.querySelector('.mo-q'); qi.oninput = () => { q = qi.value.trim().toLowerCase(); clearTimeout(qi._t); qi._t = setTimeout(() => { drawOrders().then(() => { const n = body.querySelector('.mo-q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 250); };
+        body.querySelectorAll('[data-d]').forEach(b => b.onclick = () => details(rows.find(o => o.id === b.dataset.d)));
+        body.querySelectorAll('[data-n]').forEach(b => b.onclick = async () => { const o = rows.find(x => x.id === b.dataset.n); b.disabled = true; if (await setStatus(o, NEXT[o.status])) { U.toast('اتحدّثت الحالة'); drawOrders(true); } else b.disabled = false; });
+        body.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { const o = rows.find(x => x.id === b.dataset.c); if (await U.confirm('إلغاء الطلب ' + o.code + '؟' + (o.stockDeducted ? ' المخزون هيرجع.' : ''), 'إلغاء الطلب') && await setStatus(o, 'cancelled')) { U.toast('اتلغى'); drawOrders(true); } });
+      }
+      async function drawShippers(force) {
+        const rows = await ERP.data.list('shippers', { force });
+        body.innerHTML = '<div class="erp-card"><h3>إضافة مندوب</h3><div class="erp-row"><label>الاسم<input id="sh-n"></label><label>التليفون<input id="sh-p" dir="ltr"></label><button class="erp-btn primary" id="sh-add">إضافة</button></div></div>' +
+          '<div class="erp-card"><h3>المناديب</h3>' + (rows.length ? '<table class="erp-table"><tbody>' + rows.map(s => '<tr><td>' + E(s.name) + '</td><td dir="ltr">' + E(s.phone) + '</td><td>' + (s.active === false ? 'موقوف' : 'شغال') + '</td><td><button class="erp-btn" data-s="' + E(s.id) + '" data-a="' + (s.active === false ? 1 : 0) + '">' + (s.active === false ? 'تفعيل' : 'إيقاف') + '</button></td></tr>').join('') + '</tbody></table>' : '<p class="erp-muted">لسه مفيش مناديب.</p>') + '</div>';
+        body.querySelector('#sh-add').onclick = async () => { const n = body.querySelector('#sh-n').value.trim(); if (!n) return U.toast('اكتبي الاسم'); await ERP.data.save('shippers', null, { name: n, phone: body.querySelector('#sh-p').value.trim(), active: true }); drawShippers(true); };
+        body.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => { await ERP.data.save('shippers', b.dataset.s, { active: b.dataset.a === '1' }); drawShippers(true); });
+      }
+      function draw(force) { return tab === 'orders' ? drawOrders(force) : drawShippers(force); }
+      draw();
+    }
+  });
+})();

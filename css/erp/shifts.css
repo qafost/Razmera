@@ -1,1 +1,6 @@
-/* أنماط وحدة shifts فقط. استخدمي بادئة .m-shifts */
+/* أنماط وحدة shifts فقط */
+.m-shifts .ms-calc{margin-top:12px;max-width:460px}
+.m-shifts .ms-ln{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)}
+.m-shifts .ms-ln.g{font-weight:700;font-size:15px}
+.m-shifts .ms-ok{color:var(--green)}.m-shifts .ms-bad{color:var(--red)}
+@media print{.m-shifts .erp-btn{display:none}}

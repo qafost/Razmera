@@ -120,7 +120,7 @@ service cloud.firestore {
 
     /* ---------- ERP: الحسابات ---------- */
     match /vouchers/{id} {
-      allow read: if hasRole(['owner', 'accountant']);
+      allow read: if hasRole(['owner', 'accountant', 'cashier']);      // الكاشير يقرا مصروفات الوردية
       allow create: if hasRole(['owner', 'accountant', 'cashier']);   // الكاشير يسجّل سند مصروف من الوردية
       allow update, delete: if hasRole(['owner', 'accountant']);
     }
@@ -149,6 +149,7 @@ service cloud.firestore {
       allow get: if true;                          // المتجر يتحقق من الكود (مفيش list)
       allow list: if anyStaff();
       allow write: if isAdmin();
+      allow update: if hasRole(['cashier']) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uses', 'updatedAt']);   // الكاشير يزوّد عدد الاستخدام بس
     }
     match /offers/{id} {
       allow get, list: if true;

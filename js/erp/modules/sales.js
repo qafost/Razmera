@@ -1,13 +1,214 @@
-/* ============================================================
-   وحدة: sales  (فاتورة مبيعات)
-   الملف ده بتاعك لوحدك. متعدّلش حاجة برّاه (core.js / shell.js / erp.css مشتركين).
-   بتملك collections: sales, customers(read), products(read; stock via ERP.api.inventory), dailyStats(write)
-   العقد: شاشة الفاتورة (Trade-style) كما في erp-demo.html: بحث/باركود، جدول، لوحة جانبية، إجمالي. تحفظ في sales/{id} برقم من nextNo("sales"). عند الحفظ: batch واحد = sale + خصم مخزون (products.stock inc سالب) + stockMoves + ERP.stats.add + نقاط العميلة + حركة الخزنة. تطلق ERP.events.emit("sale:saved").
-   ============================================================ */
-ERP.register({
-  id: 'sales', title: "فاتورة مبيعات", perm: 'sales', rail: { label: "مبيعات", icon: 'cart', order: 10 }, bar: [{ label: "فاتورة مبيعات", order: 10 }], multi: true,
-  render(root, ctx) {
-    /* TODO: ارسم الشاشة جوه root. استخدم ERP.data / ERP.ui / ERP.can. ctx.params فيها اللي اتبعت من الشريط العلوي. */
-    root.innerHTML = '<div class="erp-empty"><h2>فاتورة مبيعات</h2><p>الشاشة دي لسه ما اتبنتش.</p></div>';
+/* وحدة: sales (فاتورة مبيعات، شاشة Trade). sales/{id} = {no, lines[], subtotal, lineDiscount, couponCode, couponDiscount, discount, net, points,
+   pay, split?, priceList, customerId?, customerName?, customerPhone?, box, notes, by, createdAt}
+   الحفظ = batch واحد: sale + خصم مخزون + stockMoves + dailyStats + نقاط العميلة + كوبون + حركة خزنة. */
+(function () {
+  const U = ERP.ui, e = U.esc;
+  const PAY = { cash: 'كاش', vodafone: 'فودافون كاش', instapay: 'إنستاباي', split: 'مقسّم' };
+  let seqNo = 0;
+
+  /* عمليات المخزون: لو وحدة المخزون جاهزة نستخدمها، وإلا نكتب الأساسي بنفسنا */
+  function stockOps(line, ref) {
+    const api = ERP.api.inventory;
+    if (api && api.moveOps) return api.moveOps({ productId: line.id, variant: line.variant || null, qty: -line.qty, type: 'sale', ref });
+    const sid = 'sm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    return [
+      { op: 'update', col: 'products', id: line.id, data: { stock: ERP.inc(-line.qty) } },
+      { op: 'set', col: 'stockMoves', id: sid, data: { productId: line.id, variant: line.variant || null, qty: -line.qty, type: 'sale', ref } }
+    ];
   }
-});
+
+  function receiptHtml(s) {
+    return '<html dir="rtl"><head><meta charset="utf-8"><title>إيصال ' + s.no + '</title><style>body{font-family:Tahoma,sans-serif;width:280px;margin:auto;font-size:13px}h2{text-align:center;margin:6px 0}table{width:100%;border-collapse:collapse}td{padding:3px 0;border-bottom:1px dashed #999}.t{font-weight:700;font-size:15px}</style></head><body><h2>RAZMERA</h2><p style="text-align:center">فاتورة رقم ' + s.no + '<br>' + U.date(s.createdAt, true) + '</p><table>' +
+      s.lines.map(l => '<tr><td>' + e(l.name) + (l.variant ? ' (' + e(l.variant) + ')' : '') + '<br>' + l.qty + ' × ' + l.price + (l.disc ? ' - ' + l.disc + '%' : '') + '</td><td style="text-align:left">' + l.total + '</td></tr>').join('') +
+      '</table><p>الإجمالي: ' + s.subtotal + '<br>الخصم: ' + (s.lineDiscount + s.couponDiscount) + '<br><span class="t">الصافي: ' + s.net + ' ج.م</span><br>الدفع: ' + (PAY[s.pay] || s.pay) + '</p><p style="text-align:center">شكرًا لتسوقك من رازميرا</p><script>window.onload=function(){window.print()}<\/script></body></html>';
+  }
+
+  ERP.register({
+    id: 'sales', title: 'فاتورة مبيعات', perm: 'sales', rail: { label: 'مبيعات', icon: 'cart', order: 10 }, bar: [{ label: 'فاتورة مبيعات', order: 10 }], multi: true,
+    async render(root, ctx) {
+      const no = ++seqNo; ctx.setTitle('فاتورة ' + U.num(no));
+      const st = { lines: [], cust: null, pay: 'cash', split: {}, list: 'retail', box: '', notes: '', coupon: null, saving: false };
+      let products = [], settings = { priceLists: [], points: { earnPerEgp: 100 } }, offers = [], boxes = [];
+      root.innerHTML = '<div class="m-sales"><aside class="ms-side"></aside><div class="ms-work"><div class="ms-entry"></div><div class="ms-grid" hidden></div><div class="ms-tbl-wrap"></div></div><footer class="ms-totals"></footer></div>';
+      const $ = s => root.querySelector(s);
+      try {
+        products = (await ERP.data.list('products')).filter(p => !p.hidden);
+        settings.priceLists = await ERP.api.settings.get('priceLists'); settings.points = await ERP.api.settings.get('points');
+        if (ERP.api.marketing) offers = await ERP.api.marketing.activeOffers().catch(() => []);
+        boxes = await ERP.data.list('cashboxes').catch(() => []);
+      } catch (er) { console.error(er); }
+
+      const pctOf = id => ((settings.priceLists.find(p => p.id === id) || {}).discountPct) || 0;
+      const unitPrice = p => Math.round(p.price * (1 - pctOf(st.list) / 100) * 100) / 100;
+      const prodOf = id => products.find(p => p.id === id) || {};
+      const offerPct = p => { const o = offers.find(o => (o.scope === 'product' && o.targetId === p.id) || (o.scope === 'category' && o.targetId === p.category)); return o ? o.pct : 0; };
+      const lineTotal = l => Math.round(l.price * l.qty * (1 - (l.disc || 0) / 100) * 100) / 100;
+      const calc = () => {
+        let n = 0, sub = 0, net = 0;
+        st.lines.forEach(l => { n += l.qty; sub += l.price * l.qty; net += lineTotal(l); });
+        const lineDiscount = Math.round((sub - net) * 100) / 100;
+        const couponDiscount = st.coupon ? Math.min(st.coupon.discount, net) : 0;
+        const total = Math.round((net - couponDiscount) * 100) / 100;
+        const per = Number(settings.points.earnPerEgp) || 100;
+        return { n, sub, lineDiscount, couponDiscount, net: total, points: st.cust ? Math.floor(total / per) : 0 };
+      };
+
+      function drawSide() {
+        $('.ms-side').innerHTML = '<h3>بيانات الفاتورة</h3>' +
+          '<label>التاريخ<input readonly value="' + e(U.date(new Date(), true)) + '"></label>' +
+          '<label>طريقة الدفع<select data-f="pay">' + Object.entries(PAY).map(([k, v]) => '<option value="' + k + '"' + (st.pay === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
+          '<label>قائمة الأسعار<select data-f="list">' + settings.priceLists.map(p => '<option value="' + p.id + '"' + (st.list === p.id ? ' selected' : '') + '>' + e(p.label) + '</option>').join('') + '</select></label>' +
+          '<label>الخزنة<select data-f="box">' + (boxes.length ? boxes.map(b => '<option value="' + b.id + '"' + (st.box === b.id ? ' selected' : '') + '>' + e(b.name) + '</option>').join('') : '<option value="">الخزنة الرئيسية</option>') + '</select></label>' +
+          '<label>كود خصم<div class="ms-inl"><input data-f="couponIn" dir="ltr" value="' + e(st.coupon ? st.coupon.code : '') + '"><button class="ms-ic" data-act="coupon">تطبيق</button></div></label>' +
+          '<label>ملاحظات<textarea rows="2" data-f="notes">' + e(st.notes) + '</textarea></label>' +
+          '<label class="chk"><input type="checkbox" data-f="wa"> ابعتي الفاتورة على واتساب بعد الحفظ</label><p class="erp-muted">المخزن: الرئيسي · الموظف: ' + e(ERP.user.name) + '</p>';
+      }
+      function drawEntry() {
+        $('.ms-entry').innerHTML = '<div class="ms-cust"><label>العميلة</label><div class="ms-inl"><input readonly data-act="pickc" value="' + e(st.cust ? st.cust.name + (st.cust.type === 'wholesale' ? ' (جملة)' : '') : '') + '" placeholder="اضغطي لاختيار عميلة (اختياري)"><button class="ms-ic" data-act="pickc">+</button></div></div>' +
+          '<div class="ms-prod"><label>المنتج <kbd>F9</kbd></label><div class="ms-inl"><input data-f="q" placeholder="اكتبي اسم المنتج أو الكود أو امسحي الباركود" autocomplete="off"></div><div class="ms-results" hidden></div></div>' +
+          '<button class="ms-touch" data-act="touch">شاشة اللمس</button>';
+      }
+      function drawGrid() {
+        $('.ms-grid').innerHTML = products.slice(0, 60).map(p => '<button class="ms-card" data-add="' + p.id + '"><div class="ms-th"' + (p.image ? ' style="background-image:url(\'' + e(p.image) + '\')"' : '') + '></div><b>' + e(p.name) + '</b><span>' + U.money(unitPrice(p)) + '</span></button>').join('') || '<p class="erp-muted">مفيش منتجات.</p>';
+      }
+      function drawRows() {
+        const w = $('.ms-tbl-wrap');
+        w.innerHTML = '<table class="ms-tbl"><thead><tr><th>المنتج</th><th>الكمية</th><th>الوحدة</th><th>السعر</th><th>خصم %</th><th>الإجمالي</th><th>ملاحظات</th><th>المخزون</th><th>تنبيه</th><th></th></tr></thead><tbody>' +
+          st.lines.map((l, i) => { const p = prodOf(l.id), tracked = typeof p.stock === 'number', over = tracked && l.qty > p.stock;
+            return '<tr><td>' + e(l.name) + (l.variant ? ' <small>(' + e(l.variant) + ')</small>' : '') + '</td><td><span class="ms-qty"><button data-m="' + i + '">−</button><b>' + U.num(l.qty) + '</b><button data-p="' + i + '">+</button></span></td><td>' + e(l.unit || 'قطعة') + '</td><td>' + U.num(l.price) + '</td><td><input type="number" min="0" max="100" value="' + (l.disc || 0) + '" data-d="' + i + '"></td><td><b>' + U.num(lineTotal(l)) + '</b></td><td><input class="nt" value="' + e(l.note || '') + '" data-n="' + i + '" placeholder="ملاحظة"></td><td>' + (tracked ? U.num(p.stock) : '-') + '</td><td>' + (over ? '<span class="ms-warn">أكتر من المخزون</span>' : tracked && p.stock <= (p.minStock || 3) ? '<span class="ms-warn">مخزون قليل</span>' : '') + '</td><td><button class="ms-del" data-x="' + i + '">×</button></td></tr>'; }).join('') + '</tbody></table>' +
+          (st.lines.length ? '' : '<div class="ms-empty">الفاتورة فاضية. دوري على منتج فوق وهيتضاف هنا.</div>');
+      }
+      function drawTotals() {
+        const c = calc();
+        $('.ms-totals').innerHTML = '<div class="t"><span>العدد</span><b>' + U.num(c.n) + '</b></div><div class="t"><span>الإجمالي</span><b>' + U.num(c.sub) + '</b></div><div class="t"><span>الخصم</span><b>' + U.num(c.lineDiscount + c.couponDiscount) + '</b></div><div class="t"><span>النقاط</span><b>' + U.num(c.points) + '</b></div>' +
+          '<div class="net"><span>الصافي</span><b>' + U.money(c.net) + '</b></div><button class="save" data-act="save">حفظ <kbd>F2</kbd></button>';
+      }
+      const redraw = () => { drawRows(); drawTotals(); };
+
+      async function addProduct(id, variant) {
+        const p = prodOf(id); if (!p.id) return;
+        if (!variant && Array.isArray(p.variants) && p.variants.length) {
+          const box = document.createElement('div'); box.innerHTML = p.variants.map(v => '<button class="erp-btn" data-v="' + e(v.label || v.key) + '" style="margin:4px">' + e(v.label || v.key) + (typeof v.stock === 'number' ? ' (' + U.num(v.stock) + ')' : '') + '</button>').join('');
+          const m = U.modal({ title: 'اختاري المقاس/اللون', body: box, actions: [{ label: 'إلغاء' }] });
+          box.onclick = ev => { const b = ev.target.closest('[data-v]'); if (b) { m.close(); addProduct(id, b.dataset.v); } };
+          return;
+        }
+        const ex = st.lines.find(l => l.id === id && (l.variant || '') === (variant || ''));
+        if (ex) ex.qty++; else st.lines.push({ id, name: p.name, variant: variant || null, qty: 1, unit: p.unit || 'قطعة', price: unitPrice(p), basePrice: p.price, disc: offerPct(p), note: '' });
+        redraw();
+      }
+      function search(q) {
+        const box = $('.ms-results'); q = q.trim().toLowerCase();
+        if (!q) { box.hidden = true; return []; }
+        const list = products.filter(p => String(p.name).toLowerCase().includes(q) || String(p.code || '').toLowerCase() === q || String(p.barcode || '') === q || String(p.id) === q).slice(0, 12);
+        box.hidden = false;
+        box.innerHTML = list.map(p => '<button class="ms-res" data-add="' + p.id + '"><b>' + e(p.name) + '</b><span>' + e(p.code || '') + (typeof p.stock === 'number' ? ' · مخزون ' + U.num(p.stock) : '') + '</span><span>' + U.money(unitPrice(p)) + '</span></button>').join('') || '<div class="ms-res"><span>مفيش منتج بالاسم ده</span></div>';
+        return list;
+      }
+      const reprice = () => { st.lines.forEach(l => { const p = prodOf(l.id); if (p.id) l.price = unitPrice(p); }); if (st.coupon) st.coupon = null; };
+
+      async function save() {
+        if (st.saving) return;
+        if (!st.lines.length) return U.toast('الفاتورة فاضية');
+        const c = calc();
+        let split = null;
+        if (st.pay === 'split') {
+          split = { cash: +st.split.cash || 0, vodafone: +st.split.vodafone || 0, instapay: +st.split.instapay || 0 };
+          if (Math.abs(split.cash + split.vodafone + split.instapay - c.net) > 0.01) return splitDialog(c.net);
+        }
+        const over = st.lines.filter(l => { const p = prodOf(l.id); return typeof p.stock === 'number' && l.qty > p.stock; });
+        if (over.length && !(await U.confirm('في أصناف أكتر من المخزون (' + over.map(l => l.name).join('، ') + '). تكمّلي؟'))) return;
+        st.saving = true;
+        try {
+          const n = await ERP.data.nextNo('sales'), id = 'S' + n, now = Date.now(), day = U.dayKey();
+          const lines = st.lines.map(l => ({ id: l.id, name: l.name, variant: l.variant, qty: l.qty, unit: l.unit, price: l.price, disc: l.disc || 0, total: lineTotal(l), note: l.note || '' }));
+          const sale = { no: n, lines, subtotal: Math.round(c.sub * 100) / 100, lineDiscount: c.lineDiscount, couponCode: st.coupon ? st.coupon.code : null, couponDiscount: c.couponDiscount, discount: c.lineDiscount + c.couponDiscount, net: c.net, points: c.points, pay: st.pay, split, priceList: st.list, customerId: st.cust ? st.cust.id : null, customerName: st.cust ? st.cust.name : null, customerPhone: st.cust ? st.cust.phone || null : null, box: st.box, notes: st.notes, status: 'done', createdAt: now };
+          const ops = [{ op: 'set', col: 'sales', id, data: sale }];
+          lines.forEach(l => ops.push(...stockOps(l, id)));
+          const stats = { salesCount: ERP.inc(1), salesTotal: ERP.inc(c.net), salesDiscount: ERP.inc(sale.discount) };
+          if (st.pay === 'split') { stats.pay_cash = ERP.inc(split.cash); stats.pay_vodafone = ERP.inc(split.vodafone); stats.pay_instapay = ERP.inc(split.instapay); } else stats['pay_' + st.pay] = ERP.inc(c.net);
+          lines.forEach(l => { stats['units_' + l.id] = ERP.inc((stats['units_' + l.id] ? stats['units_' + l.id].__inc : 0) + l.qty); stats['rev_' + l.id] = ERP.inc((stats['rev_' + l.id] ? stats['rev_' + l.id].__inc : 0) + l.total); });
+          ops.push({ op: 'update', col: 'dailyStats', id: day, data: stats });
+          if (st.cust) ops.push(...(ERP.api.customers ? ERP.api.customers.purchaseOps({ id: st.cust.id, net: c.net, points: c.points }) : []));
+          if (st.coupon && ERP.api.marketing) ops.push(...ERP.api.marketing.useOps(st.coupon.code));
+          if (ERP.api.accounts && ERP.api.accounts.cashOp) {
+            if (st.pay === 'split') { if (split.cash) ops.push(...ERP.api.accounts.cashOp({ box: st.box, amount: split.cash, type: 'sale', ref: id, method: 'cash' })); }
+            else ops.push(...ERP.api.accounts.cashOp({ box: st.box, amount: c.net, type: 'sale', ref: id, method: st.pay }));
+          }
+          await ERP.data.batch(ops);
+          sale.id = id;
+          lines.forEach(l => { const p = prodOf(l.id); if (typeof p.stock === 'number') p.stock -= l.qty; });
+          ERP.events.emit('sale:saved', { sale });
+          afterSave(sale);
+        } catch (er) { console.error(er); U.toast('الحفظ فشل: ' + (er.code === 'permission-denied' ? 'مفيش صلاحية (القواعد لسه ما اتنشرتش؟)' : 'راجعي النت وجرّبي تاني')); }
+        st.saving = false;
+      }
+      function afterSave(sale) {
+        const wa = $('[data-f="wa"]').checked;
+        const box = document.createElement('div');
+        box.innerHTML = '<p>اتحفظت فاتورة رقم <b>' + U.num(sale.no) + '</b> بإجمالي <b>' + U.money(sale.net) + '</b>.</p>';
+        U.modal({ title: 'تم الحفظ', body: box, actions: [
+          { label: 'طباعة الإيصال', onClick: () => { const w = window.open('', '_blank'); if (w) { w.document.write(receiptHtml(sale)); w.document.close(); } return false; } },
+          ...(sale.customerPhone ? [{ label: 'واتساب للعميلة', onClick: () => { const t = 'فاتورتك من رازميرا رقم ' + sale.no + '\nالإجمالي: ' + sale.net + ' ج.م\nشكرًا لتسوقك معانا'; window.open(ERP.api.customers.waLink(sale.customerPhone, t), '_blank', 'noopener'); return false; } }] : []),
+          { label: 'فاتورة جديدة', primary: true, onClick: () => { ERP.open('sales', null, true); ctx.close(); } }] });
+        if (wa && sale.customerPhone) window.open(ERP.api.customers.waLink(sale.customerPhone, 'فاتورتك من رازميرا رقم ' + sale.no + '\nالإجمالي: ' + sale.net + ' ج.م'), '_blank', 'noopener');
+        st.lines = []; st.coupon = null; redraw(); drawSide();
+      }
+      function splitDialog(net) {
+        const f = document.createElement('div');
+        f.innerHTML = '<p>الصافي ' + U.money(net) + '. وزّعي المبلغ:</p><div class="erp-row"><label>كاش<input type="number" min="0" id="sp-cash" value="' + (st.split.cash || '') + '"></label><label>فودافون كاش<input type="number" min="0" id="sp-voda" value="' + (st.split.vodafone || '') + '"></label><label>إنستاباي<input type="number" min="0" id="sp-insta" value="' + (st.split.instapay || '') + '"></label></div>';
+        U.modal({ title: 'دفع مقسّم', body: f, actions: [{ label: 'إلغاء' }, { label: 'تأكيد', primary: true, onClick: () => {
+          const s = { cash: +f.querySelector('#sp-cash').value || 0, vodafone: +f.querySelector('#sp-voda').value || 0, instapay: +f.querySelector('#sp-insta').value || 0 };
+          if (Math.abs(s.cash + s.vodafone + s.instapay - net) > 0.01) { U.toast('المجموع لازم يساوي ' + net); return false; }
+          st.split = s; setTimeout(save, 0);
+        } }] });
+      }
+
+      root.addEventListener('click', async ev => {
+        const t = ev.target;
+        const add = t.closest('[data-add]'); if (add) { addProduct(add.dataset.add); $('.ms-results').hidden = true; const q = $('[data-f="q"]'); q.value = ''; q.focus(); return; }
+        const a = t.closest('[data-act]');
+        if (a) {
+          const act = a.dataset.act;
+          if (act === 'save') save();
+          if (act === 'touch') { const g = $('.ms-grid'); g.hidden = !g.hidden; if (!g.hidden) drawGrid(); }
+          if (act === 'pickc') ERP.api.customers && ERP.api.customers.pick(c => { st.cust = c; if (c && c.type === 'wholesale' && settings.priceLists.find(p => p.id === 'wholesale')) st.list = 'wholesale'; reprice(); drawEntry(); drawSide(); redraw(); });
+          if (act === 'coupon') {
+            const code = $('[data-f="couponIn"]').value;
+            if (!ERP.api.marketing) return U.toast('الكوبونات لسه ما اتفعّلتش');
+            const subtotal = calc().sub - calc().lineDiscount;
+            const r = await ERP.api.marketing.applyCoupon(code, { subtotal }); st.coupon = r.ok ? { code: r.code, discount: r.discount } : null; U.toast(r.msg); drawTotals();
+          }
+          return;
+        }
+        const m = t.dataset.m, p = t.dataset.p, x = t.dataset.x;
+        if (m !== undefined) { if (--st.lines[+m].qty <= 0) st.lines.splice(+m, 1); st.coupon = null; redraw(); }
+        if (p !== undefined) { st.lines[+p].qty++; st.coupon = null; redraw(); }
+        if (x !== undefined) { st.lines.splice(+x, 1); st.coupon = null; redraw(); }
+      });
+      root.addEventListener('input', ev => {
+        const t = ev.target;
+        if (t.dataset.f === 'q') search(t.value);
+        if (t.dataset.d !== undefined) { st.lines[+t.dataset.d].disc = Math.max(0, Math.min(100, +t.value || 0)); drawTotals(); const tot = t.closest('tr').children[5]; if (tot) tot.innerHTML = '<b>' + U.num(lineTotal(st.lines[+t.dataset.d])) + '</b>'; }
+        if (t.dataset.n !== undefined) st.lines[+t.dataset.n].note = t.value;
+        if (t.dataset.f === 'notes') st.notes = t.value;
+      });
+      root.addEventListener('change', ev => {
+        const f = ev.target.dataset.f;
+        if (f === 'pay') { st.pay = ev.target.value; if (st.pay === 'split') splitDialog(calc().net); }
+        if (f === 'list') { st.list = ev.target.value; reprice(); drawSide(); redraw(); drawGrid(); }
+        if (f === 'box') st.box = ev.target.value;
+      });
+      root.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' && ev.target.dataset.f === 'q') { const l = search(ev.target.value); if (l.length) { addProduct(l[0].id); ev.target.value = ''; $('.ms-results').hidden = true; } }
+      });
+      document.addEventListener('keydown', ev => {
+        if (root.hidden || !root.isConnected) return;
+        if (ev.key === 'F9') { ev.preventDefault(); const q = $('[data-f="q"]'); q && q.focus(); }
+        if (ev.key === 'F2') { ev.preventDefault(); save(); }
+      });
+      drawSide(); drawEntry(); drawGrid(); redraw();
+      setTimeout(() => { const q = $('[data-f="q"]'); q && q.focus(); }, 50);
+    }
+  });
+})();
