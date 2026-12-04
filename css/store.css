@@ -384,7 +384,7 @@ html[data-theme="ramadan"]{
 
 /* ---------- الفوتر ---------- */
 .site-footer{
-  margin:var(--s5) var(--gutter) 108px; background:#141210; color:rgba(246,243,236,.75);
+  margin:var(--s5) var(--gutter) calc(108px + env(safe-area-inset-bottom,0px)); background:#141210; color:rgba(246,243,236,.75);
   border-radius:var(--r-lg);
   padding:44px 24px 36px; text-align:center;
 }
@@ -1242,12 +1242,13 @@ html[data-theme="ramadan"] .tag{ background:var(--well); color:var(--ink); }
 }
 .pd-bar .cta svg{ width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
 html[data-theme="ramadan"] .pd-bar .cta{ background:var(--gold); color:#151824; }
-#view-product .view-body{ padding-bottom:120px; }
+#view-product .view-body{ padding-bottom:40px; }
+.pd-wrap{ padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)); }
 @media (min-width:900px){
   #view-product .view-head{ display:flex; }
   .pd-image .fab-back{ display:none; }
   .pd-bar{ position:static; margin:26px 0 0; max-width:none; grid-column:2; }
   .pd-wrap{ grid-template-areas:"img info" "img bar" "img ."; grid-template-rows:auto auto 1fr; }
   .pd-image{ grid-area:img; } .pd-info{ grid-area:info; position:static; } .pd-bar{ grid-area:bar; margin-top:0; }
-  #view-product .view-body{ padding-bottom:40px; }
+  .pd-wrap{ padding-bottom:0; }
 }
