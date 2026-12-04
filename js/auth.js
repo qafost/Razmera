@@ -2,8 +2,9 @@
    RAZMERA — تسجيل الدخول
    --------------------------------------------
    Firebase Authentication:
-   - الدخول الأساسي برقم الموبايل (كود OTP بالـ SMS)
-   - زر Google واحد
+   - الدخول بالواتساب (كود من غير SMS)
+   - الدخول/التسجيل بالإيميل وكلمة السر
+   - بعد الدخول بالإيميل: رقم الموبايل إجباري
    طالما js/firebase-config.js فيه PASTE_HERE،
    الشاشات بتشتغل كواجهة وبتظهر رسالة إن الربط لسه.
    ============================================ */
@@ -15,10 +16,8 @@ window.RAZMERA_AUTH = (function () {
   let authMod = null;
   let ready = false;
   let currentUser = null;
-  let confirmationResult = null;
-  let recaptchaVerifier = null;
-  let pendingPhone = null;
-  let resendTimer = null;
+  let mode = 'signin'; /* signin | signup */
+  let phoneStepOpen = false;
 
   /* هل الإعدادات اتحطت؟ */
   function configured() {
@@ -39,11 +38,11 @@ window.RAZMERA_AUTH = (function () {
       authMod.onAuthStateChanged(auth, user => {
         currentUser = user;
         updateAccountView();
-        if (user) {
-          closeAuthViews();
-          /* صفحة الدخول المستقلة: لو مسجّل أصلًا نظهر شاشة الترحيب */
-          if (window.RAZMERA_AUTH_STANDALONE) showWelcome();
-        }
+        if (!user) return;
+        if (!userPhone(user)) { openPhoneStep(); return; }
+        phoneStepOpen = false;
+        closeAuthViews();
+        if (window.RAZMERA_AUTH_STANDALONE) showWelcome();
       });
       ready = true;
       return true;
@@ -57,94 +56,134 @@ window.RAZMERA_AUTH = (function () {
   function normalizePhone(raw) {
     let d = String(raw).replace(/[^0-9]/g, '');
     if (d.startsWith('0020')) d = d.slice(4);
-    if (d.startsWith('20')) d = d.slice(2);
+    if (d.startsWith('20') && d.length > 11) d = d.slice(2);
     if (d.startsWith('0')) d = d.slice(1);
-    return d.length >= 9 ? '+20' + d : null;
+    return (d.length === 10 && d.charAt(0) === '1') ? '+20' + d : null;
   }
 
   function prettyPhone(e164) {
-    return e164.replace('+20', '+20 ');
+    return String(e164).replace('+20', '+20 ');
   }
 
-  /* اسم/معرّف المستخدم في أي طريقة دخول */
+  function phoneKey(uid) { return 'razmera_phone_' + uid; }
+
+  function localPhone(uid) {
+    try { return localStorage.getItem(phoneKey(uid)) || ''; } catch (e) { return ''; }
+  }
+
+  /* رقم جاي من الحساب نفسه (واتساب: الـ uid هو الرقم) */
+  function authPhone(u) {
+    if (!u) return '';
+    if (u.phoneNumber) return u.phoneNumber;
+    if (u.uid && u.uid.charAt(0) === '+') return u.uid;
+    return '';
+  }
+
+  function userPhone(u) {
+    if (!u) return '';
+    return authPhone(u) || localPhone(u.uid);
+  }
+
   function userLabel(u) {
-    if (u.phoneNumber) return prettyPhone(u.phoneNumber);
-    if (u.uid && u.uid.startsWith('+')) return prettyPhone(u.uid); /* واتساب */
-    return u.displayName || u.email || '';
+    if (!u) return '';
+    const p = userPhone(u);
+    if (p) return prettyPhone(p);
+    return u.email || u.displayName || '';
   }
 
-  /* ---------- إرسال الكود ---------- */
-  async function sendCode(rawPhone) {
-    const phone = normalizePhone(rawPhone);
-    if (!phone) {
-      toast('اكتبي رقم موبايل صحيح');
-      return;
-    }
+  /* ---------- الإيميل: دخول / تسجيل ---------- */
+  function setMode(next) {
+    mode = next === 'signup' ? 'signup' : 'signin';
+    const cta = document.getElementById('email-submit');
+    const toggle = document.getElementById('auth-mode-toggle');
+    const pass = document.getElementById('pass-input');
+    if (cta) cta.textContent = mode === 'signup' ? 'إنشاء حساب' : 'تسجيل الدخول';
+    if (toggle) toggle.textContent = mode === 'signup'
+      ? 'عندك حساب بالفعل؟ سجّلي دخول'
+      : 'ماعندكيش حساب؟ سجّلي حساب جديد';
+    if (pass) pass.setAttribute('autocomplete', mode === 'signup' ? 'new-password' : 'current-password');
+  }
+
+  function emailError(e) {
+    const code = (e && e.code) || '';
+    if (code.indexOf('email-already-in-use') > -1) return 'الإيميل ده متسجل قبل كده — سجّلي دخول';
+    if (code.indexOf('invalid-email') > -1) return 'اكتبي إيميل صحيح';
+    if (code.indexOf('weak-password') > -1) return 'كلمة السر لازم ٦ حروف على الأقل';
+    if (code.indexOf('wrong-password') > -1 || code.indexOf('invalid-credential') > -1 || code.indexOf('user-not-found') > -1) return 'الإيميل أو كلمة السر غلط';
+    if (code.indexOf('too-many-requests') > -1) return 'محاولات كتير — استني شوية وجرّبي تاني';
+    if (code.indexOf('operation-not-allowed') > -1) return 'الدخول بالإيميل لسه بيتفعّل — جرّبي الواتساب دلوقتي';
+    if (code.indexOf('unauthorized-domain') > -1) return 'الدومين مش مسموح في Firebase — بلّغينا';
+    if (code.indexOf('network') > -1) return 'النت فصل — جرّبي تاني';
+    return 'حصلت مشكلة — جرّبي تاني';
+  }
+
+  async function submitEmail() {
+    const emailEl = document.getElementById('email-input');
+    const passEl = document.getElementById('pass-input');
+    const email = ((emailEl && emailEl.value) || '').trim();
+    const pass = (passEl && passEl.value) || '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast('اكتبي إيميل صحيح'); return; }
+    if (pass.length < 6) { toast('كلمة السر ٦ حروف على الأقل'); return; }
     const ok = await init();
     if (!ok) {
       toast('تسجيل الدخول هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا');
       return;
     }
-    pendingPhone = phone;
-    showOtpScreen(phone);
+    const btn = document.getElementById('email-submit');
+    if (btn) btn.disabled = true;
     try {
-      if (!recaptchaVerifier) {
-        recaptchaVerifier = new authMod.RecaptchaVerifier(auth, 'recaptcha-slot', { size: 'invisible' });
+      if (mode === 'signup') {
+        await authMod.createUserWithEmailAndPassword(auth, email, pass);
+      } else {
+        await authMod.signInWithEmailAndPassword(auth, email, pass);
       }
-      confirmationResult = await authMod.signInWithPhoneNumber(auth, phone, recaptchaVerifier);
-      toast('الكود اتبعت ✓');
-      startResendCountdown();
+      /* onAuthStateChanged هياخدها من هنا: شاشة الرقم أو الترحيب */
     } catch (e) {
       console.error(e);
-      toast('حصلت مشكلة في الإرسال — جرّبي تاني');
-      resetRecaptcha();
-      closeViews();
-      openView('view-auth');
+      toast(emailError(e));
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 
-  function resetRecaptcha() {
-    try { recaptchaVerifier && recaptchaVerifier.clear(); } catch {}
-    recaptchaVerifier = null;
-  }
-
-  /* ---------- تأكيد الكود ---------- */
-  async function confirmCode(code) {
-    if (!/^\d{6}$/.test(code)) {
-      toast('الكود ٦ أرقام');
+  async function resetPassword() {
+    const el = document.getElementById('email-input');
+    const email = ((el && el.value) || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      toast('اكتبي إيميلك في الخانة الأول، وبعدين اضغطي نسيتي كلمة السر');
       return;
     }
-    if (!confirmationResult) {
-      toast('اطلبي الكود الأول');
-      return;
-    }
-    try {
-      await confirmationResult.confirm(code);
-      /* onAuthStateChanged هياخدها من هنا — نظهر شاشة الترحيب */
-      showWelcome();
-    } catch (e) {
-      console.error(e);
-      toast('الكود غلط — جرّبي تاني');
-    }
-  }
-
-  /* ---------- Google ---------- */
-  async function signInWithGoogle() {
     const ok = await init();
-    if (!ok) {
-      toast('تسجيل الدخول هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا');
-      return;
-    }
+    if (!ok) { toast('هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا'); return; }
     try {
-      const provider = new authMod.GoogleAuthProvider();
-      await authMod.signInWithPopup(auth, provider);
-      showWelcome();
+      await authMod.sendPasswordResetEmail(auth, email);
+      toast('بعتنالك لينك تغيير كلمة السر على الإيميل');
     } catch (e) {
-      if (e && e.code !== 'auth/popup-closed-by-user') {
-        console.error(e);
-        toast('حصلت مشكلة — جرّبي تاني');
-      }
+      console.error(e);
+      toast(emailError(e));
     }
+  }
+
+  /* ---------- خطوة رقم الموبايل (إجبارية) ---------- */
+  function openPhoneStep() {
+    phoneStepOpen = true;
+    const el = document.getElementById('profile-phone');
+    const known = currentUser ? localPhone(currentUser.uid) : '';
+    if (el && known) el.value = String(known).replace('+20', '');
+    closeViews();
+    openView('view-phone');
+  }
+
+  function savePhone() {
+    const el = document.getElementById('profile-phone');
+    const phone = normalizePhone(el ? el.value : '');
+    if (!phone) { toast('اكتبي رقم موبايل مصري صحيح (١١ رقم يبدأ بـ 01)'); return; }
+    if (!currentUser) { toast('سجّلي الدخول الأول'); return; }
+    try { localStorage.setItem(phoneKey(currentUser.uid), phone); } catch (e) {}
+    phoneStepOpen = false;
+    updateAccountView();
+    toast('تم حفظ رقمك ✓');
+    showWelcome();
   }
 
   /* ---------- الخروج ---------- */
@@ -153,6 +192,7 @@ window.RAZMERA_AUTH = (function () {
       try { await authMod.signOut(auth); } catch {}
     }
     currentUser = null;
+    phoneStepOpen = false;
     updateAccountView();
     toast('سجّلتي الخروج');
   }
@@ -180,6 +220,7 @@ window.RAZMERA_AUTH = (function () {
 
   function setWaStatus(html, spin) {
     const el = document.getElementById('wa-status');
+    if (!el) return;
     el.innerHTML = (spin ? '<span class="spinner"></span> ' : '') + html;
   }
 
@@ -204,7 +245,7 @@ window.RAZMERA_AUTH = (function () {
   }
 
   /* كود جاهز من بدري (بيتجدد لو عدّى ٤ دقايق) */
-  let waPre = null; // { t, code, p }
+  let waPre = null;
   function prewarmWaCode() {
     if (!waConfigured()) return;
     if (waPre && Date.now() - waPre.t < 4 * 60 * 1000) return;
@@ -215,7 +256,8 @@ window.RAZMERA_AUTH = (function () {
 
   function beginWaWait(code) {
     waCode = code;
-    document.getElementById('wa-code').textContent = code;
+    const el = document.getElementById('wa-code');
+    if (el) el.textContent = code;
     setWaStatus('مستنيين رسالتك…', true);
     pollWhatsAppLogin();
   }
@@ -229,11 +271,10 @@ window.RAZMERA_AUTH = (function () {
       }
     }
     if (!waConfigured()) {
-      toast('الدخول بالواتساب لسه بيتظبط — جرّبي رقم الموبايل أو جوجل');
+      toast('الدخول بالواتساب لسه بيتظبط — جرّبي الإيميل دلوقتي');
       return;
     }
     openView('view-wa-wait');
-    /* لو الكود جاهز نفتح واتساب فورًا من غير أي انتظار */
     if (waPre && waPre.code && Date.now() - waPre.t < 4 * 60 * 1000) {
       const code = waPre.code;
       waPre = null;
@@ -244,7 +285,7 @@ window.RAZMERA_AUTH = (function () {
     setWaStatus('بنجهّز الكود…', true);
     let code = null;
     if (waPre && Date.now() - waPre.t < 4 * 60 * 1000 && !waPre.code) {
-      code = await waPre.p; /* الطلب الجاري من بدري */
+      code = await waPre.p;
       waPre = null;
     }
     if (!code) code = await fetchWaCode();
@@ -253,7 +294,7 @@ window.RAZMERA_AUTH = (function () {
       return;
     }
     beginWaWait(code);
-    try { window.open(waDeepLink(code), '_blank'); } catch (e) { /* لو اتمنع الفتح */ }
+    try { window.open(waDeepLink(code), '_blank'); } catch (e) {}
   }
 
   let waClaimNow = null;
@@ -263,7 +304,7 @@ window.RAZMERA_AUTH = (function () {
     let tries = 0;
     let busy = false;
     const claim = async () => {
-      if (busy || !waPollTimer) return; /* مفيش طلبين فوق بعض */
+      if (busy || !waPollTimer) return;
       busy = true;
       try {
         const r = await fetchWithTimeout(base + '/claimWhatsAppLogin', {
@@ -290,7 +331,7 @@ window.RAZMERA_AUTH = (function () {
     waClaimNow = claim;
     waPollTimer = setInterval(() => {
       tries++;
-      if (tries > 300) { /* ٥ دقايق */
+      if (tries > 300) {
         stopWaPolling();
         setWaStatus('الكود انتهى — اطلبي كود جديد', false);
         return;
@@ -306,55 +347,23 @@ window.RAZMERA_AUTH = (function () {
   });
 
   /* ---------- الشاشات ---------- */
-  function showOtpScreen(phone) {
-    document.getElementById('otp-phone').textContent = prettyPhone(phone);
-    document.querySelectorAll('.otp-digit').forEach((el, i) => {
-      el.value = '';
-      el.classList.toggle('active', i === 0);
-    });
-    closeViews();
-    openView('view-otp');
-    setTimeout(() => {
-      const first = document.querySelector('.otp-digit');
-      first && first.focus();
-    }, 350);
-  }
-
   function showWelcome() {
     const user = currentUser;
-    const label = user ? userLabel(user) : '';
     stopWaPolling();
-    document.getElementById('welcome-id').textContent = label;
+    const el = document.getElementById('welcome-id');
+    if (el) el.textContent = userLabel(user);
     closeViews();
     openView('view-welcome');
   }
 
   function closeAuthViews() {
-    /* قفل شاشات الدخول لو المستخدم سجّل فعلًا */
-    ['view-auth', 'view-otp'].forEach(id => {
+    ['view-auth', 'view-phone'].forEach(id => {
       const v = document.getElementById(id);
       if (v && v.classList.contains('open') && currentUser) {
         v.classList.remove('open');
         v.setAttribute('aria-hidden', 'true');
       }
     });
-  }
-
-  /* عداد إعادة الإرسال */
-  function startResendCountdown() {
-    const el = document.getElementById('resend-line');
-    let left = 30;
-    clearInterval(resendTimer);
-    el.innerHTML = 'موصلكش الكود؟ <b>إعادة الإرسال بعد ' + left.toLocaleString('ar-EG') + ' ثانية</b>';
-    resendTimer = setInterval(() => {
-      left--;
-      if (left <= 0) {
-        clearInterval(resendTimer);
-        el.innerHTML = 'موصلكش الكود؟ <button class="link-btn" id="resend-btn">إعادة الإرسال</button>';
-      } else {
-        el.innerHTML = 'موصلكش الكود؟ <b>إعادة الإرسال بعد ' + left.toLocaleString('ar-EG') + ' ثانية</b>';
-      }
-    }, 1000);
   }
 
   /* ---------- تحديث شاشة حسابي ---------- */
@@ -366,16 +375,15 @@ window.RAZMERA_AUTH = (function () {
       guest.hidden = true;
       signed.hidden = false;
       const u = currentUser;
-      const waUid = u.uid && u.uid.startsWith('+'); /* دخول واتساب: الـ uid هو الرقم */
-      const isPhone = !!u.phoneNumber || waUid;
-      document.getElementById('account-id').textContent = userLabel(u);
-      document.getElementById('profile-name').textContent =
-        u.displayName || (isPhone ? 'عميلة رازميرا' : 'حساب Google');
-      document.getElementById('profile-method').textContent = waUid
-        ? 'مسجلة بالواتساب'
-        : (isPhone ? 'مسجلة برقم الموبايل' : 'مسجلة بحساب Google');
+      const waUid = !!(u.uid && u.uid.charAt(0) === '+');
+      const idEl = document.getElementById('account-id');
+      if (idEl) idEl.textContent = userLabel(u);
+      const nameEl = document.getElementById('profile-name');
+      if (nameEl) nameEl.textContent = u.displayName || 'عميلة رازميرا';
+      const methodEl = document.getElementById('profile-method');
+      if (methodEl) methodEl.textContent = waUid ? 'مسجلة بالواتساب' : 'مسجلة بالإيميل';
       const photo = document.getElementById('profile-photo');
-      if (u.photoURL) {
+      if (photo && u.photoURL) {
         photo.innerHTML = '';
         const img = document.createElement('img');
         img.src = u.photoURL;
@@ -395,18 +403,15 @@ window.RAZMERA_AUTH = (function () {
       const t = e.target;
 
       if (t.closest('[data-auth-open]')) {
-        /* الدخول بقى صفحة مستقلة */
         if (window.RAZMERA_AUTH_STANDALONE) { openView('view-auth'); return; }
         location.href = 'login.html';
         return;
       }
 
-      if (t.closest('#send-code-btn')) {
-        sendCode(document.getElementById('phone-input').value);
-        return;
-      }
-
-      if (t.closest('#google-btn')) { signInWithGoogle(); return; }
+      if (t.closest('#email-submit')) { submitEmail(); return; }
+      if (t.closest('#auth-mode-toggle')) { setMode(mode === 'signup' ? 'signin' : 'signup'); return; }
+      if (t.closest('#forgot-btn')) { resetPassword(); return; }
+      if (t.closest('#save-phone-btn')) { savePhone(); return; }
 
       if (t.closest('#wa-login-btn') || t.closest('#wa-retry')) { startWhatsAppLogin(); return; }
 
@@ -414,20 +419,6 @@ window.RAZMERA_AUTH = (function () {
         if (waCode) window.open(waDeepLink(waCode), '_blank');
         return;
       }
-
-      if (t.closest('#otp-confirm')) {
-        const code = [...document.querySelectorAll('.otp-digit')].map(i => i.value).join('');
-        confirmCode(code);
-        return;
-      }
-
-      if (t.closest('#resend-btn') && pendingPhone) {
-        resetRecaptcha();
-        sendCode(pendingPhone);
-        return;
-      }
-
-      if (t.closest('#otp-back')) { closeViews(); openView('view-auth'); return; }
 
       if (t.closest('[data-close-view]')) { stopWaPolling(); }
 
@@ -441,36 +432,20 @@ window.RAZMERA_AUTH = (function () {
       if (t.closest('#signout-btn')) { signOut(); return; }
     });
 
-    /* خانات الكود: تنقل تلقائي ولصق */
-    const digits = document.querySelectorAll('.otp-digit');
-    digits.forEach((el, i) => {
-      el.addEventListener('input', () => {
-        el.value = el.value.replace(/[^0-9٠-٩]/g, '').slice(-1);
-        el.classList.add('active');
-        if (el.value && digits[i + 1]) digits[i + 1].focus();
-      });
-      el.addEventListener('keydown', ev => {
-        if (ev.key === 'Backspace' && !el.value && digits[i - 1]) digits[i - 1].focus();
-      });
-      el.addEventListener('paste', ev => {
-        const text = (ev.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6);
-        if (text) {
-          ev.preventDefault();
-          digits.forEach((d, j) => { d.value = text[j] || ''; d.classList.toggle('active', !!text[j]); });
-          (digits[Math.min(text.length, 5)]).focus();
-        }
-      });
+    /* إنتر يبعت من خانة الإيميل أو كلمة السر */
+    ['email-input', 'pass-input'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('keydown', ev => { if (ev.key === 'Enter') submitEmail(); });
     });
 
-    /* إدخال الرقم: أرقام بس */
-    const phoneInput = document.getElementById('phone-input');
+    /* خانة الرقم: أرقام بس */
+    const phoneInput = document.getElementById('profile-phone');
     if (phoneInput) {
       phoneInput.addEventListener('input', () => {
         phoneInput.value = phoneInput.value.replace(/[^0-9 ]/g, '');
       });
-      phoneInput.addEventListener('keydown', ev => {
-        if (ev.key === 'Enter') sendCode(phoneInput.value);
-      });
+      phoneInput.addEventListener('keydown', ev => { if (ev.key === 'Enter') savePhone(); });
     }
   }
 
@@ -478,9 +453,10 @@ window.RAZMERA_AUTH = (function () {
   function isSignedIn() { return !!currentUser; }
 
   bind();
-  init(); /* لو الإعدادات موجودة، يجهز من بدري */
+  setMode('signin');
+  init();
   if (window.RAZMERA_AUTH_STANDALONE) {
-    /* لينك الرجوع من واتساب: login.html?wa=الكود، يفتح شاشة الانتظار ويكمل التسجيل فورًا */
+    /* لينك الرجوع من واتساب: login.html?wa=الكود */
     const deep = (new URLSearchParams(location.search).get('wa') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (deep && deep.length >= 6 && waConfigured()) {
       init().then(ok => {
@@ -495,5 +471,5 @@ window.RAZMERA_AUTH = (function () {
   }
   updateAccountView();
 
-  return { isSignedIn, sendCode, signInWithGoogle, signOut };
+  return { isSignedIn, submitEmail, signOut, setMode };
 })();

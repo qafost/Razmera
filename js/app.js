@@ -621,7 +621,7 @@ function previewMode() {
     document.getElementById('wa-code').textContent = 'K7M2P9XQ';
     openView('view-wa-wait');
   }
-  if (shot === 'otp') { document.getElementById('otp-phone').textContent = '+20 11 234 5678'; openView('view-otp'); }
+  if (shot === 'phone') { openView('view-phone'); }
   if (shot === 'welcome') { document.getElementById('welcome-id').textContent = '+20 11 234 5678'; openView('view-welcome'); }
   if (shot === 'profile') {
     setTimeout(() => {
@@ -629,7 +629,7 @@ function previewMode() {
       document.getElementById('account-signed').hidden = false;
       document.getElementById('profile-name').textContent = 'عميلة رازميرا';
       document.getElementById('account-id').textContent = '+20 11 234 5678';
-      document.getElementById('profile-method').textContent = 'مسجلة برقم الموبايل';
+      document.getElementById('profile-method').textContent = 'مسجلة بالإيميل';
       openView('view-account');
     }, 1500);
   }
