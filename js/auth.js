@@ -50,6 +50,7 @@ window.RAZMERA_AUTH = (function () {
         openPhoneStep();
       });
       ready = true;
+      handleRedirectReturn();
       return true;
     } catch (e) {
       console.error('Firebase init failed', e);
@@ -153,21 +154,61 @@ window.RAZMERA_AUTH = (function () {
   }
 
   /* ---------- Google ---------- */
-  async function signInWithGoogle() {
-    const ok = await init();
-    if (!ok) {
-      toast('تسجيل الدخول هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا');
-      return;
-    }
+  /* الموبايل بيمنع النوافذ المنبثقة كتير، فبنستخدم التحويل الكامل (redirect) */
+  function prefersRedirect() {
+    const ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+    return window.matchMedia('(max-width: 820px)').matches;
+  }
+
+  async function googleRedirect(provider) {
     try {
-      const provider = new authMod.GoogleAuthProvider();
+      toast('بنسجّل دخولك…');
+      await authMod.signInWithRedirect(auth, provider);
+    } catch (e) {
+      console.error('google redirect', e);
+      toast('الدخول بجوجل ما كملش — جرّبي تاني');
+    }
+  }
+
+  async function signInWithGoogle() {
+    if (!ready) {
+      const ok = await init();
+      if (!ok) {
+        toast('تسجيل الدخول هيشتغل أول ما يتربط Firebase — جاهز من ناحيتنا');
+        return;
+      }
+    }
+    const provider = new authMod.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    if (prefersRedirect()) { await googleRedirect(provider); return; }
+    try {
       await authMod.signInWithPopup(auth, provider);
       /* onAuthStateChanged هياخدها من هنا: شاشة الرقم أو الترحيب */
     } catch (e) {
-      if (e && e.code !== 'auth/popup-closed-by-user') {
-        console.error(e);
-        toast('حصلت مشكلة — جرّبي تاني');
+      const code = (e && e.code) || '';
+      if (code.indexOf('popup-closed-by-user') > -1 || code.indexOf('cancelled-popup-request') > -1) return;
+      if (code.indexOf('popup-blocked') > -1 || code.indexOf('operation-not-supported') > -1
+          || code.indexOf('web-storage-unsupported') > -1 || code.indexOf('unauthorized-domain') > -1) {
+        await googleRedirect(provider);
+        return;
       }
+      console.error('google popup', e);
+      toast('الدخول بجوجل ما كملش — جرّبي تاني');
+    }
+  }
+
+  /* رجوع من تحويل جوجل: نكمّل اللي بدأ قبل ما الصفحة تتغيّر */
+  async function handleRedirectReturn() {
+    try {
+      const res = await authMod.getRedirectResult(auth);
+      if (res && res.user) {
+        currentUser = res.user;
+        updateAccountView();
+      }
+    } catch (e) {
+      console.error('redirect result', e);
+      toast('الدخول بجوجل ما كملش — جرّبي تاني');
     }
   }
 
