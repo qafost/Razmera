@@ -129,6 +129,32 @@ function admRefresh(col) {
     .then(() => { delete _admFlight[col]; });
   return _admFlight[col];
 }
+async function readColLimited(col, limit, orderField) {
+  const ttl = RC_TTL[col] || 120000;
+  const key = RC(col) + '.' + limit + '.' + (orderField || 'id');
+  const meta = lsGet(key) || {};
+  const q = orderField
+    ? fsMod.query(fsMod.collection(db, col), fsMod.orderBy(orderField, 'desc'), fsMod.limit(limit))
+    : fsMod.query(fsMod.collection(db, col), fsMod.orderBy(fsMod.documentId()), fsMod.limit(limit));
+  if (Date.now() - (meta.at || 0) < ttl) {
+    try { const s = await fsMod.getDocsFromCache(q); if (s && s.size) { ADM.cached++; return s.docs; } } catch (e) {}
+  }
+  if (meta.at) {
+    try { const s = await fsMod.getDocsFromCache(q); if (s && s.size) { ADM.cached++; admRefreshLimited(q, key); return s.docs; } } catch (e) {}
+  }
+  try {
+    const s = await fsMod.getDocs(q);
+    ADM.reads += s.size;
+    lsSet(key, { at: Date.now() });
+    return s.docs;
+  } catch (e) {
+    return readCol(col);   /* ترتيب مش ممكن على بيانات قديمة: نرجع للقراءة العادية */
+  }
+}
+function admRefreshLimited(q, key) {
+  fsMod.getDocs(q).then(() => { lsSet(key, { at: Date.now() }); }).catch(() => {});
+}
+
 async function readCol(col) {
   const ttl = RC_TTL[col] || 120000;
   const meta = lsGet(RC(col)) || {};
@@ -268,6 +294,16 @@ let ordersCache = [];
 let productsCache = [];
 let invoicesCache = [];
 let categoriesCache = [];
+let invoicesLimit = 100, usersLimit = 100;
+function moreBtn(container, onMore) {
+  if (!container) return;
+  const box = document.createElement('div');
+  box.style.cssText = 'text-align:center;margin:14px';
+  const b = document.createElement('button');
+  b.className = 'ad-btn'; b.textContent = 'عرض المزيد';
+  b.onclick = () => { b.disabled = true; onMore(); };
+  box.appendChild(b); container.appendChild(box);
+}
 let settingsCache = { ...DEMO_SETTINGS };
 let orderFilter = 'all';
 
@@ -434,7 +470,7 @@ function renderOrderDetail(code) {
 /* ---------- الفواتير ---------- */
 async function loadInvoices() {
   if (DEMO) { invoicesCache = DEMO_INVOICES; renderInvoices(); return; }
-  const docs = await readCol('invoices');
+  const docs = await readColLimited('invoices', invoicesLimit, 'createdAt');
   invoicesCache = docs.map(d => d.data())
     .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
   renderInvoices();
@@ -469,6 +505,7 @@ function renderInvoices() {
         <button class="ad-btn danger" data-inv-del-btn="${esc(inv.num)}">حذف</button>
       </div>
     </div>`).join('') + '</div>';
+  if (invoicesCache.length >= invoicesLimit) moreBtn(wrap, () => { invoicesLimit += 100; loadInvoices(); });
 }
 async function deleteInvoice(num) {
   if (!confirm(`حذف الفاتورة ${num} نهائيًا؟`)) return;
@@ -821,7 +858,7 @@ async function loadUsers() {
     usersDenied = false; renderUsers(); return;
   }
   try {
-    const docs = await readCol('users');
+    const docs = await readColLimited('users', usersLimit, null);
     usersCache = docs.map(d => {
       const v = d.data() || {};
       const waUid = /^\+?\d{10,15}$/.test(d.id);     // دخول واتساب: الـ uid هو الرقم
@@ -884,6 +921,7 @@ function renderUsers() {
       (u.email ? '<br><span dir="ltr">' + esc(u.email) + '</span>' : '') +
       '<br>التسجيل: ' + joined(u) + '<br>الطلبات: ' + ordSum(u) + '</div>' + ordList(u) +
       '<div class="ad-order-actions"><button class="ad-btn" data-user="' + esc(u.uid) + '">الملف الكامل</button>' + wa(u) + '</div></div>').join('') + '</div>';
+  if (usersCache.length >= usersLimit) moreBtn(wrap, () => { usersLimit += 100; loadUsers(); });
 }
 
 /* رقم بصيغة محلية (01…) من +20… أو 20… أو 01… */

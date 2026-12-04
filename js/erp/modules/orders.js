@@ -15,7 +15,7 @@
     id: 'orders', title: 'طلبات الموقع والشحن', perm: 'orders.view', rail: { label: 'طلبات', icon: 'receipt', order: 25 },
     render(root) {
       const U = ERP.ui, E = U.esc, canAct = ERP.can('orders');
-      let tab = 'orders', filter = 'all', q = '';
+      let tab = 'orders', filter = 'all', q = '', pageLimit = 50;
       root.innerHTML = '<div class="m-orders erp-page"><h2 class="erp-h">طلبات الموقع والشحن</h2>' +
         '<div class="mo-tabs"><button data-t="orders" class="on">الطلبات</button>' + (canAct ? '<button data-t="shippers">المناديب</button>' : '') + '</div><div class="mo-body"></div></div>';
       const body = root.querySelector('.mo-body');
@@ -76,7 +76,7 @@
           await mk('RZ-KP2WD', 'confirmed', 1, [{ id: '1002', name: 'روب حرير بحزام', price: 960, qty: 1 }, { id: '1003', name: 'قميص نوم قطن', price: 650, qty: 2 }], 'القاهرة', 'منى علي');
           await mk('RZ-Q8MTB', 'shipped', 2, [{ id: '1005', name: 'طقم سرير قطن مصري', price: 1450, qty: 1 }], 'الإسكندرية', 'هبة السيد');
         }
-        let rows = await ERP.data.list('orders', { orderBy: ['createdAt', 'desc'], max: 200, force });
+        let rows = await ERP.data.list('orders', { orderBy: ['createdAt', 'desc'], max: pageLimit, force });
         const counts = {}; rows.forEach(o => counts[o.status] = (counts[o.status] || 0) + 1);
         const vis = rows.filter(o => (filter === 'all' || o.status === filter) && (!q || (o.code + ' ' + o.name + ' ' + o.phone).toLowerCase().includes(q)));
         body.innerHTML = '<div class="mo-filters">' + [['all', 'الكل']].concat(Object.entries(ST)).map(([k, v]) => '<button data-f="' + k + '" class="' + (filter === k ? 'on' : '') + '">' + v + (k !== 'all' && counts[k] ? ' <i>' + U.num(counts[k]) + '</i>' : '') + '</button>').join('') +
@@ -84,7 +84,10 @@
           (vis.length ? '<table class="erp-table"><thead><tr><th>الكود</th><th>العميلة</th><th>المحافظة</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th>المندوب</th><th></th></tr></thead><tbody>' +
             vis.map(o => '<tr><td dir="ltr">' + E(o.code) + '<div class="erp-muted">' + U.date(o.createdAt, true) + '</div></td><td>' + E(o.name) + '<div class="erp-muted" dir="ltr">' + E(o.phone) + '</div></td><td>' + E(o.gov) + '</td><td class="mo-items">' + itemsText(o) + '</td><td>' + U.money(o.total) + '</td><td><span class="mo-chip s-' + E(o.status) + '">' + (ST[o.status] || E(o.status)) + '</span></td><td>' + E(o.shipperName || '—') + '</td><td class="mo-act"><button class="erp-btn" data-d="' + E(o.id) + '">تفاصيل</button>' +
               (canAct && NEXT[o.status] ? '<button class="erp-btn primary" data-n="' + E(o.id) + '">' + NEXT_LABEL[o.status] + '</button>' : '') + (canAct && (o.status === 'new' || o.status === 'confirmed') ? '<button class="erp-btn mo-del" data-c="' + E(o.id) + '">إلغاء</button>' : '') + '</td></tr>').join('') + '</tbody></table>'
-            : '<div class="erp-empty"><p>مفيش طلبات بالشكل ده.</p></div>');
+            : '<div class="erp-empty"><p>مفيش طلبات بالشكل ده.</p></div>') +
+          (rows.length >= pageLimit ? '<div style="text-align:center;margin:14px"><button class="erp-btn" id="mo-more">عرض المزيد</button></div>' : '');
+        const moreBtn = body.querySelector('#mo-more');
+        if (moreBtn) moreBtn.onclick = () => { pageLimit += 50; drawOrders(); };
         body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; drawOrders(); });
         const qi = body.querySelector('.mo-q'); qi.oninput = () => { q = qi.value.trim().toLowerCase(); clearTimeout(qi._t); qi._t = setTimeout(() => { drawOrders().then(() => { const n = body.querySelector('.mo-q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 250); };
         body.querySelectorAll('[data-d]').forEach(b => b.onclick = () => details(rows.find(o => o.id === b.dataset.d)));

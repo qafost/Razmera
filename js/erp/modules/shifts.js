@@ -13,17 +13,34 @@
       const body = root.querySelector('.ms-body');
       const cashOf = s => s.pay === 'cash' ? (Number(s.net) || 0) : s.pay === 'split' && s.split ? (Number(s.split.cash) || 0) : 0;
       async function load() {
-        const hist = (await ERP.data.list('shifts', { force: true })).sort((a, b) => String(b.closedAt).localeCompare(String(a.closedAt)));
+        const hist = (await ERP.data.list('shifts', { orderBy: ['closedAt', 'desc'], max: 30 })).sort((a, b) => String(b.closedAt).localeCompare(String(a.closedAt)));
         const t0 = new Date(); t0.setHours(0, 0, 0, 0);
-        const start = hist.length ? new Date(hist[0].closedAt) : t0, ms = start.getTime(), after = x => x && new Date(x) >= start;
-        const [orders, sales, rets, vouchers, today] = await Promise.all([
-          ERP.data.list('orders', { orderBy: ['createdAt', 'desc'], max: 200, force: true }),
-          ERP.data.list('sales', { where: ['createdAt', '>=', ms], force: true }),
-          ERP.data.list('salesReturns', { where: ['createdAt', '>=', ms], force: true }),
-          ERP.data.list('vouchers', { where: ['createdAt', '>=', ms], force: true }),
+        const start = hist.length ? new Date(hist[0].closedAt) : t0, iso = start.toISOString();
+        /* بدل ما نقرا ٢٠٠ طلب كل مرة: طلبات الوردية بس + اللي اتسلّم في الوردية + اللي في الطريق */
+        let orders, deliveredNow, shipped;
+        try {
+          const r = await Promise.all([
+            ERP.data.list('orders', { where: ['createdAt', '>=', iso], max: 300 }),
+            ERP.data.list('orders', { where: ['deliveredAt', '>=', iso], max: 300 }),
+            ERP.data.list('orders', { where: ['status', '==', 'shipped'], max: 200 })
+          ]);
+          orders = r[0]; deliveredNow = r[1]; shipped = r[2];
+        } catch (e) {   /* طلبات قديمة متخزّنة بشكل تاني: نرجع للقراءة القديمة */
+          orders = await ERP.data.list('orders', { orderBy: ['createdAt', 'desc'], max: 200 });
+          deliveredNow = []; shipped = orders.filter(o => o.status === 'shipped');
+        }
+        const [sales, rets, vouchers, today] = await Promise.all([
+          ERP.data.list('sales', { where: ['createdAt', '>=', start.getTime()] }),
+          ERP.data.list('salesReturns', { where: ['createdAt', '>=', start.getTime()] }),
+          ERP.data.list('vouchers', { where: ['createdAt', '>=', start.getTime()] }),
           ERP.stats.range(U.dayKey(), U.dayKey())
         ]);
-        const inP = orders.filter(o => after(o.createdAt)), dl = orders.filter(o => o.status === 'delivered' && after(o.deliveredAt || o.createdAt)), sh = orders.filter(o => o.status === 'shipped');
+        const seen = {};
+        const dl = orders.concat(deliveredNow).filter(o => {
+          if (seen[o.id]) return false; seen[o.id] = 1;
+          return o.status === 'delivered' && String(o.deliveredAt || o.createdAt) >= iso;
+        });
+        const inP = orders, sh = shipped;
         const c = {
           start, newOrders: inP.length, cancelled: inP.filter(o => o.status === 'cancelled').length, delivered: dl.length,
           cashOrders: dl.reduce((s, o) => s + (Number(o.total) || 0), 0), salesCount: sales.length, salesTotal: sales.reduce((s, x) => s + (Number(x.net) || 0), 0),

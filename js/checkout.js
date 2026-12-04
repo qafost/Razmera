@@ -302,6 +302,7 @@ async function confirmOrder() {
   const order = {
     code: makeOrderCode(),
     createdAt: new Date().toISOString(),
+    createdAtMs: Date.now(),   // رقم للترتيب والتقسيم لصفحات (الطلبات القديمة مفيهاش)
     status: 'new',
     items: items.map(it => ({ id: it.id, name: it.name, price: it.price, qty: it.qty })),
     subtotal,
