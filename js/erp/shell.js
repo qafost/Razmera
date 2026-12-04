@@ -16,8 +16,26 @@
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
     truck: '<path d="M2 6h11v10H2zM13 9h4l4 4v3h-8"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
     tag: '<path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
-    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/>'
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6"/>',
+    undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+    swap: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+    bagin: '<path d="M5 8h14l-1 12H6L5 8zM9 8a3 3 0 0 1 6 0M12 12v5M9.5 14.5L12 17l2.5-2.5"/>',
+    bagout: '<path d="M5 8h14l-1 12H6L5 8zM9 8a3 3 0 0 1 6 0M12 17v-5M9.5 14.5L12 12l2.5 2.5"/>',
+    out: '<path d="M7 17L17 7M9 7h8v8"/>',
+    inn: '<path d="M17 7L7 17M15 17H7V9"/>',
+    clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>'
   };
+  /* أيقونة ولون كل زرار في الشريط العلوي (المفتاح: id الشاشة أو id:نوع). الألوان متغيرات --nav-* في erp.css */
+  const BAR = {
+    sales: ['receipt', 'sales'], 'returns:return': ['undo', 'returns'], 'returns:exchange': ['swap', 'exchange'],
+    'purchases:invoice': ['bagin', 'purchases'], 'purchases:return': ['bagout', 'purchret'],
+    'expenses:expense': ['out', 'expense'], 'expenses:receipt': ['inn', 'income'],
+    'inventory:stocktake': ['clip', 'stocktake'], shifts: ['lock', 'shifts']
+  };
+  /* النوع اللي الشاشة بتفتحه لو مفيش params (inventory مالهاش: جرد المخزن مش هو الافتراضي) */
+  const DEFKIND = { returns: 'return', purchases: 'invoice', expenses: 'expense' };
+  const barKey = (id, params) => (params && params.kind && BAR[id + ':' + params.kind]) ? id + ':' + params.kind : id;
   /* مجموعات الشريط الجانبي: كل زرار بيفتح مجموعته (أو الشاشة نفسها لو لوحده) */
   const GROUPS = [
     { id: 'home', label: 'الرئيسية', icon: 'home', mods: ['dashboard'] },
@@ -80,10 +98,11 @@
     const bars = [];
     mods.forEach(m => [].concat(m.bar || []).forEach(b => bars.push({ m, b })));
     $('actions').innerHTML = bars.sort((x, y) => x.b.order - y.b.order).map(({ m, b }) =>
-      `<button class="act${b.end ? ' end' : ''}" data-mod="${m.id}"${b.params ? " data-params='" + JSON.stringify(b.params) + "'" : ''}>${b.label}</button>`).join('') +
-      '<button class="theme-toggle" id="theme-toggle" type="button"></button>';
-    applyTheme(getTheme());
+      { const bk = BAR[barKey(m.id, b.params)] || ['tag', 'default'];
+        return `<button class="act${b.end ? ' end' : ''}" data-mod="${m.id}" data-c="${bk[1]}"${b.params ? " data-params='" + JSON.stringify(b.params) + "'" : ''}>` +
+          `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[bk[0]]}</svg><span>${b.label}</span></button>`; }).join('');
     $('who').textContent = ERP.user.name + ' · ' + ERP.ROLES[ERP.user.role].label + (ERP.demo ? ' (تجربة)' : '');
+    applyTheme(getTheme());
   }
 
   function activeMod() { const t = tabs.find(x => x.key === active); return t && t.mod; }
@@ -93,7 +112,7 @@
     if (f) f.remove();
     const bd = document.querySelector('.rail-backdrop');
     if (bd) bd.remove();
-    document.querySelectorAll('[data-group]').forEach(b => {
+    document.querySelectorAll('.ri[data-group]').forEach(b => {
       b.setAttribute('aria-expanded', 'false');
       b.classList.remove('open');
     });
@@ -105,7 +124,7 @@
     closeFlyout();
     const el = document.createElement('div');
     el.className = 'rail-flyout';
-    el.dataset.group = g.id;
+    el.dataset.flyout = g.id; // مش data-group: كان بيخلّي ضغطة أي عنصر جواه تتحسب ضغطة على زرار المجموعة وتقفل القائمة
     const cur = activeMod();
     el.innerHTML = `<div class="rf-h">${g.label}</div>` + g.mods.map(id => {
       const m = ERP.modules[id];
@@ -117,7 +136,7 @@
     bd.className = 'rail-backdrop';
     $('erp-app').appendChild(bd);
     $('erp-app').appendChild(el);
-    const btn = document.querySelector(`[data-group="${g.id}"]`);
+    const btn = document.querySelector(`.ri[data-group="${g.id}"]`);
     if (btn) { btn.setAttribute('aria-expanded', 'true'); btn.classList.add('open'); }
   }
 
@@ -143,12 +162,42 @@
     ERP.events.emit('tab:open', { id });
   };
 
+  const AR_DAYS = ['الأحد', 'الاتنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  const AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+  const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+  const arNum = n => String(n).replace(/\d/g, d => AR_DIGITS[+d]);
+  function pageSub() {
+    const d = new Date();
+    const who = ERP.user ? (ERP.ROLES[ERP.user.role] ? ERP.ROLES[ERP.user.role].label : '') : '';
+    return AR_DAYS[d.getDay()] + ' ' + arNum(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()] + (who ? ' · ' + who : '');
+  }
+  function setPageTitle(t) {
+    const el = document.getElementById('page-title'), sub = document.getElementById('page-sub');
+    const m = t && ERP.modules[t.mod];
+    if (el) el.textContent = m ? m.title : (t ? t.title : 'الرئيسية');
+    if (sub) sub.textContent = pageSub();
+  }
+
   function activate(key) {
     active = key;
     tabs.forEach(t => t.pane.hidden = t.key !== key);
     const t = tabs.find(x => x.key === key);
-    document.querySelectorAll('.act').forEach(b => b.classList.toggle('on', !!t && b.dataset.mod === t.mod));
-    document.querySelectorAll('[data-group]').forEach(b => {
+    setPageTitle(t);
+    const strip = document.getElementById('tabs');
+    const cur = strip && strip.querySelector('.tab.on');
+    if (strip && cur) {
+      const cr = cur.getBoundingClientRect(), sr = strip.getBoundingClientRect();
+      if (cr.right > sr.right) strip.scrollLeft += (cr.right - sr.right) + 10;
+      else if (cr.left < sr.left) strip.scrollLeft -= (sr.left - cr.left) + 10;
+    }
+    document.querySelectorAll('.act').forEach(b => {
+      /* لو الزرار ليه params (مرتجع/تبديل..) ما يتفعّلش غير لو الشاشة المفتوحة بنفس النوع */
+      const bp = b.dataset.params ? JSON.parse(b.dataset.params) : null;
+      const on = !!t && b.dataset.mod === t.mod && (!bp || bp.kind === ((t.params && t.params.kind) || DEFKIND[t.mod]));
+      b.classList.toggle('on', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.ri[data-group]').forEach(b => {
       const g = groups.find(x => x.id === b.dataset.group);
       b.classList.toggle('on', !!t && !!g && g.mods.includes(t.mod));
     });
@@ -173,13 +222,13 @@
     const t = e.target;
     const c = t.closest('[data-close]');
     if (c) { e.stopPropagation(); closeTab(c.dataset.close); return; }
-    const grp = t.closest('[data-group]');
+    const grp = t.closest('.ri[data-group]');
     if (grp) {
       const g = groups.find(x => x.id === grp.dataset.group);
       if (!g) return;
       if (g.mods.length === 1) { closeFlyout(); ERP.open(g.mods[0]); return; }
       const open = document.querySelector('.rail-flyout');
-      if (open && open.dataset.group === g.id) closeFlyout(); else openFlyout(g.id);
+      if (open && open.dataset.flyout === g.id) closeFlyout(); else openFlyout(g.id);
       return;
     }
     const tb = t.closest('[data-tab]');
@@ -200,29 +249,7 @@
     $('gate').hidden = false; $('erp-app').hidden = true;
     if (msg) $('gate-msg').textContent = msg;
   }
-  /* الدخول: بعد ما ينجح بنعمل boot تاني على طول عشان يخش المنصة في نفس التشغيل
-     (قبل كده كان لازم يقفل التطبيق ويفتحه تاني عشان الحالة تتقرأ من جديد) */
-  $('gate-signin').addEventListener('click', async () => {
-    if (!ERP._auth) return;
-    const b = $('gate-signin');
-    b.disabled = true; b.textContent = 'جاري الدخول…';
-    let signed = false;
-    try {
-      await ERP._auth.signIn();
-      signed = true;
-      const u = await ERP._boot();
-      if (!u) { b.disabled = false; b.textContent = 'الدخول بحساب Google'; return showGate(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف. اطلبي من صاحب المتجر يضيفه من «الموظفين».' : 'الدخول تم بس مفيش حساب مرتبط.'); }
-      $('gate').hidden = true; $('erp-app').hidden = false;
-      buildChrome();
-      const want = new URLSearchParams(location.search).get('m');
-      ERP.open(want && ERP.modules[want] ? want : 'dashboard');
-    } catch (e) {
-      console.error(e);
-      if (signed) { location.reload(); return; }   /* دخل فعلاً: نعيد التحميل بدل ما نعلّقه على شاشة الدخول */
-      b.disabled = false; b.textContent = 'الدخول بحساب Google';
-      ERP.ui.toast('الدخول فشل، جرّبي تاني');
-    }
-  });
+  $('gate-signin').addEventListener('click', () => ERP._auth && ERP._auth.signIn().catch(() => ERP.ui.toast('الدخول فشل، جرّبي تاني')));
 
   (async function start() {
     let u = null;
