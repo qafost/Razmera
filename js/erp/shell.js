@@ -305,24 +305,29 @@
   }
   function showGate(msg) {
     $('gate').hidden = false; $('erp-app').hidden = true;
+    const t = $('erp-toast'); if (t) t.hidden = true;   /* رسالة واحدة بس على شاشة القفل */
     if (msg) $('gate-msg').textContent = msg;
   }
-  $('gate-signin').addEventListener('click', async () => {
-    if (!ERP._auth) return;
-    try { await ERP._auth.signIn(); } catch (e) { return ERP.ui.toast('الدخول فشل، جرّبي تاني'); }
-    let u = null; try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
-    if (!u) return gateSay('الحساب ده مش مضاف كموظف.');
-    enterApp(u);
-  });
   /* الدخول باسم المستخدم وكلمة المرور */
   const gateErr = $('gate-err');
   const gateSay = (msg) => { if (!gateErr) return; gateErr.textContent = msg || ''; gateErr.hidden = !msg; };
   const gateBusy = (on) => { const b = $('gate-login'); if (b) { b.disabled = !!on; b.textContent = on ? 'بيدخل…' : 'دخول'; } };
+  /* جوجل: نفس الرسالة الواحدة، مش توست + رسالة */
+  $('gate-signin').addEventListener('click', async () => {
+    if (!ERP._auth) return;
+    gateSay('');
+    try { await ERP._auth.signIn(); }
+    catch (e) { return gateSay((e && e.message) || 'الدخول بجوجل مافيش اشتغل — جرّبي تاني.'); }
+    let u = null; try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
+    if (!u) return gateSay(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف.' : 'الحساب ده مش مضاف كموظف.');
+    enterApp(u);
+  });
   $('gate-form').addEventListener('submit', async e => {
     e.preventDefault();
     gateSay('');
     const user = ($('gate-user').value || '').trim(), pass = $('gate-pass').value || '';
     if (!user || !pass) return gateSay('اكتبي اسم المستخدم وكلمة المرور.');
+    if ($('gate-login') && $('gate-login').disabled) return;   /* ضغطة مكررة = محاولة واحدة */
     gateBusy(true);
     let u = null;
     try { await ERP._auth.signInPassword(user, pass); }
