@@ -1010,6 +1010,10 @@ body.static-nav .toast{ display:none; }
 .stepper .step.now .step-label{ font-weight:500; }
 
 .t-list-title{ font-family:var(--font-ar); font-size:26px; font-weight:700; margin:0 0 14px; }
+.t-list-sub{ font-size:13px; color:var(--muted); margin:-8px 0 14px; }
+.t-account{ font-size:13px; color:var(--muted); text-align:center; margin:16px 4px 0; line-height:1.7; }
+.t-account a{ color:var(--gold-deep); text-decoration:underline; }
+.t-account.below{ margin-top:18px; }
 #t-list .co-card{ margin-bottom:var(--s3); }
 
 .link-box{

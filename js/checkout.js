@@ -363,9 +363,9 @@ async function verifyFresh() {
   return problems;
 }
 
-/* بعد الطلب: لو العضوة موافقة على حفظ النشاط بنسجّل إن سلتها اتفضّت
-   وبنحفظ سلة آخر طلب، عشان الأدمن يشوف الحالة الحالية فورًا.
-   مفيش أي حاجة بتتكتب لو مش مسجلة دخول أو مش موافقة. */
+/* بعد الطلب: لو العضوة مسجلة دخول بنحفظ ملخص الطلب في حسابها هي (users/{uid}.myOrders)
+   عشان تلاقي طلباتها من أي جهاز. الجزء بتاع activity (اللي الأدمن بيشوفه) لسه مربوط بالموافقة.
+   مفيش أي حاجة بتتكتب لو مش مسجلة دخول. */
 async function syncMemberActivityAfterOrder(order) {
   const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
   const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
@@ -379,13 +379,21 @@ async function syncMemberActivityAfterOrder(order) {
   const ref = fsMod.doc(db, 'users', u.uid);
   const snap = await fsMod.getDoc(ref);
   const d = snap.exists() ? snap.data() : {};
-  if (!(d.consent && d.consent.activity === true)) return;
-  await fsMod.setDoc(ref, { activity: {
-    lastVisit: new Date().toISOString(),
-    cart: [],
-    lastOrder: { code: order.code, at: order.createdAt, total: order.total,
-      items: order.items.map(it => ({ id: String(it.id), name: it.name, qty: it.qty, price: it.price })) }
-  } }, { merge: true });
+  const entry = {
+    code: order.code, createdAt: order.createdAt, total: order.total, delivery: order.delivery,
+    status: 'new',
+    items: order.items.map(it => ({ id: String(it.id), name: it.name, qty: it.qty, price: it.price }))
+  };
+  const prev = Array.isArray(d.myOrders) ? d.myOrders.filter(o => o && o.code !== entry.code) : [];
+  const upd = { myOrders: [entry].concat(prev).slice(0, 20) };
+  if (d.consent && d.consent.activity === true) {
+    upd.activity = {
+      lastVisit: new Date().toISOString(),
+      cart: [],
+      lastOrder: { code: order.code, at: order.createdAt, total: order.total, items: entry.items }
+    };
+  }
+  await fsMod.setDoc(ref, upd, { merge: true });
 }
 
 /* ---------- التأكيد ---------- */

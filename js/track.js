@@ -164,10 +164,26 @@ function orderCard(order) {
    زي ما صاحب المتجر طلب: الكود بيفضل محفوظ لحد ما الطلب يوصل. */
 async function renderLocalOrders() {
   try {
+    const hint = document.getElementById('t-account');
+    if (hint) { hint.hidden = true; hint.classList.remove('below'); }
     const orders = localStore.read('rz_orders', {});
     let list = Object.values(orders).sort((a, b) =>
       String(b.createdAt).localeCompare(String(a.createdAt)));
-    if (list.length === 0) return false;
+    const acc = await accountOrders();
+    const localCodes = {};
+    list.forEach(o => { localCodes[o.code] = 1; });
+    /* طلبات الحساب اللي مش على الجهاز ده بتتضاف — الأحدث الأول */
+    const fromAccount = acc.list
+      .filter(o => o && o.code && !localCodes[o.code])
+      .map(o => ({ code: o.code, createdAt: o.createdAt, status: o.status || 'new',
+        items: o.items || [], delivery: o.delivery, total: o.total, fromAccount: true }));
+    if (fromAccount.length) list = list.concat(fromAccount);
+    list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+
+    if (list.length === 0) {
+      if (!acc.signedIn) accountHint(false);
+      return false;
+    }
 
     const refreshed = await Promise.all(list.map(async o => {
       const remote = await withTimeout(fetchRemoteOrder(o.code), 6000);
@@ -176,17 +192,51 @@ async function renderLocalOrders() {
 
     const stillOpen = {};
     for (const o of refreshed) {
-      if (o.status !== 'delivered') stillOpen[o.code] = o;
+      if (!o.fromAccount && o.status !== 'delivered') stillOpen[o.code] = orders[o.code];
     }
     localStore.write('rz_orders', stillOpen);
 
     const wrap = document.getElementById('t-list');
-    wrap.innerHTML = '<h2 class="t-list-title">طلباتك</h2>' + refreshed.map(orderCard).join('');
+    wrap.innerHTML = '<h2 class="t-list-title">طلباتك</h2>' +
+      (fromAccount.length ? '<p class="t-list-sub">منها طلبات من حسابك — بتظهر على أي جهاز</p>' : '') +
+      refreshed.map(orderCard).join('');
     wrap.hidden = false;
     document.getElementById('t-entry-title').textContent = 'تتبعي طلب من جهاز تاني';
+    if (!acc.signedIn) accountHint(true);
     return true;
   } catch (e) {
     return false;
+  }
+}
+
+/* سطر صغير بيقول للعضوة إن طلباتها تظهر على أي جهاز لو سجلت دخول */
+function accountHint(hasList) {
+  const host = document.getElementById('t-account');
+  if (!host) return;
+  host.innerHTML = '<a href="login.html">سجّلي دخول</a> عشان طلباتك تظهر على أي جهاز، مش على الجهاز ده بس.';
+  host.hidden = false;
+  if (hasList) host.classList.add('below');
+}
+
+/* ---------- طلبات الحساب (أي جهاز) ----------
+   العضوة المسجلة عندها ملخص طلباتها في users/{uid}.myOrders (بيتكتب وقت الطلب).
+   بنقراه هنا، وبنكمّل الحالة اللايف من orders_public لكل كود. */
+async function accountOrders() {
+  try {
+    const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+    const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+    const auth = authMod.getAuth(app);
+    if (auth.authStateReady) await auth.authStateReady();
+    const u = auth.currentUser;
+    if (!u) return { signedIn: false, list: [] };
+    const db = fsMod.getFirestore(app);
+    const snap = await withTimeout(fsMod.getDoc(fsMod.doc(db, 'users', u.uid)), 6000);
+    const d = snap && snap.exists() ? snap.data() : {};
+    return { signedIn: true, list: Array.isArray(d.myOrders) ? d.myOrders : [] };
+  } catch (e) {
+    return { signedIn: false, list: [] };
   }
 }
 
