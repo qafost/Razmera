@@ -218,6 +218,11 @@
     const addBox = document.getElementById('tb-add');
     if (addBox) addBox.innerHTML = (ERP.modules.sales && allowed(ERP.modules.sales))
       ? '<button class="tab add" data-newsale>+ فاتورة جديدة</button>' : '';
+    /* خلّي التبويب المفتوح ظاهر بالكامل في الشريط لو الشريط بيتزحلق */
+    const strip = $('tabs'), onTab = strip && strip.querySelector('.tab.on');
+    if (onTab && strip.scrollWidth > strip.clientWidth + 2) {
+      try { onTab.scrollIntoView({inline: 'nearest', block: 'nearest'}); } catch (e) {}
+    }
   }
 
   document.addEventListener('click', e => {
