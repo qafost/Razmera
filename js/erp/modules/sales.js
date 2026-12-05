@@ -182,7 +182,24 @@
       }
       const reprice = () => { st.lines.forEach(l => { const p = prodOf(l.id); if (p.id) l.price = unitPrice(p); }); if (st.coupon) st.coupon = null; };
 
-      async function save() {
+      /* مودال الحفظ: حفظ / حفظ وطباعة / إلغاء — إلغاء يقفل المودال بس والفاتورة زي ما هي */
+      function askSave() {
+        if (st.saving) return;
+        if (!st.lines.length) return U.toast('الفاتورة فاضية');
+        const c = calc();
+        const box = document.createElement('div');
+        box.className = 'ms-save-sum';
+        box.innerHTML = '<div class="r"><span>الأصناف</span><b>' + U.num(st.lines.length) + '</b></div>' +
+          '<div class="r"><span>العميلة</span><b>' + e(st.cust ? st.cust.name : 'عميل نقدي') + '</b></div>' +
+          '<div class="r"><span>الدفع</span><b>' + e(PAY[st.pay] || st.pay) + '</b></div>' +
+          '<div class="r net"><span>الصافي</span><b>' + U.money(c.net) + '</b></div>';
+        U.modal({ title: 'حفظ الفاتورة', body: box, actions: [
+          { label: 'إلغاء' },
+          { label: 'حفظ وطباعة', onClick: () => { setTimeout(() => save(true), 0); return false; } },
+          { label: 'حفظ', primary: true, onClick: () => { setTimeout(() => save(false), 0); return false; } }
+        ] });
+      }
+      async function save(printAfter) {
         if (st.saving) return;
         if (!st.lines.length) return U.toast('الفاتورة فاضية');
         const c = calc();
@@ -218,11 +235,11 @@
           sale.id = id;
           lines.forEach(l => { const p = prodOf(l.id); if (typeof p.stock === 'number') p.stock -= l.qty; });
           ERP.events.emit('sale:saved', { sale });
-          afterSave(sale);
+          afterSave(sale, printAfter);
         } catch (er) { console.error(er); U.toast('الحفظ فشل: ' + (er.code === 'permission-denied' ? 'مفيش صلاحية (القواعد لسه ما اتنشرتش؟)' : 'راجعي النت وجرّبي تاني')); }
         st.saving = false;
       }
-      function afterSave(sale) {
+      function afterSave(sale, printAfter) {
         const wa = $('[data-f="wa"]').checked;
         const box = document.createElement('div');
         box.innerHTML = '<p>اتحفظت فاتورة رقم <b>' + U.num(sale.no) + '</b> بإجمالي <b>' + U.money(sale.net) + '</b>.</p>';
@@ -230,6 +247,7 @@
           { label: 'طباعة الإيصال', onClick: () => { const w = window.open('', '_blank'); if (w) { w.document.write(receiptHtml(sale)); w.document.close(); } return false; } },
           ...(sale.customerPhone ? [{ label: 'واتساب للعميلة', onClick: () => { const t = 'فاتورتك من رازميرا رقم ' + sale.no + '\nالإجمالي: ' + sale.net + ' ج.م\nشكرًا لتسوقك معانا'; window.open(ERP.api.customers.waLink(sale.customerPhone, t), '_blank', 'noopener'); return false; } }] : []),
           { label: 'فاتورة جديدة', primary: true, onClick: () => { ERP.open('sales', null, true); ctx.close(); } }] });
+        if (printAfter) { const pw = window.open('', '_blank'); if (pw) { pw.document.write(receiptHtml(sale)); pw.document.close(); } }
         if (wa && sale.customerPhone) window.open(ERP.api.customers.waLink(sale.customerPhone, 'فاتورتك من رازميرا رقم ' + sale.no + '\nالإجمالي: ' + sale.net + ' ج.م'), '_blank', 'noopener');
         st.lines = []; st.coupon = null; redraw(); drawSide();
       }
@@ -249,7 +267,7 @@
         const a = t.closest('[data-act]');
         if (a) {
           const act = a.dataset.act;
-          if (act === 'save') save();
+          if (act === 'save') askSave();
           if (act === 'pickc') ERP.api.customers && ERP.api.customers.pick(c => { st.cust = c; if (c && c.type === 'wholesale' && settings.priceLists.find(p => p.id === 'wholesale')) st.list = 'wholesale'; reprice(); drawEntry(); drawSide(); redraw(); });
           if (act === 'coupon') {
             const code = $('[data-f="couponIn"]').value;
@@ -314,7 +332,7 @@
       document.addEventListener('keydown', ev => {
         if (root.hidden || !root.isConnected) return;
         if (ev.key === 'F9') { ev.preventDefault(); const q = $('[data-f="q"]'); q && q.focus(); }
-        if (ev.key === 'F2') { ev.preventDefault(); save(); }
+        if (ev.key === 'F2') { ev.preventDefault(); askSave(); }
       });
       drawSide(); drawEntry(); redraw();
       setTimeout(() => { const q = $('[data-f="q"]'); q && q.focus(); }, 50);

@@ -119,6 +119,14 @@
 .ms-totals .save:active{transform:scale(.98)}
 .ms-totals .save kbd{background:rgba(255,255,255,.22);color:#fff;margin-inline-start:6px}
 
+/* مودال الحفظ */
+.ms-save-sum{display:flex;flex-direction:column;gap:var(--s2)}
+.ms-save-sum .r{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);padding:9px var(--s3);border-radius:var(--r-md);background:var(--surface-2)}
+.ms-save-sum .r span{font-size:var(--fs-xs);color:var(--muted)}
+.ms-save-sum .r b{font-size:var(--fs-md);font-weight:700;color:var(--text)}
+.ms-save-sum .net{background:var(--accent-soft)}
+.ms-save-sum .net b{font-size:var(--fs-xl);color:var(--accent)}
+
 /* قائمة إجراءات السطر */
 .ms-menu{
   position:fixed;z-index:30;display:flex;gap:4px;padding:6px;
