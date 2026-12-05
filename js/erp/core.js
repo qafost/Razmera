@@ -603,17 +603,27 @@
      نفس اللي في المتجر: بنفتح اختيار الحساب (prompt=select_account)،
      ولو المتصفح منع النافذة بنكمّل بالتحويل الكامل (redirect) بدل ما نفشل. */
   async function googleSignIn() {
+    const S = (window.__RZ_GOOGLE_STEPS = window.__RZ_GOOGLE_STEPS || []);
     const provider = new AU.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
-    try { return await AU.signInWithPopup(auth, provider); }
+    S.push('popup-start');
+    try { const r = await AU.signInWithPopup(auth, provider); S.push('popup-ok'); return r; }
     catch (e) {
       const c = String((e && e.code) || '');
+      S.push('popup-fail:' + c);
       dbg('google popup failed: ' + c);
       if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') throw e;
-      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported') {
-        await AU.signInWithRedirect(auth, provider);
+      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported' || c === 'auth/argument-error') {
+        S.push('redirect-start');
+        try { await AU.signInWithRedirect(auth, provider); }
+        catch (e2) {
+          S.push('redirect-fail:' + ((e2 && e2.code) || e2));
+          throw new Error('الدخول بجوجل مش راضي يفتح في المتصفح ده — جرّب تفتح الصفحة في Chrome، أو اسمح للنوافذ المنبثقة، أو اقفل حماية Brave وجرّب تاني.');
+        }
+        S.push('redirect-ok');
         return new Promise(() => {});   /* الصفحة بتتنقل لجوجل وترجع */
       }
+      S.push('no-fallback');
       throw e;
     }
   }
