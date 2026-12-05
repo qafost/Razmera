@@ -1,5 +1,5 @@
 /* أنماط وحدة purchases فقط. بادئة .m-purchases */
-.m-purchases .pur-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.m-purchases .pur-top{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .m-purchases .pur-btns{display:flex;gap:8px;flex-wrap:wrap}
 .m-purchases .pur-tabs{display:flex;gap:6px}
 .m-purchases .pur-tab{padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:13px}
