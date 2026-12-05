@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>إتمام الطلب — RAZMERA</title>
-  <meta name="description" content="أكملي طلبك من رازميرا: بيانات التوصيل، الدفع عند الاستلام، والتوصيل ١٠٠ ج.م لأي محافظة.">
+  <meta name="description" content="أكملي طلبك من رازميرا: بيانات التوصيل، الدفع عند الاستلام، ورسوم التوصيل حسب المحافظة.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,7 +43,7 @@
         <div id="co-items"></div>
         <div class="co-rows">
           <div class="co-row"><span>المجموع</span><b id="co-subtotal">—</b></div>
-          <div class="co-row"><span>التوصيل (أي محافظة)</span><b id="co-delivery">—</b></div>
+          <div class="co-row"><span id="co-delivery-label">التوصيل</span><b id="co-delivery">—</b></div>
           <div class="co-row total"><span>الإجمالي</span><b id="co-total">—</b></div>
         </div>
       </section>
@@ -125,6 +125,6 @@
   <script src="js/firebase-config.js?v=10"></script>
   <script src="js/themes.js?v=10"></script>
   <script src="js/data.js?v=13"></script>
-  <script src="js/checkout.js?v=6"></script>
+  <script src="js/checkout.js?v=7"></script>
 </body>
 </html>

@@ -16,6 +16,25 @@
 const DATA = window.RAZMERA_DATA;
 /* رسوم التوصيل بتتقرا من إعدادات الموقع (لوحة التحكم ← الإعدادات) */
 let DELIVERY_FEE = 100;
+/* رسوم التوصيل لكل محافظة: نسخة عامة من إعدادات الـ ERP في settings/shop.
+   لو النسخة مش موجودة (لسه مااتحفظتش من الـ ERP) بنكمل بالرسوم العامة زي الأول. */
+let SHOP_FEES = null;       // { default, byGov } أو null
+let BASE_FEE = 100;         // رسوم الموقع القديمة، بتتستخدم لو مفيش SHOP_FEES
+function feeFor(gov) {
+  if (SHOP_FEES) {
+    const v = gov && SHOP_FEES.byGov ? SHOP_FEES.byGov[gov] : undefined;
+    if (typeof v === 'number' && v >= 0) return v;
+    if (typeof SHOP_FEES.default === 'number' && SHOP_FEES.default >= 0) return SHOP_FEES.default;
+  }
+  return BASE_FEE;
+}
+function pickShopFees(d) {
+  const f = d && d.deliveryFees;
+  if (!f || typeof f !== 'object') return null;
+  const byGov = {};
+  Object.keys(f.byGov || {}).forEach(g => { if (typeof f.byGov[g] === 'number' && f.byGov[g] >= 0) byGov[g] = f.byGov[g]; });
+  return { default: (typeof f.default === 'number' && f.default >= 0) ? f.default : null, byGov };
+}
 
 const GOVERNORATES = [
   'القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية',
@@ -98,6 +117,8 @@ function renderSummary() {
     </div>`).join('');
   document.getElementById('co-subtotal').textContent = formatPrice(subtotal);
   document.getElementById('co-delivery').textContent = formatPrice(DELIVERY_FEE);
+  const dl = document.getElementById('co-delivery-label');
+  if (dl) dl.textContent = document.getElementById('f-gov').value ? 'التوصيل (' + document.getElementById('f-gov').value + ')' : 'التوصيل';
   const total = subtotal + DELIVERY_FEE;
   document.getElementById('co-total').textContent = formatPrice(total);
   document.getElementById('co-confirm').textContent = `تأكيد الطلب · الإجمالي ${formatPrice(total)}`;
@@ -200,10 +221,11 @@ async function verifyFresh() {
   const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
   const db = fsMod.getFirestore(app);
   const real = items.filter(it => !String(it.id).startsWith('sample-'));
-  const [snaps, st] = await withTimeout(Promise.all([
+  const [snaps, st, shop] = await withTimeout(Promise.all([
     Promise.all(real.map(it => fsMod.getDoc(fsMod.doc(db, 'products', it.id)))),
-    fsMod.getDoc(fsMod.doc(db, 'settings', 'site'))
-  ]), 8000, null) || [null, null];
+    fsMod.getDoc(fsMod.doc(db, 'settings', 'site')),
+    fsMod.getDoc(fsMod.doc(db, 'settings', 'shop')).catch(() => null)
+  ]), 8000, null) || [null, null, null];
   if (!snaps) throw new Error('verify-timeout');
   const gone = [];
   real.forEach((it, i) => {
@@ -228,10 +250,13 @@ async function verifyFresh() {
     }
     if (p.name && p.name !== it.name) { it.name = p.name; changed = true; }
   });
-  if (st && st.exists() && st.data().deliveryFee !== '' && st.data().deliveryFee != null && Number(st.data().deliveryFee) >= 0
-      && Number(st.data().deliveryFee) !== DELIVERY_FEE) {
-    problems.push(`رسوم التوصيل اتغيرت لـ ${formatPrice(Number(st.data().deliveryFee))}.`);
-    DELIVERY_FEE = Number(st.data().deliveryFee); changed = true;
+  if (st && st.exists() && st.data().deliveryFee !== '' && st.data().deliveryFee != null && Number(st.data().deliveryFee) >= 0) BASE_FEE = Number(st.data().deliveryFee);
+  SHOP_FEES = shop && shop.exists() ? pickShopFees(shop.data()) : null;
+  const gov = document.getElementById('f-gov').value;
+  const freshFee = feeFor(gov);
+  if (freshFee !== DELIVERY_FEE) {
+    problems.push(`رسوم التوصيل اتغيرت لـ ${formatPrice(freshFee)}.`);
+    DELIVERY_FEE = freshFee; changed = true;
   }
   if (gone.length) {
     items = items.filter(it => !gone.includes(it.id));
@@ -241,7 +266,7 @@ async function verifyFresh() {
   }
   if (changed) {
     subtotal = items.reduce((sum, it) => sum + it.price * it.qty, 0);
-    cartEntries = items.map(it => [it.id, it.qty]);
+    cartEntries = items.map(it => [it.variant ? it.id + '::' + it.variant : it.id, it.qty]);
     store.write('rz_cart', cartEntries);
     if (items.length) renderSummary();
   }
@@ -380,9 +405,17 @@ function showSuccess(order) {
 (async function init() {
   try {
     const s = await DATA.getSiteSettings();
-    if (Number(s.deliveryFee) >= 0 && s.deliveryFee !== '') DELIVERY_FEE = Number(s.deliveryFee);
+    if (Number(s.deliveryFee) >= 0 && s.deliveryFee !== '') BASE_FEE = Number(s.deliveryFee);
   } catch (e) { /* الافتراضي ١٠٠ */
   }
+  try {
+    const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+    const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+    const sh = await withTimeout(fsMod.getDoc(fsMod.doc(fsMod.getFirestore(app), 'settings', 'shop')), 5000, null);
+    SHOP_FEES = sh && sh.exists() ? pickShopFees(sh.data()) : null;
+  } catch (e) { SHOP_FEES = null; }
+  DELIVERY_FEE = feeFor('');
   await loadCart();
   if (items.length === 0) {
     document.getElementById('co-empty').hidden = false;
@@ -392,6 +425,10 @@ function showSuccess(order) {
   fillGovernorates();
   renderSummary();
   document.getElementById('co-confirm').addEventListener('click', confirmOrder);
+  document.getElementById('f-gov').addEventListener('change', () => {
+    DELIVERY_FEE = feeFor(document.getElementById('f-gov').value);
+    renderSummary();
+  });
   if (DEMO) {
     document.getElementById('f-name').value = 'مثال: سارة محمد';
     document.getElementById('f-phone').value = '0100 123 4567';

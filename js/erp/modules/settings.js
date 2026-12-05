@@ -23,7 +23,13 @@
       }
       return store[name];
     },
-    async set(name, value) { await ERP.data.save('erpSettings', name, { value }); store[name] = value; ERP.events.emit('settings:changed', { name }); }
+    async set(name, value) { await ERP.data.save('erpSettings', name, { value }); store[name] = value; ERP.events.emit('settings:changed', { name }); },
+    /* نسخة عامة من رسوم التوصيل (المتجر ميقدرش يقرا erpSettings): settings/shop. المالك بس بيكتبها. */
+    async publishShop() {
+      const f = await api.get('deliveryFees');
+      const byGov = {}; Object.keys(f.byGov || {}).forEach(g => { if (typeof f.byGov[g] === 'number') byGov[g] = f.byGov[g]; });
+      await ERP.data.save('settings', 'shop', { deliveryFees: { default: Number(f.default) || 0, byGov } });
+    }
   });
 
   ERP.register({
@@ -34,6 +40,12 @@
       const body = root.querySelector('#st-body');
       const v = {};
       for (const k of Object.keys(DEFAULTS)) v[k] = JSON.parse(JSON.stringify(await api.get(k)));
+      /* لو رسوم التوصيل عمرها ما اتحفظت هنا، نبدأ من الرسوم اللي المتجر بيشتغل بيها فعلًا (settings/site)
+         بدل ١٠٠ الافتراضية، عشان الحفظ ميغيّرش رسوم هو ضابطها. */
+      try {
+        const raw = await ERP.data.get('erpSettings', 'deliveryFees');
+        if (!raw) { const site = await ERP.data.get('settings', 'site'); const sf = site && Number(site.deliveryFee); if (site && site.deliveryFee !== '' && sf >= 0) v.deliveryFees.default = sf; }
+      } catch (e) { /* نكمل بالافتراضي */ }
       const listEditor = (k, title, hint) => '<div class="erp-card"><h3>' + title + '</h3><div class="m-settings-chips" data-list="' + k + '">' +
         v[k].map((x, i) => '<span class="chip">' + e(typeof x === 'string' ? x : x.label) + '<i data-del="' + k + ':' + i + '">×</i></span>').join('') + '</div>' +
         '<div class="erp-row"><label>إضافة<input data-add-in="' + k + '"></label><button class="erp-btn" data-add="' + k + '">إضافة</button></div><p class="erp-muted">' + hint + '</p></div>';
@@ -61,7 +73,7 @@
           if (!v.points.earnPerEgp) v.points.earnPerEgp = 100;
           v.deliveryFees.default = Math.max(0, +body.querySelector('[data-fee]').value || 0);
           v.deliveryFees.byGov = {}; body.querySelectorAll('[data-gov]').forEach(i => { if (i.value !== '') v.deliveryFees.byGov[i.dataset.gov] = Math.max(0, +i.value || 0); });
-          Promise.all(Object.keys(v).map(k => api.set(k, v[k]))).then(() => U.toast('اتحفظت الإعدادات')).catch(() => U.toast('الحفظ فشل، راجعي الصلاحيات'));
+          Promise.all(Object.keys(v).map(k => api.set(k, v[k]))).then(() => api.publishShop()).then(() => U.toast('اتحفظت الإعدادات')).catch(() => U.toast('الحفظ فشل، راجعي الصلاحيات'));
         }
       });
     }
