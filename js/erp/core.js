@@ -615,6 +615,7 @@
       if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') throw e;
       if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported' || c === 'auth/argument-error') {
         S.push('redirect-start');
+        try { sessionStorage.setItem('rz.redirecting', '1'); } catch (e) { /* */ }
         try { await AU.signInWithRedirect(auth, provider); }
         catch (e2) {
           S.push('redirect-fail:' + ((e2 && e2.code) || e2));
@@ -640,13 +641,17 @@
     /* الجلسة تفضل محفوظة على الجهاز بعد الريفريش (بابل + ديسكتوب) */
     try { auth = AU.initializeAuth(app, { persistence: AU.browserLocalPersistence }); } catch (e) { dbg('initializeAuth failed: ' + e.message); auth = AU.getAuth(app); }
     dbg('auth ready');
-    /* رجوع من تحويل جوجل: لازم نقرا النتيجة قبل ما نقرر إننا على شاشة القفل */
-    let redirectUser = null;
-    try {
-      const r = await AU.getRedirectResult(auth);
-      if (r && r.user) redirectUser = r.user;
-      dbg('redirect result: ' + (redirectUser ? 'user' : 'none'));
-    } catch (e) { dbg('redirect result error: ' + ((e && e.code) || e)); ERP.bootAuthError = authErrorText(e); }
+    /* رجوع من تحويل جوجل: بنقرا النتيجة بس لو إحنا اللي بدأنا تحويل (مش مع كل تحميل) */
+    let redirectUser = null, wasRedirect = false;
+    try { wasRedirect = sessionStorage.getItem('rz.redirecting') === '1'; } catch (e) { /* */ }
+    if (wasRedirect) {
+      try {
+        const r = await AU.getRedirectResult(auth);
+        if (r && r.user) redirectUser = r.user;
+        dbg('redirect result: ' + (redirectUser ? 'user' : 'none'));
+      } catch (e) { dbg('redirect result error: ' + ((e && e.code) || e)); ERP.bootAuthError = authErrorText(e); }
+      try { sessionStorage.removeItem('rz.redirecting'); } catch (e) { /* */ }
+    }
     ERP._auth = {
       signIn: () => IS_DESKTOP ? desktopSignIn() : googleSignIn(),
       onLateUser: (cb) => { try { AU.onAuthStateChanged(auth, u => { if (u && u.email) { try { cb(u); } catch (e) { /* */ } } }); } catch (e) { /* */ } },
