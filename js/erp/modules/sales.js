@@ -18,6 +18,8 @@
   }
 
   function receiptHtml(s) {
+    const LOGO = new URL('assets/logo-wordmark.svg', location.href).href;
+    const MARK = new URL('assets/logo-mark.svg', location.href).href;
     const money = n => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-EG');
     const rows = s.lines.map((l, i) => '<tr><td class="n">' + (i + 1) + '</td><td class="p">' + e(l.name) + (l.variant ? ' <span class="v">(' + e(l.variant) + ')</span>' : '') + '</td>' +
       '<td>' + l.qty + '</td><td>' + money(l.price) + '</td><td>' + (l.disc ? l.disc + '%' : '—') + '</td><td class="b">' + money(l.total) + '</td></tr>').join('');
@@ -49,11 +51,27 @@
       '.sum .net span{color:#3a3450;font-weight:600}.sum .net b{font-size:19px;color:#5b3df5}' +
       'footer{margin-top:26px;border-top:1px solid #e8e5f2;padding-top:12px;text-align:center;color:#7a7590;font-size:11.5px}' +
       'footer b{color:#5b3df5;letter-spacing:2px;font-family:Georgia,serif}' +
-      '@page{size:A4;margin:0}' +
-      '@media print{.bar{display:none}body{padding:16mm}}' +
-      '</style></head><body>' +
-      '<div class="bar"><button onclick="window.print()">طباعة</button></div>' +
-      '<header><div class="logo">RAZMERA<small>لانجيري وبيجامات</small></div>' +
+      '.logo-img{height:16mm;display:block}' +
+      '.logo-img.mk{height:11mm;margin:0 auto 3mm;display:none}' +
+      '@page a4{size:A4;margin:16mm}@page t{size:80mm 170mm;margin:0}' +
+      'body.a4{page:a4}body.t{page:t}' +
+      '@media print{.bar{display:none}}' +
+      'body.t{padding:0 4mm;font-size:11px;line-height:1.45}' +
+      'body.t header{display:block;border-bottom:1px dashed #1b1830;padding-bottom:2mm;margin-bottom:2mm;text-align:center}' +
+      'body.t .logo-img{display:none}body.t .logo-img.mk{display:block}' +
+      'body.t .meta{text-align:center;font-size:10.5px}body.t .meta h1{font-size:13px;margin:0 0 1mm}' +
+      'body.t .who{display:block;margin-bottom:2mm}body.t .who div{background:none;padding:0;min-width:0;display:flex;justify-content:space-between;font-size:10.5px}' +
+      'body.t .who span{margin:0;font-size:10.5px}body.t table{margin-bottom:2mm}' +
+      'body.t thead{display:none}body.t td{border:0;padding:0.8mm 0;text-align:right;font-size:10.5px}' +
+      'body.t td.n{display:none}body.t td.p{font-weight:600}body.t td.b{text-align:left;white-space:nowrap}' +
+      'body.t tr{display:flex;justify-content:space-between;gap:2mm;border-bottom:1px dotted #ccc}' +
+      'body.t .sum{width:100%}body.t .sum .r{border-bottom:0;padding:0.6mm 0;font-size:10.5px}' +
+      'body.t .sum .net{padding:1.5mm 2mm;margin-top:1.5mm}body.t .sum .net b{font-size:14px}' +
+      'body.t footer{margin-top:2mm;padding-top:2mm;border-top:1px dashed #1b1830;font-size:10px}' +
+      '</style></head><body class="a4">' +
+      '<div class="bar"><button onclick="window.__p(\'a4\')">طباعة A4</button> <button onclick="window.__p(\'t\')">طباعة 80mm</button></div>' +
+      '<script>window.__p=function(m){document.body.className=m;setTimeout(function(){window.print()},60)}</script>' +
+      '<header><img class="logo-img mk" src="' + MARK + '" alt="RAZMERA"><img class="logo-img" src="' + LOGO + '" alt="RAZMERA">' +
       '<div class="meta"><h1>فاتورة مبيعات</h1><div>رقم <b>' + s.no + '</b></div><div>' + U.date(s.createdAt, true) + '</div></div></header>' +
       '<div class="who"><div><span>العميلة</span><b>' + e(s.customerName || 'عميل نقدي') + '</b></div>' +
       '<div><span>طريقة الدفع</span><b>' + (PAY[s.pay] || s.pay || '—') + '</b></div>' +
