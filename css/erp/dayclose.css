@@ -40,3 +40,10 @@
 .erp-modal .dc-inv-tot{display:flex;gap:16px;justify-content:flex-end;margin-top:10px;font-size:13.5px;color:var(--dc-muted)}
 .erp-modal .dc-inv-tot b{color:var(--dc-text);font-size:15px}
 @media print{.m-dayclose .erp-btn{display:none}}
+
+/* فوق 1100px: .erp-page طوله ثابت، فالمحتوى بيسكرول جوه .dc-body
+   (من غير كده زرار تقفيل اليومية كان بيتقص تحت من غير أي طريقة توصله) */
+@media (min-width:1101px){
+  .m-dayclose .dc-body{flex:1 1 0;min-height:0;overflow:auto;padding-bottom:8px}
+  .m-dayclose .dc-body>*{flex:none}
+}
