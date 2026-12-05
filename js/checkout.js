@@ -18,6 +18,53 @@ const DATA = window.RAZMERA_DATA;
 let DELIVERY_FEE = 100;
 /* رسوم التوصيل لكل محافظة: نسخة عامة من إعدادات الـ ERP في settings/shop.
    لو النسخة مش موجودة (لسه مااتحفظتش من الـ ERP) بنكمل بالرسوم العامة زي الأول. */
+/* ---------- كود الخصم ----------
+   بيتقرا كوبون واحد بالكود (القواعد بتسمح بـ get بس، مفيش list). الخصم على المجموع بعد العروض، ومش على التوصيل أبدًا. */
+let COUPON = null;   // { code, kind, value } لما يكون متطبّق
+function couponDiscount() {
+  if (!COUPON) return 0;
+  const d = COUPON.kind === 'pct' ? Math.round(subtotal * COUPON.value) / 100 : Math.min(COUPON.value, subtotal);
+  return Math.max(0, Math.min(d, subtotal));
+}
+function orderTotal() { return subtotal - couponDiscount() + DELIVERY_FEE; }
+const arDay = t => new Date(t).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+/* بترجّع { ok, c } أو { ok:false, msg } بسبب مكتوب بالكلام */
+function checkCoupon(c, sub) {
+  const now = Date.now();
+  if (!c || c.active === false) return { ok: false, msg: 'الكود ده مش موجود أو مش شغّال.' };
+  if (c.startsAt && now < c.startsAt) return { ok: false, msg: 'الكود ده لسه ما بدأش، بيشتغل من ' + arDay(c.startsAt) + '.' };
+  if (c.endsAt && now > c.endsAt + 864e5 - 1) return { ok: false, msg: 'الكود ده خلص يوم ' + arDay(c.endsAt) + '.' };
+  if (c.maxUses && (Number(c.uses) || 0) >= c.maxUses) return { ok: false, msg: 'الكود ده خلّص عدد مرات الاستخدام.' };
+  if (c.minSubtotal && sub < c.minSubtotal) return { ok: false, msg: 'الكود ده بيشتغل على طلبات من ' + formatPrice(c.minSubtotal) + ' فأكتر، وطلبك ' + formatPrice(sub) + '.' };
+  if (!(Number(c.value) > 0) || (c.kind !== 'pct' && c.kind !== 'amount')) return { ok: false, msg: 'الكود ده مش متظبّط، كلمينا على واتساب.' };
+  return { ok: true, c: { code: String(c.code || c.id || '').toUpperCase(), kind: c.kind, value: Number(c.value) } };
+}
+async function fetchCoupon(code, fsMod, db) {
+  const sn = await fsMod.getDoc(fsMod.doc(db, 'coupons', code));
+  return sn.exists() ? Object.assign({ id: sn.id }, sn.data()) : null;
+}
+async function getFs() {
+  const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+  return { fsMod, db: fsMod.getFirestore(app) };
+}
+function setCouponMsg(text, kind) { const m = document.getElementById('co-coupon-msg'); if (m) { m.textContent = text || ''; m.className = 'co-coupon-msg' + (kind ? ' ' + kind : ''); } }
+async function applyCouponCode() {
+  const inp = document.getElementById('co-coupon'), btn = document.getElementById('co-coupon-apply');
+  const code = String(inp.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (!code) { setCouponMsg('اكتبي الكود الأول.', 'bad'); return; }
+  btn.disabled = true; setCouponMsg('بنتأكد من الكود…');
+  try {
+    let c = null;
+    if (DEMO) c = (window.__DEMO_COUPONS || {})[code] || null;
+    else { const { fsMod, db } = await getFs(); c = await withTimeout(fetchCoupon(code, fsMod, db), 6000, undefined); if (c === undefined) throw new Error('timeout'); }
+    const r = checkCoupon(c, subtotal);
+    if (!r.ok) { COUPON = null; setCouponMsg(r.msg, 'bad'); }
+    else { COUPON = r.c; setCouponMsg('اتطبّق الكود ' + COUPON.code + ' ✓', 'ok'); }
+  } catch (e) { COUPON = null; setCouponMsg('معرفناش نتأكد من الكود دلوقتي، جرّبي تاني.', 'bad'); }
+  btn.disabled = false; renderSummary();
+}
 let SHOP_PAY = [];         // طرق دفع المحفظة المفعّلة من الـ ERP (لازم يكون ليها رقم)، فاضية = دفع عند الاستلام بس
 let SHOP_FEES = null;       // { default, byGov } أو null
 let BASE_FEE = 100;         // رسوم الموقع القديمة، بتتستخدم لو مفيش SHOP_FEES
@@ -124,7 +171,9 @@ function renderSummary() {
   document.getElementById('co-delivery').textContent = formatPrice(DELIVERY_FEE);
   const dl = document.getElementById('co-delivery-label');
   if (dl) dl.textContent = document.getElementById('f-gov').value ? 'التوصيل (' + document.getElementById('f-gov').value + ')' : 'التوصيل';
-  const total = subtotal + DELIVERY_FEE;
+  const dRow = document.getElementById('co-disc-row'), dsc = couponDiscount();
+  if (dRow) { dRow.hidden = !dsc; if (dsc) { document.getElementById('co-disc').textContent = '− ' + formatPrice(dsc); document.getElementById('co-disc-label').textContent = 'خصم الكوبون ' + COUPON.code; } }
+  const total = orderTotal();
   document.getElementById('co-total').textContent = formatPrice(total);
   document.getElementById('co-confirm').textContent = `تأكيد الطلب · الإجمالي ${formatPrice(total)}`;
 }
@@ -281,6 +330,14 @@ async function verifyFresh() {
   });
   if (st && st.exists() && st.data().deliveryFee !== '' && st.data().deliveryFee != null && Number(st.data().deliveryFee) >= 0) BASE_FEE = Number(st.data().deliveryFee);
   SHOP_FEES = shop && shop.exists() ? pickShopFees(shop.data()) : null;
+  if (COUPON) {
+    let fc = null, failed = false;
+    try { const g = await getFs(); fc = await withTimeout(fetchCoupon(COUPON.code, g.fsMod, g.db), 6000, undefined); if (fc === undefined) failed = true; } catch (e) { failed = true; }
+    const subNow = items.filter(it => !gone.includes(it.id)).reduce((sum, it) => sum + it.price * it.qty, 0);
+    const r = failed ? { ok: false, msg: 'معرفناش نتأكد من الكود دلوقتي.' } : checkCoupon(fc, subNow);
+    if (!r.ok) { problems.push('كود الخصم اتشال من طلبك: ' + r.msg); COUPON = null; setCouponMsg(r.msg, 'bad'); changed = true; }
+    else if (r.c.kind !== COUPON.kind || r.c.value !== COUPON.value) { COUPON = r.c; problems.push('قيمة كود الخصم اتغيرت.'); changed = true; }
+  }
   const pickedPay = (document.querySelector('input[name="co-paym"]:checked') || {}).value || 'cash';
   SHOP_PAY = shop && shop.exists() ? pickShopPay(shop.data()) : [];
   if (pickedPay !== 'cash' && !SHOP_PAY.some(m => m.id === pickedPay)) { problems.push('طريقة الدفع اللي اخترتيها اتشالت، اتحولت لدفع عند الاستلام.'); changed = true; }
@@ -352,7 +409,7 @@ async function confirmOrder() {
       errBox.hidden = false;
       errBox.textContent = 'مقدرناش نتأكد من الأسعار دلوقتي، جرّبي تاني.';
       confirmBtn.disabled = false;
-      confirmBtn.textContent = `تأكيد الطلب · الإجمالي ${formatPrice(subtotal + DELIVERY_FEE)}`;
+      confirmBtn.textContent = `تأكيد الطلب · الإجمالي ${formatPrice(orderTotal())}`;
       return;
     }
     if (problems.length) {
@@ -378,7 +435,8 @@ async function confirmOrder() {
     items: items.map(it => ({ id: it.id, name: it.name, price: it.price, qty: it.qty, variant: it.variant || null })),
     subtotal,
     delivery: DELIVERY_FEE,
-    total: subtotal + DELIVERY_FEE,
+    total: orderTotal(),
+    coupon: COUPON ? { code: COUPON.code, discount: couponDiscount() } : null,
     payMethod: chosenPay(),
     ...form
   };
@@ -461,6 +519,8 @@ function showSuccess(order) {
   renderPayment();
   renderSummary();
   document.getElementById('co-confirm').addEventListener('click', confirmOrder);
+  document.getElementById('co-coupon-apply').addEventListener('click', applyCouponCode);
+  document.getElementById('co-coupon').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyCouponCode(); } });
   document.getElementById('f-gov').addEventListener('change', () => {
     DELIVERY_FEE = feeFor(document.getElementById('f-gov').value);
     renderSummary();
@@ -475,7 +535,7 @@ function showSuccess(order) {
       const demoOrder = {
         code: 'RZ-DEMO1', createdAt: new Date().toISOString(), status: 'new',
         items: items.map(it => ({ id: it.id, name: it.name, price: it.price, qty: it.qty })),
-        subtotal, delivery: DELIVERY_FEE, total: subtotal + DELIVERY_FEE,
+        subtotal, delivery: DELIVERY_FEE, total: orderTotal(),
         name: 'سارة محمد', phone: '01001234567', gov: 'القاهرة',
         address: '١٥ شارع التحرير، الدقي', notes: ''
       };

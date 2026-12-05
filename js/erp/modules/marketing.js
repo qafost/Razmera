@@ -1,7 +1,7 @@
 /* وحدة: marketing (كوبونات، عروض، قوايم واتساب). المالك بس.
    coupons/{CODE} = {code, kind:'pct'|'amount', value, minSubtotal, startsAt, endsAt, maxUses, uses, active, note}
    offers/{id}    = {label, scope:'product'|'category', targetId, pct, startsAt, endsAt, active}
-   ERP.api.marketing: applyCoupon(code,{subtotal}) -> {ok,discount,msg} | useOps(code) -> ops | activeOffers() */
+   ERP.api.marketing: applyCoupon(code,{subtotal}) -> {ok,discount,msg} | useOps(code) -> ops | unuseOps(code) -> ops | activeOffers() */
 (function () {
   const U = ERP.ui, e = U.esc;
   const day = t => t ? new Date(t).getTime() : null;
@@ -20,6 +20,7 @@
       return { ok: true, discount: Math.min(d, sub), msg: 'اتطبّق الكود ' + code, code };
     },
     useOps(code) { return [{ op: 'update', col: 'coupons', id: String(code).toUpperCase(), data: { uses: ERP.inc(1) } }]; },
+    unuseOps(code) { return [{ op: 'update', col: 'coupons', id: String(code).toUpperCase(), data: { uses: ERP.inc(-1) } }]; },
     async activeOffers() {
       const now = Date.now();
       return (await ERP.data.list('offers')).filter(o => o.active !== false && (!o.startsAt || now >= o.startsAt) && (!o.endsAt || now <= o.endsAt + 864e5));

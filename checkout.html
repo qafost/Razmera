@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/store.css?v=3">
+  <link rel="stylesheet" href="css/store.css?v=4">
 </head>
 <body>
 
@@ -43,8 +43,16 @@
         <div id="co-items"></div>
         <div class="co-rows">
           <div class="co-row"><span>المجموع</span><b id="co-subtotal">—</b></div>
+          <div class="co-row" id="co-disc-row" hidden><span id="co-disc-label">خصم الكوبون</span><b id="co-disc">—</b></div>
           <div class="co-row"><span id="co-delivery-label">التوصيل</span><b id="co-delivery">—</b></div>
           <div class="co-row total"><span>الإجمالي</span><b id="co-total">—</b></div>
+        </div>
+        <div class="co-coupon">
+          <div class="co-coupon-row">
+            <input id="co-coupon" type="text" dir="ltr" autocomplete="off" autocapitalize="characters" placeholder="كود الخصم (لو عندك)">
+            <button type="button" class="co-coupon-btn" id="co-coupon-apply">تطبيق</button>
+          </div>
+          <small id="co-coupon-msg" class="co-coupon-msg" role="status"></small>
         </div>
       </section>
 
@@ -124,7 +132,7 @@
 
   <script src="js/firebase-config.js?v=10"></script>
   <script src="js/themes.js?v=10"></script>
-  <script src="js/data.js?v=14"></script>
-  <script src="js/checkout.js?v=9"></script>
+  <script src="js/data.js?v=15"></script>
+  <script src="js/checkout.js?v=10"></script>
 </body>
 </html>

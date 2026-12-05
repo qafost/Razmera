@@ -24,6 +24,25 @@
       });
 
       const itemsText = o => (o.items || []).map(i => E(i.name) + ' × ' + U.num(i.qty)).join('، ');
+      /* تدقيق الكوبون: الفرعي − الخصم + التوصيل لازم يساوي الإجمالي، والخصم لازم يطابق الكود الحالي */
+      const cCode = o => String((o.coupon && o.coupon.code) || '').trim().toUpperCase();
+      const cGot = o => Number((o.coupon && o.coupon.discount) || 0) || 0;
+      const badArith = o => o.subtotal != null && Math.round(Number(o.total) || 0) !== Math.round((Number(o.subtotal) || 0) - cGot(o) + (Number(o.delivery) || 0));
+      async function auditCoupon(o) {
+        const code = cCode(o); if (!code) return null;
+        const out = { code, got: cGot(o), expected: null, issues: [] };
+        let c = null;
+        try { c = await ERP.data.get('coupons', code); } catch (e) { c = null; }
+        if (!c) out.issues.push('الكود مش موجود في التسويق');
+        else {
+          const sub = Number(o.subtotal) || 0;
+          const d = c.kind === 'pct' ? Math.round(sub * c.value) / 100 : Math.min(Number(c.value) || 0, sub);
+          out.expected = Math.min(d, sub);
+          if (Math.round(out.expected) !== Math.round(out.got)) out.issues.push('الخصم المسجّل ' + U.money(out.got) + ' والمفروض ' + U.money(out.expected));
+        }
+        if (badArith(o)) out.issues.push('الإجمالي مش مطابق: المفروض ' + U.money((Number(o.subtotal) || 0) - cGot(o) + (Number(o.delivery) || 0)));
+        return out;
+      }
       async function setStatus(o, next) {
         const ops = [], upd = { status: next };
         if (next === 'delivered') upd.deliveredAt = new Date().toISOString();
@@ -47,6 +66,15 @@
           if (!mv && !ERP.demo) { U.toast('وحدة المخزون لسه مش جاهزة، مقدرش أرجّع المخزون'); return false; }
           if (mv) { (o.items || []).filter(i => i.id && !String(i.id).startsWith('sample-')).forEach(i => ops.push(...mv({ productId: i.id, variant: i.variant, qty: i.qty, type: 'return', ref: o.code }))); upd.stockDeducted = false; }
         }
+        /* الكوبون بيتحسب مرة واحدة وقت التجهيز، ولو الطلب اتلغى العدد بيرجع */
+        const mk = ERP.api.marketing;
+        if (next === 'confirmed' && !o.couponCounted && cCode(o) && mk && mk.useOps) {
+          let ex = null;
+          try { ex = await ERP.data.getFresh('coupons', cCode(o)); } catch (e) { ex = null; }
+          if (ex) { ops.push(...mk.useOps(cCode(o))); upd.couponCounted = true; }
+          else U.toast('كود ' + cCode(o) + ' مش موجود في التسويق، مش هيتحسب');
+        }
+        if (next === 'cancelled' && o.couponCounted && cCode(o) && mk && mk.unuseOps) { ops.push(...mk.unuseOps(cCode(o))); upd.couponCounted = false; }
         ops.push({ op: 'update', col: 'orders', id: o.id, data: upd });
         await ERP.data.batch(ops);
         try { await ERP.data.save('orders_public', o.id, { status: next, deliveredAt: upd.deliveredAt }); } catch (e) { /* التتبع العام اختياري */ }
@@ -64,12 +92,14 @@
       }
       async function details(o) {
         const shippers = canAct ? await ERP.data.list('shippers') : [];
+        const au = await auditCoupon(o);
         const m = U.modal({
           title: 'طلب ' + o.code,
           body: '<div class="mo-det"><p><b>' + E(o.name) + '</b> · <span dir="ltr">' + E(o.phone) + '</span></p><p>' + E(o.gov) + ' · ' + E(o.address) + '</p>' +
             (o.notes ? '<p class="erp-muted">ملاحظات: ' + E(o.notes) + '</p>' : '') +
             '<table class="erp-table"><tbody>' + (o.items || []).map(i => '<tr><td>' + E(i.name) + '</td><td>' + U.num(i.qty) + '</td><td>' + U.money(i.price * i.qty) + '</td></tr>').join('') + '</tbody></table>' +
-            '<p>التوصيل ' + U.money(o.delivery || 0) + ' · الإجمالي <b>' + U.money(o.total) + '</b></p><p>الحالة: <b>' + (ST[o.status] || E(o.status)) + '</b></p>' +
+            (au ? '<p class="mo-cpn">كود الخصم <b dir="ltr">' + E(au.code) + '</b> · الخصم −' + U.money(au.got) + (au.issues.length ? '<div class="mo-bad">⚠ ' + E(au.issues.join(' · ')) + '</div>' : ' <span class="mo-ok">✓ مطابق</span>') + '</p>' : '') +
+            '<p>' + (o.subtotal != null ? 'الفرعي ' + U.money(o.subtotal) + ' · ' : '') + 'التوصيل ' + U.money(o.delivery || 0) + ' · الإجمالي <b>' + U.money(o.total) + '</b></p><p>الحالة: <b>' + (ST[o.status] || E(o.status)) + '</b></p>' +
             (canAct && o.status !== 'delivered' && o.status !== 'cancelled' ? '<label>المندوب<select id="mo-ship"><option value="">—</option>' + shippers.map(s => '<option value="' + E(s.id) + '"' + (o.shipperId === s.id ? ' selected' : '') + '>' + E(s.name) + '</option>').join('') + '</select></label>' : o.shipperName ? '<p>المندوب: ' + E(o.shipperName) + '</p>' : '') + '</div>',
           actions: [{ label: 'ورقة تجهيز', onClick: () => { packing(o); return false; } }, { label: 'إغلاق' }].concat(canAct && o.status !== 'delivered' && o.status !== 'cancelled' ? [{
             label: 'حفظ المندوب', primary: true, onClick: async b => {
@@ -91,7 +121,7 @@
         body.innerHTML = '<div class="mo-filters">' + [['all', 'الكل']].concat(Object.entries(ST)).map(([k, v]) => '<button data-f="' + k + '" class="' + (filter === k ? 'on' : '') + '">' + v + (k !== 'all' && counts[k] ? ' <i>' + U.num(counts[k]) + '</i>' : '') + '</button>').join('') +
           '<input class="mo-q" placeholder="بحث بالكود أو الاسم أو التليفون" value="' + E(q) + '"></div>' +
           (vis.length ? '<table class="erp-table"><thead><tr><th>الكود</th><th>العميلة</th><th>المحافظة</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th>المندوب</th><th></th></tr></thead><tbody>' +
-            vis.map(o => '<tr><td dir="ltr">' + E(o.code) + '<div class="erp-muted">' + U.date(o.createdAt, true) + '</div></td><td>' + E(o.name) + '<div class="erp-muted" dir="ltr">' + E(o.phone) + '</div></td><td>' + E(o.gov) + '</td><td class="mo-items">' + itemsText(o) + '</td><td>' + U.money(o.total) + '</td><td><span class="mo-chip s-' + E(o.status) + '">' + (ST[o.status] || E(o.status)) + '</span></td><td>' + E(o.shipperName || '—') + '</td><td class="mo-act"><button class="erp-btn" data-d="' + E(o.id) + '">تفاصيل</button>' +
+            vis.map(o => '<tr><td dir="ltr">' + E(o.code) + '<div class="erp-muted">' + U.date(o.createdAt, true) + '</div></td><td>' + E(o.name) + '<div class="erp-muted" dir="ltr">' + E(o.phone) + '</div></td><td>' + E(o.gov) + '</td><td class="mo-items">' + itemsText(o) + '</td><td>' + U.money(o.total) + (badArith(o) ? ' <span class="mo-bad" title="الإجمالي مش مطابق للخصم">⚠</span>' : '') + '</td><td><span class="mo-chip s-' + E(o.status) + '">' + (ST[o.status] || E(o.status)) + '</span></td><td>' + E(o.shipperName || '—') + '</td><td class="mo-act"><button class="erp-btn" data-d="' + E(o.id) + '">تفاصيل</button>' +
               (canAct && NEXT[o.status] ? '<button class="erp-btn primary" data-n="' + E(o.id) + '">' + NEXT_LABEL[o.status] + '</button>' : '') + (canAct && (o.status === 'new' || o.status === 'confirmed') ? '<button class="erp-btn mo-del" data-c="' + E(o.id) + '">إلغاء</button>' : '') + '</td></tr>').join('') + '</tbody></table>'
             : '<div class="erp-empty"><p>مفيش طلبات بالشكل ده.</p></div>') +
           (rows.length >= pageLimit ? '<div style="text-align:center;margin:14px"><button class="erp-btn" id="mo-more">عرض المزيد</button></div>' : '');

@@ -1273,3 +1273,13 @@ html[data-theme="ramadan"] .pd-bar .cta{ background:var(--gold); color:#151824; 
 .pay-opt input{ margin-top:5px; accent-color:var(--ink); }
 .pay-opt b{ display:block; font-size:15px; }
 .pay-opt small{ display:block; margin-top:3px; color:var(--ink-soft); font-size:13px; line-height:1.6; }
+
+/* كود الخصم في الشيك أوت */
+.co-coupon{ margin-top:12px; }
+.co-coupon-row{ display:flex; gap:8px; }
+.co-coupon-row input{ flex:1; min-width:0; padding:12px 14px; border-radius:var(--r-md); border:1px solid var(--line); background:var(--surface); font:inherit; text-transform:uppercase; }
+.co-coupon-btn{ flex:none; padding:0 18px; border-radius:var(--r-md); background:var(--ink); color:var(--gold); font:inherit; font-weight:500; }
+.co-coupon-btn[disabled]{ opacity:.5; }
+.co-coupon-msg{ display:block; margin-top:6px; font-size:13.5px; line-height:1.6; color:var(--ink-soft); min-height:1.2em; }
+.co-coupon-msg.ok{ color:#2f6b3f; }
+.co-coupon-msg.bad{ color:#a33a2f; }
