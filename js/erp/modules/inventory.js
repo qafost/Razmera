@@ -150,13 +150,33 @@
 
       function editProduct(id) {
         const p = id ? S.rows.find(x => x.id === id) : { variants: [], units: [] };
+        let imgData = null;
         const hasV = () => wrap.querySelector('#e-vs').children.length > 0;
         const wrap = document.createElement('div');
         wrap.innerHTML = '<div class="inv-form"><label>الاسم<input id="e-name" value="' + esc(p.name || '') + '"></label><label>الكود<input id="e-code" dir="ltr" value="' + esc(p.code || '') + '"></label><label>الباركود<input id="e-bar" dir="ltr" value="' + esc(p.barcode || '') + '"></label>' +
           '<label>القسم<input id="e-cat" value="' + esc(p.category || '') + '"></label><label>سعر البيع<input id="e-price" type="number" min="0" value="' + (p.price || '') + '"></label><label>السعر قبل الخصم<input id="e-old" type="number" min="0" value="' + (p.oldPrice || '') + '"></label>' +
           '<label>الحد الأدنى للمخزون<input id="e-min" type="number" min="0" value="' + (p.minStock || '') + '"></label>' + (id ? '' : '<label>المخزون الافتتاحي (من غير مقاسات)<input id="e-stock" type="number" min="0" value="0"></label>') +
+          '<div class="inv-full"><b>صورة المنتج</b><div class="inv-img"><span id="e-prev"></span>' +
+            '<label class="erp-btn inv-file">ارفعي صورة<input id="e-imgfile" type="file" accept="image/*" hidden></label>' +
+            '<input id="e-imgurl" dir="ltr" placeholder="أو رابط صورة" value="' + esc(p.image && !String(p.image).startsWith('data:') ? p.image : '') + '"></div>' +
+            '<p class="erp-muted">الصورة اللي بتترفع بتتصغّر لوحدها عشان المتجر يفتح بسرعة.</p></div>' +
+          '<div class="inv-full"><label>الوصف<textarea id="e-desc" rows="3">' + esc(p.description || '') + '</textarea></label></div>' +
+          '<div class="inv-full inv-flags"><label><input type="checkbox" id="e-new"' + (p.isNew ? ' checked' : '') + '> جديد</label>' +
+            '<label><input type="checkbox" id="e-best"' + (p.bestseller ? ' checked' : '') + '> الأكثر مبيعًا</label>' +
+            '<label><input type="checkbox" id="e-hidden"' + (p.hidden ? ' checked' : '') + '> مخفي من المتجر</label></div>' +
           '<div class="inv-full"><b>المقاسات / الألوان</b><div id="e-vs"></div><button type="button" class="erp-btn" id="e-addv">+ إضافة مقاس / لون</button>' + (id ? '<p class="erp-muted">كمية كل مقاس بتتغيّر من «تسوية / هالك» أو الجرد، مش من هنا.</p>' : '') + '</div>' +
           '<div class="inv-full"><b>الوحدات</b> <span class="erp-muted">(الوحدة الأساسية: قطعة. أضيفي وحدة زي «دستة» = ١٢)</span><div id="e-us"></div><button type="button" class="erp-btn" id="e-addu">+ إضافة وحدة</button></div></div>';
+        const prevEl = wrap.querySelector('#e-prev');
+        const drawPrev = () => { const u = imgData || wrap.querySelector('#e-imgurl').value.trim() || (p.image || ''); prevEl.innerHTML = u ? RZ.img.html(u, { w: 64, h: 64 }) : '<span class="erp-muted">من غير صورة</span>'; };
+        drawPrev();
+        wrap.querySelector('#e-imgurl').oninput = drawPrev;
+        wrap.querySelector('#e-imgfile').onchange = async e => {
+          const f = e.target.files[0]; if (!f) return;
+          try {
+            imgData = await RZ.img.compress(f, { maxDim: 600, maxBytes: 50000 });   /* صغيرة عشان باقة المتجر تفضل خفيفة */
+            wrap.querySelector('#e-imgurl').value = ''; drawPrev();
+          } catch (err) { U().toast('مقدرتش أقرا الصورة'); }
+        };
         const vsEl = wrap.querySelector('#e-vs'), usEl = wrap.querySelector('#e-us');
         const addV = v => { const d = document.createElement('div'); d.className = 'inv-line'; d.innerHTML = '<input class="vl" placeholder="الاسم (M / أسود)" value="' + esc(v.label || '') + '">' + (id ? '<span class="erp-muted">' + U().num(v.stock || 0) + ' قطعة</span><input type="hidden" class="vs" value="' + (Number(v.stock) || 0) + '">' : '<input class="vs" type="number" min="0" placeholder="الكمية" value="' + (v.stock || 0) + '">') + '<button type="button" class="erp-btn" data-rm>×</button>'; vsEl.appendChild(d); };
         const addU = u => { const d = document.createElement('div'); d.className = 'inv-line'; d.innerHTML = '<input class="ul" placeholder="اسم الوحدة" value="' + esc(u.label || '') + '"><input class="uf" type="number" min="1" placeholder="كام قطعة" value="' + (u.factor || '') + '"><button type="button" class="erp-btn" data-rm>×</button>'; usEl.appendChild(d); };
@@ -175,7 +195,13 @@
               const us = [...usEl.children].map(d => ({ label: d.querySelector('.ul').value.trim(), factor: Number(d.querySelector('.uf').value) || 0 })).filter(u => u.label && u.factor > 0);
               const code = g('#e-code');
               if (code && S.rows.some(x => x.id !== id && String(x.code) === code)) { U().toast('الكود ده مستخدم في منتج تاني'); return false; }
-              const data = { name, code, barcode: g('#e-bar'), category: g('#e-cat'), price, oldPrice: Number(g('#e-old')) || 0, minStock: Number(g('#e-min')) || 0, variants: vs, units: us };
+              const data = { name, code, barcode: g('#e-bar'), category: g('#e-cat'), price, oldPrice: Number(g('#e-old')) || 0, minStock: Number(g('#e-min')) || 0, variants: vs, units: us,
+                description: g('#e-desc') || null,
+                isNew: wrap.querySelector('#e-new').checked,
+                bestseller: wrap.querySelector('#e-best').checked,
+                hidden: wrap.querySelector('#e-hidden').checked,
+                image: imgData || g('#e-imgurl') || (p && p.image) || null,
+                discount: Number(g('#e-old')) > price ? 'خصم ' + U().num(Math.round((1 - price / Number(g('#e-old'))) * 100)) + '٪' : null };
               if (vs.length) data.stock = vs.reduce((a, v) => a + v.stock, 0); else if (!id) data.stock = Math.max(0, Number(g('#e-stock')) || 0);
               if (id && !vs.length) { /* لا نلمس المخزون هنا */ }
               try { const nid = await ERP.data.save('products', id, data); U().toast('اتحفظ'); await load(true); drawProducts(); ERP.events.emit('stock:changed', { productId: nid }); } catch (err) { U().toast('فشل الحفظ: ' + (err.message || err)); return false; }

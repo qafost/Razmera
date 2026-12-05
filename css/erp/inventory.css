@@ -28,3 +28,8 @@
 .m-inventory #iv-body>.inv-scroll{flex:1 0 auto;overflow:visible}
 .m-inventory .erp-table th{top:0}
 }
+.inv-img{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.inv-img .inv-file{display:inline-flex;align-items:center;cursor:pointer;margin:0}
+.inv-img #e-imgurl{flex:1;min-width:160px}
+.inv-flags{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.inv-flags label{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--ink);white-space:nowrap;flex:none}
