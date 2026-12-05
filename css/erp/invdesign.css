@@ -64,6 +64,7 @@
   .m-invdesign .ivd-stage .rzp-a4{padding:16px 14px}
   .m-invdesign .ivd-preview{max-height:40vh}
   .m-invdesign .ivd-stage{max-height:calc(40vh - 12px)}
-  .m-invdesign .ivd-elrow{grid-template-columns:auto minmax(0,1fr) auto;row-gap:3px}
-  .m-invdesign .ivd-wbtn{grid-column:2 / span 2}
+  .m-invdesign .ivd-elrow{grid-template-columns:auto minmax(0,1fr) auto;row-gap:4px;padding:6px}
+  .m-invdesign .ivd-wbtn{grid-column:1 / -1;justify-self:start}
+  .m-invdesign .ivd-undo{font-size:15px;padding:2px 8px}
 }
