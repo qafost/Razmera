@@ -85,8 +85,12 @@ function wrapPublishHooks(ns) {
 async function publishCatalog(silent) {
   if (DEMO) { if (!silent) toast('تجربة بس — مفيش نشر'); return; }
   try {
-    const n = await window.RZ_CATALOG.publish(db, fsMod);
-    if (!silent) toast(`اتنشر المتجر ✓ (${arNum(n)} منتج)`);
+    let res = await window.RZ_CATALOG.publish(db, fsMod);
+    if (res && res.needConfirm) {
+      if (!confirm(res.message)) { toast('النشر اتوقف — المتجر زي ما هو'); return; }
+      res = await window.RZ_CATALOG.publish(db, fsMod, { confirmed: true });
+    }
+    if (!silent) toast(`اتنشر المتجر ✓ (${arNum(res.products)} منتج)`);
   } catch (e) {
     console.error('publish', e);
     toast('النشر فشل — جرّبي زرار «نشر المتجر» من الإعدادات');

@@ -462,10 +462,21 @@
       clearTimeout(pubTimer);
       pubTimer = setTimeout(() => ERP.catalog.publishNow(), Math.max(15000, 60000 - (Date.now() - pubLast)));
     },
-    async publishNow() {
+    async publishNow(confirmed) {
       if (!canPublish() || pubBusy) return false;
       pubBusy = true;
-      try { await window.RZ_CATALOG.publish(db, FS); pubLast = Date.now(); return true; }
+      try {
+        const res = await window.RZ_CATALOG.publish(db, FS, { confirmed: !!confirmed });
+        if (res && res.needConfirm) {
+          /* مش بننشر لوحدنا لو النشر هيفضّي المتجر أو هيخلي منتجات كتير تظهر ناقصة */
+          pubBusy = false;
+          const ok = await ERP.ui.confirm(res.message, 'قبل نشر المتجر');
+          if (ok) return ERP.catalog.publishNow(true);
+          ERP.ui.toast('النشر اتوقف — المتجر زي ما هو');
+          return false;
+        }
+        pubLast = Date.now(); return true;
+      }
       catch (e) { dbg('catalog publish failed: ' + (e && e.message)); return false; }
       finally { pubBusy = false; }
     },
