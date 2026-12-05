@@ -156,9 +156,12 @@ img{max-width:100%;height:auto}
 .tb-add{order:2;display:flex;flex:none;padding-bottom:var(--s3)}
 .tb-add .tab.add{flex:1;justify-content:center}
 /* التابات = segmented pills */
-.tabs{order:1;display:flex;gap:var(--s2);flex:0 0 auto;max-width:58%;min-width:0;overflow-x:auto;overflow-y:hidden;padding-bottom:var(--s3);scrollbar-width:none}
-.tabs::-webkit-scrollbar,.actions::-webkit-scrollbar{display:none}
-.actions{scrollbar-width:none}
+/* الشريط بيتزحلق أفقيًا، والبَار ظاهر عشان يبان إن فيه تابات تانية — مش مقصوص */
+.tabs{order:1;display:flex;gap:var(--s2);flex:0 0 auto;max-width:58%;min-width:0;overflow-x:auto;overflow-y:hidden;padding-bottom:var(--s3);scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;scroll-behavior:smooth}
+.tabs::-webkit-scrollbar,.actions::-webkit-scrollbar{height:5px}
+.tabs::-webkit-scrollbar-thumb,.actions::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}
+.tabs::-webkit-scrollbar-track,.actions::-webkit-scrollbar-track{background:transparent}
+.actions{overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent}
 .tab{padding:8px 16px;border-radius:var(--pill);background:var(--surface-2);color:var(--muted);font-size:var(--fs-sm);display:flex;gap:8px;align-items:center;white-space:nowrap;cursor:pointer;border:1px solid transparent;transition:background var(--ease),color var(--ease)}
 .tab:hover{background:var(--surface-3);color:var(--text)}
 .tab.on{background:var(--accent);color:#fff;font-weight:700;border-color:transparent}
@@ -243,10 +246,8 @@ img{max-width:100%;height:auto}
   .topbar{padding:12px 14px 0}
   .tb-title h1{font-size:var(--fs-xl)}
   .tb-bar{flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap}
-  .tabs{order:1;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .actions{order:2;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
-  .actions::-webkit-scrollbar{display:none}
+  .tabs{order:1;flex:1 1 auto;min-width:0;overflow-x:auto}
+  .actions{order:2;flex:0 1 auto;min-width:0;overflow-x:auto}
   .tb-add{order:3;flex:0 0 auto;width:auto;max-width:none}
   .panes{overflow-y:auto;-webkit-overflow-scrolling:touch}
   .erp-page{height:auto;min-height:0;overflow:visible;padding:14px;gap:14px}
