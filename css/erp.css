@@ -26,10 +26,10 @@ html[data-theme="light"]{
   --surface-3:#EEEEF6;
   --text:#16141F;
   --muted:#6E6A80;
-  --accent:#5B4BE6;
-  --accent-strong:#4433CC;
-  --accent-soft:rgba(91,75,230,.10);
-  --accent-soft-2:rgba(91,75,230,.18);
+  --accent:#B99B6C;
+  --accent-strong:#A2854F;
+  --accent-soft:rgba(185,155,108,.14);
+  --accent-soft-2:rgba(185,155,108,.24);
   --border:#E8E7F0;
   --border-strong:#DAD8E6;
   --chrome:#FFFFFF;          /* الشريط الجانبي والهيدر: نفس سطح الصفحة */
@@ -41,7 +41,7 @@ html[data-theme="light"]{
   --danger:#C93B2E;--ok:#1E8E5A;--warn:#B4761E;
   --tint:rgba(22,20,31,.04);
   --backdrop:rgba(22,20,31,.42);
-  --accent-rgb:91,75,230;
+  --accent-rgb:185,155,108;
 }
 /* ---------- الغامق: تصميم مستقل ---------- */
 html[data-theme="dark"]{
@@ -51,10 +51,10 @@ html[data-theme="dark"]{
   --surface-3:#232033;
   --text:#F4F2FB;
   --muted:#A6A1B8;
-  --accent:#8B7BFF;
-  --accent-strong:#A79BFF;
-  --accent-soft:rgba(139,123,255,.14);
-  --accent-soft-2:rgba(139,123,255,.24);
+  --accent:#B99B6C;
+  --accent-strong:#CDB287;
+  --accent-soft:rgba(185,155,108,.16);
+  --accent-soft-2:rgba(185,155,108,.26);
   --border:#262233;
   --border-strong:#332E45;
   --chrome:#121019;
@@ -66,7 +66,7 @@ html[data-theme="dark"]{
   --danger:#FF6B5E;--ok:#43D19A;--warn:#F0B45E;
   --tint:rgba(255,255,255,.05);
   --backdrop:rgba(0,0,0,.62);
-  --accent-rgb:139,123,255;
+  --accent-rgb:185,155,108;
 }
 html[data-theme="dark"]{--on-solid:#141024}
 /* على الغامق اللمحة الفاتحة محتاجة كتابة غامقة عشان التباين */
