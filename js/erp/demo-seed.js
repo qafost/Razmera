@@ -36,4 +36,19 @@ ERP.seedDemo = function () {
     put('dailyStats', ERP.ui.dayKey(new Date(Date.now() - i * 864e5)),
       { salesTotal: d.s, salesCount: d.c, expensesTotal: d.e, returnsTotal: d.r, pay_cash: d.cash, pay_vodafone: d.vf, pay_instapay: d.ip });
   }
+  /* مشتريات وأوامر شراء للعرض التجريبي بس */
+  const day = n => Date.now() - n * 864e5;
+  const P = [
+    { id: 'pu1', no: 1, kind: 'invoice', supplierId: 's1', supplierName: 'مصنع النيل للملابس الداخلية', total: 4500, paid: 2000, box: 'main', createdAt: day(3), notes: 'دفعة مقدمة ٢٠٠٠',
+      lines: [{ id: '1001', name: 'طقم ساتان كلاسيك', variant: 'M', qty: 4, cost: 700, total: 2800 }, { id: '1002', name: 'روب حرير بحزام', variant: 'L', qty: 2, cost: 850, total: 1700 }] },
+    { id: 'pu2', no: 2, kind: 'invoice', supplierId: 's2', supplierName: 'الأمل للأقمشة', total: 1860, paid: 1860, box: 'main', createdAt: day(9),
+      lines: [{ id: '1003', name: 'قميص نوم قطن', variant: 'S', qty: 3, cost: 620, total: 1860 }] },
+    { id: 'pu3', no: 1, kind: 'return', supplierId: 's1', supplierName: 'مصنع النيل للملابس الداخلية', total: 700, paid: 0, box: 'main', createdAt: day(1), notes: 'قطعة فيها عيب خياطة',
+      lines: [{ id: '1001', name: 'طقم ساتان كلاسيك', variant: 'M', qty: 1, cost: 700, total: 700 }] }
+  ];
+  P.forEach(d => put('purchases', d.id, d));
+  put('purchaseOrders', 'po1', { no: 1, status: 'open', supplierId: 's2', supplierName: 'الأمل للأقمشة', total: 3100, createdAt: day(2),
+    lines: [{ id: '1003', name: 'قميص نوم قطن', variant: 'M', qty: 5, cost: 620, total: 3100 }] });
+  put('purchaseOrders', 'po2', { no: 2, status: 'received', supplierId: 's1', supplierName: 'مصنع النيل للملابس الداخلية', total: 1700, createdAt: day(12),
+    lines: [{ id: '1002', name: 'روب حرير بحزام', variant: 'L', qty: 2, cost: 850, total: 1700 }] });
 };

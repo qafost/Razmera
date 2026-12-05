@@ -43,16 +43,42 @@
     id: 'suppliers', title: 'الموردين', perm: 'suppliers', rail: { label: 'موردين', icon: 'truck', order: 40 },
     render(root) {
       seedDemo();
-      root.innerHTML = '<div class="m-suppliers erp-page"><div class="sup-top"><h2 class="erp-h">الموردين</h2><button class="erp-btn primary" id="sp-new">+ مورد جديد</button></div><div id="sp-sum" class="erp-cards"></div><div class="erp-card sup-scroll"><div class="erp-row" style="margin-bottom:10px"><label>بحث<input id="sp-s" placeholder="اسم أو تليفون"></label></div><table class="erp-table"><thead><tr><th>المورد</th><th>التليفون</th><th>العنوان</th><th>الرصيد (علينا)</th><th></th></tr></thead><tbody id="sp-rows"></tbody></table></div><div id="sp-stm"></div></div>';
-      const $ = s => root.querySelector(s); let rows = [], q = '';
+      root.innerHTML = '<div class="m-suppliers erp-page">' +
+        '<div class="sp-top"><div class="sp-title"><h2>الموردين</h2>' +
+          '<p class="erp-muted">كل مورد ورصيده اللي علينا، وكشف حسابه والدفعات.</p></div>' +
+          '<button class="erp-btn primary" id="sp-new">+ مورد جديد</button></div>' +
+        '<div id="sp-body"><div id="sp-main"></div><div id="sp-stm"></div></div></div>';
+      const $ = s => root.querySelector(s); let rows = [], q = '', flt = 'all';
+      const chip = (k, l, n) => '<button class="sp-chip' + (flt === k ? ' on' : '') + '" data-f="' + k + '">' + l + '<i>' + U().num(n) + '</i></button>';
       const load = async force => { rows = await ERP.data.list('suppliers', { force: !!force }); draw(); };
       function draw() {
-        const list = rows.filter(s => !q || ((s.name || '') + ' ' + (s.phone || '')).toLowerCase().includes(q));
+        const nDue = rows.filter(s => (Number(s.balance) || 0) > 0.009).length;
         const owe = rows.reduce((a, s) => a + (Number(s.balance) || 0), 0);
-        $('#sp-sum').innerHTML = '<div class="erp-stat"><span>عدد الموردين</span><b>' + U().num(rows.length) + '</b></div><div class="erp-stat"><span>إجمالي المستحق للموردين</span><b>' + U().money(owe) + '</b></div>';
-        $('#sp-rows').innerHTML = list.length ? list.map(s => '<tr' + (s.active === false ? ' class="sup-off"' : '') + '><td>' + esc(s.name) + (s.active === false ? ' <small>(موقوف)</small>' : '') + '</td><td dir="ltr">' + esc(s.phone || '') + '</td><td>' + esc(s.address || '') + '</td><td class="' + ((Number(s.balance) || 0) > 0 ? 'sup-due' : '') + '">' + U().money(s.balance) + '</td><td class="sup-acts"><button class="erp-btn" data-stm="' + esc(s.id) + '">كشف حساب</button><button class="erp-btn" data-pay="' + esc(s.id) + '">دفعة</button><button class="erp-btn" data-edit="' + esc(s.id) + '">تعديل</button></td></tr>').join('') : '<tr><td colspan="5" class="erp-muted">لسه مفيش موردين.</td></tr>';
+        const list = rows.filter(s => (!q || ((s.name || '') + ' ' + (s.phone || '')).toLowerCase().includes(q)) &&
+          (flt === 'all' || (flt === 'due' ? (Number(s.balance) || 0) > 0.009 : (Number(s.balance) || 0) <= 0.009)));
+        const table = '<div class="sp-table-wrap"><table class="sp-table"><thead><tr><th>المورد</th><th>التليفون</th><th>العنوان</th><th>الرصيد (علينا)</th><th></th></tr></thead><tbody>' +
+          list.map(s => '<tr' + (s.active === false ? ' class="sp-off"' : '') + '><td><b>' + esc(s.name) + '</b>' + (s.active === false ? ' <small class="sp-badge">موقوف</small>' : '') + '</td>' +
+            '<td dir="ltr" class="sp-phone">' + esc(s.phone || '—') + '</td><td class="sp-addr">' + esc(s.address || '—') + '</td>' +
+            '<td class="' + ((Number(s.balance) || 0) > 0.009 ? 'sp-due' : 'sp-zero') + '">' + U().money(s.balance) + '</td>' +
+            '<td class="sp-acts"><button class="erp-btn" data-stm="' + esc(s.id) + '">كشف حساب</button><button class="erp-btn" data-pay="' + esc(s.id) + '">دفعة</button><button class="erp-btn" data-edit="' + esc(s.id) + '">تعديل</button></td></tr>').join('') +
+          '</tbody></table></div>';
+        const cards = '<div class="sp-cards">' + list.map(s => '<article class="sp-card">' +
+            '<div class="sp-card-h"><b>' + esc(s.name) + '</b>' + (s.active === false ? '<span class="sp-badge">موقوف</span>' : '') +
+              '<span class="' + ((Number(s.balance) || 0) > 0.009 ? 'sp-due' : 'sp-zero') + '">' + U().money(s.balance) + '</span></div>' +
+            '<div class="sp-card-m">' + (s.phone ? '<span dir="ltr">' + esc(s.phone) + '</span>' : '') + (s.address ? '<span>' + esc(s.address) + '</span>' : '') + '</div>' +
+            '<div class="sp-card-a"><button class="erp-btn" data-stm="' + esc(s.id) + '">كشف حساب</button><button class="erp-btn" data-pay="' + esc(s.id) + '">دفعة</button><button class="erp-btn" data-edit="' + esc(s.id) + '">تعديل</button></div></article>').join('') + '</div>';
+        const main = $('#sp-main');
+        main.innerHTML = '<div class="sp-bar">' +
+            '<div class="sp-search"><input class="sp-q" id="sp-s" placeholder="اسم المورد أو التليفون" value="' + esc(q) + '"></div>' +
+            '<div class="sp-filters">' + chip('all', 'الكل', rows.length) + chip('due', 'عليهم مستحق', nDue) + chip('clear', 'مسددين', rows.length - nDue) + '</div></div>' +
+          '<p class="sp-note">إجمالي المستحق للموردين <b>' + U().money(owe) + '</b></p>' +
+          '<div class="sp-list">' + (list.length ? table + cards : '<div class="erp-empty">مفيش موردين مطابقين للبحث ده.</div>') + '</div>';
+        const bar = main.querySelector('.sp-bar');
+        if (bar) $('#sp-body').style.setProperty('--sp-barh', bar.offsetHeight + 'px');
+        const si = main.querySelector('#sp-s');
+        si.oninput = e => { q = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; draw(); const n = main.querySelector('#sp-s'); n.focus(); n.setSelectionRange(pos, pos); };
+        main.querySelectorAll('.sp-chip').forEach(b => b.onclick = () => { flt = b.dataset.f; draw(); });
       }
-      $('#sp-s').oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); };
       $('#sp-new').onclick = () => edit(null);
       root.addEventListener('click', e => {
         const a = e.target.closest('[data-edit]'); if (a) return edit(a.dataset.edit);

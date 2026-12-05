@@ -29,31 +29,90 @@
 
   /* ---------------- القايمة ---------------- */
   function list(root, ctx) {
-    root.innerHTML = '<div class="m-purchases erp-page"><div class="pur-top"><h2 class="erp-h">المشتريات</h2><div class="pur-btns">' +
-      (canCreate() ? '<button class="erp-btn primary" data-new="invoice">+ فاتورة مشتريات</button><button class="erp-btn" data-new="order">+ أمر شراء</button><button class="erp-btn" data-new="return">+ مرتجع للمورد</button>' : '') + '</div></div>' +
-      '<div class="erp-cards" id="pu-sum"></div><div class="pur-tabs"><button class="pur-tab on" data-s="invoice">فواتير الشراء</button><button class="pur-tab" data-s="order">أوامر الشراء</button><button class="pur-tab" data-s="return">المرتجعات</button></div><div class="erp-card pur-scroll"><table class="erp-table"><thead id="pu-h"></thead><tbody id="pu-b"></tbody></table></div></div>';
-    const $ = s => root.querySelector(s); let sec = 'invoice', docs = [], orders = [];
+    root.innerHTML = '<div class="m-purchases erp-page">' +
+      '<div class="pu-top"><div class="pu-title"><h2>المشتريات</h2>' +
+        '<p class="erp-muted">فواتير الشراء وأوامر الشراء والمرتجعات، والمستحق للموردين.</p></div>' +
+        '<div class="pu-tabs" id="pu-tabs"></div></div>' +
+      '<div id="pu-body"></div></div>';
+    const body = root.querySelector('#pu-body'), tabsEl = root.querySelector('#pu-tabs');
+    let sec = 'invoice', docs = [], orders = [], q = '', flt = 'all';
+    const TABS = [['invoice', 'فواتير الشراء'], ['order', 'أوامر الشراء'], ['return', 'المرتجعات']];
+
     async function load(force) {
       docs = (await ERP.data.list('purchases', { orderBy: ['createdAt', 'desc'], max: 150, force: !!force })).filter(d => d.kind === 'invoice' || d.kind === 'return');
       try { orders = (await ERP.data.list('purchaseOrders', { orderBy: ['createdAt', 'desc'], max: 100, force: !!force })); } catch (e) { orders = []; }
       draw();
     }
-    function draw() {
-      const m0 = U().dayKey().slice(0, 7), inv = docs.filter(d => d.kind === 'invoice'), month = inv.filter(d => U().dayKey(d.createdAt).slice(0, 7) === m0).reduce((a, d) => a + (Number(d.total) || 0), 0), due = inv.reduce((a, d) => a + Math.max(0, (Number(d.total) || 0) - (Number(d.paid) || 0)), 0);
-      $('#pu-sum').innerHTML = '<div class="erp-stat"><span>مشتريات الشهر</span><b>' + U().money(month) + '</b></div><div class="erp-stat"><span>آجل على آخر فواتير</span><b>' + U().money(due) + '</b></div><div class="erp-stat"><span>أوامر مفتوحة</span><b>' + U().num(orders.filter(o => o.status === 'open').length) + '</b></div>';
-      root.querySelectorAll('.pur-tab').forEach(b => b.classList.toggle('on', b.dataset.s === sec));
-      if (sec === 'order') {
-        $('#pu-h').innerHTML = '<tr><th>#</th><th>التاريخ</th><th>المورد</th><th>الإجمالي المتوقع</th><th>الحالة</th><th></th></tr>';
-        $('#pu-b').innerHTML = orders.length ? orders.map(o => '<tr><td>' + U().num(o.no) + '</td><td>' + U().date(o.createdAt) + '</td><td>' + esc(o.supplierName) + '</td><td>' + U().money(o.total) + '</td><td>' + (o.status === 'open' ? 'مفتوح' : 'اتسلّم') + '</td><td class="pur-acts"><button class="erp-btn" data-v="o:' + esc(o.id) + '">عرض</button>' + (o.status === 'open' && canCreate() ? '<button class="erp-btn primary" data-recv="' + esc(o.id) + '">استلام كفاتورة</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="6" class="erp-muted">مفيش أوامر شراء.</td></tr>';
-      } else {
-        const rows = docs.filter(d => d.kind === sec);
-        $('#pu-h').innerHTML = '<tr><th>#</th><th>التاريخ</th><th>المورد</th><th>الإجمالي</th><th>' + (sec === 'invoice' ? 'المدفوع' : 'المسترد') + '</th><th>الباقي</th><th></th></tr>';
-        $('#pu-b').innerHTML = rows.length ? rows.map(d => '<tr><td>' + U().num(d.no) + '</td><td>' + U().date(d.createdAt, true) + '</td><td>' + esc(d.supplierName) + '</td><td>' + U().money(d.total) + '</td><td>' + U().money(d.paid) + '</td><td>' + U().money((Number(d.total) || 0) - (Number(d.paid) || 0)) + '</td><td class="pur-acts"><button class="erp-btn" data-v="p:' + esc(d.id) + '">عرض</button></td></tr>').join('') : '<tr><td colspan="7" class="erp-muted">لسه مفيش.</td></tr>';
-      }
+    function counts() {
+      return { invoice: docs.filter(d => d.kind === 'invoice').length, return: docs.filter(d => d.kind === 'return').length, order: orders.length };
     }
+    function drawTabs() {
+      const c = counts();
+      tabsEl.innerHTML = TABS.map(([k, l]) => '<button class="pu-tab' + (sec === k ? ' on' : '') + '" data-s="' + k + '">' + l + '<i>' + U().num(c[k]) + '</i></button>').join('');
+    }
+    const chip = (k, l, n) => '<button class="pu-chip' + (flt === k ? ' on' : '') + '" data-f="' + k + '">' + l + '<i>' + U().num(n) + '</i></button>';
+
+    function draw() {
+      drawTabs();
+      const m0 = U().dayKey().slice(0, 7);
+      const inv = docs.filter(d => d.kind === 'invoice');
+      const month = inv.filter(d => U().dayKey(d.createdAt).slice(0, 7) === m0).reduce((a, d) => a + (Number(d.total) || 0), 0);
+      const due = inv.reduce((a, d) => a + Math.max(0, (Number(d.total) || 0) - (Number(d.paid) || 0)), 0);
+      const openOrders = orders.filter(o => o.status === 'open').length;
+      const note = '<p class="pu-note">مشتريات الشهر <b>' + U().money(month) + '</b> · آجل على فواتير الشراء <b>' + U().money(due) + '</b> · أوامر مفتوحة <b>' + U().num(openOrders) + '</b></p>';
+
+      const btns = canCreate()
+        ? '<button class="erp-btn" data-new="order">+ أمر شراء</button><button class="erp-btn" data-new="return">+ مرتجع</button><button class="erp-btn primary" data-new="invoice">+ فاتورة مشتريات</button>'
+        : '';
+      let rows, chipsHtml, head, tableRows, cards;
+
+      if (sec === 'order') {
+        const src = orders.filter(o => (!q || ((String(o.no || '') + ' ' + (o.supplierName || '')).toLowerCase().includes(q))) && (flt === 'all' || (flt === 'open' ? o.status === 'open' : o.status !== 'open')));
+        rows = src;
+        chipsHtml = chip('all', 'الكل', orders.length) + chip('open', 'مفتوح', openOrders) + chip('done', 'اتسلّم', orders.length - openOrders);
+        head = '<tr><th>#</th><th>التاريخ</th><th>المورد</th><th>الإجمالي المتوقع</th><th>الحالة</th><th></th></tr>';
+        tableRows = rows.length ? rows.map(o => '<tr><td>' + U().num(o.no) + '</td><td>' + U().date(o.createdAt) + '</td><td>' + esc(o.supplierName) + '</td><td class="pu-money">' + U().money(o.total) + '</td><td>' + (o.status === 'open' ? '<span class="pu-badge open">مفتوح</span>' : '<span class="pu-badge">اتسلّم</span>') + '</td><td class="pu-acts"><button class="erp-btn" data-v="o:' + esc(o.id) + '">عرض</button>' + (o.status === 'open' && canCreate() ? '<button class="erp-btn primary" data-recv="' + esc(o.id) + '">استلام كفاتورة</button>' : '') + '</td></tr>').join('') : '<tr><td colspan="6" class="erp-muted">مفيش أوامر شراء مطابقة.</td></tr>';
+        cards = rows.map(o => '<article class="pu-card"><div class="pu-card-h"><b>#' + U().num(o.no) + ' · ' + esc(o.supplierName || '') + '</b><span class="pu-badge' + (o.status === 'open' ? ' open' : '') + '">' + (o.status === 'open' ? 'مفتوح' : 'اتسلّم') + '</span></div>' +
+          '<div class="pu-card-m"><span>' + U().date(o.createdAt) + '</span><span class="pu-money">' + U().money(o.total) + '</span></div>' +
+          '<div class="pu-card-a"><button class="erp-btn" data-v="o:' + esc(o.id) + '">عرض</button>' + (o.status === 'open' && canCreate() ? '<button class="erp-btn primary" data-recv="' + esc(o.id) + '">استلام</button>' : '') + '</div></article>').join('');
+      } else {
+        const all = docs.filter(d => d.kind === sec);
+        const src = all.filter(d => (!q || ((String(d.no || '') + ' ' + (d.supplierName || '')).toLowerCase().includes(q))) && (flt === 'all' || (flt === 'due' ? (Number(d.total) || 0) - (Number(d.paid) || 0) > 0.009 : (Number(d.total) || 0) - (Number(d.paid) || 0) <= 0.009)));
+        rows = src;
+        const nDue = all.filter(d => (Number(d.total) || 0) - (Number(d.paid) || 0) > 0.009).length;
+        chipsHtml = chip('all', 'الكل', all.length) + chip('due', sec === 'return' ? 'ليه باقي' : 'عليها باقي', nDue) + chip('paid', 'مسددة', all.length - nDue);
+        head = '<tr><th>#</th><th>التاريخ</th><th>المورد</th><th>الإجمالي</th><th>' + (sec === 'invoice' ? 'المدفوع' : 'المسترد') + '</th><th>الباقي</th><th></th></tr>';
+        tableRows = rows.length ? rows.map(d => {
+          const rest = (Number(d.total) || 0) - (Number(d.paid) || 0);
+          return '<tr><td>' + U().num(d.no) + '</td><td>' + U().date(d.createdAt, true) + '</td><td>' + esc(d.supplierName) + '</td><td class="pu-money">' + U().money(d.total) + '</td><td>' + U().money(d.paid) + '</td><td class="' + (rest > 0.009 ? 'pu-due' : '') + '">' + U().money(rest) + '</td><td class="pu-acts"><button class="erp-btn" data-v="p:' + esc(d.id) + '">عرض</button></td></tr>';
+        }).join('') : '<tr><td colspan="7" class="erp-muted">مفيش مستندات مطابقة.</td></tr>';
+        cards = rows.map(d => {
+          const rest = (Number(d.total) || 0) - (Number(d.paid) || 0);
+          return '<article class="pu-card"><div class="pu-card-h"><b>#' + U().num(d.no) + ' · ' + esc(d.supplierName || '') + '</b><span class="pu-money">' + U().money(d.total) + '</span></div>' +
+            '<div class="pu-card-m"><span>' + U().date(d.createdAt, true) + '</span><span>' + (sec === 'invoice' ? 'مدفوع ' : 'مسترد ') + U().money(d.paid) + '</span>' + (rest > 0.009 ? '<span class="pu-due">باقي ' + U().money(rest) + '</span>' : '<span class="pu-ok">مسددة</span>') + '</div>' +
+            '<div class="pu-card-a"><button class="erp-btn" data-v="p:' + esc(d.id) + '">عرض</button></div></article>';
+        }).join('');
+      }
+
+      body.innerHTML = '<div class="pu-bar">' +
+          '<div class="pu-search"><input class="pu-q" id="pu-q" placeholder="رقم المستند أو اسم المورد" value="' + esc(q) + '"></div>' +
+          '<div class="pu-filters">' + chipsHtml + '</div>' +
+          (btns ? '<div class="pu-bar-acts">' + btns + '</div>' : '') + '</div>' +
+        note +
+        '<div class="pu-list">' + (rows.length
+          ? '<div class="pu-table-wrap"><table class="pu-table"><thead>' + head + '</thead><tbody>' + tableRows + '</tbody></table></div><div class="pu-cards">' + cards + '</div>'
+          : '<div class="erp-empty">مفيش حاجة مطابقة للبحث ده.</div>') + '</div>';
+
+      const bar = body.querySelector('.pu-bar');
+      if (bar) body.style.setProperty('--pu-barh', bar.offsetHeight + 'px');
+      const qi = body.querySelector('#pu-q');
+      qi.oninput = e => { q = e.target.value.trim().toLowerCase(); const pos = e.target.selectionStart; draw(); const n = body.querySelector('#pu-q'); n.focus(); n.setSelectionRange(pos, pos); };
+      body.querySelectorAll('.pu-chip').forEach(b => b.onclick = () => { flt = b.dataset.f; draw(); });
+    }
+
     root.addEventListener('click', e => {
       const n = e.target.closest('[data-new]'); if (n) return ERP.open('purchases', { kind: n.dataset.new }, true);
-      const t = e.target.closest('[data-s]'); if (t) { sec = t.dataset.s; return draw(); }
+      const t = e.target.closest('[data-s]'); if (t) { sec = t.dataset.s; flt = 'all'; return draw(); }
       const r = e.target.closest('[data-recv]'); if (r) return ERP.open('purchases', { kind: 'invoice', fromOrder: r.dataset.recv }, true);
       const v = e.target.closest('[data-v]'); if (v) {
         const [k, id] = v.dataset.v.split(':'), d = (k === 'o' ? orders : docs).find(x => x.id === id); if (!d) return;
