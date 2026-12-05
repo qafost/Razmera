@@ -103,7 +103,7 @@
         '<div id="iv-body"></div></div>';
       const body = root.querySelector('#iv-body'), tabsEl = root.querySelector('#iv-tabs');
       const SECS = [['products', 'المنتجات'], ['cats', 'الأقسام'], ['moves', 'حركة المخزون'], ['stocktake', 'الجرد'], ['value', 'تقييم المخزون']];
-      const drawTabs = () => { tabsEl.innerHTML = SECS.map(([k, l]) => '<button class="inv-tab' + (S.sec === k ? ' on' : '') + '" data-sec="' + k + '">' + l + '</button>').join(''); };
+      const drawTabs = () => { tabsEl.innerHTML = SECS.map(([k, l]) => '<button class="iv-tab' + (S.sec === k ? ' on' : '') + '" data-sec="' + k + '">' + l + '</button>').join(''); };
       const low = p => (Number(p.minStock) || 0) > 0 && (Number(p.stock) || 0) <= Number(p.minStock);
       const stockTxt = p => Array.isArray(p.variants) && p.variants.length ? p.variants.map(v => '<span class="inv-v' + ((Number(v.stock) || 0) <= 0 ? ' zero' : '') + '">' + esc(v.label || v.key) + ' ' + U().num(v.stock) + '</span>').join('') : '';
 
@@ -123,14 +123,28 @@
       }
       function drawCats() {
         const rows = S.cats;
-        body.innerHTML = '<div class="erp-cards"><div class="erp-stat"><span>عدد الأقسام</span><b>' + U().num(rows.length) + '</b></div></div>' +
-          '<div class="erp-card"><div class="erp-row"><span class="erp-muted">الترتيب بيحدد ظهور الأقسام في المتجر. القسم المخفي منتجاته بتفضل موجودة بس القسم مش بيظهر في القايمة.</span><button class="erp-btn primary" id="iv-catnew">+ قسم جديد</button></div></div>' +
-          '<div class="erp-card inv-scroll"><table class="erp-table"><thead><tr><th></th><th>القسم</th><th>الوصف</th><th>الترتيب</th><th>المنتجات</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+        const table = '<div class="iv-table-wrap"><table class="iv-table"><thead><tr><th></th><th>القسم</th><th>الوصف</th><th>الترتيب</th><th>المنتجات</th><th>الحالة</th><th></th></tr></thead><tbody>' +
           (rows.length ? rows.map(c => {
             const n = S.rows.filter(p => p.category === c.id).length;
-            return '<tr' + (c.hidden ? ' style="opacity:.55"' : '') + '><td>' + RZ.img.html(c.image, { w: 34, h: 34 }) + '</td><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.subtitle || '') + '</td><td>' + U().num(c.order || 0) + '</td><td>' + U().num(n) + '</td><td>' + (c.hidden ? 'مخفي' : 'ظاهر') + '</td>' +
+            return '<tr' + (c.hidden ? ' class="is-hidden"' : '') + '><td class="iv-thumb">' + RZ.img.html(c.image, { w: 34, h: 34 }) + '</td>' +
+              '<td><b class="iv-name">' + esc(c.name) + '</b></td><td class="iv-cat">' + esc(c.subtitle || '') + '</td>' +
+              '<td>' + U().num(c.order || 0) + '</td><td>' + U().num(n) + '</td>' +
+              '<td><span class="iv-badge ' + (c.hidden ? 'bad' : 'ok') + '">' + (c.hidden ? 'مخفي' : 'ظاهر') + '</span></td>' +
               '<td class="inv-acts"><button class="erp-btn" data-catedit="' + esc(c.id) + '">تعديل</button></td></tr>';
           }).join('') : '<tr><td colspan="7" class="erp-muted">مفيش أقسام لسه — اعمل قسم الأول عشان المنتجات تتوزع عليه.</td></tr>') + '</tbody></table></div>';
+        const cards = '<div class="iv-cards">' + rows.map(c => {
+          const n = S.rows.filter(p => p.category === c.id).length;
+          return '<article class="iv-card' + (c.hidden ? ' is-hidden' : '') + '"><div class="iv-card-h">' +
+            RZ.img.html(c.image, { w: 40, h: 40 }) +
+            '<div class="iv-cn"><b>' + esc(c.name) + '</b><span class="iv-code">' + esc(c.subtitle || '') + '</span></div>' +
+            '<span class="iv-badge ' + (c.hidden ? 'bad' : 'ok') + '">' + (c.hidden ? 'مخفي' : 'ظاهر') + '</span></div>' +
+            '<div class="iv-card-m"><span class="iv-min">الترتيب ' + U().num(c.order || 0) + '</span>' +
+            '<span class="iv-min">' + U().num(n) + ' منتج</span></div>' +
+            '<div class="iv-card-a"><button class="erp-btn" data-catedit="' + esc(c.id) + '">تعديل</button></div></article>';
+        }).join('') + '</div>';
+        body.innerHTML = '<div class="iv-bar"><p class="iv-note" style="margin:0">الترتيب بيحدد ظهور الأقسام في المتجر. القسم المخفي منتجاته بتفضل موجودة بس القسم مش بيظهر في القايمة.</p>' +
+            '<div class="iv-bar-acts"><button class="erp-btn primary" id="iv-catnew">+ قسم جديد</button></div></div>' +
+          '<div class="iv-list">' + (rows.length ? table + cards : '<div class="erp-empty">مفيش أقسام لسه — ابدأي بـ «+ قسم جديد».</div>') + '</div>';
         body.querySelector('#iv-catnew').onclick = () => editCat(null);
         body.querySelectorAll('[data-catedit]').forEach(b => b.onclick = () => editCat(b.dataset.catedit));
       }
@@ -335,9 +349,22 @@
         if (!S.moves) S.moves = await ERP.data.list('stockMoves', { orderBy: ['createdAt', 'desc'], max: 200 });
         const q = S.mq || '';
         const rows = S.moves.filter(m => !q || (String(m.name || '') + ' ' + (m.ref || '') + ' ' + (TYPES[m.type] || '')).toLowerCase().includes(q.toLowerCase()));
-        body.innerHTML = '<div class="erp-card"><div class="erp-row"><label>بحث<input id="mv-q" value="' + esc(q) + '" placeholder="منتج / نوع / مرجع"></label><button class="erp-btn" id="mv-r">تحديث</button></div><p class="erp-muted">آخر ٢٠٠ حركة.</p></div>' +
-          '<div class="erp-card inv-scroll"><table class="erp-table"><thead><tr><th>التاريخ</th><th>المنتج</th><th>المقاس</th><th>النوع</th><th>الكمية</th><th>مرجع</th><th>بواسطة</th></tr></thead><tbody>' +
-          (rows.length ? rows.map(m => '<tr><td>' + U().date(m.createdAt, true) + '</td><td>' + esc(m.name || m.productId) + '</td><td>' + esc(m.variant || '') + '</td><td>' + (TYPES[m.type] || esc(m.type)) + '</td><td class="' + (m.qty < 0 ? 'inv-neg' : 'inv-pos') + '" dir="ltr">' + (m.qty > 0 ? '+' : '') + m.qty + '</td><td>' + esc(m.ref || '') + '</td><td dir="ltr">' + esc((m.by || '').split('@')[0]) + '</td></tr>').join('') : '<tr><td colspan="7" class="erp-muted">لسه مفيش حركة.</td></tr>') + '</tbody></table></div>';
+        const qty = m => '<span class="' + (m.qty < 0 ? 'inv-neg' : 'inv-pos') + '" dir="ltr">' + (m.qty > 0 ? '+' : '') + U().num(m.qty) + '</span>';
+        const table = '<div class="iv-table-wrap"><table class="iv-table"><thead><tr><th>التاريخ</th><th>المنتج</th><th>المقاس</th><th>النوع</th><th>الكمية</th><th>مرجع</th><th>بواسطة</th></tr></thead><tbody>' +
+          (rows.length ? rows.map(m => '<tr><td class="iv-cat">' + U().date(m.createdAt, true) + '</td><td><b class="iv-name">' + esc(m.name || m.productId) + '</b></td>' +
+            '<td class="iv-cat">' + esc(m.variant || '—') + '</td><td>' + (TYPES[m.type] || esc(m.type)) + '</td><td>' + qty(m) + '</td>' +
+            '<td class="iv-cat">' + esc(m.ref || '') + '</td><td class="iv-cat" dir="ltr">' + esc((m.by || '').split('@')[0]) + '</td></tr>').join('')
+            : '<tr><td colspan="7" class="erp-muted">لسه مفيش حركة.</td></tr>') + '</tbody></table></div>';
+        const cards = '<div class="iv-cards">' + rows.map(m => '<article class="iv-card"><div class="iv-card-h">' +
+            '<div class="iv-cn"><b>' + esc(m.name || m.productId) + '</b><span class="iv-code">' + U().date(m.createdAt, true) + '</span></div>' + qty(m) + '</div>' +
+            '<div class="iv-card-m"><span class="iv-min">' + (TYPES[m.type] || esc(m.type)) + '</span>' +
+            (m.variant ? '<span class="iv-min">' + esc(m.variant) + '</span>' : '') +
+            (m.ref ? '<span class="iv-min">' + esc(m.ref) + '</span>' : '') +
+            (m.by ? '<span class="iv-min" dir="ltr">' + esc((m.by || '').split('@')[0]) + '</span>' : '') + '</div></article>').join('') + '</div>';
+        body.innerHTML = '<div class="iv-bar"><div class="iv-search"><input class="iv-q" id="mv-q" placeholder="منتج / نوع / مرجع" value="' + esc(q) + '"></div>' +
+            '<div class="iv-bar-acts"><button class="erp-btn" id="mv-r">تحديث</button></div></div>' +
+          '<p class="iv-note">آخر ٢٠٠ حركة.</p>' +
+          '<div class="iv-list">' + (rows.length ? table + cards : '<div class="erp-empty">مفيش حركة مطابقة.</div>') + '</div>';
         body.querySelector('#mv-q').oninput = e => { S.mq = e.target.value; const p = e.target.selectionStart; drawMoves().then(() => { const i = body.querySelector('#mv-q'); i.focus(); i.setSelectionRange(p, p); }); };
         body.querySelector('#mv-r').onclick = async () => { S.moves = await ERP.data.list('stockMoves', { orderBy: ['createdAt', 'desc'], max: 200, force: true }); drawMoves(); };
       }
@@ -346,9 +373,17 @@
       function stLines() { const L = []; S.rows.forEach(p => { if (Array.isArray(p.variants) && p.variants.length) p.variants.forEach(v => L.push({ id: p.id, name: p.name, variant: vKey(v), label: v.label, sys: Number(v.stock) || 0 })); else L.push({ id: p.id, name: p.name, variant: '', label: '', sys: Number(p.stock) || 0 }); }); return L; }
       function drawStocktake() {
         const L = stLines();
-        body.innerHTML = '<div class="erp-card"><p>اكتبي الكمية الفعلية اللي عديتيها. الخانة الفاضية = ما اتعدّش. بعد الحفظ بتتعدّل الكميات وبتتسجّل حركة «جرد» لكل فرق.</p><div class="erp-row"><button class="erp-btn primary" id="st-save">حفظ الجرد وتسوية الفروق</button><span id="st-sum" class="erp-muted"></span></div></div>' +
-          '<div class="erp-card inv-scroll"><table class="erp-table"><thead><tr><th>المنتج</th><th>المقاس</th><th>على النظام</th><th>الفعلي</th><th>الفرق</th></tr></thead><tbody>' +
-          L.map((l, i) => '<tr><td>' + esc(l.name) + '</td><td>' + esc(l.label) + '</td><td>' + U().num(l.sys) + '</td><td><input class="st-in" data-i="' + i + '" type="number" min="0" style="width:90px"></td><td class="st-d" data-d="' + i + '">-</td></tr>').join('') + '</tbody></table></div>';
+        const table = '<div class="iv-table-wrap"><table class="iv-table"><thead><tr><th>المنتج</th><th>المقاس</th><th>على النظام</th><th>الفعلي</th><th>الفرق</th></tr></thead><tbody>' +
+          L.map((l, i) => '<tr><td><b class="iv-name">' + esc(l.name) + '</b></td><td class="iv-cat">' + esc(l.label) + '</td><td>' + U().num(l.sys) + '</td>' +
+            '<td><input class="st-in" data-i="' + i + '" type="number" min="0" inputmode="numeric"></td><td class="st-d" data-d="' + i + '">-</td></tr>').join('') + '</tbody></table></div>';
+        const cards = '<div class="iv-cards">' + L.map((l, i) => '<article class="iv-card"><div class="iv-card-h">' +
+            '<div class="iv-cn"><b>' + esc(l.name) + '</b>' + (l.label ? '<span class="iv-code">' + esc(l.label) + '</span>' : '') + '</div>' +
+            '<span class="iv-min">على النظام <b>' + U().num(l.sys) + '</b></span></div>' +
+            '<div class="st-row"><input class="st-in" data-i="' + i + '" type="number" min="0" inputmode="numeric" placeholder="الفعلي">' +
+            '<span class="st-d" data-d="' + i + '">-</span></div></article>').join('') + '</div>';
+        body.innerHTML = '<div class="iv-bar"><p class="iv-note" style="margin:0">اكتبي الكمية الفعلية اللي عديتيها. الخانة الفاضية = ما اتعدّش. بعد الحفظ بتتعدّل الكميات وبتتسجّل حركة «جرد» لكل فرق.</p>' +
+            '<div class="iv-bar-acts"><span id="st-sum" class="iv-muted"></span><button class="erp-btn primary" id="st-save">حفظ الجرد وتسوية الفروق</button></div></div>' +
+          '<div class="iv-list">' + table + cards + '</div>';
         const sum = () => { let c = 0, d = 0; body.querySelectorAll('.st-in').forEach(inp => { const i = +inp.dataset.i, cell = body.querySelector('[data-d="' + i + '"]'); if (inp.value === '') { cell.textContent = '-'; cell.className = 'st-d'; return; } c++; const diff = Number(inp.value) - L[i].sys; cell.textContent = (diff > 0 ? '+' : '') + diff; cell.className = 'st-d ' + (diff < 0 ? 'inv-neg' : diff > 0 ? 'inv-pos' : ''); if (diff) d++; }); body.querySelector('#st-sum').textContent = 'اتعدّ ' + U().num(c) + ' بند، فروق في ' + U().num(d); };
         body.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('st-in')) sum(); });
         body.querySelector('#st-save').onclick = async () => {
@@ -376,8 +411,12 @@
         const cost = ERP.canSeeCost(); let units = 0, vc = 0, vr = 0;
         const rows = S.rows.map(p => { const st = Math.max(0, Number(p.stock) || 0), ac = S.costs[p.id] ? Number(S.costs[p.id].avgCost) || 0 : 0; units += st; vc += st * ac; vr += st * (Number(p.price) || 0); return { p, st, ac }; });
         body.innerHTML = '<div class="erp-cards"><div class="erp-stat"><span>إجمالي القطع</span><b>' + U().num(units) + '</b></div>' + (cost ? '<div class="erp-stat"><span>قيمة المخزون بالتكلفة</span><b>' + U().money(vc) + '</b></div>' : '') + '<div class="erp-stat"><span>قيمته بسعر البيع</span><b>' + U().money(vr) + '</b></div>' + (ERP.canSeeProfit() ? '<div class="erp-stat"><span>الربح المتوقع</span><b>' + U().money(vr - vc) + '</b></div>' : '') + '</div>' +
-          '<div class="erp-card inv-scroll"><table class="erp-table"><thead><tr><th>المنتج</th><th>الكمية</th>' + (cost ? '<th>متوسط التكلفة</th><th>قيمة التكلفة</th>' : '') + '<th>سعر البيع</th><th>قيمة البيع</th></tr></thead><tbody>' +
-          rows.map(r => '<tr><td>' + esc(r.p.name) + '</td><td>' + U().num(r.st) + '</td>' + (cost ? '<td>' + (r.ac ? U().money(r.ac) : '-') + '</td><td>' + U().money(r.st * r.ac) + '</td>' : '') + '<td>' + U().money(r.p.price) + '</td><td>' + U().money(r.st * (Number(r.p.price) || 0)) + '</td></tr>').join('') + '</tbody></table></div>' +
+          '<div class="iv-list"><div class="iv-table-wrap"><table class="iv-table"><thead><tr><th>المنتج</th><th>الكمية</th>' + (cost ? '<th>متوسط التكلفة</th><th>قيمة التكلفة</th>' : '') + '<th>سعر البيع</th><th>قيمة البيع</th></tr></thead><tbody>' +
+          rows.map(r => '<tr><td><b class="iv-name">' + esc(r.p.name) + '</b></td><td>' + U().num(r.st) + '</td>' + (cost ? '<td>' + (r.ac ? U().money(r.ac) : '-') + '</td><td>' + U().money(r.st * r.ac) + '</td>' : '') + '<td class="iv-price">' + U().money(r.p.price) + '</td><td class="iv-price">' + U().money(r.st * (Number(r.p.price) || 0)) + '</td></tr>').join('') + '</tbody></table></div>' +
+          '<div class="iv-cards">' + rows.map(r => '<article class="iv-card"><div class="iv-card-h"><div class="iv-cn"><b>' + esc(r.p.name) + '</b>' +
+            '<span class="iv-code">' + U().num(r.st) + ' قطعة</span></div><b class="iv-price">' + U().money(r.st * (Number(r.p.price) || 0)) + '</b></div>' +
+            '<div class="iv-card-m"><span class="iv-min">سعر البيع ' + U().money(r.p.price) + '</span>' +
+            (cost ? '<span class="iv-min">التكلفة ' + (r.ac ? U().money(r.ac) : '—') + '</span><span class="iv-min">قيمة التكلفة ' + U().money(r.st * r.ac) + '</span>' : '') + '</div></article>').join('') + '</div></div>' +
           (cost ? '<p class="erp-muted">التكلفة بتتحدّث من فواتير الشراء (متوسط مرجّح). منتج من غير تكلفة بيتحسب بصفر.</p>' : '');
       }
 
