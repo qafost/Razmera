@@ -68,6 +68,7 @@ html[data-theme="dark"]{
   --backdrop:rgba(0,0,0,.62);
   --accent-rgb:139,123,255;
 }
+html[data-theme="dark"]{--on-solid:#141024}
 /* على الغامق اللمحة الفاتحة محتاجة كتابة غامقة عشان التباين */
 html[data-theme="dark"] .tab.on,
 html[data-theme="dark"] .dq.primary,
@@ -85,6 +86,9 @@ html[data-theme="dark"] .dq.primary .dq-ic{background:rgba(20,16,36,.14);color:#
   --red:var(--danger);
   --green:var(--ok);
   --on-dark:var(--chrome-text);
+  /* أسماء قديمة لسه وحدات بتستخدمها: شريحة بلون الأكسنت */
+  --solid:var(--accent);
+  --on-solid:#fff;
   --radius:var(--r-lg);
   --radius-sm:var(--r-sm);
   --radius-pill:var(--pill);
@@ -185,6 +189,8 @@ img{max-width:100%;height:auto}
 .erp-page>*{flex:none}
 .erp-page>.erp-card:has(table),.erp-page>.erp-scroll{flex:1 1 0;min-height:160px;overflow:auto}
 .erp-h{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.3px;color:var(--text)}
+/* عنوان الصفحة بقى في الهيدر — أي عنوان مكرر جوه الشاشة بيتشال */
+.erp-page > .erp-h{display:none}
 .erp-card{background:var(--surface);border-radius:var(--r-xl);padding:var(--s5);box-shadow:var(--shadow)}
 .erp-card h3{font-size:var(--fs-md);font-weight:700;margin-bottom:var(--s4);color:var(--text)}
 .erp-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--s4)}

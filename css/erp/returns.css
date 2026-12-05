@@ -1,8 +1,13 @@
-/* أنماط وحدة returns فقط */
-.m-returns .mr-tot{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px}
-.m-returns .mr-tot div{display:flex;flex-direction:column;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 16px}
-.m-returns .mr-tot span{color:var(--soft);font-size:12px}.m-returns .mr-tot b{font-size:18px}
-.m-returns .mr-tot .g{background:var(--solid);color:var(--on-solid);border-color:var(--solid)}.m-returns .mr-tot .g span{color:var(--on-solid)}
-.m-returns .mr-pr{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.m-returns .mr-done{text-align:center;padding:30px}
+/* أنماط وحدة returns فقط — على توكنز النظام الجديد */
+.m-returns .mr-tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s3);margin-top:var(--s4)}
+.m-returns .mr-tot div{display:flex;flex-direction:column;gap:2px;background:var(--surface-2);border-radius:var(--r-md);padding:var(--s3) var(--s4)}
+.m-returns .mr-tot span{color:var(--muted);font-size:var(--fs-xs)}
+.m-returns .mr-tot b{font-size:var(--fs-lg);font-weight:700;color:var(--text)}
+.m-returns .mr-tot .g{background:var(--accent)}
+.m-returns .mr-tot .g span{color:rgba(255,255,255,.82)}
+.m-returns .mr-tot .g b{color:#fff}
+html[data-theme="dark"] .m-returns .mr-tot .g b{color:#141024}
+html[data-theme="dark"] .m-returns .mr-tot .g span{color:rgba(20,16,36,.72)}
+.m-returns .mr-pr{display:flex;gap:var(--s2);flex-wrap:wrap;margin:var(--s3) 0}
+.m-returns .mr-done{text-align:center;padding:var(--s6)}
 .m-returns .erp-card{overflow-x:auto}

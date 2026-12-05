@@ -26,7 +26,7 @@
       async function search() {
         const q = root.querySelector('.mr-q').value.trim().toLowerCase();
         const rows = (await loadSales()).filter(s => !q || String(s.no) === q || String(s.customerName || '').toLowerCase().includes(q)).slice(0, 12);
-        res.innerHTML = rows.length ? '<table class="erp-table"><tbody>' + rows.map(s => '<tr><td>#' + U.num(s.no) + '</td><td>' + E(s.customerName || 'عميل نقدي') + '</td><td>' + U.date(s.createdAt, true) + '</td><td>' + U.money(s.net) + '</td><td><button class="erp-btn primary" data-s="' + E(s.id) + '">اختيار</button></td></tr>').join('') + '</tbody></table>' : '<p class="erp-muted">مفيش فاتورة بالرقم ده.</p>';
+        res.innerHTML = rows.length ? '<table class="erp-table"><thead><tr><th>#</th><th>العميلة</th><th>التاريخ</th><th>الإجمالي</th><th></th></tr></thead><tbody>' + rows.map(s => '<tr><td>#' + U.num(s.no) + '</td><td>' + E(s.customerName || 'عميل نقدي') + '</td><td>' + U.date(s.createdAt, true) + '</td><td>' + U.money(s.net) + '</td><td><button class="erp-btn primary" data-s="' + E(s.id) + '">اختيار</button></td></tr>').join('') + '</tbody></table>' : '<p class="erp-muted">مفيش فاتورة بالرقم ده.</p>';
         res.querySelectorAll('[data-s]').forEach(b => b.onclick = () => pick(rows.find(s => s.id === b.dataset.s)));
       }
       async function pick(s) {
