@@ -599,6 +599,25 @@
     }
   }
 
+  /* ---------- الدخول بجوجل ----------
+     نفس اللي في المتجر: بنفتح اختيار الحساب (prompt=select_account)،
+     ولو المتصفح منع النافذة بنكمّل بالتحويل الكامل (redirect) بدل ما نفشل. */
+  async function googleSignIn() {
+    const provider = new AU.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try { return await AU.signInWithPopup(auth, provider); }
+    catch (e) {
+      const c = String((e && e.code) || '');
+      dbg('google popup failed: ' + c);
+      if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') throw e;
+      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported') {
+        await AU.signInWithRedirect(auth, provider);
+        return new Promise(() => {});   /* الصفحة بتتنقل لجوجل وترجع */
+      }
+      throw e;
+    }
+  }
+
   /* ---------- Firebase + الدخول ---------- */
   ERP._boot = async function () {
     if (ERP.demo) { ERP.user = { email: 'demo@razmera', name: 'تجربة', role: new URLSearchParams(location.search).get('role') || 'owner' }; ERP.seedDemo && ERP.seedDemo(); return ERP.user; }
@@ -611,8 +630,16 @@
     /* الجلسة تفضل محفوظة على الجهاز بعد الريفريش (بابل + ديسكتوب) */
     try { auth = AU.initializeAuth(app, { persistence: AU.browserLocalPersistence }); } catch (e) { dbg('initializeAuth failed: ' + e.message); auth = AU.getAuth(app); }
     dbg('auth ready');
+    /* رجوع من تحويل جوجل: لازم نقرا النتيجة قبل ما نقرر إننا على شاشة القفل */
+    let redirectUser = null;
+    try {
+      const r = await AU.getRedirectResult(auth);
+      if (r && r.user) redirectUser = r.user;
+      dbg('redirect result: ' + (redirectUser ? 'user' : 'none'));
+    } catch (e) { dbg('redirect result error: ' + ((e && e.code) || e)); ERP.bootAuthError = authErrorText(e); }
     ERP._auth = {
-      signIn: () => IS_DESKTOP ? desktopSignIn() : AU.signInWithPopup(auth, new AU.GoogleAuthProvider()),
+      signIn: () => IS_DESKTOP ? desktopSignIn() : googleSignIn(),
+      onLateUser: (cb) => { try { AU.onAuthStateChanged(auth, u => { if (u && u.email) { try { cb(u); } catch (e) { /* */ } } }); } catch (e) { /* */ } },
       signInPassword: (u, pw) => signInWithUsername(u, pw),
       signOut: () => AU.signOut(auth),
       desktop: IS_DESKTOP,
@@ -656,6 +683,12 @@
         window.__ERP_BOOTED = true; dbg('auth state: ' + (u ? 'signed in' : 'signed out'));
         if (!first) return;
         first = false;
+        /* رجع من تحويل جوجل: ده دخول جديد، بندخله على طول */
+        if (redirectUser) {
+          dbg('redirect sign-in: resolving user');
+          let r = null; try { r = await resolveUser(redirectUser); } catch (e) { r = null; }
+          return resolve(r);
+        }
         /* قفل مع كل تحميل: أي جلسة محفوظة من قبل بتتقفل، والباسورد بيتطلب تاني */
         if (u && u.email) { dbg('lock on load: dropping the saved session'); try { await AU.signOut(auth); } catch (e) { /* */ } }
         resolve(null);

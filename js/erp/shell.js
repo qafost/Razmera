@@ -323,11 +323,21 @@
   $('gate-signin').addEventListener('click', async () => {
     gateSay('');
     if (!ERP._auth) return gateSay('الخدمة لسه بتحمّل — استنى ثانية وجرّب تاني.');
+    let done = false;
+    const finish = async () => {
+      if (done) return; done = true;
+      let u = null; try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
+      if (!u) return gateSay(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف. اطلب من صاحب المتجر يضيفه من «الموظفين».' : 'الحساب ده مش مضاف كموظف.');
+      enterApp(u);
+    };
+    /* لو كمّل جوجل بعد ما المهلة خلصت، بندخله برضه */
+    if (ERP._auth.onLateUser) ERP._auth.onLateUser(() => { if (!done) finish(); });
     try { await withTimeout(ERP._auth.signIn(), 120000, 'نافذة جوجل مفتوحة — كمّلها أو اقفلها وجرّب تاني.'); }
-    catch (e) { return gateSay(ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(e) : 'الدخول بجوجل مش ماشي دلوقتي — جرّب تاني.'); }
-    let u = null; try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
-    if (!u) return gateSay(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف.' : 'الحساب ده مش مضاف كموظف.');
-    enterApp(u);
+    catch (e) {
+      const msg = ERP._auth.errorText ? ERP._auth.errorText(e) : 'الدخول بجوجل مش ماشي دلوقتي — جرّب تاني.';
+      return gateSay(msg);
+    }
+    finish();
   });
   $('gate-form').addEventListener('submit', async e => {
     e.preventDefault();
@@ -361,7 +371,11 @@
   (async function start() {
     let u = null;
     try { u = await ERP._boot(); } catch (e) { console.error(e); return showGate('مش قادر يتصل بالسيرفر، راجع النت.'); }
-    if (!u) return showGate(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف. اطلب من صاحب المتجر يضيفه من «الموظفين».' : null);
+    if (!u) {
+      showGate(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف. اطلب من صاحب المتجر يضيفه من «الموظفين».' : null);
+      if (ERP.bootAuthError) gateSay(ERP.bootAuthError);
+      return;
+    }
     enterApp(u);
   })();
   ERP.events.on('auth:changed', () => location.reload());
