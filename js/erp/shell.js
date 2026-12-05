@@ -24,7 +24,8 @@
     out: '<path d="M7 17L17 7M9 7h8v8"/>',
     inn: '<path d="M17 7L7 17M15 17H7V9"/>',
     clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>',
-    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>'
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/>',
+    share: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/>'
   };
   /* أيقونة ولون كل زرار في الشريط العلوي (المفتاح: id الشاشة أو id:نوع). الألوان متغيرات --nav-* في erp.css */
   const BAR = {
@@ -46,7 +47,8 @@
       { id: 'invdesign', label: 'تصميم الفاتورة', icon: 'receipt', mods: ['invdesign'] },
       { id: 'members', label: 'الأعضاء', icon: 'user', mods: ['members'] },
       { id: 'content', label: 'محتوى الموقع', icon: 'home', mods: ['content'] },
-      { id: 'marketing', label: 'التسويق والكوبونات', icon: 'tag', mods: ['marketing'] }
+      { id: 'marketing', label: 'التسويق والكوبونات', icon: 'tag', mods: ['marketing'] },
+      { id: 'social', label: 'بوستات المنتجات', icon: 'share', mods: ['social'] }
     ] },
     { id: 'shop', label: 'المحل', items: [
       { id: 'sell', label: 'البيع', icon: 'cart', mods: ['sales'] },

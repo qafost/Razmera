@@ -3,6 +3,19 @@ ERP.seedDemo = function () {
   const m = ERP.data._mem, put = (c, id, d) => { (m[c] = m[c] || new Map()).set(id, Object.assign({ id }, d)); };
   [['1001', 'طقم ساتان كلاسيك', 850, 8], ['1002', 'روب حرير بحزام', 960, 3], ['1003', 'قميص نوم قطن', 650, 12], ['1005', 'طقم سرير قطن مصري', 1450, 0]]
     .forEach(([id, name, price, stock]) => put('products', id, { name, price, stock, code: id }));
+  /* صور ومقاسات للعرض التجريبي بس (البوستات والمعاينات محتاجة منتج كامل) */
+  const DEMO_EXTRA = {
+    '1001': { image: 'assets/products/p1.png', category: 'أطقم', oldPrice: 1050, sizes: ['S', 'M', 'L'], colors: ['شمبانيا', 'أسود'], desc: 'ساتان واقع تقيل، بيتكوي بسهولة، والقصة واسعة شوية على الجسم.',
+      variants: [{ key: 'S', label: 'S / شمبانيا', stock: 2 }, { key: 'M', label: 'M / شمبانيا', stock: 3 }, { key: 'L', label: 'L / أسود', stock: 3 }] },
+    '1002': { image: 'assets/products/p2.png', category: 'روب', sizes: ['M', 'L'], colors: ['بيج'], desc: 'حرير بارد على الجسم، بحزام وسيور.',
+      variants: [{ key: 'M', label: 'M / بيج', stock: 2 }, { key: 'L', label: 'L / بيج', stock: 1 }] },
+    '1003': { image: 'assets/products/p3.png', category: 'قمصان نوم', sizes: ['S', 'M', 'L'], colors: ['أبيض', 'لبني'], desc: 'قطن مصري ١٠٠٪، مريح للنوم وللبيت.',
+      variants: [{ key: 'S', label: 'S / أبيض', stock: 4 }, { key: 'M', label: 'M / أبيض', stock: 5 }, { key: 'L', label: 'L / لبني', stock: 3 }] },
+    '1005': { image: 'assets/products/p4.png', category: 'مفروشات', desc: 'قطن مصري، غطا وملاءة وكيسين مخدة.' }
+  };
+  Object.keys(DEMO_EXTRA).forEach(id => { const m0 = ERP.data._mem.products.get(id); if (m0) Object.assign(m0, DEMO_EXTRA[id]); });
+  put('categories', 'أطقم', { name: 'أطقم' }); put('categories', 'روب', { name: 'روب' });
+  put('categories', 'قمصان نوم', { name: 'قمصان نوم' }); put('categories', 'مفروشات', { name: 'مفروشات' });
   put('staff', 'cashier@example.com', { name: 'كاشير تجريبي', role: 'cashier', active: true });
   put('customers', 'c1', { name: 'عميلة تجريبية', phone: '01000000001', type: 'retail', points: 12, totalSpent: 2400, tags: ['VIP'], notes: '', lastPurchaseAt: Date.now() - 5 * 864e5 });
   put('customers', 'c2', { name: 'محل جملة تجريبي', phone: '01000000002', type: 'wholesale', points: 0, totalSpent: 9000, tags: [], notes: '', lastPurchaseAt: Date.now() - 80 * 864e5 });
