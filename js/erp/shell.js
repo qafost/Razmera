@@ -339,6 +339,25 @@
     }
     finish();
   });
+  /* نسيت كلمة المرور: لينك على إيميل المالك — مسار مستقل عن جوجل */
+  const forgotBtn = $('gate-forgot');
+  if (forgotBtn) forgotBtn.addEventListener('click', async () => {
+    if (!ERP._auth) return gateSay('الخدمة لسه بتحمّل — استنى ثانية وجرّب تاني.');
+    const last = Number((() => { try { return localStorage.getItem('rz.resetAt') || 0; } catch (e) { return 0; } })());
+    if (last && Date.now() - last < 10 * 60 * 1000) {
+      const mins = Math.ceil((10 * 60 * 1000 - (Date.now() - last)) / 60000);
+      return gateSay('بعتنالك لينك قبل كده — استنى ' + mins + ' دقيقة، أو بص على إيميلك (ومجلد السبام).');
+    }
+    forgotBtn.disabled = true; forgotBtn.textContent = 'بيبعت…';
+    try {
+      const email = await withTimeout(ERP._auth.resetPassword(), 20000);
+      try { localStorage.setItem('rz.resetAt', String(Date.now())); } catch (e) { /* */ }
+      gateSay('بعتنا لينك على ' + email + ' — افتحه وحدّد كلمة المرور، وبعدها ادخل بها هنا.');
+    } catch (e) {
+      gateSay(ERP._auth.errorText ? ERP._auth.errorText(e) : 'مش قادر أبعت اللينك دلوقتي — جرّب تاني.');
+    }
+    forgotBtn.disabled = false; forgotBtn.textContent = 'نسيت كلمة المرور؟';
+  });
   $('gate-form').addEventListener('submit', async e => {
     e.preventDefault();
     gateSay('');

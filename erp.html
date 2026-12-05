@@ -29,6 +29,8 @@ body{background:#F3F3F9;color:#16141F;font-family:Tajawal,system-ui,-apple-syste
 #gate .gate-or::before,#gate .gate-or::after{content:'';height:1px;background:#E8E7F0;flex:1;display:block}
 #gate .gate-or span{flex:none}
 #gate .gate-hint{margin:12px 0 0;font-size:11.5px;color:#6E6A80;line-height:1.7}
+#gate .gate-forgot{margin:12px 0 0;background:none;border:0;padding:4px;font-family:inherit;font-size:13px;color:#B99B6C;text-decoration:underline;cursor:pointer}
+#gate .gate-forgot:disabled{color:#9A96A8;text-decoration:none;cursor:default}
 #erp-toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#16141F;color:#FFFFFF;padding:12px 20px;border-radius:999px;z-index:50;font-size:13px;box-shadow:0 18px 44px rgba(22,20,31,.24);max-width:calc(100% - 32px);box-sizing:border-box;text-align:center}
 html[data-theme="dark"] body,html[data-theme="dark"] #gate{background:#0B0A10}
 html[data-theme="dark"] body{color:#F4F2FB}
@@ -75,9 +77,10 @@ html[data-theme="dark"] #gate .gate-or::before,html[data-theme="dark"] #gate .ga
       <button class="erp-btn primary gate-submit" id="gate-login" type="submit">دخول</button>
       <p class="gate-err" id="gate-err" hidden></p>
     </form>
+    <button type="button" class="gate-forgot" id="gate-forgot">نسيت كلمة المرور؟</button>
     <div class="gate-or"><span>أو</span></div>
     <button class="erp-btn" id="gate-signin" type="button">الدخول بحساب Google</button>
-    <p class="gate-hint">اسم المستخدم وكلمة المرور بتتظبط من جوه الـ ERP، في شاشة «الدخول والأمان».</p>
+    <p class="gate-hint">أول مرة أو نسيت كلمة المرور؟ اضغط «نسيت كلمة المرور» وهتلاقي لينك في إيميل صاحب المتجر. وبعد الدخول تقدر تغيّر الاسم وكلمة المرور من «الدخول والأمان».</p>
   </div>
 </main>
 <div class="app" id="erp-app" hidden>
@@ -110,7 +113,7 @@ html[data-theme="dark"] #gate .gate-or::before,html[data-theme="dark"] #gate .ga
 <script src="js/themes.js?v=10"></script>
 <script src="js/erp/lib/img.js?v=1"></script>
 <script src="js/catalog-publish.js?v=3"></script>
-<script src="js/erp/core.js?v=21"></script>
+<script src="js/erp/core.js?v=22"></script>
 <script src="js/erp/demo-seed.js?v=9"></script>
 <script src="js/erp/modules/dashboard.js?v=9"></script>
 <script src="js/erp/modules/dayclose.js?v=3"></script>
@@ -135,6 +138,6 @@ html[data-theme="dark"] #gate .gate-or::before,html[data-theme="dark"] #gate .ga
 <script src="js/erp/modules/social.js?v=2"></script>
 <script src="js/erp/modules/erpaccess.js?v=6"></script>
 <script src="js/erp/modules/settings.js?v=11"></script>
-<script src="js/erp/shell.js?v=24"></script>
+<script src="js/erp/shell.js?v=25"></script>
 </body>
 </html>

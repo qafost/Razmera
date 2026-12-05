@@ -542,6 +542,21 @@
     dbg('auth error raw: ' + c + ' / ' + m);
     return 'الدخول مش ماشي دلوقتي — جرّب تاني.';
   }
+  /* دخول بالإيميل مباشرة — نفس الحساب، من غير ما نقرا settings/login */
+  async function signInWithEmail(email, pw) {
+    try { await AU.setPersistence(auth, AU.browserLocalPersistence); } catch (e) { dbg('setPersistence: ' + e.message); }
+    try { await AU.signInWithEmailAndPassword(auth, email, pw); }
+    catch (e) { throw new Error(authErrorText(e)); }
+    return true;
+  }
+  /* لينك تعيين/تغيير كلمة المرور على إيميل المالك — من غير جوجل */
+  async function sendOwnerReset() {
+    const email = String(ERP.ownerEmail || '').trim();
+    if (!email || email.indexOf('@') < 1) throw new Error('مفيش إيميل مالك مظبوط في إعدادات الموقع.');
+    try { await AU.sendPasswordResetEmail(auth, email); }
+    catch (e) { throw new Error(authErrorText(e)); }
+    return email;
+  }
   async function signInWithUsername(username, password) {
     const u = String(username || '').trim().toLowerCase();
     const pw = String(password || '');
@@ -549,10 +564,12 @@
     if (!u && !pw) throw new Error('اكتب اسم المستخدم وكلمة المرور.');
     if (!u) throw new Error('اكتب اسم المستخدم.');
     if (!pw) throw new Error('اكتب كلمة المرور.');
+    /* إيميل صريح = دخول مباشر (أول مرة، أو قبل ما اسم المستخدم يتظبط) */
+    if (u.indexOf('@') > 0) return await signInWithEmail(u, pw);
     let map = null;
     try { map = await loginMap(); }
     catch (e) { dbg('loginMap failed: ' + ((e && e.code) || e)); throw new Error('مش قادر أقرا إعدادات الدخول — راجع النت وجرّب تاني.'); }
-    if (!map || !map.username) throw new Error('لسه مفيش اسم مستخدم متظبط. ادخل بجوجل مرة واحدة، وظبطه من «الدخول والأمان».');
+    if (!map || !map.username) throw new Error('لسه مفيش اسم مستخدم متظبط. اكتب إيميلك في خانة الاسم + كلمة المرور، أو اضغط «نسيت كلمة المرور» تحت.');
     if (u !== String(map.username).trim().toLowerCase()) throw new Error('اسم المستخدم أو كلمة المرور مش صح.');
     const email = String(map.email || ERP.ownerEmail || '').trim();
     if (!email || email.indexOf('@') < 1) throw new Error('الإعداد ناقص: مفيش إيميل مربوط باسم المستخدم. ادخل بجوجل مرة واحدة، واحفظ الاسم تاني من «الدخول والأمان».');
@@ -665,6 +682,7 @@
       photo: () => LS.get('rz.photo') || '',
       loadPhoto: async () => { try { const d = await ERP.data.get('settings', 'owner_profile'); if (d && d.photo) { LS.set('rz.photo', d.photo); return d.photo; } } catch (e) { /* */ } return LS.get('rz.photo') || ''; },
       savePhoto: async (dataUrl) => { await ERP.data.save('settings', 'owner_profile', { photo: dataUrl, updatedAt: Date.now() }); LS.set('rz.photo', dataUrl || ''); },
+      resetPassword: () => sendOwnerReset(),
       errorText: authErrorText
     };
     /* وضع القياس على المحاكي: محلي بس (127.0.0.1) — مبيأثرش على اللايف */
