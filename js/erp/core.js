@@ -518,6 +518,7 @@
     const map = await loginMap();
     if (!map || !map.username) throw new Error('لسه مفيش اسم مستخدم متظبط. ادخل بجوجل مرة واحدة، وظبطه من «الدخول والأمان».');
     if (u !== String(map.username).trim().toLowerCase()) throw new Error('اسم المستخدم أو كلمة المرور مش صح.');
+    try { await AU.setPersistence(auth, AU.browserLocalPersistence); } catch (e) { dbg('setPersistence: ' + e.message); }
     try { await AU.signInWithEmailAndPassword(auth, map.email || ERP.ownerEmail, password); }
     catch (e) { throw new Error(authErrorText(e)); }
   }
@@ -555,7 +556,8 @@
     AU = await import(FB + 'firebase-auth.js'); dbg('auth sdk loaded');
     const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG); dbg('app initialised');
     db = makeDb(app); dbg('firestore ready');
-    if (IS_DESKTOP) { try { auth = AU.initializeAuth(app, { persistence: AU.browserLocalPersistence }); } catch (e) { dbg('initializeAuth failed: ' + e.message); auth = AU.getAuth(app); } } else auth = AU.getAuth(app);
+    /* الجلسة تفضل محفوظة على الجهاز بعد الريفريش (بابل + ديسكتوب) */
+    try { auth = AU.initializeAuth(app, { persistence: AU.browserLocalPersistence }); } catch (e) { dbg('initializeAuth failed: ' + e.message); auth = AU.getAuth(app); }
     dbg('auth ready');
     ERP._auth = {
       signIn: () => IS_DESKTOP ? desktopSignIn() : AU.signInWithPopup(auth, new AU.GoogleAuthProvider()),
@@ -566,6 +568,9 @@
       loginInfo: () => loginMap(),
       saveLogin: (data) => ERP.data.save('settings', 'login', data),
       setPassword: (cur, next) => setOwnPassword(cur, next),
+      photo: () => LS.get('rz.photo') || '',
+      loadPhoto: async () => { try { const d = await ERP.data.get('settings', 'owner_profile'); if (d && d.photo) { LS.set('rz.photo', d.photo); return d.photo; } } catch (e) { /* */ } return LS.get('rz.photo') || ''; },
+      savePhoto: async (dataUrl) => { await ERP.data.save('settings', 'owner_profile', { photo: dataUrl, updatedAt: Date.now() }); LS.set('rz.photo', dataUrl || ''); },
       errorText: authErrorText
     };
     /* وضع القياس على المحاكي: محلي بس (127.0.0.1) — مبيأثرش على اللايف */

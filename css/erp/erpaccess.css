@@ -35,3 +35,14 @@
 .m-erpaccess .ac-list b.off{color:var(--warn)}
 .m-erpaccess .ac-note{margin:0;font-size:11.5px;color:var(--muted);line-height:1.7;background:var(--surface-2);border-radius:var(--r-sm);padding:9px 11px}
 @media (max-width:1100px){ .m-erpaccess .ac-grid{grid-template-columns:1fr} }
+
+/* صورة الحساب */
+.side-av{width:26px;height:26px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--accent-soft-2);color:var(--accent);font-weight:700;font-size:12px;background-size:cover;background-position:center}
+.m-erpaccess .ac-photo{grid-column:1/-1}
+.m-erpaccess .ac-ph{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.m-erpaccess .ac-av{width:72px;height:72px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--accent-soft-2);color:var(--accent);font-weight:700;font-size:26px;background-size:cover;background-position:center;border:1px solid var(--border)}
+.m-erpaccess .ac-ph-b{display:flex;flex-direction:column;gap:8px;min-width:0;flex:1 1 220px}
+.m-erpaccess .ac-ph-row{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:560px){ .m-erpaccess .ac-av{width:60px;height:60px;font-size:22px} }

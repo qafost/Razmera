@@ -15,11 +15,13 @@
         '<div class="ac-top"><div class="ac-title"><h2>الدخول والأمان</h2>' +
           '<p class="erp-muted">اسم مستخدم وكلمة مرور تدخل بيهم من غير جوجل. الحساب هو نفسه، فكل حاجة زي ما هي.</p></div></div>' +
         '<div class="ac-grid">' +
+          '<section class="ac-card ac-photo" id="ac-photo"></section>' +
           '<section class="ac-card" id="ac-login"></section>' +
           '<section class="ac-card" id="ac-info"></section>' +
         '</div></div>';
 
       const loginEl = root.querySelector('#ac-login');
+      const photoEl = root.querySelector('#ac-photo');
       const infoEl = root.querySelector('#ac-info');
       let map = null;
 
@@ -39,6 +41,41 @@
           '<div class="ac-acts"><button class="erp-btn primary" id="ac-save">حفظ</button>' +
             '<span class="ac-msg" id="ac-msg"></span></div>';
       }
+
+      /* صورة الحساب */
+      const curPhoto = (ERP._auth && ERP._auth.photo) ? ERP._auth.photo() : '';
+      const paint = url => {
+        const av = root.querySelector('#ac-av'); if (!av) return;
+        if (url) { av.style.backgroundImage = 'url("' + url + '")'; av.textContent = ''; }
+        else { av.style.backgroundImage = ''; av.textContent = (ERP.user && ERP.user.name ? ERP.user.name.trim().charAt(0) : '؟'); }
+        const side = document.getElementById('who-av');
+        if (side) { if (url) { side.style.backgroundImage = 'url("' + url + '")'; side.textContent = ''; } else { side.style.backgroundImage = ''; side.textContent = (ERP.user && ERP.user.name ? ERP.user.name.trim().charAt(0) : '؟'); } }
+      };
+      photoEl.innerHTML = '<h3>صورة الحساب</h3>' +
+        '<div class="ac-ph"><span class="ac-av" id="ac-av"></span>' +
+          '<div class="ac-ph-b"><input type="file" id="ac-file" accept="image/*" hidden>' +
+            '<div class="ac-ph-row"><button class="erp-btn primary" id="ac-pick">اختيار صورة</button>' +
+              '<button class="erp-btn" id="ac-clear">مسح</button></div>' +
+            '<p class="ac-hint">بتتقص مربعة وتتصغّر ٢٥٦ بكسل، وبتظهر جنب اسمك تحت في القايمة الجانبية.</p>' +
+            '<p class="ac-msg" id="ac-pmsg"></p></div></div>';
+      paint(curPhoto);
+      const pmsg = root.querySelector('#ac-pmsg');
+      const psay = (t, bad) => { pmsg.textContent = t || ''; pmsg.className = 'ac-msg' + (bad ? ' bad' : ' ok'); };
+      root.querySelector('#ac-pick').onclick = () => root.querySelector('#ac-file').click();
+      root.querySelector('#ac-file').onchange = async e => {
+        const f = (e.target.files || [])[0]; if (!f) return;
+        if (!/^image\//.test(f.type)) return psay('اختاري صورة (JPG أو PNG).', true);
+        if (f.size > 6 * 1024 * 1024) return psay('الصورة كبيرة — ٦ ميجا كحد أقصى.', true);
+        let url;
+        try { url = await square(f); } catch (err) { return psay('مش قادر أقرا الصورة دي.', true); }
+        if (ERP.demo) { paint(url); return psay('وضع تجريبي — الحفظ مقفول هنا.', true); }
+        try { await ERP._auth.savePhoto(url); paint(url); psay('اتحفظت.'); }
+        catch (err) { psay('الحفظ فشل: ' + ((err && err.message) || ''), true); }
+      };
+      root.querySelector('#ac-clear').onclick = async () => {
+        if (ERP.demo) { paint(''); return psay('وضع تجريبي — الحفظ مقفول هنا.', true); }
+        try { await ERP._auth.savePhoto(''); paint(''); psay('اتمسحت.'); } catch (err) { psay('فشل المسح', true); }
+      };
 
       infoEl.innerHTML = '<h3>الحساب</h3>' +
         '<ul class="ac-list">' +
@@ -75,4 +112,26 @@
       };
     }
   });
+  /* قص مربع + تصغير ٢٥٦ بكسل → JPEG صغير بيتخزن في الإعدادات */
+  function square(file, size) {
+    size = size || 256;
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onerror = rej;
+      fr.onload = () => {
+        const img = new Image();
+        img.onerror = rej;
+        img.onload = () => {
+          try {
+            const c = document.createElement('canvas'); c.width = c.height = size;
+            const s = Math.min(img.width, img.height);
+            c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+            res(c.toDataURL('image/jpeg', 0.82));
+          } catch (e) { rej(e); }
+        };
+        img.src = fr.result;
+      };
+      fr.readAsDataURL(file);
+    });
+  }
 })();

@@ -127,6 +127,8 @@
         return `<button class="act${b.end ? ' end' : ''}" data-mod="${m.id}" data-c="${bk[1]}"${b.params ? " data-params='" + JSON.stringify(b.params) + "'" : ''}>` +
           `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[bk[0]]}</svg><span>${b.label}</span></button>`; }).join('');
     $('who').textContent = ERP.user.name + ' · ' + ERP.ROLES[ERP.user.role].label + (ERP.demo ? ' (تجربة)' : '');
+    paintAvatar(ERP._auth && ERP._auth.photo ? ERP._auth.photo() : '');
+    if (ERP._auth && ERP._auth.loadPhoto) ERP._auth.loadPhoto().then(p => paintAvatar(p)).catch(() => {});
     applyTheme(getTheme());
   }
 
@@ -296,6 +298,11 @@
     if (e.key === 'F11') { e.preventDefault(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
   });
 
+  function paintAvatar(url) {
+    const el = $('who-av'); if (!el) return;
+    if (url) { el.style.backgroundImage = 'url("' + url + '")'; el.textContent = ''; el.hidden = false; }
+    else { el.style.backgroundImage = ''; el.textContent = (ERP.user && ERP.user.name ? ERP.user.name.trim().charAt(0) : '؟'); el.hidden = false; }
+  }
   function showGate(msg) {
     $('gate').hidden = false; $('erp-app').hidden = true;
     if (msg) $('gate-msg').textContent = msg;
@@ -312,8 +319,12 @@
     if (!user || !pass) return gateSay('اكتبي اسم المستخدم وكلمة المرور.');
     gateBusy(true);
     try { await ERP._auth.signInPassword(user, pass); }
-    catch (err) { gateSay((err && err.message) || 'الدخول فشل'); gateBusy(false); }
+    catch (err) { gateSay((err && err.message) || 'الدخول فشل'); gateBusy(false); return; }
+    /* الدخول نجح: بنفتكر الاسم على الجهاز وبنعيد التحميل عشان التطبيق يقوم بالجلسة */
+    try { localStorage.setItem('rz.lastuser', user); } catch (e) { /* */ }
+    location.reload();
   });
+  try { const lu = localStorage.getItem('rz.lastuser'); if (lu && $('gate-user') && !$('gate-user').value) $('gate-user').value = lu; } catch (e) { /* */ }
 
   (async function start() {
     let u = null;
