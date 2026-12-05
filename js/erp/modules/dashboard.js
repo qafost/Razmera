@@ -11,7 +11,7 @@ ERP.register({
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
     };
     const QUICK = [
-      { mod: 'sales', label: 'فاتورة جديدة', desc: 'ابدئي بيع', icon: 'cart', forceNew: true, primary: true },
+      { mod: 'sales', label: 'فاتورة جديدة', desc: 'ابدأ بيع', icon: 'cart', forceNew: true, primary: true },
       { mod: 'reports', label: 'المبيعات', desc: 'التقارير', icon: 'chart' },
       { mod: 'inventory', label: 'المخزون', desc: 'المنتجات والكميات', icon: 'box' },
       { mod: 'customers', label: 'العملاء', desc: 'البيانات والنقاط', icon: 'user' }
@@ -67,7 +67,7 @@ ERP.register({
           return '<div class="bar" title="' + U.money(v) + '"><span class="bar-plot"><i style="height:' + Math.max(3, Math.round((v / max) * 100)) + '%"></i></span>' +
             '<small>' + d.id.slice(5).replace('-', '/') + '</small></div>';
         }).join('')
-      : '<div class="dash-empty"><b>لسه مفيش مبيعات في آخر ٧ أيام</b><span>أول ما تسجّلي فاتورة، الرسم البياني هيبدأ يظهر هنا.</span></div>';
+      : '<div class="dash-empty"><b>لسه مفيش مبيعات في آخر ٧ أيام</b><span>أول ما تسجّل فاتورة، الرسم البياني هيبدأ يظهر هنا.</span></div>';
 
     const avg = t.salesCount ? (Number(t.salesTotal) || 0) / Number(t.salesCount) : 0;
     const cash = Number(t.pay_cash) || 0;

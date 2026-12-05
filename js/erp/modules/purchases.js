@@ -131,7 +131,7 @@
     const S = { supplier: null, lines: [], paid: '', box: '', notes: '', fromOrder: p.fromOrder || null };
     const seeCost = ERP.canSeeCost();
     root.innerHTML = '<div class="m-purchases erp-page"><h2 class="erp-h">' + KL[kind] + '</h2><div class="erp-card"><div class="erp-row"><div class="pur-sup"><span class="erp-muted">المورد</span><button class="erp-btn" id="pf-sup">اختيار مورد</button></div><label style="flex:1">ملاحظات<input id="pf-n"></label></div></div>' +
-      '<div class="erp-card"><div class="pur-search"><input id="pf-q" placeholder="ابحثي باسم المنتج أو الكود أو الباركود ثم Enter"><div id="pf-r" class="pur-res" hidden></div></div><div class="pur-scroll"><table class="erp-table"><thead><tr><th>المنتج</th><th>المقاس</th><th>الكمية</th><th>' + (kind === 'order' ? 'سعر متوقع' : 'سعر الوحدة') + '</th><th>الإجمالي</th><th></th></tr></thead><tbody id="pf-l"></tbody></table></div></div>' +
+      '<div class="erp-card"><div class="pur-search"><input id="pf-q" placeholder="ابحث باسم المنتج أو الكود أو الباركود ثم Enter"><div id="pf-r" class="pur-res" hidden></div></div><div class="pur-scroll"><table class="erp-table"><thead><tr><th>المنتج</th><th>المقاس</th><th>الكمية</th><th>' + (kind === 'order' ? 'سعر متوقع' : 'سعر الوحدة') + '</th><th>الإجمالي</th><th></th></tr></thead><tbody id="pf-l"></tbody></table></div></div>' +
       '<div class="erp-card pur-foot"><div class="pur-tot">الإجمالي <b id="pf-t">٠</b></div>' + (kind === 'order' ? '' : '<label>' + (kind === 'invoice' ? 'المدفوع الآن' : 'المسترد نقدًا') + '<input id="pf-paid" type="number" min="0" step="0.01" placeholder="٠"></label><label>الخزنة<select id="pf-box"></select></label><div class="pur-tot">الباقي <b id="pf-d">٠</b></div>') + '<button class="erp-btn primary" id="pf-save">حفظ ' + KL[kind] + '</button></div></div>';
     const $ = s => root.querySelector(s);
     const [prods] = await Promise.all([ERP.data.list('products'), ERP.api.inventory ? ERP.api.inventory.ready() : 0]);
@@ -155,7 +155,7 @@
     }
     function drawLines() {
       $('#pf-l').innerHTML = S.lines.length ? S.lines.map((l, i) => { const pr = pf(l.id) || {}, vs = Array.isArray(pr.variants) ? pr.variants : [];
-        return '<tr><td>' + esc(l.name) + (kind === 'return' ? ' <small class="erp-muted">(متاح ' + U().num(pr.stock) + ')</small>' : '') + '</td><td>' + (vs.length ? '<select data-v="' + i + '">' + vs.map(v => '<option value="' + esc(v.key || v.label) + '"' + ((v.key || v.label) === l.variant ? ' selected' : '') + '>' + esc(v.label) + '</option>').join('') + '</select>' : '-') + '</td><td><input class="pur-n" type="number" min="1" step="1" data-q="' + i + '" value="' + l.qty + '"></td><td><input class="pur-n" type="number" min="0" step="0.01" data-c="' + i + '" value="' + (l.cost || '') + '"></td><td data-tl="' + i + '"></td><td><button class="erp-btn" data-rm="' + i + '">×</button></td></tr>'; }).join('') : '<tr><td colspan="6" class="erp-muted">ابحثي عن منتج وضيفيه.</td></tr>';
+        return '<tr><td>' + esc(l.name) + (kind === 'return' ? ' <small class="erp-muted">(متاح ' + U().num(pr.stock) + ')</small>' : '') + '</td><td>' + (vs.length ? '<select data-v="' + i + '">' + vs.map(v => '<option value="' + esc(v.key || v.label) + '"' + ((v.key || v.label) === l.variant ? ' selected' : '') + '>' + esc(v.label) + '</option>').join('') + '</select>' : '-') + '</td><td><input class="pur-n" type="number" min="1" step="1" data-q="' + i + '" value="' + l.qty + '"></td><td><input class="pur-n" type="number" min="0" step="0.01" data-c="' + i + '" value="' + (l.cost || '') + '"></td><td data-tl="' + i + '"></td><td><button class="erp-btn" data-rm="' + i + '">×</button></td></tr>'; }).join('') : '<tr><td colspan="6" class="erp-muted">ابحث عن منتج وضيفه.</td></tr>';
       totals();
     }
     root.addEventListener('input', e => { const t = e.target; if (t.dataset.q !== undefined) S.lines[+t.dataset.q].qty = Number(t.value); else if (t.dataset.c !== undefined) S.lines[+t.dataset.c].cost = Number(t.value); else if (t.id !== 'pf-paid') return; totals(); });
@@ -170,9 +170,9 @@
 
     $('#pf-save').onclick = async () => {
       const btn = $('#pf-save'); if (btn.disabled) return;
-      if (!S.supplier) return U().toast('اختاري المورد');
-      if (!S.lines.length) return U().toast('ضيفي منتج واحد على الأقل');
-      for (const l of S.lines) { if (!(l.qty > 0) || l.qty !== Math.floor(l.qty)) return U().toast('الكمية لازم تكون رقم صحيح أكبر من صفر: ' + l.name); if (!(l.cost >= 0) || (kind !== 'return' && !(l.cost > 0))) return U().toast('اكتبي سعر الوحدة: ' + l.name); }
+      if (!S.supplier) return U().toast('اختار المورد');
+      if (!S.lines.length) return U().toast('ضيف منتج واحد على الأقل');
+      for (const l of S.lines) { if (!(l.qty > 0) || l.qty !== Math.floor(l.qty)) return U().toast('الكمية لازم تكون رقم صحيح أكبر من صفر: ' + l.name); if (!(l.cost >= 0) || (kind !== 'return' && !(l.cost > 0))) return U().toast('اكتب سعر الوحدة: ' + l.name); }
       if (S.lines.length > 120) return U().toast('الفاتورة كبيرة، قسّميها');
       const t = total(), paid = kind === 'order' ? 0 : r2($('#pf-paid').value); if (paid < 0 || paid > t) return U().toast('المبلغ لازم يكون بين صفر والإجمالي');
       const box = kind === 'order' ? '' : $('#pf-box').value, notes = $('#pf-n').value.trim(), day = U().dayKey();

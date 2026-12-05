@@ -317,7 +317,7 @@
     if (!ERP._auth) return;
     gateSay('');
     try { await ERP._auth.signIn(); }
-    catch (e) { return gateSay(ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(e) : 'الدخول بجوجل مش ماشي دلوقتي — جرّبي تاني.'); }
+    catch (e) { return gateSay(ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(e) : 'الدخول بجوجل مش ماشي دلوقتي — جرّب تاني.'); }
     let u = null; try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
     if (!u) return gateSay(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف.' : 'الحساب ده مش مضاف كموظف.');
     enterApp(u);
@@ -326,17 +326,17 @@
     e.preventDefault();
     gateSay('');
     const user = ($('gate-user').value || '').trim(), pass = $('gate-pass').value || '';
-    if (!user || !pass) return gateSay('اكتبي اسم المستخدم وكلمة المرور.');
+    if (!user || !pass) return gateSay('اكتب اسم المستخدم وكلمة المرور.');
     if ($('gate-login') && $('gate-login').disabled) return;   /* ضغطة مكررة = محاولة واحدة */
     gateBusy(true);
     let u = null;
     try { await ERP._auth.signInPassword(user, pass); }
-    catch (err) { gateSay(ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(err) : 'الدخول مش ماشي دلوقتي — جرّبي تاني.'); gateBusy(false); return; }
+    catch (err) { gateSay(ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(err) : 'الدخول مش ماشي دلوقتي — جرّب تاني.'); gateBusy(false); return; }
     /* الدخول نجح: بنفتكر الاسم على الجهاز، وبندخل من غير ريفريش */
     try { localStorage.setItem('rz.lastuser', user); } catch (e) { /* */ }
     try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
     gateBusy(false);
-    if (!u) return gateSay(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف.' : 'الدخول فشل، جرّبي تاني.');
+    if (!u) return gateSay(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف.' : 'الدخول فشل، جرّب تاني.');
     enterApp(u);
   });
   try { const lu = localStorage.getItem('rz.lastuser'); if (lu && $('gate-user') && !$('gate-user').value) $('gate-user').value = lu; } catch (e) { /* */ }
@@ -351,7 +351,7 @@
   }
   (async function start() {
     let u = null;
-    try { u = await ERP._boot(); } catch (e) { console.error(e); return showGate('مش قادر يتصل بالسيرفر، راجعي النت.'); }
+    try { u = await ERP._boot(); } catch (e) { console.error(e); return showGate('مش قادر يتصل بالسيرفر، راجع النت.'); }
     if (!u) return showGate(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف. اطلبي من صاحب المتجر يضيفه من «الموظفين».' : null);
     enterApp(u);
   })();

@@ -16,7 +16,7 @@ ERP.register({
     };
     root.querySelector('#s-add').onclick = async () => {
       const email = root.querySelector('#s-email').value.trim().toLowerCase(), name = root.querySelector('#s-name').value.trim();
-      if (!/^\S+@\S+\.\S+$/.test(email) || !name) return U.toast('اكتبي الاسم وإيميل صحيح');
+      if (!/^\S+@\S+\.\S+$/.test(email) || !name) return U.toast('اكتب الاسم وإيميل صحيح');
       await ERP.data.save('staff', email, { name, role: root.querySelector('#s-role').value, active: true });
       root.querySelector('#s-email').value = ''; root.querySelector('#s-name').value = ''; U.toast('اتضاف'); load();
     };

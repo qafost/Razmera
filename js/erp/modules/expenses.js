@@ -66,7 +66,7 @@
 
     $('#v-save').onclick = async () => {
       const amt = Math.abs(Number($('#v-amt').value) || 0);
-      if (!amt) return U.toast('اكتبي مبلغ صحيح');
+      if (!amt) return U.toast('اكتب مبلغ صحيح');
       const date = $('#v-date').value || U.dayKey();
       const v = { kind, amount: amt, category: $('#v-cat').value, box: $('#v-box').value, date, notes: $('#v-notes').value.trim() };
       const vid = newId();
@@ -84,7 +84,7 @@
 
     root.addEventListener('click', async e => {
       const b = e.target.closest('[data-del]'); if (!b) return;
-      if (!(await U.confirm('حذف السند؟ الرصيد هيرجع للخزنة والمبلغ هيتشال من الإحصائيات.', 'احذفي'))) return;
+      if (!(await U.confirm('حذف السند؟ الرصيد هيرجع للخزنة والمبلغ هيتشال من الإحصائيات.', 'احذف'))) return;
       const amt = Number(b.dataset.amt) || 0;
       const ops = [{ op: 'delete', col: 'vouchers', id: b.dataset.del }];
       if (ERP.api.accounts && ERP.api.accounts.cashOp) {

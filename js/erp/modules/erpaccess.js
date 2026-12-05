@@ -64,13 +64,13 @@
       root.querySelector('#ac-pick').onclick = () => root.querySelector('#ac-file').click();
       root.querySelector('#ac-file').onchange = async e => {
         const f = (e.target.files || [])[0]; if (!f) return;
-        if (!/^image\//.test(f.type)) return psay('اختاري صورة (JPG أو PNG).', true);
+        if (!/^image\//.test(f.type)) return psay('اختار صورة (JPG أو PNG).', true);
         if (f.size > 6 * 1024 * 1024) return psay('الصورة كبيرة — ٦ ميجا كحد أقصى.', true);
         let url;
         try { url = await square(f); } catch (err) { return psay('مش قادر أقرا الصورة دي.', true); }
         if (ERP.demo) { paint(url); return psay('وضع تجريبي — الحفظ مقفول هنا.', true); }
         try { await ERP._auth.savePhoto(url); paint(url); psay('اتحفظت.'); }
-        catch (err) { psay('الحفظ فشل: ' + (ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(err) : 'جرّبي تاني.'), true); }
+        catch (err) { psay('الحفظ فشل: ' + (ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(err) : 'جرّب تاني.'), true); }
       };
       root.querySelector('#ac-clear').onclick = async () => {
         if (ERP.demo) { paint(''); return psay('وضع تجريبي — الحفظ مقفول هنا.', true); }

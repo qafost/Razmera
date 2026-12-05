@@ -17,7 +17,7 @@
     /* اختيار عميلة: cb(customer) . من غير عميلة = cb(null) */
     pick(cb) {
       const wrap = document.createElement('div');
-      wrap.innerHTML = '<input class="m-cu-q" placeholder="ابحثي بالاسم أو الموبايل"><div class="m-cu-list"></div><button class="erp-btn" data-new>+ عميلة جديدة</button>';
+      wrap.innerHTML = '<input class="m-cu-q" placeholder="ابحث بالاسم أو الموبايل"><div class="m-cu-list"></div><button class="erp-btn" data-new>+ عميلة جديدة</button>';
       const list = wrap.querySelector('.m-cu-list'); let m;
       const draw = async () => {
         const rows = (await api.find(wrap.querySelector('input').value)).slice(0, 30);
@@ -46,7 +46,7 @@
     U.modal({ title: c.id ? 'تعديل عميلة' : 'عميلة جديدة', body: f, actions: [{ label: 'إلغاء', onClick: () => done && done(null) }, {
       label: 'حفظ', primary: true, onClick: async () => {
         const name = f.querySelector('#c-name').value.trim(), phone = f.querySelector('#c-phone').value.trim();
-        if (!name) { U.toast('اكتبي الاسم'); return false; }
+        if (!name) { U.toast('اكتب الاسم'); return false; }
         if (phone && !/^[0-9+ ]{8,16}$/.test(phone)) { U.toast('الموبايل مش مظبوط'); return false; }
         if (phone && !c.id) { const dup = (await ERP.data.list('customers')).find(x => x.phone === phone); if (dup) { U.toast('الرقم ده مسجّل باسم ' + dup.name); return false; } }
         const data = { name, phone, type: f.querySelector('#c-type').value, tags: f.querySelector('#c-tags').value.split(/[,،]/).map(s => s.trim()).filter(Boolean), notes: f.querySelector('#c-notes').value.trim() };

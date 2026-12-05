@@ -59,7 +59,7 @@
     out.push('#توصيل_لكل_المحافظات');
     return out;
   }
-  const waLine = ctx => ctx.wa ? 'أو كلمينا واتساب: wa.me/' + ctx.wa : '';
+  const waLine = ctx => ctx.wa ? 'أو كلمنا واتساب: wa.me/' + ctx.wa : '';
 
   /* ---------- المولّد: نفس السجل، نسخة لكل قناة ---------- */
   const GEN = {
@@ -87,7 +87,7 @@
     const d = [sizes.length ? 'مقاسات ' + sizes.join(' · ') : '', colors.length ? 'ألوان ' + colors.join(' · ') : ''].filter(Boolean).join(' — ');
     return [
       { t: '٠–٢ ث', shot: 'كادر قريب على القماش والتفاصيل', text: p.name },
-      { t: '٢–٤ ث', shot: 'القطعة كاملة على المانيكان، لفّة بطيئة', text: cut(p.desc || 'شوفي القماش من قريب', 38) },
+      { t: '٢–٤ ث', shot: 'القطعة كاملة على المانيكان، لفّة بطيئة', text: cut(p.desc || 'شوف القماش من قريب', 38) },
       { t: '٤–٦ ث', shot: 'إيد بتقلّب المقاس واللون', text: d || 'كل المقاسات متوفرة' },
       { t: '٦–٨ ث', shot: 'لقطة ثابتة، الاسم والسعر على الشاشة', text: money(p.price) + ' — اطلبي من الموقع' }
     ];
@@ -179,9 +179,9 @@
         const list = S.products;
         const body = document.createElement('div');
         body.className = 'so-pick';
-        body.innerHTML = '<input class="so-pick-q" id="so-pq" placeholder="دوري بالاسم أو الكود" autocomplete="off">' +
+        body.innerHTML = '<input class="so-pick-q" id="so-pq" placeholder="دوّر بالاسم أو الكود" autocomplete="off">' +
           '<div class="so-pick-list" id="so-pl"></div>' +
-          '<p class="erp-muted so-pick-note">المنتج مش موجود؟ اقفلي واختاري «منتج بإيدي» واكتبيه مرة واحدة.</p>';
+          '<p class="erp-muted so-pick-note">المنتج مش موجود؟ اقفل واختار «منتج بإيدي» واكتبه مرة واحدة.</p>';
         let q = '';
         const paint = () => {
           const rows = list.filter(p => !q || ((p.name || '') + ' ' + (p.code || '') + ' ' + (p.barcode || '')).toLowerCase().includes(q)).slice(0, 60);
@@ -194,7 +194,7 @@
         };
         paint();
         body.querySelector('#so-pq').oninput = ev => { q = one(ev.target.value).toLowerCase(); paint(); };
-        const m = U.modal({ title: 'اختاري المنتج', body, actions: [{ label: 'إلغاء' }] });
+        const m = U.modal({ title: 'اختار المنتج', body, actions: [{ label: 'إلغاء' }] });
         body.addEventListener('click', ev => {
           const b = ev.target.closest('.so-pick-row'); if (!b) return;
           const p = list.find(x => x.id === b.dataset.id);
@@ -219,10 +219,10 @@
         U.modal({
           title: 'بيانات المنتج', body,
           actions: [{ label: 'إلغاء' }, {
-            label: 'اعملي البوستات', primary: true, onClick: () => {
+            label: 'اعمل البوستات', primary: true, onClick: () => {
               const g = id => body.querySelector('#' + id).value;
               const nm = one(g('sm-name'));
-              if (!nm) { U.toast('اكتبي اسم المنتج'); return false; }
+              if (!nm) { U.toast('اكتب اسم المنتج'); return false; }
               const sizes = g('sm-sizes').split(/[،,]/).map(s => one(s)).filter(Boolean);
               const colors = g('sm-colors').split(/[،,]/).map(s => one(s)).filter(Boolean);
               S.prod = { id: '', name: nm, code: one(g('sm-code')), price: Number(g('sm-price')) || 0, oldPrice: Number(g('sm-old')) || 0, desc: one(g('sm-desc')), image: one(g('sm-img')), category: '', categoryName: '', stock: null, sizes, colors };
@@ -237,8 +237,8 @@
       function drawProd() {
         if (!S.prod) {
           prodEl.innerHTML = '<div class="so-empty"><div class="so-empty-ic">✦</div>' +
-            '<b>ابدئي بمنتج</b><p class="erp-muted">اختاري منتج من المتجر، أو اكتبيه بإيدك مرة واحدة — والباقي بيتولّد لوحده.</p>' +
-            '<div class="so-empty-act"><button class="erp-btn primary" id="so-pick0">اختاري منتج</button>' +
+            '<b>ابدأ بمنتج</b><p class="erp-muted">اختار منتج من المتجر، أو اكتبه بإيدك مرة واحدة — والباقي بيتولّد لوحده.</p>' +
+            '<div class="so-empty-act"><button class="erp-btn primary" id="so-pick0">اختار منتج</button>' +
             '<button class="erp-btn" id="so-manual0">منتج بإيدي</button></div></div>';
           prodEl.querySelector('#so-pick0').onclick = pickModal;
           prodEl.querySelector('#so-manual0').onclick = manualModal;
@@ -342,7 +342,7 @@
               '<div class="so-d-act"><button class="erp-btn" data-d="open">فتح</button>' +
               '<button class="erp-btn so-del" data-d="del">حذف</button></div></div>';
           }).join('') + '</div>'
-            : '<p class="erp-muted so-d-empty">لسه مفيش مسودات. اعتبري كل بوست بتعمليه هنا مسودة لحد ما تحفظيه.</p>');
+            : '<p class="erp-muted so-d-empty">لسه مفيش مسودات. اعتبر كل بوست بتعمله هنا مسودة لحد ما تحفظه.</p>');
       }
       draftsEl.addEventListener('click', async ev => {
         const row = ev.target.closest('.so-d-row'); if (!row) return;
@@ -411,7 +411,7 @@
       });
 
       root.querySelector('#so-save').onclick = async () => {
-        if (!S.prod) { U.toast('اختاري منتج الأول'); return; }
+        if (!S.prod) { U.toast('اختار منتج الأول'); return; }
         const now = Date.now();
         const id = S.draftId || ('sd' + now.toString(36) + Math.random().toString(36).slice(2, 6));
         const data = { id, productId: S.prod.id || '', product: S.prod, status: 'draft', channels: {}, scenes: S.scenes.tiktok || [], createdAt: now, updatedAt: now };

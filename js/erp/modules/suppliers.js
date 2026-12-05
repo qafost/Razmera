@@ -22,7 +22,7 @@
       let m; const draw = async () => {
         const q = wrap.querySelector('#sp-q').value.trim().toLowerCase();
         const rows = (await ERP.data.list('suppliers')).filter(s => s.active !== false && (!q || ((s.name || '') + ' ' + (s.phone || '')).toLowerCase().includes(q)));
-        wrap.querySelector('#sp-l').innerHTML = rows.length ? rows.map(s => '<button class="erp-btn" data-id="' + esc(s.id) + '">' + esc(s.name) + (s.phone ? ' · ' + esc(s.phone) : '') + '</button>').join('') : '<p class="erp-muted">مفيش موردين. أضيفي مورد من شاشة الموردين.</p>';
+        wrap.querySelector('#sp-l').innerHTML = rows.length ? rows.map(s => '<button class="erp-btn" data-id="' + esc(s.id) + '">' + esc(s.name) + (s.phone ? ' · ' + esc(s.phone) : '') + '</button>').join('') : '<p class="erp-muted">مفيش موردين. أضيف مورد من شاشة الموردين.</p>';
       };
       wrap.addEventListener('input', draw);
       wrap.addEventListener('click', async e => { const b = e.target.closest('[data-id]'); if (!b) return; const s = await ERP.data.get('suppliers', b.dataset.id); m.close(); cb(s); });
@@ -90,7 +90,7 @@
         const w = document.createElement('div');
         w.innerHTML = '<div class="sup-form"><label>اسم المورد<input id="f-n" value="' + esc(s.name || '') + '"></label><label>التليفون<input id="f-p" dir="ltr" value="' + esc(s.phone || '') + '"></label><label>العنوان<input id="f-a" value="' + esc(s.address || '') + '"></label><label>ملاحظات<input id="f-t" value="' + esc(s.notes || '') + '"></label>' + (id ? '<label class="sup-chk"><input type="checkbox" id="f-ok"' + (s.active !== false ? ' checked' : '') + '> شغال</label>' : '') + '</div>';
         U().modal({ title: id ? 'تعديل مورد' : 'مورد جديد', body: w, actions: [{ label: 'إلغاء' }, { label: 'حفظ', primary: true, onClick: async () => {
-          const name = w.querySelector('#f-n').value.trim(); if (!name) { U().toast('اكتبي اسم المورد'); return false; }
+          const name = w.querySelector('#f-n').value.trim(); if (!name) { U().toast('اكتب اسم المورد'); return false; }
           const data = { name, phone: w.querySelector('#f-p').value.trim(), address: w.querySelector('#f-a').value.trim(), notes: w.querySelector('#f-t').value.trim() };
           if (id) data.active = w.querySelector('#f-ok').checked; else { data.active = true; data.balance = 0; }
           try { await ERP.data.save('suppliers', id, data); U().toast('اتحفظ'); load(true); } catch (err) { U().toast('فشل الحفظ'); return false; }
@@ -101,7 +101,7 @@
         const w = document.createElement('div');
         w.innerHTML = '<div class="sup-form"><div style="grid-column:1/-1">المستحق للمورد: <b>' + U().money(s.balance) + '</b></div><label>المبلغ<input id="p-a" type="number" min="0" step="0.01"></label><label>من خزنة<select id="p-b">' + bx.map(b => '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>').join('') + '</select></label><label style="grid-column:1/-1">ملاحظة<input id="p-n"></label></div>';
         U().modal({ title: 'دفعة للمورد: ' + s.name, body: w, actions: [{ label: 'إلغاء' }, { label: 'تسجيل الدفعة', primary: true, onClick: async () => {
-          const amt = Math.round((Number(w.querySelector('#p-a').value) || 0) * 100) / 100; if (!(amt > 0)) { U().toast('اكتبي مبلغ صحيح'); return false; }
+          const amt = Math.round((Number(w.querySelector('#p-a').value) || 0) * 100) / 100; if (!(amt > 0)) { U().toast('اكتب مبلغ صحيح'); return false; }
           const box = w.querySelector('#p-b').value, pid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
           try {
             const ops = [{ op: 'set', col: 'purchases', id: pid, data: { kind: 'payment', supplierId: id, supplierName: s.name, amount: amt, box, notes: w.querySelector('#p-n').value.trim() } }, { op: 'update', col: 'suppliers', id, data: { balance: ERP.inc(-amt) } }];

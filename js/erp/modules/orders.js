@@ -60,7 +60,7 @@
               try { ops.push(...mv({ productId: i.id, variant: i.variant, qty: -i.qty, type: 'sale', ref: o.code })); }
               catch (err) { need.push(i.name); }
             });
-            if (need.length) { U.toast('الطلب فيه مقاسات ناقصة: ' + need.join('، ') + ' — حددي المقاس من تفاصيل الطلب الأول'); return false; }
+            if (need.length) { U.toast('الطلب فيه مقاسات ناقصة: ' + need.join('، ') + ' — حدد المقاس من تفاصيل الطلب الأول'); return false; }
             upd.stockDeducted = true;
           }
         }
@@ -86,7 +86,7 @@
         return true;
       }
       function packing(o) {
-        const w = window.open('', '_blank'); if (!w) return U.toast('اسمحي بالنوافذ المنبثقة');
+        const w = window.open('', '_blank'); if (!w) return U.toast('اسمح بالنوافذ المنبثقة');
         w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>ورقة تجهيز ' + E(o.code) + '</title><style>body{font-family:Tajawal,sans-serif;padding:24px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:8px;text-align:right}h2{margin:0 0 8px}</style></head><body>' +
           '<h2>ورقة تجهيز ' + E(o.code) + '</h2><p>' + E(o.name) + ' · ' + E(o.phone) + '<br>' + E(o.gov) + ' · ' + E(o.address) + '</p>' +
           '<table><tr><th>المنتج</th><th>الكمية</th><th>تم</th></tr>' + (o.items || []).map(i => '<tr><td>' + E(i.name) + (i.variant ? ' (' + E(i.variant) + ')' : '') + '</td><td>' + U.num(i.qty) + '</td><td></td></tr>').join('') + '</table>' +
@@ -188,7 +188,7 @@
         const rows = await ERP.data.list('shippers', { force });
         body.innerHTML = '<div class="erp-card"><h3>إضافة مندوب</h3><div class="erp-row"><label>الاسم<input id="sh-n"></label><label>التليفون<input id="sh-p" dir="ltr"></label><button class="erp-btn primary" id="sh-add">إضافة</button></div></div>' +
           '<div class="erp-card"><h3>المناديب</h3>' + (rows.length ? '<table class="erp-table"><tbody>' + rows.map(s => '<tr><td>' + E(s.name) + '</td><td dir="ltr">' + E(s.phone) + '</td><td>' + (s.active === false ? 'موقوف' : 'شغال') + '</td><td><button class="erp-btn" data-s="' + E(s.id) + '" data-a="' + (s.active === false ? 1 : 0) + '">' + (s.active === false ? 'تفعيل' : 'إيقاف') + '</button></td></tr>').join('') + '</tbody></table>' : '<p class="erp-muted">لسه مفيش مناديب.</p>') + '</div>';
-        body.querySelector('#sh-add').onclick = async () => { const n = body.querySelector('#sh-n').value.trim(); if (!n) return U.toast('اكتبي الاسم'); await ERP.data.save('shippers', null, { name: n, phone: body.querySelector('#sh-p').value.trim(), active: true }); drawShippers(true); };
+        body.querySelector('#sh-add').onclick = async () => { const n = body.querySelector('#sh-n').value.trim(); if (!n) return U.toast('اكتب الاسم'); await ERP.data.save('shippers', null, { name: n, phone: body.querySelector('#sh-p').value.trim(), active: true }); drawShippers(true); };
         body.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => { await ERP.data.save('shippers', b.dataset.s, { active: b.dataset.a === '1' }); drawShippers(true); });
       }
       function draw(force) { return tab === 'orders' ? drawOrders(force) : drawShippers(force); }

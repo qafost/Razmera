@@ -38,13 +38,13 @@
       }
       function showResults(rows, q) {
         idle();
-        main.innerHTML = '<div class="mr-card mr-res-card"><div class="mr-card-h"><h3>1. اختاري الفاتورة</h3>' +
+        main.innerHTML = '<div class="mr-card mr-res-card"><div class="mr-card-h"><h3>1. اختار الفاتورة</h3>' +
           '<span class="mr-hint">' + (rows.length ? rows.length + ' فاتورة' : '') + '</span></div>' +
           (rows.length
             ? '<div class="mr-tbl-wrap"><table class="mr-tbl"><thead><tr><th>#</th><th>العميلة</th><th>التاريخ</th><th>الإجمالي</th><th></th></tr></thead><tbody>' +
               rows.map(s => '<tr><td>#' + U.num(s.no) + '</td><td>' + E(s.customerName || 'عميل نقدي') + '</td><td>' + U.date(s.createdAt, true) + '</td><td>' + U.money(s.net) + '</td><td><button class="erp-btn primary" data-s="' + E(s.id) + '">اختيار</button></td></tr>').join('') +
               '</tbody></table></div>'
-            : '<p class="mr-empty">مفيش فاتورة بالرقم ده' + (q ? ' — جرّبي رقم تاني أو اسم العميلة' : '') + '.</p>') +
+            : '<p class="mr-empty">مفيش فاتورة بالرقم ده' + (q ? ' — جرّب رقم تاني أو اسم العميلة' : '') + '.</p>') +
           '</div>';
         main.querySelectorAll('[data-s]').forEach(b => b.onclick = () => pick(rows.find(s => s.id === b.dataset.s)));
       }
@@ -79,7 +79,7 @@
           sale.lines.map((l, i) => { const left = l.qty - (prior[i] || 0); return '<tr><td>' + E(l.name) + (l.variant ? ' <span class="mr-unit">' + E(l.variant) + '</span>' : '') + '</td><td>' + U.num(l.qty) + '</td><td>' + U.num(prior[i] || 0) + '</td><td>' + U.money(unit(l)) + '</td><td><input type="number" min="0" max="' + left + '" value="0" data-q="' + i + '"' + (left <= 0 ? ' disabled' : '') + '></td></tr>'; }).join('') +
           '</tbody></table></div></div>' +
           (isEx ? '<div class="mr-card mr-new"><div class="mr-card-h"><h3>3. الأصناف الجديدة</h3></div>' +
-            '<div class="mr-new-in"><label class="mr-lab">ابحثي بالاسم أو الكود<input class="mr-p" placeholder="اسم الصنف"></label></div>' +
+            '<div class="mr-new-in"><label class="mr-lab">ابحث بالاسم أو الكود<input class="mr-p" placeholder="اسم الصنف"></label></div>' +
             '<div class="mr-pr"></div><div class="mr-nl"></div></div>' : '');
         side.innerHTML = '<div class="mr-card"><div class="mr-card-h"><h3>بيانات المرتجع</h3></div><div class="mr-fields">' +
           '<label>السبب<select id="mr-why"><option>عيب في المنتج</option><option>مقاس غير مناسب</option><option>غيرت رأيها</option><option>المنتج مختلف عن الصورة</option><option>أخرى</option></select></label>' +
@@ -113,10 +113,10 @@
         if (saving) return;
         const back = [];
         main.querySelectorAll('[data-q]').forEach(i => { const q = Number(i.value) || 0; if (q > 0) { const l = sale.lines[+i.dataset.q]; back.push({ idx: +i.dataset.q, id: l.id, name: l.name, variant: l.variant || null, qty: q, price: unit(l), total: q * unit(l) }); } });
-        if (!back.length) return U.toast('اختاري كمية راجعة');
+        if (!back.length) return U.toast('اختار كمية راجعة');
         const t = totals(), mv = ERP.api.inventory && ERP.api.inventory.moveOps, cash = ERP.api.accounts && ERP.api.accounts.cashOp;
         if (!ERP.demo && (!mv || !cash)) return U.toast('المخزون أو الحسابات لسه مش جاهزين');
-        if (isEx && !newLines.length) return U.toast('ضيفي الصنف الجديد');
+        if (isEx && !newLines.length) return U.toast('ضيف الصنف الجديد');
         if (!(await U.confirm((t.net >= 0 ? 'هتتردّ ' : 'هتتحصّل ') + U.money(Math.abs(t.net)) + '. تأكيد الحفظ؟', 'حفظ'))) return;
         saving = true;
         try {

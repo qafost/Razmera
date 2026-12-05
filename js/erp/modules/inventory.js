@@ -24,7 +24,7 @@
     return warming;
   }
   function moveOpsMany(moves) {
-    if (!P) throw new Error('المخزون لسه بيحمّل: استني ERP.api.inventory.ready()');
+    if (!P) throw new Error('المخزون لسه بيحمّل: استنى ERP.api.inventory.ready()');
     const by = {}, ops = [];
     moves.forEach(m => {
       const q = Number(m.qty); if (!q) return;
@@ -38,7 +38,7 @@
       if (Array.isArray(p.variants) && p.variants.length) {
         const vs = p.variants.map(v => Object.assign({}, v));
         list.forEach(m => {
-          if (!m.variant) throw new Error('اختاري المقاس/اللون للمنتج: ' + p.name);
+          if (!m.variant) throw new Error('اختار المقاس/اللون للمنتج: ' + p.name);
           const v = vs.find(x => vKey(x) === m.variant || x.label === m.variant);
           if (!v) throw new Error('المقاس مش موجود: ' + m.variant);
           v.stock = (Number(v.stock) || 0) + m.qty;
@@ -72,7 +72,7 @@
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + x + ' 46" width="150" height="46" preserveAspectRatio="none">' + bars + '</svg>';
   }
   function printLabels(items) { // items: [{name, code, price, copies}]
-    const w = window.open('', '_blank'); if (!w) return U().toast('اسمحي بالنوافذ المنبثقة عشان الطباعة');
+    const w = window.open('', '_blank'); if (!w) return U().toast('اسمح بالنوافذ المنبثقة عشان الطباعة');
     let h = '<!doctype html><html dir="rtl"><meta charset="utf-8"><title>ملصقات</title><style>body{font-family:Tajawal,Arial;margin:8px}.l{display:inline-block;width:200px;border:1px dashed #999;padding:6px;margin:3px;text-align:center;page-break-inside:avoid}.l b{display:block;font-size:12px}.l small{display:block;font-size:11px}</style><body>';
     items.forEach(it => { for (let i = 0; i < (it.copies || 1); i++) h += '<div class="l"><b>' + esc(it.name) + '</b>' + barcodeSvg(it.code) + '<small>' + esc(it.code) + '</small><b>' + esc(U().money(it.price)) + '</b></div>'; });
     w.document.write(h + '<script>setTimeout(function(){print()},300)<\/script></body></html>'); w.document.close();
@@ -144,7 +144,7 @@
         }).join('') + '</div>';
         body.innerHTML = '<div class="iv-bar"><p class="iv-note" style="margin:0">الترتيب بيحدد ظهور الأقسام في المتجر. القسم المخفي منتجاته بتفضل موجودة بس القسم مش بيظهر في القايمة.</p>' +
             '<div class="iv-bar-acts"><button class="erp-btn primary" id="iv-catnew">+ قسم جديد</button></div></div>' +
-          '<div class="iv-list">' + (rows.length ? table + cards : '<div class="erp-empty">مفيش أقسام لسه — ابدأي بـ «+ قسم جديد».</div>') + '</div>';
+          '<div class="iv-list">' + (rows.length ? table + cards : '<div class="erp-empty">مفيش أقسام لسه — ابدأ بـ «+ قسم جديد».</div>') + '</div>';
         body.querySelector('#iv-catnew').onclick = () => editCat(null);
         body.querySelectorAll('[data-catedit]').forEach(b => b.onclick = () => editCat(b.dataset.catedit));
       }
@@ -156,7 +156,7 @@
           '<label>الوصف<input id="c-sub" value="' + esc(c ? c.subtitle || '' : '') + '"></label>' +
           '<label>الترتيب<input id="c-order" type="number" min="0" value="' + (c ? (c.order || 0) : S.cats.length + 1) + '"></label>' +
           '<div class="inv-full"><b>صورة القسم</b><div class="inv-img"><span id="c-prev"></span>' +
-            '<label class="erp-btn inv-file">ارفعي صورة<input id="c-imgfile" type="file" accept="image/*" hidden></label>' +
+            '<label class="erp-btn inv-file">ارفع صورة<input id="c-imgfile" type="file" accept="image/*" hidden></label>' +
             '<input id="c-imgurl" dir="ltr" placeholder="أو رابط صورة" value="' + esc(c && c.image && !String(c.image).startsWith('data:') ? c.image : '') + '"></div></div>' +
           '<div class="inv-full inv-flags"><label><input type="checkbox" id="c-hidden"' + (c && c.hidden ? ' checked' : '') + '> مخفي من المتجر</label></div></div>';
         const prevEl = wrap.querySelector('#c-prev');
@@ -177,7 +177,7 @@
         } });
         actions.push({ label: 'حفظ', primary: true, onClick: async () => {
           const name = wrap.querySelector('#c-name').value.trim();
-          if (!name) { U().toast('اكتبي اسم القسم'); return false; }
+          if (!name) { U().toast('اكتب اسم القسم'); return false; }
           const cid = id || ('c-' + Date.now().toString(36));
           const data = { name, subtitle: wrap.querySelector('#c-sub').value.trim(), order: Number(wrap.querySelector('#c-order').value) || 0,
             hidden: wrap.querySelector('#c-hidden').checked, image: imgData || wrap.querySelector('#c-imgurl').value.trim() || (c && c.image) || null };
@@ -227,7 +227,7 @@
             '<button class="erp-btn" data-adj="' + esc(p.id) + '">تسوية / هالك</button></div></article>').join('') + '</div>';
 
         body.innerHTML = '<div class="iv-bar">' +
-            '<div class="iv-search"><input class="iv-q" id="iv-q" placeholder="دوري بالاسم أو الكود أو الباركود" value="' + esc(S.q) + '"></div>' +
+            '<div class="iv-search"><input class="iv-q" id="iv-q" placeholder="دوّر بالاسم أو الكود أو الباركود" value="' + esc(S.q) + '"></div>' +
             '<div class="iv-filters">' + chip('all', 'الكل', S.rows.length) + chip('low', 'مخزون قليل', nLow) + chip('out', 'نفد', nOut) + '</div>' +
             '<div class="iv-bar-acts"><button class="erp-btn" id="iv-lab">طباعة ملصقات</button>' +
               '<button class="erp-btn primary" id="iv-new">+ منتج جديد</button></div></div>' +
@@ -242,7 +242,7 @@
         const all = body.querySelector('[data-selall]');
         if (all) { all.checked = rows.length > 0 && rows.every(p => S.sel.has(p.id)); all.onchange = () => { rows.forEach(p => all.checked ? S.sel.add(p.id) : S.sel.delete(p.id)); drawProducts(); }; }
         body.querySelector('#iv-lab').onclick = () => {
-          const items = S.rows.filter(p => S.sel.has(p.id)); if (!items.length) return U().toast('حددي منتج واحد على الأقل');
+          const items = S.rows.filter(p => S.sel.has(p.id)); if (!items.length) return U().toast('حدد منتج واحد على الأقل');
           const b = document.createElement('div'); b.innerHTML = '<label>عدد النسخ لكل منتج<input type="number" id="cp" min="1" max="100" value="1"></label>';
           U().modal({ title: 'طباعة ملصقات', body: b, actions: [{ label: 'إلغاء' }, { label: 'طباعة', primary: true, onClick: () => { const n = Math.max(1, Math.min(100, parseInt(b.querySelector('#cp').value) || 1)); printLabels(items.map(p => ({ name: p.name, code: p.barcode || p.code || p.id, price: p.price, copies: n }))); } }] });
         };
@@ -263,7 +263,7 @@
           '<label>القسم<select id="e-cat">' + catOpts(p.category) + '</select></label><label>سعر البيع<input id="e-price" type="number" min="0" value="' + (p.price || '') + '"></label><label>السعر قبل الخصم<input id="e-old" type="number" min="0" value="' + (p.oldPrice || '') + '"></label>' +
           '<label>الحد الأدنى للمخزون<input id="e-min" type="number" min="0" value="' + (p.minStock || '') + '"></label>' + (id ? '' : '<label>المخزون الافتتاحي (من غير مقاسات)<input id="e-stock" type="number" min="0" value="0"></label>') +
           '<div class="inv-full"><b>صورة المنتج</b><div class="inv-img"><span id="e-prev"></span>' +
-            '<label class="erp-btn inv-file">ارفعي صورة<input id="e-imgfile" type="file" accept="image/*" hidden></label>' +
+            '<label class="erp-btn inv-file">ارفع صورة<input id="e-imgfile" type="file" accept="image/*" hidden></label>' +
             '<input id="e-imgurl" dir="ltr" placeholder="أو رابط صورة" value="' + esc(p.image && !String(p.image).startsWith('data:') ? p.image : '') + '"></div>' +
             '<p class="erp-muted">الصورة اللي بتترفع بتتصغّر لوحدها عشان المتجر يفتح بسرعة.</p></div>' +
           '<div class="inv-full"><label>الوصف<textarea id="e-desc" rows="3">' + esc(p.description || '') + '</textarea></label></div>' +
@@ -271,7 +271,7 @@
             '<label><input type="checkbox" id="e-best"' + (p.bestseller ? ' checked' : '') + '> الأكثر مبيعًا</label>' +
             '<label><input type="checkbox" id="e-hidden"' + (p.hidden ? ' checked' : '') + '> مخفي من المتجر</label></div>' +
           '<div class="inv-full"><b>المقاسات / الألوان</b><div id="e-vs"></div><button type="button" class="erp-btn" id="e-addv">+ إضافة مقاس / لون</button>' + (id ? '<p class="erp-muted">كمية كل مقاس بتتغيّر من «تسوية / هالك» أو الجرد، مش من هنا.</p>' : '') + '</div>' +
-          '<div class="inv-full"><b>الوحدات</b> <span class="erp-muted">(الوحدة الأساسية: قطعة. أضيفي وحدة زي «دستة» = ١٢)</span><div id="e-us"></div><button type="button" class="erp-btn" id="e-addu">+ إضافة وحدة</button></div></div>';
+          '<div class="inv-full"><b>الوحدات</b> <span class="erp-muted">(الوحدة الأساسية: قطعة. أضيف وحدة زي «دستة» = ١٢)</span><div id="e-us"></div><button type="button" class="erp-btn" id="e-addu">+ إضافة وحدة</button></div></div>';
         const prevEl = wrap.querySelector('#e-prev');
         const drawPrev = () => { const u = imgData || wrap.querySelector('#e-imgurl').value.trim() || (p.image || ''); prevEl.innerHTML = u ? RZ.img.html(u, { w: 64, h: 64 }) : '<span class="erp-muted">من غير صورة</span>'; };
         drawPrev();
@@ -293,8 +293,8 @@
           title: id ? 'تعديل منتج' : 'منتج جديد', body: wrap, actions: [{ label: 'إلغاء' }, {
             label: 'حفظ', primary: true, onClick: async () => {
               const g = s => wrap.querySelector(s).value.trim();
-              const name = g('#e-name'); if (!name) { U().toast('اكتبي اسم المنتج'); return false; }
-              const price = Number(g('#e-price')); if (!(price >= 0) || g('#e-price') === '') { U().toast('اكتبي سعر البيع'); return false; }
+              const name = g('#e-name'); if (!name) { U().toast('اكتب اسم المنتج'); return false; }
+              const price = Number(g('#e-price')); if (!(price >= 0) || g('#e-price') === '') { U().toast('اكتب سعر البيع'); return false; }
               const vs = [...vsEl.children].map(d => ({ label: d.querySelector('.vl').value.trim(), stock: Math.max(0, Number(d.querySelector('.vs').value) || 0) })).filter(v => v.label);
               const labels = vs.map(v => v.label); if (new Set(labels).size !== labels.length) { U().toast('اسم المقاس مكرر'); return false; }
               vs.forEach(v => { v.key = v.label; });
@@ -329,7 +329,7 @@
           title: 'تسوية / هالك', body: wrap, actions: [{ label: 'إلغاء' }, {
             label: 'حفظ', primary: true, onClick: async () => {
               const type = wrap.querySelector('#a-t').value, raw = wrap.querySelector('#a-q').value; const n = Number(raw);
-              if (raw === '' || !(n >= 0)) { U().toast('اكتبي الكمية'); return false; }
+              if (raw === '' || !(n >= 0)) { U().toast('اكتب الكمية'); return false; }
               const c = cur(); const delta = type === 'waste' ? -n : n - c;
               if (type === 'waste' && n > c) { U().toast('الهالك أكبر من الموجود'); return false; }
               if (!delta) { U().toast('مفيش تغيير'); return false; }
@@ -381,16 +381,16 @@
             '<span class="iv-min">على النظام <b>' + U().num(l.sys) + '</b></span></div>' +
             '<div class="st-row"><input class="st-in" data-i="' + i + '" type="number" min="0" inputmode="numeric" placeholder="الفعلي">' +
             '<span class="st-d" data-d="' + i + '">-</span></div></article>').join('') + '</div>';
-        body.innerHTML = '<div class="iv-bar"><p class="iv-note" style="margin:0">اكتبي الكمية الفعلية اللي عديتيها. الخانة الفاضية = ما اتعدّش. بعد الحفظ بتتعدّل الكميات وبتتسجّل حركة «جرد» لكل فرق.</p>' +
+        body.innerHTML = '<div class="iv-bar"><p class="iv-note" style="margin:0">اكتب الكمية الفعلية اللي عديتها. الخانة الفاضية = ما اتعدّش. بعد الحفظ بتتعدّل الكميات وبتتسجّل حركة «جرد» لكل فرق.</p>' +
             '<div class="iv-bar-acts"><span id="st-sum" class="iv-muted"></span><button class="erp-btn primary" id="st-save">حفظ الجرد وتسوية الفروق</button></div></div>' +
           '<div class="iv-list">' + table + cards + '</div>';
         const sum = () => { let c = 0, d = 0; body.querySelectorAll('.st-in').forEach(inp => { const i = +inp.dataset.i, cell = body.querySelector('[data-d="' + i + '"]'); if (inp.value === '') { cell.textContent = '-'; cell.className = 'st-d'; return; } c++; const diff = Number(inp.value) - L[i].sys; cell.textContent = (diff > 0 ? '+' : '') + diff; cell.className = 'st-d ' + (diff < 0 ? 'inv-neg' : diff > 0 ? 'inv-pos' : ''); if (diff) d++; }); body.querySelector('#st-sum').textContent = 'اتعدّ ' + U().num(c) + ' بند، فروق في ' + U().num(d); };
         body.addEventListener('input', e => { if (e.target.classList && e.target.classList.contains('st-in')) sum(); });
         body.querySelector('#st-save').onclick = async () => {
           const lines = []; body.querySelectorAll('.st-in').forEach(inp => { if (inp.value === '') return; const l = L[+inp.dataset.i]; lines.push({ id: l.id, name: l.name, variant: l.variant, system: l.sys, counted: Math.max(0, Number(inp.value) || 0) }); });
-          if (!lines.length) return U().toast('اكتبي كمية بند واحد على الأقل');
+          if (!lines.length) return U().toast('اكتب كمية بند واحد على الأقل');
           const diffs = lines.filter(l => l.counted !== l.system);
-          if (!await U().confirm('هتتسجّل ' + lines.length + ' بند وهتتعدّل الكميات في ' + diffs.length + ' منهم. تكمّلي؟', 'سجّلي')) return;
+          if (!await U().confirm('هتتسجّل ' + lines.length + ' بند وهتتعدّل الكميات في ' + diffs.length + ' منهم. تكمّل؟', 'سجّل')) return;
           const day = U().dayKey(), sid = rid();
           try {
             await ready(true);

@@ -61,13 +61,13 @@
         '<div class="erp-row"><label>إضافة<input data-add-in="' + k + '"></label><button class="erp-btn" data-add="' + k + '">إضافة</button></div><p class="erp-muted">' + hint + '</p></div>';
       const draw = () => {
         body.innerHTML =
-          '<div class="erp-card"><h3>قوائم الأسعار</h3><p class="erp-muted">قطاعي هو سعر المنتج. جملة = خصم بنسبة من السعر. الافتراضي صفر لحد ما تحدديه.</p>' +
+          '<div class="erp-card"><h3>قوائم الأسعار</h3><p class="erp-muted">قطاعي هو سعر المنتج. جملة = خصم بنسبة من السعر. الافتراضي صفر لحد ما تحدده.</p>' +
           '<div class="erp-row">' + v.priceLists.map((p, i) => '<label>' + e(p.label) + ' (خصم %)<input type="number" min="0" max="90" data-pl="' + i + '" value="' + (p.discountPct || 0) + '"></label>').join('') + '</div></div>' +
           listEditor('units', 'وحدات القياس', 'بتظهر في الفاتورة وصفحة المنتج.') +
           listEditor('expenseCategories', 'تصنيفات المصروفات', 'بتظهر في سند المصروفات.') +
           '<div class="erp-card"><h3>النقاط</h3><div class="erp-row"><label>نقطة لكل كام جنيه<input type="number" min="1" data-pt="earnPerEgp" value="' + v.points.earnPerEgp + '"></label>' +
           '<label>قيمة النقطة بالجنيه عند الاستبدال (٠ = مقفول)<input type="number" min="0" step="0.1" data-pt="redeemValue" value="' + v.points.redeemValue + '"></label></div></div>' +
-          '<div class="erp-card"><h3>التوصيل</h3><div class="erp-row"><label>رسوم التوصيل الافتراضية (ج.م)<input type="number" min="0" data-fee value="' + v.deliveryFees.default + '"></label></div><p class="erp-muted">الرسوم الحالية في المتجر: ' + (liveFee == null ? 'مقدرتش أقراها' : U.num(liveFee) + ' ج.م') + '</p><details><summary>رسوم لكل محافظة (سيبي الخانة فاضية = الرسوم الافتراضية)</summary><div class="erp-row">' + GOVS.map(g => '<label>' + g + '<input type="number" min="0" data-gov="' + g + '" value="' + (typeof v.deliveryFees.byGov[g] === 'number' ? v.deliveryFees.byGov[g] : '') + '"></label>').join('') + '</div></details></div>' +
+          '<div class="erp-card"><h3>التوصيل</h3><div class="erp-row"><label>رسوم التوصيل الافتراضية (ج.م)<input type="number" min="0" data-fee value="' + v.deliveryFees.default + '"></label></div><p class="erp-muted">الرسوم الحالية في المتجر: ' + (liveFee == null ? 'مقدرتش أقراها' : U.num(liveFee) + ' ج.م') + '</p><details><summary>رسوم لكل محافظة (سيب الخانة فاضية = الرسوم الافتراضية)</summary><div class="erp-row">' + GOVS.map(g => '<label>' + g + '<input type="number" min="0" data-gov="' + g + '" value="' + (typeof v.deliveryFees.byGov[g] === 'number' ? v.deliveryFees.byGov[g] : '') + '"></label>').join('') + '</div></details></div>' +
           '<div class="erp-card"><h3>طرق الدفع</h3><div class="pm-list">' + v.payMethods.map((p, i) => p.id === 'cash'
             ? '<div class="pm-row"><b>' + e(p.label) + '</b><span class="erp-muted">شغال في المتجر دايمًا</span></div>'
             : '<div class="pm-row"><label class="pm-on"><input type="checkbox" data-pm-on="' + i + '"' + (p.store ? ' checked' : '') + '> ' + e(p.label) + ' في المتجر</label><input class="pm-acc" data-pm-acc="' + i + '" placeholder="الرقم أو الحساب" value="' + e(p.account || '') + '"></div>').join('') +
@@ -86,7 +86,7 @@
             const msg = liveFee == null
               ? 'مقدرتش أقرا رسوم التوصيل الحالية في المتجر. الحفظ هيخلي ' + newFee + ' ج.م هي الرسوم الافتراضية لكل المحافظات اللي ملهاش رسم خاص. متأكدة؟'
               : 'رسوم التوصيل الافتراضية هتتغير من ' + liveFee + ' لـ ' + newFee + ' ج.م لكل المحافظات اللي ملهاش رسم خاص، وده بيأثر على كل الطلبات الجديدة. متأكدة؟';
-            if (!(await U.confirm(msg, 'أيوة، احفظي'))) return;
+            if (!(await U.confirm(msg, 'أيوة، احفظ'))) return;
           }
           body.querySelectorAll('[data-pl]').forEach(i => v.priceLists[+i.dataset.pl].discountPct = Math.max(0, Math.min(90, +i.value || 0)));
           body.querySelectorAll('[data-pt]').forEach(i => v.points[i.dataset.pt] = Math.max(0, +i.value || 0));
@@ -95,7 +95,7 @@
           body.querySelectorAll('[data-pm-acc]').forEach(c => { const m = v.payMethods[+c.dataset.pmAcc]; if (m) m.account = c.value.trim(); });
           v.deliveryFees.default = Math.max(0, +body.querySelector('[data-fee]').value || 0);
           v.deliveryFees.byGov = {}; body.querySelectorAll('[data-gov]').forEach(i => { if (i.value !== '') v.deliveryFees.byGov[i.dataset.gov] = Math.max(0, +i.value || 0); });
-          Promise.all(Object.keys(v).map(k => api.set(k, v[k]))).then(() => api.publishShop()).then(() => { liveFee = newFee; U.toast('اتحفظت الإعدادات'); }).catch(() => U.toast('الحفظ فشل، راجعي الصلاحيات'));
+          Promise.all(Object.keys(v).map(k => api.set(k, v[k]))).then(() => api.publishShop()).then(() => { liveFee = newFee; U.toast('اتحفظت الإعدادات'); }).catch(() => U.toast('الحفظ فشل، راجع الصلاحيات'));
         }
       });
     }

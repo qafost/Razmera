@@ -153,7 +153,7 @@
     });
     $('#r-apply').onclick = () => {
       from = $('#r-from').value; to = $('#r-to').value;
-      if (!from || !to || from > to) return U.toast('راجعي التواريخ');
+      if (!from || !to || from > to) return U.toast('راجع التواريخ');
       root.querySelectorAll('.m-reports-range [data-r]').forEach(x => x.classList.remove('on'));
       show();
     };

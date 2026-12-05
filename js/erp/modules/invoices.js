@@ -45,7 +45,7 @@
          المتجر بيقرا orders_public/{code} للتتبع و invoices_public/{token} للفاتورة.
          الطلبات والفواتير القديمة اتكتبت أيام الأدمن، فبنتأكد إن كل واحدة ليها نسخة عامة. */
       async function backfill() {
-        const ok = await U.confirm('مزامنة كل الطلبات والفواتير للنسخ العامة؟ بتكتب نسخة لكل طلب وفاتورة — مش بتمسح حاجة.', 'ابدأي');
+        const ok = await U.confirm('مزامنة كل الطلبات والفواتير للنسخ العامة؟ بتكتب نسخة لكل طلب وفاتورة — مش بتمسح حاجة.', 'ابدأ');
         if (!ok) return;
         const btn = body.querySelector('#iv-backfill'); btn.disabled = true; btn.textContent = 'بتزامن…';
         let n = 0, f = 0;
@@ -77,7 +77,7 @@
         const needle = q.trim().toLowerCase();
         const rows = list.filter(i => !needle || ((i.num || '') + ' ' + (i.name || '') + ' ' + (i.phone || '') + ' ' + localPh(i.phone) + ' ' + (i.orderCode || '')).toLowerCase().includes(needle));
         const total = rows.reduce((t, i) => t + (Number(i.total) || 0), 0);
-        body.innerHTML = '<div class="iv-top iv-searchrow"><label>بحث (رقم / اسم / موبايل / طلب)<input id="iv-q" value="' + e(q) + '" placeholder="اكتبي للبحث"></label>' +
+        body.innerHTML = '<div class="iv-top iv-searchrow"><label>بحث (رقم / اسم / موبايل / طلب)<input id="iv-q" value="' + e(q) + '" placeholder="اكتب للبحث"></label>' +
           '<button class="erp-btn primary" id="iv-new">فاتورة جديدة</button><button class="erp-btn" id="iv-ref">تحديث</button>' +
           '<button class="erp-btn" id="iv-backfill" title="مرة واحدة: نسخة عامة لكل طلب وفاتورة قديمة">مزامنة النسخ العامة</button></div>' +
           '<p class="erp-muted iv-hint">' + U.num(rows.length) + ' فاتورة · بإجمالي ' + U.money(total) + '. الفاتورة بتتزامن تلقائيًا مع نسخة عامة تبعتها للعميلة على واتساب.</p>' +
@@ -87,7 +87,7 @@
             '<td dir="ltr">' + (i.orderCode ? e(i.orderCode) : '—') + '</td><td>' + U.money(i.total) + '</td>' +
             '<td class="iv-acts"><button class="erp-btn" data-iv-open="' + e(i.num) + '">فتح</button>' +
             (i.phone ? '<a class="erp-btn" href="' + e(waLink(i.phone)) + '" target="_blank" rel="noopener">واتساب</a>' : '') + '</td></tr>').join('')
-            : '<tr><td colspan="7" class="erp-muted">' + (list.length ? 'مفيش نتايج للبحث.' : 'لسه مفيش فواتير. اضغطي «فاتورة جديدة» أو حوّلي طلب من شاشة الطلبات.') + '</td></tr>') +
+            : '<tr><td colspan="7" class="erp-muted">' + (list.length ? 'مفيش نتايج للبحث.' : 'لسه مفيش فواتير. اضغط «فاتورة جديدة» أو حوّل طلب من شاشة الطلبات.') + '</td></tr>') +
           '</tbody></table></div>';
         body.querySelector('#iv-ref').onclick = async () => { await load(true); drawList(); U.toast('اتحدّث'); };
         body.querySelector('#iv-new').onclick = () => { items = [{ name: '', qty: 1, price: '' }]; cur = null; view = 'form'; drawForm(); };
@@ -163,8 +163,8 @@
       }
       async function saveInvoice() {
         const d = draft();
-        if (!d.name || d.name === '—' || !d.items.length) { U.toast('اكتبي اسم العميلة وصنف واحد على الأقل'); return; }
-        if (!d.items.some(it => it.price > 0)) { U.toast('حطي سعر لصنف واحد على الأقل'); return; }
+        if (!d.name || d.name === '—' || !d.items.length) { U.toast('اكتب اسم العميلة وصنف واحد على الأقل'); return; }
+        if (!d.items.some(it => it.price > 0)) { U.toast('حط سعر لصنف واحد على الأقل'); return; }
         const btn = body.querySelector('#iv-save'); btn.disabled = true;
         try {
           let num;
@@ -173,7 +173,7 @@
           const inv = Object.assign({}, d, { num, token: newToken(), createdAt: new Date().toISOString(), source: 'erp' });
           delete inv.id;
           await ERP.data.save('invoices', num, inv);
-          try { await ERP.data.save('invoices_public', inv.token, inv); } catch (err) { U.toast('الفاتورة اتحفظت بس النسخة العامة فشلت — جرّبي تحديث'); }
+          try { await ERP.data.save('invoices_public', inv.token, inv); } catch (err) { U.toast('الفاتورة اتحفظت بس النسخة العامة فشلت — جرّب تحديث'); }
           list.unshift(Object.assign({ id: num }, inv));
           cur = list[0]; view = 'view'; drawView();
           U.toast('الفاتورة اتسجلت ✓');
@@ -196,7 +196,7 @@
         body.querySelector('#iv-back').onclick = () => { view = 'list'; drawList(); };
         body.querySelector('#iv-print').onclick = () => window.print();
         body.querySelector('#iv-del').onclick = async () => {
-          const ok = await U.confirm('حذف الفاتورة ' + inv.num + '؟ النسخة العامة بتتمسح معاها.', 'احذفيها');
+          const ok = await U.confirm('حذف الفاتورة ' + inv.num + '؟ النسخة العامة بتتمسح معاها.', 'احذفها');
           if (!ok) return;
           try {
             await ERP.data.remove('invoices', inv.num);

@@ -435,7 +435,7 @@
     if (!T) throw new Error('مفيش جسر مع النظام');
     await T.core.invoke('start_login');
     const tok = await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('انتهت مهلة الدخول — جرّبي تاني')), 300000);
+      const timer = setTimeout(() => reject(new Error('انتهت مهلة الدخول — جرّب تاني')), 300000);
       T.event.listen('login-token', ev => {
         clearTimeout(timer);
         const p = (ev && ev.payload) || {};
@@ -505,32 +505,32 @@
   const AUTH_ERR = {
     'auth/argument-error': 'بيانات الدخول مش مكتملة — اتأكد من اسم المستخدم وكلمة المرور.',
     'auth/invalid-email': 'اسم المستخدم أو الإيميل مش مظبوط.',
-    'auth/missing-password': 'اكتبي كلمة المرور.',
-    'auth/missing-email': 'اكتبي اسم المستخدم.',
+    'auth/missing-password': 'اكتب كلمة المرور.',
+    'auth/missing-email': 'اكتب اسم المستخدم.',
     'auth/wrong-password': 'كلمة المرور مش صح.',
     'auth/invalid-credential': 'اسم المستخدم أو كلمة المرور مش صح.',
     'auth/invalid-login-credentials': 'اسم المستخدم أو كلمة المرور مش صح.',
     'auth/user-not-found': 'مفيش حساب بالاسم ده.',
-    'auth/user-disabled': 'الحساب ده متوقف — كلمي المالك.',
-    'auth/too-many-requests': 'محاولات كتير — استنى شوية وجرّبي تاني.',
-    'auth/network-request-failed': 'النت قطع — جرّبي تاني.',
-    'auth/timeout': 'النت بطيء — جرّبي تاني.',
+    'auth/user-disabled': 'الحساب ده متوقف — كلم المالك.',
+    'auth/too-many-requests': 'محاولات كتير — استنى شوية وجرّب تاني.',
+    'auth/network-request-failed': 'النت قطع — جرّب تاني.',
+    'auth/timeout': 'النت بطيء — جرّب تاني.',
     'auth/operation-not-allowed': 'الدخول بكلمة المرور لسه مقفول في إعدادات Firebase (Email/Password).',
     'auth/admin-restricted-operation': 'الدخول بكلمة المرور لسه مقفول في إعدادات Firebase (Email/Password).',
     'auth/configuration-not-found': 'إعدادات الدخول في Firebase ناقصة.',
     'auth/api-key-not-valid': 'إعدادات Firebase فيها مفتاح غلط.',
     'auth/invalid-api-key': 'إعدادات Firebase فيها مفتاح غلط.',
     'auth/unauthorized-domain': 'الدومين ده مش مسجّل في إعدادات الدخول — لازم يتضاف من لوحة Firebase.',
-    'auth/popup-closed-by-user': 'قفلتي نافذة جوجل قبل ما تخلص — جرّبي تاني.',
-    'auth/cancelled-popup-request': 'الدخول اتلغى — جرّبي تاني.',
-    'auth/popup-blocked': 'المتصفح منع نافذة جوجل — اسمحي بالنوافذ المنبثقة وجرّبي تاني.',
-    'auth/account-exists-with-different-credential': 'الإيميل ده مسجل بطريقة تانية — ادخلي بجوجل.',
-    'auth/requires-recent-login': 'محتاج تدخلي تاني قبل التغيير ده.',
+    'auth/popup-closed-by-user': 'قفلت نافذة جوجل قبل ما تخلص — جرّب تاني.',
+    'auth/cancelled-popup-request': 'الدخول اتلغى — جرّب تاني.',
+    'auth/popup-blocked': 'المتصفح منع نافذة جوجل — اسمح بالنوافذ المنبثقة وجرّب تاني.',
+    'auth/account-exists-with-different-credential': 'الإيميل ده مسجل بطريقة تانية — ادخل بجوجل.',
+    'auth/requires-recent-login': 'محتاج تدخل تاني قبل التغيير ده.',
     'auth/weak-password': 'كلمة المرور قصيرة — ٦ حروف على الأقل.',
     'auth/email-already-in-use': 'الحساب ده فيه كلمة مرور بالفعل.',
     'auth/provider-already-linked': 'الحساب ده مربوط بالفعل.',
-    'auth/internal-error': 'حصلت مشكلة مؤقتة — جرّبي تاني.',
-    'auth/web-storage-unsupported': 'المتصفح مانع التخزين — اسمحي بالكوكيز وجرّبي تاني.'
+    'auth/internal-error': 'حصلت مشكلة مؤقتة — جرّب تاني.',
+    'auth/web-storage-unsupported': 'المتصفح مانع التخزين — اسمح بالكوكيز وجرّب تاني.'
   };
   function authErrorText(e) {
     const c = String((e && e.code) || '');
@@ -539,15 +539,15 @@
     /* رسايلنا العربي بنسيبها زي ما هي، وأي حاجة تانية بتتحول لرسالة عامة */
     if (!c && /[\u0600-\u06FF]/.test(m)) return m;
     dbg('auth error raw: ' + c + ' / ' + m);
-    return 'الدخول مش ماشي دلوقتي — جرّبي تاني.';
+    return 'الدخول مش ماشي دلوقتي — جرّب تاني.';
   }
   async function signInWithUsername(username, password) {
     const u = String(username || '').trim().toLowerCase();
     const pw = String(password || '');
     /* فحص محلي قبل أي نداء لفايربيز */
-    if (!u && !pw) throw new Error('اكتبي اسم المستخدم وكلمة المرور.');
-    if (!u) throw new Error('اكتبي اسم المستخدم.');
-    if (!pw) throw new Error('اكتبي كلمة المرور.');
+    if (!u && !pw) throw new Error('اكتب اسم المستخدم وكلمة المرور.');
+    if (!u) throw new Error('اكتب اسم المستخدم.');
+    if (!pw) throw new Error('اكتب كلمة المرور.');
     const map = await loginMap();
     if (!map || !map.username) throw new Error('لسه مفيش اسم مستخدم متظبط. ادخل بجوجل مرة واحدة، وظبطه من «الدخول والأمان».');
     if (u !== String(map.username).trim().toLowerCase()) throw new Error('اسم المستخدم أو كلمة المرور مش صح.');

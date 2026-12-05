@@ -52,7 +52,7 @@
         const k = (l, v) => '<div class="erp-stat"><span>' + l + '</span><b>' + v + '</b></div>';
         body.innerHTML = '<p class="erp-muted">الوردية الحالية من ' + U.date(start, true) + ' لحد دلوقتي</p>' +
           '<div class="erp-cards">' + k('طلبات جديدة', U.num(c.newOrders)) + k('اتسلّمت', U.num(c.delivered)) + k('ملغية', U.num(c.cancelled)) + k('فواتير مبيعات', U.num(c.salesCount) + ' · ' + U.money(c.salesTotal)) + k('كاش الطلبات المسلّمة', U.money(c.cashOrders)) + k('لسه في الطريق (مش اتحصّل)', U.num(c.pendingCount) + ' · ' + U.money(c.pendingCash)) + '</div>' +
-          '<div class="erp-card"><h3>جرد الدرج</h3><div class="erp-row"><label>العهدة (أول الوردية)<input type="number" id="ms-open" value="' + defOpen + '"></label><label>الكاش الفعلي في الدرج<input type="number" id="ms-count" placeholder="عدّي الفلوس واكتبيها"></label><label>ملاحظات<input id="ms-note"></label></div><div class="ms-calc"></div>' +
+          '<div class="erp-card"><h3>جرد الدرج</h3><div class="erp-row"><label>العهدة (أول الوردية)<input type="number" id="ms-open" value="' + defOpen + '"></label><label>الكاش الفعلي في الدرج<input type="number" id="ms-count" placeholder="عدّي الفلوس واكتبها"></label><label>ملاحظات<input id="ms-note"></label></div><div class="ms-calc"></div>' +
           '<div class="erp-row" style="margin-top:12px"><button class="erp-btn primary" id="ms-close">تقفيل الوردية</button><button class="erp-btn" id="ms-print">طباعة</button></div></div>' +
           '<div class="erp-card"><h3>ملخص النهارده</h3><p>مبيعات ' + U.money(d.salesTotal || 0) + ' · مصروفات ' + U.money(d.expensesTotal || 0) + ' · مرتجع ' + U.money(d.returnsTotal || 0) + ' · طلبات اتسلّمت ' + U.num(d.ordersCount || 0) + '</p></div>' +
           '<div class="erp-card"><h3>الورديات اللي اتقفلت</h3>' + (hist.length ? '<table class="erp-table"><thead><tr><th>رقم</th><th>من</th><th>لحد</th><th>المفروض</th><th>الفعلي</th><th>الفرق</th></tr></thead><tbody>' + hist.slice(0, 30).map(s => '<tr><td dir="ltr">' + E(s.id) + '</td><td>' + U.date(s.startedAt, true) + '</td><td>' + U.date(s.closedAt, true) + '</td><td>' + U.money(s.expected) + '</td><td>' + U.money(s.counted) + '</td><td class="' + (s.diff === 0 ? 'ms-ok' : 'ms-bad') + '">' + (s.diff === 0 ? 'مظبوط' : (s.diff > 0 ? 'زيادة ' : 'عجز ') + U.money(Math.abs(s.diff))) + '</td></tr>').join('') + '</tbody></table>' : '<p class="erp-muted">لسه مفيش ورديات اتقفلت.</p>') + '</div>';
@@ -64,12 +64,12 @@
         const paint = () => {
           const n = nums(), ln = (l, v, g) => '<div class="ms-ln' + (g ? ' g' : '') + '"><span>' + l + '</span><b>' + v + '</b></div>';
           body.querySelector('.ms-calc').innerHTML = ln('العهدة', U.money(n.opening)) + ln('+ كاش الطلبات المسلّمة', U.money(c.cashOrders)) + ln('+ كاش فواتير المبيعات', U.money(c.cashSales)) + ln('+ مقبوضات', U.money(c.receipts)) + ln('− مرتجع كاش', U.money(c.refunds)) + ln('− مصروفات', U.money(c.expenses)) + ln('المفروض في الدرج', U.money(n.expected), 1) +
-            ln('الفرق', n.diff === null ? 'اكتبي الكاش الفعلي' : n.diff === 0 ? 'مظبوط ✓' : (n.diff > 0 ? 'زيادة ' : 'عجز ') + U.money(Math.abs(n.diff)), 1);
+            ln('الفرق', n.diff === null ? 'اكتب الكاش الفعلي' : n.diff === 0 ? 'مظبوط ✓' : (n.diff > 0 ? 'زيادة ' : 'عجز ') + U.money(Math.abs(n.diff)), 1);
         };
         body.querySelectorAll('#ms-open,#ms-count').forEach(i => i.oninput = paint); paint();
         body.querySelector('#ms-print').onclick = () => window.print();
         body.querySelector('#ms-close').onclick = async () => {
-          const n = nums(); if (n.counted === null) return U.toast('اكتبي الكاش الفعلي الأول');
+          const n = nums(); if (n.counted === null) return U.toast('اكتب الكاش الفعلي الأول');
           if (!(await U.confirm('تقفيل الوردية؟ ' + (n.diff === 0 ? 'الدرج مظبوط.' : (n.diff > 0 ? 'زيادة ' : 'عجز ') + U.money(Math.abs(n.diff))), 'تقفيل'))) return;
           const now = new Date(), p = x => String(x).padStart(2, '0'), id = 'S-' + now.getFullYear() + p(now.getMonth() + 1) + p(now.getDate()) + '-' + p(now.getHours()) + p(now.getMinutes());
           await ERP.data.save('shifts', id, { startedAt: start.toISOString(), closedAt: now.toISOString(), newOrders: c.newOrders, deliveredCount: c.delivered, cancelledCount: c.cancelled, cashOrders: c.cashOrders, manualSales: c.cashSales, salesCount: c.salesCount, receipts: c.receipts, refunds: c.refunds, expenses: c.expenses, opening: n.opening, expected: n.expected, counted: n.counted, diff: n.diff, notes: body.querySelector('#ms-note').value.trim(), closedBy: ERP.user && ERP.user.email });

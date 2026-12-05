@@ -125,13 +125,13 @@
           '<label>الخزنة<select data-f="box"><option value="">تلقائي</option>' + (boxes.length ? boxes.map(b => '<option value="' + b.id + '"' + (st.box === b.id ? ' selected' : '') + '>' + e(b.name) + '</option>').join('') : '<option value="">الخزنة الرئيسية</option>') + '</select></label>' +
           '<label class="wide">كود خصم<div class="ms-inl"><input data-f="couponIn" dir="ltr" value="' + e(st.coupon ? st.coupon.code : '') + '"><button class="ms-ic" data-act="coupon">تطبيق</button></div></label>' +
           '<label class="wide">ملاحظات<textarea rows="2" data-f="notes">' + e(st.notes) + '</textarea></label>' +
-          '<label class="chk wide"><input type="checkbox" data-f="wa"> ابعتي الفاتورة على واتساب بعد الحفظ</label><p class="erp-muted wide">المخزن: الرئيسي · الموظف: ' + e(ERP.user.name) + '</p>';
+          '<label class="chk wide"><input type="checkbox" data-f="wa"> ابعت الفاتورة على واتساب بعد الحفظ</label><p class="erp-muted wide">المخزن: الرئيسي · الموظف: ' + e(ERP.user.name) + '</p>';
       }
       function drawEntry() {
-        $('.ms-entry').innerHTML = '<div class="ms-cust"><label>العميلة</label><div class="ms-inl"><input readonly data-act="pickc" value="' + e(st.cust ? st.cust.name + (st.cust.type === 'wholesale' ? ' (جملة)' : '') : '') + '" placeholder="اضغطي لاختيار عميلة (اختياري)"><button class="ms-ic" data-act="pickc">+</button></div></div>' +
-          '<div class="ms-prod"><label>المنتج <kbd>F9</kbd></label><div class="ms-inl"><input data-f="q" placeholder="اضغطي لعرض كل المنتجات، أو اكتبي الكود أو الاسم أو الماركة" autocomplete="off"></div><div class="ms-results" hidden></div></div>';
+        $('.ms-entry').innerHTML = '<div class="ms-cust"><label>العميلة</label><div class="ms-inl"><input readonly data-act="pickc" value="' + e(st.cust ? st.cust.name + (st.cust.type === 'wholesale' ? ' (جملة)' : '') : '') + '" placeholder="اضغط لاختيار عميلة (اختياري)"><button class="ms-ic" data-act="pickc">+</button></div></div>' +
+          '<div class="ms-prod"><label>المنتج <kbd>F9</kbd></label><div class="ms-inl"><input data-f="q" placeholder="اضغط لعرض كل المنتجات، أو اكتب الكود أو الاسم أو الماركة" autocomplete="off"></div><div class="ms-results" hidden></div></div>';
       }
-      /* قائمة الإجراءات لما تدوسي على سطر. غيّري المصفوفة دي بس لو الشكل اتغيّر */
+      /* قائمة الإجراءات لما تدوس على سطر. غيّر المصفوفة دي بس لو الشكل اتغيّر */
       const ROW_ACTIONS = [
         { id: 'edit', label: 'تعديل', run: i => { const el = $('[data-q="' + i + '"]'); if (el) { el.focus(); el.select(); } } },
         { id: 'note', label: 'ملاحظة', run: i => { const el = $('[data-n="' + i + '"]'); if (el) el.focus(); } },
@@ -158,7 +158,7 @@
               '<td>' + U.num(l.price) + '</td><td><input type="number" min="0" max="100" value="' + (l.disc || 0) + '" data-d="' + i + '"></td>' +
               '<td class="tot"><b>' + U.num(lineTotal(l)) + '</b></td><td><input class="nt" value="' + e(l.note || '') + '" data-n="' + i + '" placeholder="ملاحظة"></td>' +
               '<td>' + (tracked ? U.num(p.stock) : '-') + '</td><td>' + (over ? '<span class="ms-warn">أكتر من المخزون</span>' : tracked && p.stock <= (p.minStock || 3) ? '<span class="ms-warn">مخزون قليل</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
-          (st.lines.length ? '' : '<div class="ms-empty"><b>الفاتورة فاضية.</b><br>دوري على منتج فوق وهيتضاف هنا.</div>');
+          (st.lines.length ? '' : '<div class="ms-empty"><b>الفاتورة فاضية.</b><br>دوّر على منتج فوق وهيتضاف هنا.</div>');
         const cnt = $('.ms-tbl-count');
         if (cnt) cnt.textContent = st.lines.length ? (U.num(st.lines.reduce((n, l) => n + l.qty, 0)) + ' قطعة · ' + U.num(st.lines.length) + ' صنف') : 'لسه مفيش أصناف';
       }
@@ -200,7 +200,7 @@
         const p = prodOf(id); if (!p.id) return;
         if (!variant && Array.isArray(p.variants) && p.variants.length) {
           const box = document.createElement('div'); box.innerHTML = p.variants.map(v => '<button class="erp-btn" data-v="' + e(v.label || v.key) + '" style="margin:4px">' + e(v.label || v.key) + (typeof v.stock === 'number' ? ' (' + U.num(v.stock) + ')' : '') + '</button>').join('');
-          const m = U.modal({ title: 'اختاري المقاس/اللون', body: box, actions: [{ label: 'إلغاء' }] });
+          const m = U.modal({ title: 'اختار المقاس/اللون', body: box, actions: [{ label: 'إلغاء' }] });
           box.onclick = ev => { const b = ev.target.closest('[data-v]'); if (b) { m.close(); addProduct(id, b.dataset.v); } };
           return;
         }
@@ -271,7 +271,7 @@
           if (Math.abs(split.cash + split.vodafone + split.instapay - c.net) > 0.01) return splitDialog(c.net);
         }
         const over = st.lines.filter(l => { const p = prodOf(l.id); return typeof p.stock === 'number' && l.qty > p.stock; });
-        if (over.length && !(await U.confirm('في أصناف أكتر من المخزون (' + over.map(l => l.name).join('، ') + '). تكمّلي؟'))) return;
+        if (over.length && !(await U.confirm('في أصناف أكتر من المخزون (' + over.map(l => l.name).join('، ') + '). تكمّل؟'))) return;
         st.saving = true;
         try {
           const now = Date.now(), day = U.dayKey();
@@ -298,7 +298,7 @@
           lines.forEach(l => { const p = prodOf(l.id); if (typeof p.stock === 'number') p.stock -= l.qty; });
           ERP.events.emit('sale:saved', { sale });
           afterSave(sale, printAfter);
-        } catch (er) { console.error(er); U.toast('الحفظ فشل: ' + (er.code === 'permission-denied' ? 'مفيش صلاحية (القواعد لسه ما اتنشرتش؟)' : 'راجعي النت وجرّبي تاني')); }
+        } catch (er) { console.error(er); U.toast('الحفظ فشل: ' + (er.code === 'permission-denied' ? 'مفيش صلاحية (القواعد لسه ما اتنشرتش؟)' : 'راجع النت وجرّب تاني')); }
         st.saving = false;
       }
       function afterSave(sale, printAfter) {

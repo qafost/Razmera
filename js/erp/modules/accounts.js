@@ -139,12 +139,12 @@
       return { month: monthKey, sales, returns, netSales, expenses, purchases, salaries, cogs, profit };
     }
     let lastPnl = null;
-    $('#a-pnl-go').onclick = async () => { if (!$('#a-month').value) return U.toast('اختاري الشهر'); $('#a-pnl').innerHTML = '<p class="erp-muted">بيحسب…</p>'; lastPnl = await pnl($('#a-month').value); };
+    $('#a-pnl-go').onclick = async () => { if (!$('#a-month').value) return U.toast('اختار الشهر'); $('#a-pnl').innerHTML = '<p class="erp-muted">بيحسب…</p>'; lastPnl = await pnl($('#a-month').value); };
 
     $('#a-close').onclick = async () => {
-      const mk = $('#a-month').value; if (!mk) return U.toast('اختاري الشهر');
+      const mk = $('#a-month').value; if (!mk) return U.toast('اختار الشهر');
       const p = lastPnl && lastPnl.month === mk ? lastPnl : await pnl(mk);
-      if (!(await U.confirm('إقفال شهر ' + mk + '؟ هيتسجّل ملخصه في الإقفالات.', 'اقفلي'))) return;
+      if (!(await U.confirm('إقفال شهر ' + mk + '؟ هيتسجّل ملخصه في الإقفالات.', 'اقفل'))) return;
       const boxesSnap = {}; (await boxes(true)).forEach(b => boxesSnap[b.id] = Number(b.balance) || 0);
       await ERP.data.save('monthCloses', mk, { month: mk, sales: p.sales, returns: p.returns, netSales: p.netSales, expenses: p.expenses, purchases: p.purchases, salaries: p.salaries, cogs: p.cogs, profit: p.profit, boxes: boxesSnap, closedAt: Date.now() });
       U.toast('الشهر اتقفل'); refreshCloses();
@@ -158,7 +158,7 @@
         title: 'خزنة جديدة', body, actions: [{ label: 'إلغاء' }, {
           label: 'إضافة', primary: true, onClick: async () => {
             const name = body.querySelector('#nb-name').value.trim();
-            if (!name) { U.toast('اكتبي اسم الخزنة'); return false; }
+            if (!name) { U.toast('اكتب اسم الخزنة'); return false; }
             const bal = Math.abs(Number(body.querySelector('#nb-bal').value) || 0);
             const id = 'box_' + newId();
             const ops = [{ op: 'set', col: 'cashboxes', id, data: { name, kind: body.querySelector('#nb-kind').value, balance: bal } }];
@@ -180,8 +180,8 @@
           label: 'تحويل', primary: true, onClick: async () => {
             const from = body.querySelector('#tr-from').value, to = body.querySelector('#tr-to').value;
             const amt = Math.abs(Number(body.querySelector('#tr-amt').value) || 0);
-            if (from === to) { U.toast('اختاري خزنتين مختلفتين'); return false; }
-            if (!amt) { U.toast('اكتبي مبلغ صحيح'); return false; }
+            if (from === to) { U.toast('اختار خزنتين مختلفتين'); return false; }
+            if (!amt) { U.toast('اكتب مبلغ صحيح'); return false; }
             await ERP.data.batch([].concat(
               cashOp({ box: from, amount: -amt, type: 'transfer', ref: 'تحويل إلى ' + boxName(bs, to) }),
               cashOp({ box: to, amount: amt, type: 'transfer', ref: 'تحويل من ' + boxName(bs, from) })
@@ -210,7 +210,7 @@
           label: 'صرف', primary: true, onClick: async () => {
             const name = body.querySelector('#sl-name').value.trim();
             const amt = Math.abs(Number(body.querySelector('#sl-amt').value) || 0);
-            if (!name || !amt) { U.toast('اكتبي الاسم والمبلغ'); return false; }
+            if (!name || !amt) { U.toast('اكتب الاسم والمبلغ'); return false; }
             const kind = body.querySelector('#sl-kind').value, month = body.querySelector('#sl-month').value, box = body.querySelector('#sl-box').value;
             const sid = newId();
             await ERP.data.batch([].concat(

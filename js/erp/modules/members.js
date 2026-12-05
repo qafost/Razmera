@@ -1,4 +1,4 @@
-/* وحدة: members (الأعضاء — حسابات العملاء المسجّلين في المتجر). المالك بس.
+/* وحدة: members (الأعضاء — حسابات العملاء المسجّلن في المتجر). المالك بس.
    بتقرا users/{uid} (قاعدة الأمان بتسمح للمالك). النشاط (سلة/مفضلة/آخر طلب) بيظهر
    بس لو العضوة وافقت — زي سياسة الخصوصية.
    بتجمع كمان طلبات المتجر وفواتير المحل اللي بنفس رقمها. */
@@ -56,7 +56,7 @@
           '<div class="erp-stat"><span>وافقوا على حفظ النشاط</span><b>' + U.num(users.filter(u => u.consent && u.consent.activity === true).length) + '</b></div>' +
           '<div class="erp-stat"><span>طلباتهم من المتجر</span><b>' + U.money(web.sum) + '</b><small>' + U.num(web.n) + ' طلب</small></div>' +
           '<div class="erp-stat"><span>تعاملهم في المحل</span><b>' + U.money(shop.sum) + '</b><small>' + U.num(shop.n) + ' فاتورة</small></div></div>' +
-          '<div class="erp-card"><div class="erp-row"><label>بحث (اسم / موبايل / إيميل)<input id="mb-q" value="' + e(q) + '" placeholder="اكتبي للبحث"></label>' +
+          '<div class="erp-card"><div class="erp-row"><label>بحث (اسم / موبايل / إيميل)<input id="mb-q" value="' + e(q) + '" placeholder="اكتب للبحث"></label>' +
           '<button class="erp-btn" id="mb-ref">تحديث</button></div>' +
           '<p class="erp-muted mb-hint">دول الأعضاء اللي عملوا حساب في المتجر. عملاء المحل عندهم شاشة لوحدها. الطلبات والفواتير بتتجمع بالرقم.</p></div>' +
           '<div class="erp-card mb-scroll"><table class="erp-table"><thead><tr><th>الاسم</th><th>الموبايل</th><th>الإيميل</th><th>الدخول</th><th>التسجيل</th><th>الطلبات</th><th></th></tr></thead><tbody>' +
@@ -68,7 +68,7 @@
               '<td dir="ltr" class="mb-mail">' + (e(u.email || '') || '—') + '</td><td>' + e(provOf(u)) + '</td><td>' + (u.joinedAt ? U.date(u.joinedAt) : '—') + '</td>' +
               '<td>' + (os.length ? U.num(os.length) + ' · ' + U.money(sum) : '—') + '</td>' +
               '<td class="mb-acts"><button class="erp-btn" data-mb="' + e(u.id) + '">الملف</button>' + (ph ? '<a class="erp-btn" href="' + e(waLink(ph)) + '" target="_blank" rel="noopener">واتساب</a>' : '') + '</td></tr>';
-          }).join('') : '<tr><td colspan="7" class="erp-muted">' + (users.length ? 'مفيش نتايج للبحث.' : 'لسه مفيش أعضاء مسجّلين — أي حد بيدخل بجوجل ويحط رقمه بيظهر هنا.') + '</td></tr>') + '</tbody></table></div>';
+          }).join('') : '<tr><td colspan="7" class="erp-muted">' + (users.length ? 'مفيش نتايج للبحث.' : 'لسه مفيش أعضاء مسجّلن — أي حد بيدخل بجوجل ويحط رقمه بيظهر هنا.') + '</td></tr>') + '</tbody></table></div>';
         body.querySelector('#mb-ref').onclick = async () => { await load(true); draw(); U.toast('اتحدّث'); };
         const qi = body.querySelector('#mb-q');
         qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; draw(); const n = body.querySelector('#mb-q'); n.focus(); n.setSelectionRange(pos, pos); };

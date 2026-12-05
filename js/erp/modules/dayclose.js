@@ -110,7 +110,7 @@
                   '<td>#' + U.num(s.no) + '</td><td>' + E(new Date(s.createdAt).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) + '</td>' +
                   '<td>' + E(s.customerName || 'عميل نقدي') + '</td><td>' + E(payLabel(s)) + '</td>' +
                   '<td>' + U.money(s.net) + '</td><td>' + (s.status === 'void' ? '<span class="dc-chip void">ملغاة</span>' : 'تمام') + '</td></tr>').join('') +
-                '</tbody></table><p class="erp-muted">دوسي على أي فاتورة تفتحيها.</p>'
+                '</tbody></table><p class="erp-muted">دوس على أي فاتورة تفتحها.</p>'
               : '<p class="erp-muted">لسه مفيش فواتير النهارده.</p>') +
           '</div>' +
           '<div class="erp-card dc-close-card"><h3>تقفيل اليوم</h3>' +
@@ -198,7 +198,7 @@
             if (Object.keys(statsData).length) ops.push({ op: 'update', col: 'dailyStats', id: today, data: statsData });
             busy = true;
             try { await ERP.data.batch(ops); U.toast('التعديل اتحفظ ✓'); await reload(); }
-            catch (e) { console.error(e); U.toast('التعديل فشل: ' + (e.code === 'permission-denied' ? 'مفيش صلاحية' : 'راجعي النت')); busy = false; return false; }
+            catch (e) { console.error(e); U.toast('التعديل فشل: ' + (e.code === 'permission-denied' ? 'مفيش صلاحية' : 'راجع النت')); busy = false; return false; }
             busy = false;
           } }
         ] });
@@ -209,12 +209,12 @@
         if (busy) return;
         const wrap = document.createElement('div');
         wrap.innerHTML = '<p>هتلغي فاتورة <b>#' + U.num(s.no) + '</b> بصافي <b>' + U.money(s.net) + '</b>. الأصناف هترجع المخزون، والكاش والإحصائيات هتتعكس. الفاتورة هتفضل ظاهرة بحالة «ملغاة».</p>' +
-          '<div class="erp-row"><label>سبب الإلغاء<input id="dv-why" placeholder="لازم تكتبي السبب"></label></div>';
+          '<div class="erp-row"><label>سبب الإلغاء<input id="dv-why" placeholder="لازم تكتب السبب"></label></div>';
         U.modal({ title: 'إلغاء فاتورة #' + U.num(s.no), body: wrap, actions: [
           { label: 'رجوع' },
           { label: 'إلغاء الفاتورة', primary: true, onClick: async () => {
             const why = wrap.querySelector('#dv-why').value.trim();
-            if (!why) { U.toast('اكتبي سبب الإلغاء'); return false; }
+            if (!why) { U.toast('اكتب سبب الإلغاء'); return false; }
             busy = true;
             try {
               const ops = [{ op: 'update', col: 'sales', id: s.id, data: { status: 'void', voidedAt: Date.now(), voidBy: ERP.user && ERP.user.email, voidReason: why } }];
@@ -239,7 +239,7 @@
               await ERP.data.batch(ops);
               ERP.events.emit('stock:changed', {});
               U.toast('الفاتورة اتلغت ✓'); await reload();
-            } catch (e) { console.error(e); U.toast('الإلغاء فشل: ' + (e.code === 'permission-denied' ? 'مفيش صلاحية' : 'راجعي النت')); busy = false; return false; }
+            } catch (e) { console.error(e); U.toast('الإلغاء فشل: ' + (e.code === 'permission-denied' ? 'مفيش صلاحية' : 'راجع النت')); busy = false; return false; }
             busy = false;
           } }
         ] });
@@ -255,7 +255,7 @@
           await ERP.data.save('dailyStats', today, { closed: true, closedAt: Date.now(), closedBy: ERP.user && ERP.user.email, closeCount: c.count, closeTotal: c.total, closeCash: c.expected, closeReturnsCash: c.cashReturns });
           ERP.events.emit('day:closed', { day: today });
           U.toast('اليومية اتقفلت ✓'); await reload();
-        } catch (e) { console.error(e); U.toast('التقفيل فشل، راجعي النت'); }
+        } catch (e) { console.error(e); U.toast('التقفيل فشل، راجع النت'); }
         busy = false;
       }
       async function reopenDay() {
@@ -266,12 +266,12 @@
           await ERP.data.save('dailyStats', today, { closed: false, reopenedAt: Date.now(), reopenedBy: ERP.user && ERP.user.email });
           ERP.events.emit('day:reopened', { day: today });
           U.toast('اليوم اتفتح تاني'); await reload();
-        } catch (e) { console.error(e); U.toast('فشل، راجعي النت'); }
+        } catch (e) { console.error(e); U.toast('فشل، راجع النت'); }
         busy = false;
       }
 
       async function reload() { await load(true); paint(); }
-      reload().catch(e => { console.error(e); body.innerHTML = '<div class="erp-empty"><h2>حصل خطأ في تحميل اليومية</h2><p>راجعي النت وجرّبي تاني.</p></div>'; });
+      reload().catch(e => { console.error(e); body.innerHTML = '<div class="erp-empty"><h2>حصل خطأ في تحميل اليومية</h2><p>راجع النت وجرّب تاني.</p></div>'; });
     }
   });
 })();

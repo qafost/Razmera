@@ -42,14 +42,14 @@
         '<div class="erp-card"><h3>الشريط العلوي</h3><div class="erp-row"><label>جملة ١<input id="ct-an1" value="' + arr('announce', 0) + '"></label><label>جملة ٢<input id="ct-an2" value="' + arr('announce', 1) + '"></label><label>جملة ٣<input id="ct-an3" value="' + arr('announce', 2) + '"></label></div></div>' +
         '<div class="erp-card"><h3>الهيرو</h3><div class="erp-row"><label>العنوان<input id="ct-hero-cap" value="' + val('heroCaption') + '"></label><label>زرار الهيرو<input id="ct-hero-go" value="' + val('heroCta') + '"></label></div>' +
           '<div class="ct-heroes">' + HERO.map(h => '<div class="ct-hero"><b>' + h.label + '</b><div class="ct-prev" id="ct-prev-' + h.field + '"></div>' +
-            '<label class="erp-btn ct-file">ارفعي صورة<input type="file" accept="image/*" data-herofile="' + h.field + '" hidden></label>' +
+            '<label class="erp-btn ct-file">ارفع صورة<input type="file" accept="image/*" data-herofile="' + h.field + '" hidden></label>' +
             '<button class="erp-btn" data-heroclear="' + h.field + '">شيل الصورة</button></div>').join('') + '</div></div>' +
         '<div class="erp-card"><h3>البانر</h3><div class="erp-row"><label>العنوان<input id="ct-ban-t" value="' + val('bannerTitle') + '"></label><label>الزرار<input id="ct-ban-c" value="' + val('bannerCta') + '"></label></div>' +
           '<label class="ct-full">النص<textarea id="ct-ban-x" rows="2">' + val('bannerText') + '</textarea></label></div>' +
         '<div class="erp-card"><h3>عناوين الأقسام</h3><div class="erp-row"><label>وصل حديثًا<input id="ct-sec-new" value="' + val('secNew') + '"></label><label>تسوّقي حسب القسم<input id="ct-sec-cats" value="' + val('secCats') + '"></label><label>الأكثر مبيعًا<input id="ct-sec-best" value="' + val('secBest') + '"></label></div></div>' +
         '<div class="erp-card"><h3>الوعود والفوتر</h3><div class="erp-row"><label>وعد ١<input id="ct-pr1" value="' + arr('promises', 0) + '"></label><label>وعد ٢<input id="ct-pr2" value="' + arr('promises', 1) + '"></label><label>وعد ٣<input id="ct-pr3" value="' + arr('promises', 2) + '"></label></div>' +
           '<label class="ct-full">جملة الفوتر<input id="ct-footer" value="' + val('footerTagline') + '"></label></div>' +
-        '<div class="erp-card"><div class="erp-row"><button class="erp-btn primary" id="ct-save">حفظ المحتوى</button><a class="erp-btn" href="../index.html" target="_blank" rel="noopener">شوفي المتجر</a><span class="erp-muted">الحفظ بيبعت المحتوى للمتجر على طول.</span></div></div>';
+        '<div class="erp-card"><div class="erp-row"><button class="erp-btn primary" id="ct-save">حفظ المحتوى</button><a class="erp-btn" href="../index.html" target="_blank" rel="noopener">شوف المتجر</a><span class="erp-muted">الحفظ بيبعت المحتوى للمتجر على طول.</span></div></div>';
 
       /* ---------- المود ---------- */
       const themes = (window.RAZMERA_THEMES && window.RAZMERA_THEMES.THEMES) || [];

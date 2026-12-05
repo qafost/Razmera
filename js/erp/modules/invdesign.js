@@ -194,7 +194,7 @@
                 const [v, l] = x.split('|');
                 return '<button data-logo="' + v + '" class="' + (d.logoMode === v ? 'on' : '') + '">' + l + '</button>';
               }).join('') + '</div>' +
-            (d.logoMode === 'custom' ? '<div class="ivd-file"><input type="file" id="ivd-logo-file" accept="image/*"><span class="erp-muted" id="ivd-logo-note">' + (d.logo ? 'الشعار محفوظ ✓' : 'اختاري صورة') + '</span></div>' : '') +
+            (d.logoMode === 'custom' ? '<div class="ivd-file"><input type="file" id="ivd-logo-file" accept="image/*"><span class="erp-muted" id="ivd-logo-note">' + (d.logo ? 'الشعار محفوظ ✓' : 'اختار صورة') + '</span></div>' : '') +
             '<label class="ivd-range">حجم الشعار <b id="ivd-ls-val">' + d.logoSize + 'px</b>' +
               '<input type="range" id="ivd-ls" min="50" max="220" step="5" value="' + d.logoSize + '"></label></section>' +
           '<section class="erp-card ivd-card"><h3>الهيدر والفوتر</h3>' +
@@ -271,8 +271,8 @@
           } catch (err) { U.toast('مقدرتش أقرا الصورة'); }
         });
         on('#ivd-reset', 'click', async () => {
-          if (!await U.confirm('استرجاع الشكل الافتراضي؟ كل التعديلات اللي مش محفوظة بتضيع.', 'استرجعي')) return;
-          d = P.merge({}); sel = null; drawPanel(); paint(false); U.toast('رجعت للافتراضي — اضغطي حفظ');
+          if (!await U.confirm('استرجاع الشكل الافتراضي؟ كل التعديلات اللي مش محفوظة بتضيع.', 'استرجع')) return;
+          d = P.merge({}); sel = null; drawPanel(); paint(false); U.toast('رجعت للافتراضي — اضغط حفظ');
         });
       }
 
@@ -281,7 +281,7 @@
         root.querySelectorAll('#ivd-size [data-size]').forEach(x => x.classList.toggle('on', x === b));
         paint(false);
       });
-      root.querySelector('#ivd-print').onclick = () => { if (!printDoc(P.render(SAMPLE, Object.assign({}, d, { size: view })), view)) U.toast('اسمحي بالنوافذ المنبثقة للطباعة'); };
+      root.querySelector('#ivd-print').onclick = () => { if (!printDoc(P.render(SAMPLE, Object.assign({}, d, { size: view })), view)) U.toast('اسمح بالنوافذ المنبثقة للطباعة'); };
       root.querySelector('#ivd-save').onclick = async ev2 => {
         const btn = ev2.currentTarget; btn.disabled = true;
         try {
