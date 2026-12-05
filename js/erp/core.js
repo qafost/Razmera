@@ -493,6 +493,59 @@
     }
   };
 
+  /* ---------- الدخول باسم المستخدم وكلمة المرور ----------
+     الحساب هو نفسه حساب المالك (نفس الإيميل)، فاسم المستخدم مجرد اسم مختصر:
+     بنقرا settings/login (فيه username + email) وبندخل بالإيميل ده وكلمة المرور.
+     كلمة المرور بتتضاف لنفس الحساب (link) فجوجل بيفضل شغال زي ما هو. */
+  async function loginMap() {
+    try { const d = await FS.getDoc(FS.doc(db, 'settings', 'login')); countReads(1, 'settings'); return d.exists() ? d.data() : null; }
+    catch (e) { return null; }
+  }
+  function authErrorText(e) {
+    const c = (e && e.code) || '';
+    if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials') return 'كلمة المرور مش صح.';
+    if (c === 'auth/user-not-found') return 'مفيش حساب بالاسم ده.';
+    if (c === 'auth/too-many-requests') return 'محاولات كتير — استنى شوية وجرّب تاني.';
+    if (c === 'auth/operation-not-allowed' || c === 'auth/admin-restricted-operation') return 'الدخول بكلمة المرور لسه مقفول في إعدادات Firebase (Email/Password).';
+    if (c === 'auth/network-request-failed') return 'النت قطع — جرّب تاني.';
+    if (c === 'auth/weak-password') return 'كلمة المرور قصيرة — ٦ حروف على الأقل.';
+    if (c === 'auth/email-already-in-use') return 'الحساب ده فيه كلمة مرور بالفعل.';
+    if (c === 'auth/requires-recent-login') return 'محتاج تدخل تاني قبل التغيير ده.';
+    return (e && e.message) || 'الدخول فشل';
+  }
+  async function signInWithUsername(username, password) {
+    const u = String(username || '').trim().toLowerCase();
+    const map = await loginMap();
+    if (!map || !map.username) throw new Error('لسه مفيش اسم مستخدم متظبط. ادخل بجوجل مرة واحدة، وظبطه من «الدخول والأمان».');
+    if (u !== String(map.username).trim().toLowerCase()) throw new Error('اسم المستخدم أو كلمة المرور مش صح.');
+    try { await AU.signInWithEmailAndPassword(auth, map.email || ERP.ownerEmail, password); }
+    catch (e) { throw new Error(authErrorText(e)); }
+  }
+  /* أول مرة: بنضيف كلمة مرور للحساب الحالي (link). بعد كده: بنغيّرها.
+     لو فايربيز طلب دخول حديث، بنعيد التحقق بكلمة المرور الحالية ونحاول تاني. */
+  async function setOwnPassword(currentPw, nextPw) {
+    const user = auth && auth.currentUser;
+    if (!user || !user.email) throw new Error('مفيش حساب مسجّل دخول.');
+    if (String(nextPw || '').length < 6) throw new Error('كلمة المرور قصيرة — ٦ حروف على الأقل.');
+    const linked = (user.providerData || []).some(p => p.providerId === 'password');
+    if (!linked) {
+      try { await AU.linkWithCredential(user, AU.EmailAuthProvider.credential(user.email, nextPw)); }
+      catch (e) {
+        if (e && e.code === 'auth/provider-already-linked') return true;
+        throw new Error(authErrorText(e));
+      }
+      return true;
+    }
+    try { await AU.updatePassword(user, nextPw); return true; }
+    catch (e) {
+      if (!e || e.code !== 'auth/requires-recent-login') throw new Error(authErrorText(e));
+      if (!currentPw) throw new Error('اكتب كلمة المرور الحالية عشان نأكد إنك إنت.');
+      await AU.reauthenticateWithCredential(user, AU.EmailAuthProvider.credential(user.email, currentPw));
+      await AU.updatePassword(user, nextPw);
+      return true;
+    }
+  }
+
   /* ---------- Firebase + الدخول ---------- */
   ERP._boot = async function () {
     if (ERP.demo) { ERP.user = { email: 'demo@razmera', name: 'تجربة', role: new URLSearchParams(location.search).get('role') || 'owner' }; ERP.seedDemo && ERP.seedDemo(); return ERP.user; }
@@ -506,8 +559,14 @@
     dbg('auth ready');
     ERP._auth = {
       signIn: () => IS_DESKTOP ? desktopSignIn() : AU.signInWithPopup(auth, new AU.GoogleAuthProvider()),
+      signInPassword: (u, pw) => signInWithUsername(u, pw),
       signOut: () => AU.signOut(auth),
-      desktop: IS_DESKTOP
+      desktop: IS_DESKTOP,
+      current: () => (auth && auth.currentUser) || null,
+      loginInfo: () => loginMap(),
+      saveLogin: (data) => ERP.data.save('settings', 'login', data),
+      setPassword: (cur, next) => setOwnPassword(cur, next),
+      errorText: authErrorText
     };
     /* وضع القياس على المحاكي: محلي بس (127.0.0.1) — مبيأثرش على اللايف */
     if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('emu')) {

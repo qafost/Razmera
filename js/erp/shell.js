@@ -48,7 +48,8 @@
       { id: 'members', label: 'الأعضاء', icon: 'user', mods: ['members'] },
       { id: 'content', label: 'محتوى الموقع', icon: 'home', mods: ['content'] },
       { id: 'marketing', label: 'التسويق والكوبونات', icon: 'tag', mods: ['marketing'] },
-      { id: 'social', label: 'بوستات المنتجات', icon: 'share', mods: ['social'] }
+      { id: 'social', label: 'بوستات المنتجات', icon: 'share', mods: ['social'] },
+      { id: 'erpaccess', label: 'الدخول والأمان', icon: 'lock', mods: ['erpaccess'] }
     ] },
     { id: 'shop', label: 'المحل', items: [
       { id: 'sell', label: 'البيع', icon: 'cart', mods: ['sales'] },
@@ -300,6 +301,19 @@
     if (msg) $('gate-msg').textContent = msg;
   }
   $('gate-signin').addEventListener('click', () => ERP._auth && ERP._auth.signIn().catch(() => ERP.ui.toast('الدخول فشل، جرّبي تاني')));
+  /* الدخول باسم المستخدم وكلمة المرور */
+  const gateErr = $('gate-err');
+  const gateSay = (msg) => { if (!gateErr) return; gateErr.textContent = msg || ''; gateErr.hidden = !msg; };
+  const gateBusy = (on) => { const b = $('gate-login'); if (b) { b.disabled = !!on; b.textContent = on ? 'بيدخل…' : 'دخول'; } };
+  $('gate-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    gateSay('');
+    const user = ($('gate-user').value || '').trim(), pass = $('gate-pass').value || '';
+    if (!user || !pass) return gateSay('اكتبي اسم المستخدم وكلمة المرور.');
+    gateBusy(true);
+    try { await ERP._auth.signInPassword(user, pass); }
+    catch (err) { gateSay((err && err.message) || 'الدخول فشل'); gateBusy(false); }
+  });
 
   (async function start() {
     let u = null;

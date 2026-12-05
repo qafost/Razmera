@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/erp/customers.css?v=5">
 <link rel="stylesheet" href="css/erp/orders.css?v=14">
 <link rel="stylesheet" href="css/erp/social.css?v=1">
+<link rel="stylesheet" href="css/erp/erpaccess.css?v=1">
 <link rel="stylesheet" href="css/erp/content.css?v=1">
 <link rel="stylesheet" href="css/erp/members.css?v=1">
 <link rel="stylesheet" href="css/erp/invoices.css?v=2">
@@ -34,8 +35,16 @@
   <div class="gate-card">
     <b class="logo">RAZMERA</b>
     <h1>إدارة المتجر</h1>
-    <p id="gate-msg">الصفحة دي لصاحب المتجر والموظفين. سجّلي دخولك بحساب Google.</p>
-    <button class="erp-btn primary" id="gate-signin">الدخول بحساب Google</button>
+    <p id="gate-msg">الصفحة دي لصاحب المتجر والموظفين. سجّلي دخولك باسم المستخدم وكلمة المرور، أو بحساب جوجل.</p>
+    <form class="gate-form" id="gate-form" autocomplete="on">
+      <label class="gate-f">اسم المستخدم<input id="gate-user" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+      <label class="gate-f">كلمة المرور<input id="gate-pass" type="password" dir="ltr" autocomplete="current-password"></label>
+      <button class="erp-btn primary gate-submit" id="gate-login" type="submit">دخول</button>
+      <p class="gate-err" id="gate-err" hidden></p>
+    </form>
+    <div class="gate-or"><span>أو</span></div>
+    <button class="erp-btn" id="gate-signin">الدخول بحساب Google</button>
+    <p class="gate-hint">اسم المستخدم وكلمة المرور بتتظبط من جوه الـ ERP ← «الدخول والأمان».</p>
   </div>
 </main>
 <div class="app" id="erp-app" hidden>
@@ -91,7 +100,8 @@
 <script src="js/erp/modules/invoices.js?v=2"></script>
 <script src="js/erp/modules/invdesign.js?v=4"></script>
 <script src="js/erp/modules/social.js?v=1"></script>
+<script src="js/erp/modules/erpaccess.js?v=1"></script>
 <script src="js/erp/modules/settings.js?v=10"></script>
-<script src="js/erp/shell.js?v=16"></script>
+<script src="js/erp/shell.js?v=17"></script>
 </body>
 </html>
