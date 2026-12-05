@@ -15,8 +15,8 @@
 
 /* على الشاشات العريضة: الإعدادات فورم في عمودين، الكروت بارتفاع محتواها مش سايبة فراغ */
 @media (min-width:1101px){
-  .m-settings #st-body{flex:1 1 0;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start;padding-bottom:4px}
-  .m-settings #st-body>.erp-card{margin:0;align-self:start}
+  .m-settings #st-body{flex:1 1 0;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;align-content:start;padding-bottom:4px}
+  .m-settings #st-body>.erp-card{margin:0;align-self:stretch}
   .m-settings #st-body>#st-save{grid-column:1/-1;justify-self:end;margin-top:2px}
 }
 @media (max-width:1100px){
