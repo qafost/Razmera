@@ -317,7 +317,7 @@
     if (!ERP._auth) return;
     gateSay('');
     try { await ERP._auth.signIn(); }
-    catch (e) { return gateSay((e && e.message) || 'الدخول بجوجل مافيش اشتغل — جرّبي تاني.'); }
+    catch (e) { return gateSay(ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(e) : 'الدخول بجوجل مش ماشي دلوقتي — جرّبي تاني.'); }
     let u = null; try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
     if (!u) return gateSay(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف.' : 'الحساب ده مش مضاف كموظف.');
     enterApp(u);
@@ -331,7 +331,7 @@
     gateBusy(true);
     let u = null;
     try { await ERP._auth.signInPassword(user, pass); }
-    catch (err) { gateSay((err && err.message) || 'الدخول فشل'); gateBusy(false); return; }
+    catch (err) { gateSay(ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(err) : 'الدخول مش ماشي دلوقتي — جرّبي تاني.'); gateBusy(false); return; }
     /* الدخول نجح: بنفتكر الاسم على الجهاز، وبندخل من غير ريفريش */
     try { localStorage.setItem('rz.lastuser', user); } catch (e) { /* */ }
     try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }

@@ -501,25 +501,60 @@
     try { const d = await FS.getDoc(FS.doc(db, 'settings', 'login')); countReads(1, 'settings'); return d.exists() ? d.data() : null; }
     catch (e) { return null; }
   }
+  /* كل خطأ Firebase بيتحول لعربي — ممنوع أي نص إنجليزي خام يوصل للمستخدم */
+  const AUTH_ERR = {
+    'auth/argument-error': 'بيانات الدخول مش مكتملة — اتأكد من اسم المستخدم وكلمة المرور.',
+    'auth/invalid-email': 'اسم المستخدم أو الإيميل مش مظبوط.',
+    'auth/missing-password': 'اكتبي كلمة المرور.',
+    'auth/missing-email': 'اكتبي اسم المستخدم.',
+    'auth/wrong-password': 'كلمة المرور مش صح.',
+    'auth/invalid-credential': 'اسم المستخدم أو كلمة المرور مش صح.',
+    'auth/invalid-login-credentials': 'اسم المستخدم أو كلمة المرور مش صح.',
+    'auth/user-not-found': 'مفيش حساب بالاسم ده.',
+    'auth/user-disabled': 'الحساب ده متوقف — كلمي المالك.',
+    'auth/too-many-requests': 'محاولات كتير — استنى شوية وجرّبي تاني.',
+    'auth/network-request-failed': 'النت قطع — جرّبي تاني.',
+    'auth/timeout': 'النت بطيء — جرّبي تاني.',
+    'auth/operation-not-allowed': 'الدخول بكلمة المرور لسه مقفول في إعدادات Firebase (Email/Password).',
+    'auth/admin-restricted-operation': 'الدخول بكلمة المرور لسه مقفول في إعدادات Firebase (Email/Password).',
+    'auth/configuration-not-found': 'إعدادات الدخول في Firebase ناقصة.',
+    'auth/api-key-not-valid': 'إعدادات Firebase فيها مفتاح غلط.',
+    'auth/invalid-api-key': 'إعدادات Firebase فيها مفتاح غلط.',
+    'auth/unauthorized-domain': 'الدومين ده مش مسجّل في إعدادات الدخول — لازم يتضاف من لوحة Firebase.',
+    'auth/popup-closed-by-user': 'قفلتي نافذة جوجل قبل ما تخلص — جرّبي تاني.',
+    'auth/cancelled-popup-request': 'الدخول اتلغى — جرّبي تاني.',
+    'auth/popup-blocked': 'المتصفح منع نافذة جوجل — اسمحي بالنوافذ المنبثقة وجرّبي تاني.',
+    'auth/account-exists-with-different-credential': 'الإيميل ده مسجل بطريقة تانية — ادخلي بجوجل.',
+    'auth/requires-recent-login': 'محتاج تدخلي تاني قبل التغيير ده.',
+    'auth/weak-password': 'كلمة المرور قصيرة — ٦ حروف على الأقل.',
+    'auth/email-already-in-use': 'الحساب ده فيه كلمة مرور بالفعل.',
+    'auth/provider-already-linked': 'الحساب ده مربوط بالفعل.',
+    'auth/internal-error': 'حصلت مشكلة مؤقتة — جرّبي تاني.',
+    'auth/web-storage-unsupported': 'المتصفح مانع التخزين — اسمحي بالكوكيز وجرّبي تاني.'
+  };
   function authErrorText(e) {
-    const c = (e && e.code) || '';
-    if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials') return 'كلمة المرور مش صح.';
-    if (c === 'auth/user-not-found') return 'مفيش حساب بالاسم ده.';
-    if (c === 'auth/too-many-requests') return 'محاولات كتير — استنى شوية وجرّب تاني.';
-    if (c === 'auth/operation-not-allowed' || c === 'auth/admin-restricted-operation') return 'الدخول بكلمة المرور لسه مقفول في إعدادات Firebase (Email/Password).';
-    if (c === 'auth/network-request-failed') return 'النت قطع — جرّب تاني.';
-    if (c === 'auth/weak-password') return 'كلمة المرور قصيرة — ٦ حروف على الأقل.';
-    if (c === 'auth/email-already-in-use') return 'الحساب ده فيه كلمة مرور بالفعل.';
-    if (c === 'auth/requires-recent-login') return 'محتاج تدخل تاني قبل التغيير ده.';
-    return (e && e.message) || 'الدخول فشل';
+    const c = String((e && e.code) || '');
+    if (AUTH_ERR[c]) return AUTH_ERR[c];
+    const m = String((e && e.message) || '');
+    /* رسايلنا العربي بنسيبها زي ما هي، وأي حاجة تانية بتتحول لرسالة عامة */
+    if (!c && /[\u0600-\u06FF]/.test(m)) return m;
+    dbg('auth error raw: ' + c + ' / ' + m);
+    return 'الدخول مش ماشي دلوقتي — جرّبي تاني.';
   }
   async function signInWithUsername(username, password) {
     const u = String(username || '').trim().toLowerCase();
+    const pw = String(password || '');
+    /* فحص محلي قبل أي نداء لفايربيز */
+    if (!u && !pw) throw new Error('اكتبي اسم المستخدم وكلمة المرور.');
+    if (!u) throw new Error('اكتبي اسم المستخدم.');
+    if (!pw) throw new Error('اكتبي كلمة المرور.');
     const map = await loginMap();
     if (!map || !map.username) throw new Error('لسه مفيش اسم مستخدم متظبط. ادخل بجوجل مرة واحدة، وظبطه من «الدخول والأمان».');
     if (u !== String(map.username).trim().toLowerCase()) throw new Error('اسم المستخدم أو كلمة المرور مش صح.');
+    const email = String(map.email || ERP.ownerEmail || '').trim();
+    if (!email || email.indexOf('@') < 1) throw new Error('الإعداد ناقص: مفيش إيميل مربوط باسم المستخدم. ادخل بجوجل مرة واحدة، واحفظ الاسم تاني من «الدخول والأمان».');
     try { await AU.setPersistence(auth, AU.browserLocalPersistence); } catch (e) { dbg('setPersistence: ' + e.message); }
-    try { await AU.signInWithEmailAndPassword(auth, map.email || ERP.ownerEmail, password); }
+    try { await AU.signInWithEmailAndPassword(auth, email, pw); }
     catch (e) { throw new Error(authErrorText(e)); }
   }
   /* أول مرة: بنضيف كلمة مرور للحساب الحالي (link). بعد كده: بنغيّرها.

@@ -70,7 +70,7 @@
         try { url = await square(f); } catch (err) { return psay('مش قادر أقرا الصورة دي.', true); }
         if (ERP.demo) { paint(url); return psay('وضع تجريبي — الحفظ مقفول هنا.', true); }
         try { await ERP._auth.savePhoto(url); paint(url); psay('اتحفظت.'); }
-        catch (err) { psay('الحفظ فشل: ' + ((err && err.message) || ''), true); }
+        catch (err) { psay('الحفظ فشل: ' + (ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(err) : 'جرّبي تاني.'), true); }
       };
       root.querySelector('#ac-clear').onclick = async () => {
         if (ERP.demo) { paint(''); return psay('وضع تجريبي — الحفظ مقفول هنا.', true); }
@@ -106,7 +106,7 @@
           say('اتحفظ. جرّب تدخل من شاشة القفل باسم المستخدم «' + un.toLowerCase() + '» وكلمة المرور.');
           setTimeout(() => this.render(root), 1200);
         } catch (e) {
-          say((e && e.message) || 'الحفظ فشل', true);
+          say(ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(e) : 'الحفظ فشل', true);
         }
         btn.disabled = false; btn.textContent = 'حفظ';
       };
