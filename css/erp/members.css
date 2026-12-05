@@ -1,0 +1,24 @@
+/* أنماط وحدة members فقط (ملف العضوة بيفتح في مودال بره الشاشة، فأنماطه على .erp-modal) */
+.m-members .mb-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.m-members .mb-stats .erp-stat{padding:14px 16px}
+.m-members .mb-stats .erp-stat b{font-size:var(--fs-2xl)}
+.m-members .mb-hint{margin:6px 0 0;font-size:12px}
+.m-members .mb-scroll{overflow:auto}
+.m-members .mb-mail{font-size:12px;color:var(--soft)}
+.m-members .mb-acts{display:flex;gap:6px;flex-wrap:wrap}
+
+.erp-modal .mb-profile{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.erp-modal .mb-profile .erp-card{margin:0;background:var(--bg2,var(--surface));box-shadow:none;border:1px solid var(--line)}
+.erp-modal .mb-profile h3{margin:0 0 8px;font-size:14px}
+.erp-modal .mb-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:13px;line-height:1.6}
+.erp-modal .mb-row:last-child{border-bottom:0}
+.erp-modal .mb-row span{color:var(--muted)}
+.erp-modal .mb-row b{font-weight:600;text-align:left}
+.erp-modal .mb-order{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.erp-modal .mb-order:last-child{border-bottom:0}
+.erp-modal:has(.mb-profile) .erp-modal-card{max-width:800px;max-height:86vh;display:flex;flex-direction:column}
+.erp-modal:has(.mb-profile) .erp-modal-body{overflow:auto;min-height:0;color:var(--text)}
+.erp-modal:has(.mb-profile) .erp-modal-actions{flex:0 0 auto}
+
+@media (max-width:760px){.erp-modal .mb-profile{grid-template-columns:1fr}}
+@media (min-width:1101px){.m-members .mb-scroll{flex:1 1 0;min-height:0}}
