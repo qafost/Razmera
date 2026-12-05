@@ -307,7 +307,13 @@
     $('gate').hidden = false; $('erp-app').hidden = true;
     if (msg) $('gate-msg').textContent = msg;
   }
-  $('gate-signin').addEventListener('click', () => ERP._auth && ERP._auth.signIn().catch(() => ERP.ui.toast('الدخول فشل، جرّبي تاني')));
+  $('gate-signin').addEventListener('click', async () => {
+    if (!ERP._auth) return;
+    try { await ERP._auth.signIn(); } catch (e) { return ERP.ui.toast('الدخول فشل، جرّبي تاني'); }
+    let u = null; try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
+    if (!u) return gateSay('الحساب ده مش مضاف كموظف.');
+    enterApp(u);
+  });
   /* الدخول باسم المستخدم وكلمة المرور */
   const gateErr = $('gate-err');
   const gateSay = (msg) => { if (!gateErr) return; gateErr.textContent = msg || ''; gateErr.hidden = !msg; };
@@ -318,23 +324,31 @@
     const user = ($('gate-user').value || '').trim(), pass = $('gate-pass').value || '';
     if (!user || !pass) return gateSay('اكتبي اسم المستخدم وكلمة المرور.');
     gateBusy(true);
+    let u = null;
     try { await ERP._auth.signInPassword(user, pass); }
     catch (err) { gateSay((err && err.message) || 'الدخول فشل'); gateBusy(false); return; }
-    /* الدخول نجح: بنفتكر الاسم على الجهاز وبنعيد التحميل عشان التطبيق يقوم بالجلسة */
+    /* الدخول نجح: بنفتكر الاسم على الجهاز، وبندخل من غير ريفريش */
     try { localStorage.setItem('rz.lastuser', user); } catch (e) { /* */ }
-    location.reload();
+    try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
+    gateBusy(false);
+    if (!u) return gateSay(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف.' : 'الدخول فشل، جرّبي تاني.');
+    enterApp(u);
   });
   try { const lu = localStorage.getItem('rz.lastuser'); if (lu && $('gate-user') && !$('gate-user').value) $('gate-user').value = lu; } catch (e) { /* */ }
 
-  (async function start() {
-    let u = null;
-    try { u = await ERP._boot(); } catch (e) { console.error(e); return showGate('مش قادر يتصل بالسيرفر، راجعي النت.'); }
-    if (!u) return showGate(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف. اطلبي من صاحب المتجر يضيفه من «الموظفين».' : null);
+  function enterApp(u) {
+    ERP.user = u || ERP.user;
     $('gate').hidden = true; $('erp-app').hidden = false;
     buildChrome();
     const want = new URLSearchParams(location.search).get('m');
     ERP.open(want && ERP.modules[want] ? want : 'dashboard');
     setTimeout(() => { if (ERP.catalog) ERP.catalog.syncIfStale(); }, 8000);
+  }
+  (async function start() {
+    let u = null;
+    try { u = await ERP._boot(); } catch (e) { console.error(e); return showGate('مش قادر يتصل بالسيرفر، راجعي النت.'); }
+    if (!u) return showGate(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف. اطلبي من صاحب المتجر يضيفه من «الموظفين».' : null);
+    enterApp(u);
   })();
   ERP.events.on('auth:changed', () => location.reload());
 })();

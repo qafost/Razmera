@@ -579,18 +579,35 @@
       ERP.user = { email: 'emu@razmera', name: 'قياس', role: new URLSearchParams(location.search).get('role') || 'owner' };
       return ERP.user;
     }
-    return new Promise(resolve => AU.onAuthStateChanged(auth, async u => {
-      window.__ERP_BOOTED = true; dbg('auth state: ' + (u ? 'signed in' : 'signed out'));
-      if (!u || !u.email) return resolve(null);
+    async function resolveUser(u) {
+      if (!u || !u.email) return null;
       const email = u.email.toLowerCase();
-      if (email === ERP.ownerEmail) { ERP.user = { email, name: u.displayName || 'المالك', role: 'owner' }; await identityCheck(email + '|owner'); return resolve(ERP.user); }
+      if (email === ERP.ownerEmail) { ERP.user = { email, name: u.displayName || 'المالك', role: 'owner' }; await identityCheck(email + '|owner'); return ERP.user; }
       try {
         const s = await FS.getDoc(FS.doc(db, 'staff', email));
         countReads(1, 'staff');
         const d = s.exists() ? s.data() : null;
-        if (d && d.active !== false && ROLES[d.role]) { ERP.user = { email, name: d.name || u.displayName || email, role: d.role }; await identityCheck(email + '|' + d.role); return resolve(ERP.user); }
+        if (d && d.active !== false && ROLES[d.role]) { ERP.user = { email, name: d.name || u.displayName || email, role: d.role }; await identityCheck(email + '|' + d.role); return ERP.user; }
       } catch (e) { /* مفيش صلاحية قراءة = مش موظف */ }
-      ERP.deniedEmail = email; AU.signOut(auth); resolve(null);
-    }));
+      ERP.deniedEmail = email; return null;
+    }
+    /* بعد الدخول من غير ريفريش: بنقرا المستخدم الحالي ونرجّعه */
+    ERP._auth.resolveUser = async () => {
+      const u = (auth && auth.currentUser) || null;
+      const r = await resolveUser(u);
+      if (!r) { try { await AU.signOut(auth); } catch (e) { /* */ } }
+      return r;
+    };
+    return new Promise(resolve => {
+      let first = true;
+      AU.onAuthStateChanged(auth, async u => {
+        window.__ERP_BOOTED = true; dbg('auth state: ' + (u ? 'signed in' : 'signed out'));
+        if (!first) return;
+        first = false;
+        /* قفل مع كل تحميل: أي جلسة محفوظة من قبل بتتقفل، والباسورد بيتطلب تاني */
+        if (u && u.email) { dbg('lock on load: dropping the saved session'); try { await AU.signOut(auth); } catch (e) { /* */ } }
+        resolve(null);
+      });
+    });
   };
 })();
