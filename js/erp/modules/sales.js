@@ -105,7 +105,7 @@
       const pctOf = id => ((settings.priceLists.find(p => p.id === id) || {}).discountPct) || 0;
       const unitPrice = p => Math.round(p.price * (1 - pctOf(st.list) / 100) * 100) / 100;
       const prodOf = id => products.find(p => p.id === id) || {};
-      const offerPct = p => { const o = offers.find(o => (o.scope === 'product' && o.targetId === p.id) || (o.scope === 'category' && o.targetId === p.category)); return o ? o.pct : 0; };
+      const offerPct = p => offers.reduce((m, o) => ((o.scope === 'product' && o.targetId === p.id) || (o.scope === 'category' && o.targetId === p.category)) ? Math.max(m, Math.min(90, Number(o.pct) || 0)) : m, 0);   /* الأعمق خصمًا، نفس قاعدة المتجر */
       const lineTotal = l => Math.round(l.price * l.qty * (1 - (l.disc || 0) / 100) * 100) / 100;
       const calc = () => {
         let n = 0, sub = 0, net = 0;

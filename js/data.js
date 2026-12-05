@@ -204,10 +204,15 @@ window.RAZMERA_DATA = (function () {
   /* عرض فعّال لمنتج: نفس منطق الـ ERP (منتج أو قسم، بين startsAt و endsAt شامل يوم النهاية) */
   function offerPctFor(p, offers, now) {
     now = now || Date.now();
-    const o = (offers || []).find(o => o && o.active !== false && Number(o.pct) > 0 &&
-      (!o.startsAt || now >= o.startsAt) && (!o.endsAt || now <= o.endsAt + 864e5) &&
-      ((o.scope === 'product' && o.targetId === p.id) || (o.scope === 'category' && o.targetId === p.category)));
-    return o ? Math.min(90, Number(o.pct)) : 0;
+    /* لو أكتر من عرض فعّال على نفس المنتج: بناخد الأعمق خصمًا (نفس قاعدة الـ ERP) */
+    let best = 0;
+    (offers || []).forEach(o => {
+      if (!o || o.active === false || !(Number(o.pct) > 0)) return;
+      if (o.startsAt && now < o.startsAt) return;
+      if (o.endsAt && now > o.endsAt + 864e5) return;
+      if ((o.scope === 'product' && o.targetId === p.id) || (o.scope === 'category' && o.targetId === p.category)) best = Math.max(best, Math.min(90, Number(o.pct)));
+    });
+    return best;
   }
   function priceWithPct(price, pct) { return Math.round(Number(price) * (1 - pct / 100) * 100) / 100; }
   function withOffer(p) {
