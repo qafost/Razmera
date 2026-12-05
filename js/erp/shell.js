@@ -248,7 +248,7 @@
     if (!t.closest('.rail-flyout')) closeFlyout();
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') closeFlyout();
+    if (e.key === 'Escape') { const ob = document.querySelector('.ri[data-group].open'); closeFlyout(); if (ob) ob.focus(); }
     if (e.key === 'F11') { e.preventDefault(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
   });
 
