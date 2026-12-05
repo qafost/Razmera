@@ -315,6 +315,12 @@
       p.then(done, done);
       return p;
     },
+    /* قراءة طازة من السيرفر بدون كاش (للقرارات اللي فيها فلوس). بترمي لو القراءة فشلت. */
+    async getFresh(col, id) {
+      if (ERP.demo) { const d = (mem[col] || new Map()).get(id); return d ? Object.assign({}, d) : null; }
+      const sn = await FS.getDoc(FS.doc(db, col, id));
+      return sn.exists() ? Object.assign({ id: sn.id }, sn.data()) : null;
+    },
     async get(col, id) {
       if (ERP.demo) { const d = (mem[col] || new Map()).get(id); return d ? Object.assign({}, d) : null; }
       const ttl = CACHE_TTL[col] != null ? CACHE_TTL[col] : TTL_DEFAULT;

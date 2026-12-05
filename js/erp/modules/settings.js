@@ -41,12 +41,21 @@
       const body = root.querySelector('#st-body');
       const v = {};
       for (const k of Object.keys(DEFAULTS)) v[k] = JSON.parse(JSON.stringify(await api.get(k)));
-      /* لو رسوم التوصيل عمرها ما اتحفظت هنا، نبدأ من الرسوم اللي المتجر بيشتغل بيها فعلًا (settings/site)
-         بدل ١٠٠ الافتراضية، عشان الحفظ ميغيّرش رسوم هو ضابطها. */
+      /* الرسوم اللي العميلات بتدفعها دلوقتي فعلًا (قراءة طازة): settings/shop لو اتنشرت، وإلا رسوم الموقع، وإلا ١٠٠.
+         null = القراءة فشلت. بتتستخدم في حاجتين: نبدأ منها لو الرسوم عمرها ما اتحفظت هنا، وحارس قبل الحفظ. */
+      let liveFee = null;
+      try {
+        const shop = await ERP.data.getFresh('settings', 'shop');
+        if (shop && shop.deliveryFees && typeof shop.deliveryFees.default === 'number') liveFee = shop.deliveryFees.default;
+        else {
+          const site = await ERP.data.getFresh('settings', 'site');
+          liveFee = site && site.deliveryFee !== '' && site.deliveryFee != null && Number(site.deliveryFee) >= 0 ? Number(site.deliveryFee) : 100;
+        }
+      } catch (e) { liveFee = null; }
       try {
         const raw = await ERP.data.get('erpSettings', 'deliveryFees');
-        if (!raw) { const site = await ERP.data.get('settings', 'site'); const sf = site && Number(site.deliveryFee); if (site && site.deliveryFee !== '' && sf >= 0) v.deliveryFees.default = sf; }
-      } catch (e) { /* نكمل بالافتراضي */ }
+        if (!raw && liveFee != null) v.deliveryFees.default = liveFee;
+      } catch (e) { /* الحارس عند الحفظ هيمسك أي اختلاف */ }
       const listEditor = (k, title, hint) => '<div class="erp-card"><h3>' + title + '</h3><div class="m-settings-chips" data-list="' + k + '">' +
         v[k].map((x, i) => '<span class="chip">' + e(typeof x === 'string' ? x : x.label) + '<i data-del="' + k + ':' + i + '">×</i></span>').join('') + '</div>' +
         '<div class="erp-row"><label>إضافة<input data-add-in="' + k + '"></label><button class="erp-btn" data-add="' + k + '">إضافة</button></div><p class="erp-muted">' + hint + '</p></div>';
@@ -58,7 +67,7 @@
           listEditor('expenseCategories', 'تصنيفات المصروفات', 'بتظهر في سند المصروفات.') +
           '<div class="erp-card"><h3>النقاط</h3><div class="erp-row"><label>نقطة لكل كام جنيه<input type="number" min="1" data-pt="earnPerEgp" value="' + v.points.earnPerEgp + '"></label>' +
           '<label>قيمة النقطة بالجنيه عند الاستبدال (٠ = مقفول)<input type="number" min="0" step="0.1" data-pt="redeemValue" value="' + v.points.redeemValue + '"></label></div></div>' +
-          '<div class="erp-card"><h3>التوصيل</h3><div class="erp-row"><label>رسوم التوصيل الافتراضية (ج.م)<input type="number" min="0" data-fee value="' + v.deliveryFees.default + '"></label></div><details><summary>رسوم لكل محافظة (سيبي الخانة فاضية = الرسوم الافتراضية)</summary><div class="erp-row">' + GOVS.map(g => '<label>' + g + '<input type="number" min="0" data-gov="' + g + '" value="' + (typeof v.deliveryFees.byGov[g] === 'number' ? v.deliveryFees.byGov[g] : '') + '"></label>').join('') + '</div></details></div>' +
+          '<div class="erp-card"><h3>التوصيل</h3><div class="erp-row"><label>رسوم التوصيل الافتراضية (ج.م)<input type="number" min="0" data-fee value="' + v.deliveryFees.default + '"></label></div><p class="erp-muted">الرسوم الحالية في المتجر: ' + (liveFee == null ? 'مقدرتش أقراها' : U.num(liveFee) + ' ج.م') + '</p><details><summary>رسوم لكل محافظة (سيبي الخانة فاضية = الرسوم الافتراضية)</summary><div class="erp-row">' + GOVS.map(g => '<label>' + g + '<input type="number" min="0" data-gov="' + g + '" value="' + (typeof v.deliveryFees.byGov[g] === 'number' ? v.deliveryFees.byGov[g] : '') + '"></label>').join('') + '</div></details></div>' +
           '<div class="erp-card"><h3>طرق الدفع</h3><div class="pm-list">' + v.payMethods.map((p, i) => p.id === 'cash'
             ? '<div class="pm-row"><b>' + e(p.label) + '</b><span class="erp-muted">شغال في المتجر دايمًا</span></div>'
             : '<div class="pm-row"><label class="pm-on"><input type="checkbox" data-pm-on="' + i + '"' + (p.store ? ' checked' : '') + '> ' + e(p.label) + ' في المتجر</label><input class="pm-acc" data-pm-acc="' + i + '" placeholder="الرقم أو الحساب" value="' + e(p.account || '') + '"></div>').join('') +
@@ -66,12 +75,19 @@
           '<button class="erp-btn primary" id="st-save">حفظ الإعدادات</button>';
       };
       draw();
-      body.addEventListener('click', ev => {
+      body.addEventListener('click', async ev => {
         const d = ev.target.closest('[data-del]');
         if (d) { const [k, i] = d.dataset.del.split(':'); v[k].splice(+i, 1); draw(); return; }
         const a = ev.target.closest('[data-add]');
         if (a) { const k = a.dataset.add, inp = body.querySelector('[data-add-in="' + k + '"]'), t = inp.value.trim(); if (t && !v[k].includes(t)) { v[k].push(t); draw(); } return; }
         if (ev.target.id === 'st-save') {
+          const newFee = Math.max(0, +body.querySelector('[data-fee]').value || 0);
+          if (liveFee == null || newFee !== liveFee) {
+            const msg = liveFee == null
+              ? 'مقدرتش أقرا رسوم التوصيل الحالية في المتجر. الحفظ هيخلي ' + newFee + ' ج.م هي الرسوم الافتراضية لكل المحافظات اللي ملهاش رسم خاص. متأكدة؟'
+              : 'رسوم التوصيل الافتراضية هتتغير من ' + liveFee + ' لـ ' + newFee + ' ج.م لكل المحافظات اللي ملهاش رسم خاص، وده بيأثر على كل الطلبات الجديدة. متأكدة؟';
+            if (!(await U.confirm(msg, 'أيوة، احفظي'))) return;
+          }
           body.querySelectorAll('[data-pl]').forEach(i => v.priceLists[+i.dataset.pl].discountPct = Math.max(0, Math.min(90, +i.value || 0)));
           body.querySelectorAll('[data-pt]').forEach(i => v.points[i.dataset.pt] = Math.max(0, +i.value || 0));
           if (!v.points.earnPerEgp) v.points.earnPerEgp = 100;
@@ -79,7 +95,7 @@
           body.querySelectorAll('[data-pm-acc]').forEach(c => { const m = v.payMethods[+c.dataset.pmAcc]; if (m) m.account = c.value.trim(); });
           v.deliveryFees.default = Math.max(0, +body.querySelector('[data-fee]').value || 0);
           v.deliveryFees.byGov = {}; body.querySelectorAll('[data-gov]').forEach(i => { if (i.value !== '') v.deliveryFees.byGov[i.dataset.gov] = Math.max(0, +i.value || 0); });
-          Promise.all(Object.keys(v).map(k => api.set(k, v[k]))).then(() => api.publishShop()).then(() => U.toast('اتحفظت الإعدادات')).catch(() => U.toast('الحفظ فشل، راجعي الصلاحيات'));
+          Promise.all(Object.keys(v).map(k => api.set(k, v[k]))).then(() => api.publishShop()).then(() => { liveFee = newFee; U.toast('اتحفظت الإعدادات'); }).catch(() => U.toast('الحفظ فشل، راجعي الصلاحيات'));
         }
       });
     }
