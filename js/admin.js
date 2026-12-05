@@ -85,25 +85,8 @@ function wrapPublishHooks(ns) {
 async function publishCatalog(silent) {
   if (DEMO) { if (!silent) toast('تجربة بس — مفيش نشر'); return; }
   try {
-    const [ps, cs, st, old] = await Promise.all([
-      fsMod.getDocs(fsMod.collection(db, 'products')),
-      fsMod.getDocs(fsMod.collection(db, 'categories')),
-      fsMod.getDoc(fsMod.doc(db, 'settings', 'site')),
-      fsMod.getDoc(fsMod.doc(db, 'settings', 'catalog_0'))
-    ]);
-    const json = JSON.stringify({
-      products: ps.docs.map(d => ({ id: d.id, ...d.data() })),
-      categories: cs.docs.map(d => ({ id: d.id, ...d.data() })),
-      settings: st.exists() ? st.data() : {}
-    });
-    const SIZE = 400000, parts = Math.max(1, Math.ceil(json.length / SIZE)), v = Date.now();
-    for (let i = 0; i < parts; i++) {
-      await fsMod.setDoc(fsMod.doc(db, 'settings', 'catalog_' + i), { parts, v, d: json.slice(i * SIZE, (i + 1) * SIZE) });
-    }
-    await fsMod.setDoc(fsMod.doc(db, 'settings', 'catalog_v'), { v });   // آخر حاجة: المتاجر بتشوف النسخة الجديدة بعد ما الأجزاء تكمل
-    const oldParts = old.exists() ? (old.data().parts || 1) : 0;
-    for (let i = parts; i < oldParts; i++) await fsMod.deleteDoc(fsMod.doc(db, 'settings', 'catalog_' + i));
-    if (!silent) toast(`اتنشر المتجر ✓ (${arNum(ps.size)} منتج)`);
+    const n = await window.RZ_CATALOG.publish(db, fsMod);
+    if (!silent) toast(`اتنشر المتجر ✓ (${arNum(n)} منتج)`);
   } catch (e) {
     console.error('publish', e);
     toast('النشر فشل — جرّبي زرار «نشر المتجر» من الإعدادات');

@@ -343,11 +343,11 @@
       } else {
         await FS.setDoc(FS.doc(db, col, id), toFs(stamp(data, isNew)), { merge: true });
       }
-      ERP._cacheClear(col); return id;
+      ERP._cacheClear(col); if (PUB_COLS.has(col)) ERP.catalog.schedule(); return id;
     },
     async remove(col, id) {
       if (ERP.demo) (mem[col] || new Map()).delete(id); else await FS.deleteDoc(FS.doc(db, col, id));
-      ERP._cacheClear(col);
+      ERP._cacheClear(col); if (PUB_COLS.has(col)) ERP.catalog.schedule();
     },
     async batch(ops) {
       if (ops.length > 400) throw new Error('batch أكبر من 400 عملية');
@@ -369,6 +369,7 @@
         await b.commit();
       }
       touched.forEach(c => ERP._cacheClear(c));
+      if ([...touched].some(c => PUB_COLS.has(c))) ERP.catalog.schedule();
     },
     async nextNo(name) {
       if (ERP.demo) { const c = ((mem.counters = mem.counters || new Map()).get(name) || { n: 0 }); c.n++; mem.counters.set(name, c); return c.n; }
@@ -439,6 +440,41 @@
     const cred = AU.GoogleAuthProvider.credential(tok.id_token, tok.access_token || null);
     await AU.signInWithCredential(auth, cred);
   }
+
+
+  /* ---------- نشر باقة المتجر بعد أي تعديل في المنتجات/الأقسام ----------
+     المتجر بيقرا باقة مجمّعة (settings/catalog_N). بعد أي كتابة على products/categories
+     بننشرها لوحدنا (debounce)، لكن من جلسة المالك بس لأن الكتابة على settings للمالك. */
+  const PUB_COLS = new Set(['products', 'categories']);
+  let pubTimer = null, pubLast = 0, pubBusy = false;
+  const canPublish = () => !ERP.demo && ERP.user && ERP.user.role === 'owner' && window.RZ_CATALOG && db && FS;
+  ERP.catalog = {
+    onSchedule: null,
+    schedule() {
+      if (ERP.catalog.onSchedule) ERP.catalog.onSchedule();
+      if (!canPublish()) return;
+      clearTimeout(pubTimer);
+      pubTimer = setTimeout(() => ERP.catalog.publishNow(), Math.max(15000, 60000 - (Date.now() - pubLast)));
+    },
+    async publishNow() {
+      if (!canPublish() || pubBusy) return false;
+      pubBusy = true;
+      try { await window.RZ_CATALOG.publish(db, FS); pubLast = Date.now(); return true; }
+      catch (e) { dbg('catalog publish failed: ' + (e && e.message)); return false; }
+      finally { pubBusy = false; }
+    },
+    /* عند فتح المالك للـ ERP: لو في منتج اتعدل بعد آخر نشر (مثلًا من كاشير) ننشر */
+    async syncIfStale() {
+      if (!canPublish()) return;
+      try {
+        const cv = await FS.getDoc(FS.doc(db, 'settings', 'catalog_v'));
+        const v = cv.exists() ? Number(cv.data().v) || 0 : 0;
+        const rows = await ERP.data.list('products');
+        const last = rows.reduce((m, r) => Math.max(m, Number(r.updatedAt) || 0), 0);
+        if (last > v) await ERP.catalog.publishNow();
+      } catch (e) { /* نحاول بعدين */ }
+    }
+  };
 
   /* ---------- Firebase + الدخول ---------- */
   ERP._boot = async function () {

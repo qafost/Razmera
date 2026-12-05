@@ -266,6 +266,7 @@
     buildChrome();
     const want = new URLSearchParams(location.search).get('m');
     ERP.open(want && ERP.modules[want] ? want : 'dashboard');
+    setTimeout(() => { if (ERP.catalog) ERP.catalog.syncIfStale(); }, 8000);
   })();
   ERP.events.on('auth:changed', () => location.reload());
 })();
