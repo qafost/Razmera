@@ -101,7 +101,7 @@
             (au ? '<p class="mo-cpn">كود الخصم <b dir="ltr">' + E(au.code) + '</b> · الخصم −' + U.money(au.got) + (au.issues.length ? '<div class="mo-bad">⚠ ' + E(au.issues.join(' · ')) + '</div>' : ' <span class="mo-ok">✓ مطابق</span>') + '</p>' : '') +
             '<p>' + (o.subtotal != null ? 'الفرعي ' + U.money(o.subtotal) + ' · ' : '') + 'التوصيل ' + U.money(o.delivery || 0) + ' · الإجمالي <b>' + U.money(o.total) + '</b></p><p>الحالة: <b>' + (ST[o.status] || E(o.status)) + '</b></p>' +
             (canAct && o.status !== 'delivered' && o.status !== 'cancelled' ? '<label>المندوب<select id="mo-ship"><option value="">—</option>' + shippers.map(s => '<option value="' + E(s.id) + '"' + (o.shipperId === s.id ? ' selected' : '') + '>' + E(s.name) + '</option>').join('') + '</select></label>' : o.shipperName ? '<p>المندوب: ' + E(o.shipperName) + '</p>' : '') + '</div>',
-          actions: [{ label: 'ورقة تجهيز', onClick: () => { packing(o); return false; } }, { label: 'إغلاق' }].concat(canAct && o.status !== 'delivered' && o.status !== 'cancelled' ? [{
+          actions: [{ label: 'إنشاء فاتورة', onClick: () => { ERP.open('invoices', { fromOrder: o.id }); } }, { label: 'ورقة تجهيز', onClick: () => { packing(o); return false; } }, { label: 'إغلاق' }].concat(canAct && o.status !== 'delivered' && o.status !== 'cancelled' ? [{
             label: 'حفظ المندوب', primary: true, onClick: async b => {
               const id = b.querySelector('#mo-ship').value, s = shippers.find(x => x.id === id);
               await ERP.data.batch([{ op: 'update', col: 'orders', id: o.id, data: { shipperId: id || null, shipperName: s ? s.name : null } }]); U.toast('اتحفظ'); draw(true);
@@ -122,6 +122,7 @@
           '<input class="mo-q" placeholder="بحث بالكود أو الاسم أو التليفون" value="' + E(q) + '"></div>' +
           (vis.length ? '<table class="erp-table"><thead><tr><th>الكود</th><th>العميلة</th><th>المحافظة</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th>المندوب</th><th></th></tr></thead><tbody>' +
             vis.map(o => '<tr><td dir="ltr">' + E(o.code) + '<div class="erp-muted">' + U.date(o.createdAt, true) + '</div></td><td>' + E(o.name) + '<div class="erp-muted" dir="ltr">' + E(o.phone) + '</div></td><td>' + E(o.gov) + '</td><td class="mo-items">' + itemsText(o) + '</td><td>' + U.money(o.total) + (badArith(o) ? ' <span class="mo-bad" title="الإجمالي مش مطابق للخصم">⚠</span>' : '') + '</td><td><span class="mo-chip s-' + E(o.status) + '">' + (ST[o.status] || E(o.status)) + '</span></td><td>' + E(o.shipperName || '—') + '</td><td class="mo-act"><button class="erp-btn" data-d="' + E(o.id) + '">تفاصيل</button>' +
+              '<button class="erp-btn" data-inv="' + E(o.id) + '" title="فاتورة من الطلب">فاتورة</button>' +
               (canAct && NEXT[o.status] ? '<button class="erp-btn primary" data-n="' + E(o.id) + '">' + NEXT_LABEL[o.status] + '</button>' : '') + (canAct && (o.status === 'new' || o.status === 'confirmed') ? '<button class="erp-btn mo-del" data-c="' + E(o.id) + '">إلغاء</button>' : '') + '</td></tr>').join('') + '</tbody></table>'
             : '<div class="erp-empty"><p>مفيش طلبات بالشكل ده.</p></div>') +
           (rows.length >= pageLimit ? '<div style="text-align:center;margin:14px"><button class="erp-btn" id="mo-more">عرض المزيد</button></div>' : '');
@@ -130,6 +131,7 @@
         body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; drawOrders(); });
         const qi = body.querySelector('.mo-q'); qi.oninput = () => { q = qi.value.trim().toLowerCase(); clearTimeout(qi._t); qi._t = setTimeout(() => { drawOrders().then(() => { const n = body.querySelector('.mo-q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 250); };
         body.querySelectorAll('[data-d]').forEach(b => b.onclick = () => details(rows.find(o => o.id === b.dataset.d)));
+        body.querySelectorAll('[data-inv]').forEach(b => b.onclick = () => ERP.open('invoices', { fromOrder: b.dataset.inv }));
         body.querySelectorAll('[data-n]').forEach(b => b.onclick = async () => { const o = rows.find(x => x.id === b.dataset.n); b.disabled = true; if (await setStatus(o, NEXT[o.status])) { U.toast('اتحدّثت الحالة'); drawOrders(true); } else b.disabled = false; });
         body.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { const o = rows.find(x => x.id === b.dataset.c); if (await U.confirm('إلغاء الطلب ' + o.code + '؟' + (o.stockDeducted ? ' المخزون هيرجع.' : ''), 'إلغاء الطلب') && await setStatus(o, 'cancelled')) { U.toast('اتلغى'); drawOrders(true); } });
       }

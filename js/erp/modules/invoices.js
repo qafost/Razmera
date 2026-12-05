@@ -16,9 +16,11 @@
   const newToken = () => { const b = new Uint8Array(16); crypto.getRandomValues(b); return Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); };
   const invUrl = inv => location.origin + location.pathname.replace(/erp\.html$/, '') + 'invoice.html?t=' + inv.token;
 
+  let api = null;   // بيفتح فاتورة جاهزة من شاشة الطلبات
   ERP.register({
     id: 'invoices', title: 'فواتير المتجر', perm: 'orders.view', rail: { label: 'فواتير المتجر', icon: 'receipt', order: 26 },
-    async render(root) {
+    onParams(pane, p) { if (api && p && p.fromOrder) api.fromOrder(p.fromOrder); },
+    async render(root, ctx) {
       const U = ERP.ui, e = U.esc;
       root.innerHTML = '<div class="m-invoices erp-page"><div id="iv-body"><p class="erp-muted">بتحمّل…</p></div></div>';
       const body = root.querySelector('#iv-body');
@@ -50,6 +52,36 @@
           '<div class="iv-foot">رازميرا · لانجري وهوم وير · واتساب <span dir="ltr">+' + e(wa) + '</span> · تغليف سري دايمًا</div></div>';
       }
 
+      /* ---------- مزامنة النسخ العامة (مرة واحدة للطلبات والفواتير القديمة) ----------
+         المتجر بيقرا orders_public/{code} للتتبع و invoices_public/{token} للفاتورة.
+         الطلبات والفواتير القديمة اتكتبت أيام الأدمن، فبنتأكد إن كل واحدة ليها نسخة عامة. */
+      async function backfill() {
+        const ok = await U.confirm('مزامنة كل الطلبات والفواتير للنسخ العامة؟ بتكتب نسخة لكل طلب وفاتورة — مش بتمسح حاجة.', 'ابدأي');
+        if (!ok) return;
+        const btn = body.querySelector('#iv-backfill'); btn.disabled = true; btn.textContent = 'بتزامن…';
+        let n = 0, f = 0;
+        let orders = [];
+        try { orders = await ERP.data.list('orders', { force: true, max: 1000 }); } catch (err) { orders = []; }
+        for (const o of orders) {
+          try {
+            await ERP.data.save('orders_public', o.id, { code: o.code || o.id, createdAt: o.createdAt, status: o.status,
+              items: (o.items || []).map(it => ({ name: it.name, price: it.price, qty: it.qty })),
+              subtotal: o.subtotal, delivery: o.delivery != null ? o.delivery : 0, total: o.total });
+            n++;
+          } catch (err) { f++; }
+        }
+        for (const inv of list.slice()) {
+          try {
+            let token = inv.token;
+            if (!token) { token = newToken(); await ERP.data.save('invoices', inv.num, { token: token }); inv.token = token; }
+            await ERP.data.save('invoices_public', token, inv);
+            n++;
+          } catch (err) { f++; }
+        }
+        btn.disabled = false; btn.textContent = 'مزامنة النسخ العامة';
+        U.toast(f ? ('اتزامن ' + U.num(n) + ' وفشل ' + U.num(f)) : ('اتزامن ' + U.num(n) + ' ✓'));
+      }
+
       /* ---------- القايمة ---------- */
       function drawList() {
         if (denied) { body.innerHTML = '<div class="erp-card"><p class="erp-muted">مقدرتش أقرا الفواتير.</p></div>'; return; }
@@ -57,7 +89,8 @@
         const rows = list.filter(i => !needle || ((i.num || '') + ' ' + (i.name || '') + ' ' + (i.phone || '') + ' ' + localPh(i.phone) + ' ' + (i.orderCode || '')).toLowerCase().includes(needle));
         const total = rows.reduce((t, i) => t + (Number(i.total) || 0), 0);
         body.innerHTML = '<div class="iv-top iv-searchrow"><label>بحث (رقم / اسم / موبايل / طلب)<input id="iv-q" value="' + e(q) + '" placeholder="اكتبي للبحث"></label>' +
-          '<button class="erp-btn primary" id="iv-new">فاتورة جديدة</button><button class="erp-btn" id="iv-ref">تحديث</button></div>' +
+          '<button class="erp-btn primary" id="iv-new">فاتورة جديدة</button><button class="erp-btn" id="iv-ref">تحديث</button>' +
+          '<button class="erp-btn" id="iv-backfill" title="مرة واحدة: نسخة عامة لكل طلب وفاتورة قديمة">مزامنة النسخ العامة</button></div>' +
           '<p class="erp-muted iv-hint">' + U.num(rows.length) + ' فاتورة · بإجمالي ' + U.money(total) + '. الفاتورة بتتزامن تلقائيًا مع نسخة عامة تبعتها للعميلة على واتساب.</p>' +
           '<div class="erp-card iv-scroll"><table class="erp-table"><thead><tr><th>الرقم</th><th>العميلة</th><th>الموبايل</th><th>التاريخ</th><th>الطلب</th><th>الإجمالي</th><th></th></tr></thead><tbody>' +
           (rows.length ? rows.map(i => '<tr><td><b dir="ltr">' + e(i.num) + '</b></td><td>' + e(i.name || '—') + '</td>' +
@@ -69,6 +102,7 @@
           '</tbody></table></div>';
         body.querySelector('#iv-ref').onclick = async () => { await load(true); drawList(); U.toast('اتحدّث'); };
         body.querySelector('#iv-new').onclick = () => { items = [{ name: '', qty: 1, price: '' }]; cur = null; view = 'form'; drawForm(); };
+        body.querySelector('#iv-backfill').onclick = backfill;
         const qi = body.querySelector('#iv-q');
         qi.oninput = () => { q = qi.value; const p = qi.selectionStart; drawList(); const n = body.querySelector('#iv-q'); n.focus(); n.setSelectionRange(p, p); };
         body.querySelectorAll('[data-iv-open]').forEach(b => b.onclick = () => { cur = list.find(x => x.num === b.dataset.ivOpen); view = 'view'; drawView(); });
@@ -118,15 +152,16 @@
         box.querySelectorAll('input').forEach(inp => inp.oninput = refreshPreview);
         box.querySelectorAll('[data-idel]').forEach(b => b.onclick = () => { readItems(); items.splice(Number(b.dataset.idel), 1); if (!items.length) items = [{ name: '', qty: 1, price: '' }]; drawItems(); refreshPreview(); });
       }
-      function drawForm() {
+      function drawForm(pre) {
+        pre = pre || {};
         body.innerHTML = '<div class="iv-top"><button class="erp-btn" id="iv-back">← رجوع للفواتير</button></div>' +
           '<div class="iv-form-wrap"><div class="erp-card"><h3>فاتورة جديدة</h3>' +
-            '<div class="iv-grid"><label>اسم العميلة<input id="iv-name" placeholder="الاسم"></label>' +
-            '<label>الموبايل<input id="iv-phone" dir="ltr" placeholder="01…"></label>' +
-            '<label>المحافظة<input id="iv-gov" placeholder="القاهرة"></label>' +
-            '<label>العنوان<input id="iv-address" placeholder="العنوان بالتفصيل"></label>' +
-            '<label>التوصيل<input id="iv-delivery" type="number" min="0" dir="ltr" value="' + (Number(site.deliveryFee) || 0) + '"></label>' +
-            '<label>رقم الطلب (لو الفاتورة من طلب)<input id="iv-ordercode" dir="ltr" placeholder="RZ-…"></label></div>' +
+            '<div class="iv-grid"><label>اسم العميلة<input id="iv-name" placeholder="الاسم" value="' + e(pre.name || '') + '"></label>' +
+            '<label>الموبايل<input id="iv-phone" dir="ltr" placeholder="01…" value="' + e(pre.phone || '') + '"></label>' +
+            '<label>المحافظة<input id="iv-gov" placeholder="القاهرة" value="' + e(pre.gov || '') + '"></label>' +
+            '<label>العنوان<input id="iv-address" placeholder="العنوان بالتفصيل" value="' + e(pre.address || '') + '"></label>' +
+            '<label>التوصيل<input id="iv-delivery" type="number" min="0" dir="ltr" value="' + (pre.delivery != null ? Number(pre.delivery) : (Number(site.deliveryFee) || 0)) + '"></label>' +
+            '<label>رقم الطلب (لو الفاتورة من طلب)<input id="iv-ordercode" dir="ltr" placeholder="RZ-…" value="' + e(pre.orderCode || '') + '"></label></div>' +
             '<h4>الأصناف</h4><div id="iv-items"></div><button class="erp-btn" id="iv-additem">+ صنف</button>' +
             '<div class="iv-sum"><span>المجموع <b id="iv-sub">—</b></span><span>الإجمالي <b id="iv-total">—</b></span></div>' +
             '<div class="erp-row"><button class="erp-btn primary" id="iv-save">حفظ الفاتورة</button><span class="erp-muted">بعد الحفظ بتقدر تبعتھا للعميلة واتساب أو تطبعها.</span></div></div>' +
@@ -183,8 +218,22 @@
         };
       }
 
+      /* فاتورة من طلب: بنجيب الطلب وبنملا الفورم منه (رقم الطلب والأصناف والتوصيل) */
+      async function fromOrder(orderId) {
+        let o = null;
+        try { o = await ERP.data.get('orders', orderId); } catch (err) { o = null; }
+        if (!o) { U.toast('مش لاقي الطلب'); return; }
+        items = (o.items || []).map(it => ({ name: it.name, qty: Number(it.qty) || 1, price: Number(it.price) || 0 }));
+        if (!items.length) items = [{ name: '', qty: 1, price: '' }];
+        cur = null; view = 'form';
+        drawForm({ name: o.name || '', phone: o.phone || '', gov: o.gov || '', address: o.address || '',
+          delivery: o.delivery != null ? o.delivery : (Number(site.deliveryFee) || 0), orderCode: o.code || '' });
+      }
+
       await load(false);
+      api = { fromOrder };
       drawList();
+      if (ctx && ctx.params && ctx.params.fromOrder) fromOrder(ctx.params.fromOrder);
     }
   });
 })();
