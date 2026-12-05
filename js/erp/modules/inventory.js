@@ -95,21 +95,83 @@
     onParams(pane, p) { if (pane._ivGo) pane._ivGo(p && p.kind === 'stocktake' ? 'stocktake' : 'products'); },
     render(root, ctx) {
       seedDemo();
-      const S = { sec: (ctx.params && ctx.params.kind === 'stocktake') ? 'stocktake' : 'products', q: '', filter: 'all', rows: [], costs: {}, sel: new Set(), moves: null };
+      const S = { sec: (ctx.params && ctx.params.kind === 'stocktake') ? 'stocktake' : 'products', q: '', filter: 'all', rows: [], costs: {}, sel: new Set(), moves: null, cats: [] };
       root.innerHTML = '<div class="m-inventory erp-page"><div class="inv-top"><h2 class="erp-h">المخزون</h2><div class="inv-tabs" id="iv-tabs"></div></div><div id="iv-body"></div></div>';
       const body = root.querySelector('#iv-body'), tabsEl = root.querySelector('#iv-tabs');
-      const SECS = [['products', 'المنتجات'], ['moves', 'حركة المخزون'], ['stocktake', 'الجرد'], ['value', 'تقييم المخزون']];
+      const SECS = [['products', 'المنتجات'], ['cats', 'الأقسام'], ['moves', 'حركة المخزون'], ['stocktake', 'الجرد'], ['value', 'تقييم المخزون']];
       const drawTabs = () => { tabsEl.innerHTML = SECS.map(([k, l]) => '<button class="inv-tab' + (S.sec === k ? ' on' : '') + '" data-sec="' + k + '">' + l + '</button>').join(''); };
       const low = p => (Number(p.minStock) || 0) > 0 && (Number(p.stock) || 0) <= Number(p.minStock);
       const stockTxt = p => Array.isArray(p.variants) && p.variants.length ? p.variants.map(v => '<span class="inv-v' + ((Number(v.stock) || 0) <= 0 ? ' zero' : '') + '">' + esc(v.label || v.key) + ' ' + U().num(v.stock) + '</span>').join('') : '';
 
       async function load(force) {
         S.rows = await ERP.data.list('products', { force: !!force });
+        try { S.cats = (await ERP.data.list('categories', { force: !!force })).sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)); } catch (e) { S.cats = []; }
         await ready(force);
         if (ERP.canSeeCost()) { try { (await ERP.data.list('costs', { force: !!force })).forEach(c => { S.costs[c.id] = c; }); } catch (e) { /* مفيش صلاحية */ } }
       }
       function go(sec) { S.sec = sec; drawTabs(); draw(); }
-      function draw() { ({ products: drawProducts, moves: drawMoves, stocktake: drawStocktake, value: drawValue })[S.sec](); }
+
+      /* ---------- الأقسام (كانت في صفحة الأدمن بس) ---------- */
+      function catOpts(cur) {
+        const list = S.cats.map(c => '<option value="' + esc(c.id) + '"' + (c.id === cur ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+        const extra = cur && !S.cats.some(c => c.id === cur) ? '<option value="' + esc(cur) + '" selected>' + esc(cur) + ' (مش في الأقسام)</option>' : '';
+        return '<option value="">— من غير قسم —</option>' + list + extra;
+      }
+      function drawCats() {
+        const rows = S.cats;
+        body.innerHTML = '<div class="erp-cards"><div class="erp-stat"><span>عدد الأقسام</span><b>' + U().num(rows.length) + '</b></div></div>' +
+          '<div class="erp-card"><div class="erp-row"><span class="erp-muted">الترتيب بيحدد ظهور الأقسام في المتجر. القسم المخفي منتجاته بتفضل موجودة بس القسم مش بيظهر في القايمة.</span><button class="erp-btn primary" id="iv-catnew">+ قسم جديد</button></div></div>' +
+          '<div class="erp-card inv-scroll"><table class="erp-table"><thead><tr><th></th><th>القسم</th><th>الوصف</th><th>الترتيب</th><th>المنتجات</th><th>الحالة</th><th></th></tr></thead><tbody>' +
+          (rows.length ? rows.map(c => {
+            const n = S.rows.filter(p => p.category === c.id).length;
+            return '<tr' + (c.hidden ? ' style="opacity:.55"' : '') + '><td>' + RZ.img.html(c.image, { w: 34, h: 34 }) + '</td><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.subtitle || '') + '</td><td>' + U().num(c.order || 0) + '</td><td>' + U().num(n) + '</td><td>' + (c.hidden ? 'مخفي' : 'ظاهر') + '</td>' +
+              '<td class="inv-acts"><button class="erp-btn" data-catedit="' + esc(c.id) + '">تعديل</button></td></tr>';
+          }).join('') : '<tr><td colspan="7" class="erp-muted">مفيش أقسام لسه — اعمل قسم الأول عشان المنتجات تتوزع عليه.</td></tr>') + '</tbody></table></div>';
+        body.querySelector('#iv-catnew').onclick = () => editCat(null);
+        body.querySelectorAll('[data-catedit]').forEach(b => b.onclick = () => editCat(b.dataset.catedit));
+      }
+      function editCat(id) {
+        const c = id ? S.cats.find(x => x.id === id) : null;
+        let imgData = null;
+        const wrap = document.createElement('div');
+        wrap.innerHTML = '<div class="inv-form"><label>اسم القسم<input id="c-name" value="' + esc(c ? c.name : '') + '"></label>' +
+          '<label>الوصف<input id="c-sub" value="' + esc(c ? c.subtitle || '' : '') + '"></label>' +
+          '<label>الترتيب<input id="c-order" type="number" min="0" value="' + (c ? (c.order || 0) : S.cats.length + 1) + '"></label>' +
+          '<div class="inv-full"><b>صورة القسم</b><div class="inv-img"><span id="c-prev"></span>' +
+            '<label class="erp-btn inv-file">ارفعي صورة<input id="c-imgfile" type="file" accept="image/*" hidden></label>' +
+            '<input id="c-imgurl" dir="ltr" placeholder="أو رابط صورة" value="' + esc(c && c.image && !String(c.image).startsWith('data:') ? c.image : '') + '"></div></div>' +
+          '<div class="inv-full inv-flags"><label><input type="checkbox" id="c-hidden"' + (c && c.hidden ? ' checked' : '') + '> مخفي من المتجر</label></div></div>';
+        const prevEl = wrap.querySelector('#c-prev');
+        const drawPrev = () => { const u = imgData || wrap.querySelector('#c-imgurl').value.trim() || (c && c.image) || ''; prevEl.innerHTML = u ? RZ.img.html(u, { w: 64, h: 64 }) : '<span class="erp-muted">من غير صورة</span>'; };
+        drawPrev();
+        wrap.querySelector('#c-imgurl').oninput = drawPrev;
+        wrap.querySelector('#c-imgfile').onchange = async e => {
+          const f = e.target.files[0]; if (!f) return;
+          try { imgData = await RZ.img.compress(f, { maxDim: 500, maxBytes: 40000 }); wrap.querySelector('#c-imgurl').value = ''; drawPrev(); }
+          catch (err) { U().toast('مقدرتش أقرا الصورة'); }
+        };
+        const actions = [{ label: 'إلغاء' }];
+        if (c) actions.push({ label: 'حذف', onClick: async () => {
+          const nIn = S.rows.filter(p => p.category === c.id).length;
+          if (!await U().confirm('حذف القسم «' + c.name + '»؟' + (nIn ? ' فيه ' + U().num(nIn) + ' منتج هيفضلوا موجودين بس من غير قسم.' : ''), 'حذف قسم')) return false;
+          try { await ERP.data.remove('categories', c.id); } catch (err) { U().toast('فشل الحذف: ' + (err.message || err)); return false; }
+          U().toast('اتحذف القسم'); await load(true); drawCats(); return false;
+        } });
+        actions.push({ label: 'حفظ', primary: true, onClick: async () => {
+          const name = wrap.querySelector('#c-name').value.trim();
+          if (!name) { U().toast('اكتبي اسم القسم'); return false; }
+          const cid = id || ('c-' + Date.now().toString(36));
+          const data = { name, subtitle: wrap.querySelector('#c-sub').value.trim(), order: Number(wrap.querySelector('#c-order').value) || 0,
+            hidden: wrap.querySelector('#c-hidden').checked, image: imgData || wrap.querySelector('#c-imgurl').value.trim() || (c && c.image) || null };
+          try { await ERP.data.save('categories', cid, data); } catch (err) { U().toast('فشل الحفظ: ' + (err.message || err)); return false; }
+          U().toast('اتحفظ القسم'); await load(true); drawCats();
+        } });
+        U().modal({ title: c ? 'تعديل قسم' : 'قسم جديد', body: wrap, actions });
+      }
+
+      function draw() { ({ products: drawProducts, cats: drawCats, moves: drawMoves, stocktake: drawStocktake, value: drawValue })[S.sec](); }
+      /* اسم القسم من الـ id — المتجر بيعرض القسم بالـ id ده */
+      const catName = id => (S.cats.find(c => c.id === id) || {}).name || id || '—';
 
       /* ---------- المنتجات ---------- */
       function drawProducts() {
@@ -126,7 +188,7 @@
           '<div class="erp-card"><div class="erp-row"><label>بحث (اسم / كود / باركود)<input id="iv-q" value="' + esc(S.q) + '" placeholder="اكتبي للبحث"></label><label style="min-width:120px">الفلتر<select id="iv-f"><option value="all">الكل</option><option value="low">قليل</option><option value="out">نفد</option></select></label>' +
           '<button class="erp-btn primary" id="iv-new">+ منتج جديد</button><button class="erp-btn" id="iv-lab">طباعة ملصقات المحدد</button></div></div>' +
           '<div class="erp-card inv-scroll"><table class="erp-table"><thead><tr><th></th><th>الكود</th><th>المنتج</th><th>القسم</th><th>المخزون</th><th>الحد الأدنى</th>' + (cost ? '<th>التكلفة</th>' : '') + '<th>السعر</th><th></th></tr></thead><tbody>' +
-          (rows.length ? rows.map(p => '<tr><td><input type="checkbox" data-sel="' + esc(p.id) + '"' + (S.sel.has(p.id) ? ' checked' : '') + '></td><td dir="ltr">' + esc(p.code || p.id) + '</td><td>' + esc(p.name) + '<div class="inv-vs">' + stockTxt(p) + '</div></td><td>' + esc(p.category || '') + '</td>' +
+          (rows.length ? rows.map(p => '<tr><td><input type="checkbox" data-sel="' + esc(p.id) + '"' + (S.sel.has(p.id) ? ' checked' : '') + '></td><td dir="ltr">' + esc(p.code || p.id) + '</td><td>' + esc(p.name) + '<div class="inv-vs">' + stockTxt(p) + '</div></td><td>' + esc(catName(p.category)) + '</td>' +
             '<td><span class="inv-badge ' + ((Number(p.stock) || 0) <= 0 ? 'bad' : low(p) ? 'warn' : 'ok') + '">' + U().num(p.stock) + '</span></td><td>' + (p.minStock ? U().num(p.minStock) : '-') + '</td>' +
             (cost ? '<td>' + (S.costs[p.id] ? U().money(S.costs[p.id].avgCost) : '-') + '</td>' : '') + '<td>' + U().money(p.price) + '</td>' +
             '<td class="inv-acts"><button class="erp-btn" data-edit="' + esc(p.id) + '">تعديل</button><button class="erp-btn" data-adj="' + esc(p.id) + '">تسوية / هالك</button></td></tr>').join('') : '<tr><td colspan="9" class="erp-muted">مفيش منتجات مطابقة.</td></tr>') + '</tbody></table></div>';
@@ -154,7 +216,7 @@
         const hasV = () => wrap.querySelector('#e-vs').children.length > 0;
         const wrap = document.createElement('div');
         wrap.innerHTML = '<div class="inv-form"><label>الاسم<input id="e-name" value="' + esc(p.name || '') + '"></label><label>الكود<input id="e-code" dir="ltr" value="' + esc(p.code || '') + '"></label><label>الباركود<input id="e-bar" dir="ltr" value="' + esc(p.barcode || '') + '"></label>' +
-          '<label>القسم<input id="e-cat" value="' + esc(p.category || '') + '"></label><label>سعر البيع<input id="e-price" type="number" min="0" value="' + (p.price || '') + '"></label><label>السعر قبل الخصم<input id="e-old" type="number" min="0" value="' + (p.oldPrice || '') + '"></label>' +
+          '<label>القسم<select id="e-cat">' + catOpts(p.category) + '</select></label><label>سعر البيع<input id="e-price" type="number" min="0" value="' + (p.price || '') + '"></label><label>السعر قبل الخصم<input id="e-old" type="number" min="0" value="' + (p.oldPrice || '') + '"></label>' +
           '<label>الحد الأدنى للمخزون<input id="e-min" type="number" min="0" value="' + (p.minStock || '') + '"></label>' + (id ? '' : '<label>المخزون الافتتاحي (من غير مقاسات)<input id="e-stock" type="number" min="0" value="0"></label>') +
           '<div class="inv-full"><b>صورة المنتج</b><div class="inv-img"><span id="e-prev"></span>' +
             '<label class="erp-btn inv-file">ارفعي صورة<input id="e-imgfile" type="file" accept="image/*" hidden></label>' +
