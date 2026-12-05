@@ -20,13 +20,14 @@ ERP.register({
     root.innerHTML = '<div class="m-dashboard erp-page">' +
       (QUICK.length ? '<div class="dash-quick">' + QUICK.map(q =>
         '<button class="dq' + (q.primary ? ' primary' : '') + '" data-qmod="' + q.mod + '"' + (q.forceNew ? ' data-qnew="1"' : '') + '>' +
-        '<span class="dq-t"><small>' + q.desc + '</small><b>' + q.label + '</b></span>' +
-        '<span class="dq-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[q.icon] || ICONS.box) + '</svg></span></button>').join('') + '</div>' : '') +
+        '<span class="dq-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[q.icon] || ICONS.box) + '</svg></span>' +
+        '<span class="dq-t"><b>' + q.label + '</b><small>' + q.desc + '</small></span></button>').join('') + '</div>' : '') +
       '<div class="dash-kpis" id="d-cards"></div>' +
       '<div class="dash-grid">' +
-        '<section class="erp-card dash-chart"><header class="card-h"><h3>آخر ٧ أيام</h3><span class="card-sub">إجمالي المبيعات اليومي</span></header>' +
+        '<section class="erp-card dash-chart"><header class="card-h"><div class="ch-t"><h3>آخر ٧ أيام</h3>' +
+          '<span class="card-sub">إجمالي المبيعات اليومي</span></div><b class="dash-week-total" id="d-week-total"></b></header>' +
           '<div id="d-week" class="m-dashboard-week"></div></section>' +
-        '<section class="erp-card dash-side"><header class="card-h"><h3>النهارده</h3></header>' +
+        '<section class="erp-card dash-side"><header class="card-h"><h3>النهارده</h3><span class="card-sub">أرقام اليوم بالتفصيل</span></header>' +
           '<ul class="dash-list" id="d-list"></ul></section>' +
       '</div></div>';
     root.querySelectorAll('[data-qmod]').forEach(b => b.onclick = () => ERP.open(b.dataset.qmod, null, !!b.dataset.qnew));
@@ -55,19 +56,22 @@ ERP.register({
       kpi('مصروفات النهارده', U.money(t.expensesTotal || 0), t.expensesTotal, y.expensesTotal, true) +
       kpi('مرتجعات', U.money(t.returnsTotal || 0), t.returnsTotal, y.returnsTotal, true);
 
+    const weekTotal = days.reduce((sum, d) => sum + (Number(d.salesTotal) || 0), 0);
+    const wt = root.querySelector('#d-week-total');
+    if (wt) wt.textContent = weekTotal ? U.money(weekTotal) : '';
     const max = Math.max(1, ...days.map(d => Number(d.salesTotal) || 0));
     const anySales = days.some(d => (Number(d.salesTotal) || 0) > 0);
     root.querySelector('#d-week').innerHTML = anySales
       ? days.map(d => {
           const v = Number(d.salesTotal) || 0;
-          return '<div class="bar" title="' + U.money(v) + '"><i style="height:' + Math.max(3, Math.round((v / max) * 100)) + '%"></i>' +
+          return '<div class="bar" title="' + U.money(v) + '"><span class="bar-plot"><i style="height:' + Math.max(3, Math.round((v / max) * 100)) + '%"></i></span>' +
             '<small>' + d.id.slice(5).replace('-', '/') + '</small></div>';
         }).join('')
       : '<div class="dash-empty"><b>لسه مفيش مبيعات في آخر ٧ أيام</b><span>أول ما تسجّلي فاتورة، الرسم البياني هيبدأ يظهر هنا.</span></div>';
 
     const avg = t.salesCount ? (Number(t.salesTotal) || 0) / Number(t.salesCount) : 0;
     const cash = Number(t.pay_cash) || 0;
-    const row = (l, v) => '<li><span>' + l + '</span><b>' + v + '</b></li>';
+    const row = (l, v, cls) => '<li' + (cls ? ' class="' + cls + '"' : '') + '><span>' + l + '</span><b>' + v + '</b></li>';
     const active = (Number(t.salesCount) || 0) > 0 || (Number(t.salesTotal) || 0) > 0 ||
       (Number(t.expensesTotal) || 0) > 0 || (Number(t.returnsTotal) || 0) > 0;
     root.querySelector('#d-list').innerHTML = active
@@ -75,7 +79,7 @@ ERP.register({
         row('كاش', U.money(cash)) +
         row('فودافون كاش', U.money(Number(t.pay_vodafone) || 0)) +
         row('انستاباي', U.money(Number(t.pay_instapay) || 0)) +
-        row('صافي اليوم', U.money((Number(t.salesTotal) || 0) - (Number(t.expensesTotal) || 0) - (Number(t.returnsTotal) || 0)))
+        row('صافي اليوم', U.money((Number(t.salesTotal) || 0) - (Number(t.expensesTotal) || 0) - (Number(t.returnsTotal) || 0)), 'net')
       : '<li class="dash-none">لسه مفيش حركة النهارده. أول فاتورة هتظهر هنا.</li>';
   }
 });

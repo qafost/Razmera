@@ -7,7 +7,7 @@
 <title>RAZMERA — إدارة المتجر (ERP)</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('razmera-theme')==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
-<link rel="stylesheet" href="css/erp.css?v=15">
+<link rel="stylesheet" href="css/erp.css?v=16">
 <link rel="stylesheet" href="css/erp/sales.css?v=11">
 <link rel="stylesheet" href="css/erp/returns.css?v=9">
 <link rel="stylesheet" href="css/erp/purchases.css?v=7">
@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="css/erp/marketing.css?v=5">
 <link rel="stylesheet" href="css/erp/shifts.css?v=5">
 <link rel="stylesheet" href="css/erp/settings.css?v=12">
-<link rel="stylesheet" href="css/erp/dashboard.css?v=3">
+<link rel="stylesheet" href="css/erp/dashboard.css?v=4">
 <link rel="stylesheet" href="css/erp/dayclose.css?v=2">
 </head>
 <body>
@@ -37,14 +37,18 @@
   </div>
 </main>
 <div class="app" id="erp-app" hidden>
-  <nav class="rail" aria-label="الأقسام">
-    <div class="brand"><b>RAZMERA</b><small id="who"></small></div>
-    <div id="rail-items"></div>
-    <button class="ri out" id="signout" title="خروج" aria-label="خروج"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 8l-4 4 4 4M6 12h9"/></svg><span>خروج</span></button>
-  </nav>
+  <aside class="side" id="side" aria-label="أقسام النظام">
+    <div class="side-brand"><b>RAZMERA</b><small>إدارة المتجر</small></div>
+    <div class="side-scroll" id="side-items"></div>
+    <div class="side-foot"><span class="side-who" id="who"></span>
+      <button class="side-out" id="signout" title="خروج" aria-label="خروج">خروج</button></div>
+  </aside>
+  <div class="side-backdrop" id="side-backdrop" hidden></div>
   <div class="main">
     <header class="topbar">
       <div class="tb-head">
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-label="القائمة" aria-controls="side">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <div class="tb-title"><h1 id="page-title">الرئيسية</h1><p id="page-sub"></p></div>
         <button class="theme-toggle" id="theme-toggle" type="button"></button>
       </div>
@@ -64,7 +68,7 @@
 <script src="js/catalog-publish.js?v=3"></script>
 <script src="js/erp/core.js?v=12"></script>
 <script src="js/erp/demo-seed.js?v=4"></script>
-<script src="js/erp/modules/dashboard.js?v=7"></script>
+<script src="js/erp/modules/dashboard.js?v=8"></script>
 <script src="js/erp/modules/dayclose.js?v=2"></script>
 <script src="js/erp/modules/staff.js?v=4"></script>
 <script src="js/erp/modules/sales.js?v=17"></script>
@@ -83,6 +87,6 @@
 <script src="js/erp/modules/members.js?v=1"></script>
 <script src="js/erp/modules/invoices.js?v=1"></script>
 <script src="js/erp/modules/settings.js?v=10"></script>
-<script src="js/erp/shell.js?v=13"></script>
+<script src="js/erp/shell.js?v=14"></script>
 </body>
 </html>

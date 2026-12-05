@@ -36,17 +36,26 @@
   /* النوع اللي الشاشة بتفتحه لو مفيش params (inventory مالهاش: جرد المخزن مش هو الافتراضي) */
   const DEFKIND = { returns: 'return', purchases: 'invoice', expenses: 'expense' };
   const barKey = (id, params) => (params && params.kind && BAR[id + ':' + params.kind]) ? id + ':' + params.kind : id;
-  /* مجموعات الشريط الجانبي: كل زرار بيفتح مجموعته (أو الشاشة نفسها لو لوحده) */
-  const GROUPS = [
+  /* قائمة التنقل: قسمين كبار (المتجر / المحل)، وكل بند بيفتح شاشة أو أكتر.
+     كل شاشة مسجّلة بـ rail بتتحط هنا؛ أي شاشة جديدة من غير مكان بتظهر في «المحل» تلقائيًا. */
+  const NAV = [
     { id: 'home', label: 'الرئيسية', icon: 'home', mods: ['dashboard'] },
-    { id: 'sell', label: 'البيع', icon: 'cart', mods: ['sales'] },
-    { id: 'stock', label: 'المخزون', icon: 'box', mods: ['inventory', 'purchases', 'suppliers'] },
-    { id: 'orders', label: 'الطلبات', icon: 'receipt', mods: ['orders'] },
-    { id: 'people', label: 'العملاء', icon: 'user', mods: ['customers'] },
-    { id: 'money', label: 'الحسابات', icon: 'card', mods: ['accounts', 'reports'] },
-    { id: 'growth', label: 'التسويق', icon: 'tag', mods: ['marketing'] },
-    { id: 'team', label: 'الفريق', icon: 'users', mods: ['staff', 'settings'] }
+    { id: 'store', label: 'المتجر', items: [
+      { id: 'orders', label: 'الطلبات', icon: 'receipt', mods: ['orders'] },
+      { id: 'invoices', label: 'فواتير المتجر', icon: 'receipt', mods: ['invoices'] },
+      { id: 'members', label: 'الأعضاء', icon: 'user', mods: ['members'] },
+      { id: 'content', label: 'محتوى الموقع', icon: 'home', mods: ['content'] },
+      { id: 'marketing', label: 'التسويق والكوبونات', icon: 'tag', mods: ['marketing'] }
+    ] },
+    { id: 'shop', label: 'المحل', items: [
+      { id: 'sell', label: 'البيع', icon: 'cart', mods: ['sales'] },
+      { id: 'stock', label: 'المخزون والمشتريات', icon: 'box', mods: ['inventory', 'purchases', 'suppliers'] },
+      { id: 'customers', label: 'العملاء', icon: 'users', mods: ['customers'] },
+      { id: 'money', label: 'الحسابات والتقارير', icon: 'card', mods: ['accounts', 'reports'] },
+      { id: 'team', label: 'الفريق والإعدادات', icon: 'gear', mods: ['staff', 'settings', 'dayclose'] }
+    ] }
   ];
+  const NAV_KEY = 'razmera-nav-open';
   /* ---------- الثيم (فاتح/غامق) ---------- */
   const THEME_KEY = 'razmera-theme';
   const THEME_ICONS = {
@@ -71,30 +80,42 @@
 
   function allowed(m) { return !m.perm || ERP.can(m.perm); }
 
-  function buildGroups(mods) {
+  function buildNav(mods) {
     const railMods = mods.filter(m => m.rail);
     const byId = {}; railMods.forEach(m => byId[m.id] = m);
-    const out = [], used = new Set();
-    GROUPS.forEach(g => {
-      const list = g.mods.filter(id => byId[id]);
-      if (!list.length) return;
-      list.forEach(id => used.add(id));
-      out.push({ id: g.id, label: g.label, icon: g.icon, mods: list });
+    const used = new Set();
+    const out = [];
+    NAV.forEach(sec => {
+      if (!sec.items) {
+        if (sec.mods.some(id => byId[id])) { sec.mods.forEach(id => used.add(id)); out.push({ id: sec.id, label: sec.label, icon: sec.icon, mods: sec.mods.filter(id => byId[id]) }); }
+        return;
+      }
+      const items = sec.items.map(it => ({ id: it.id, label: it.label, icon: it.icon, mods: it.mods.filter(id => byId[id]) })).filter(it => it.mods.length);
+      items.forEach(it => it.mods.forEach(id => used.add(id)));
+      if (items.length) out.push({ id: sec.id, label: sec.label, icon: sec.icon, items: items });
     });
-    railMods.filter(m => !used.has(m.id)).sort((a, b) => a.rail.order - b.rail.order).forEach(m =>
-      out.push({ id: 'x-' + m.id, label: m.rail.label, icon: m.rail.icon, mods: [m.id] }));
+    /* أي شاشة ليها أيقونة وما اتحددلهاش مكان: بتضاف آخر «المحل» */
+    const rest = railMods.filter(m => !used.has(m.id)).sort((a, b) => a.rail.order - b.rail.order);
+    if (rest.length) {
+      const shop = out.find(x => x.id === 'shop');
+      const extra = { id: 'more', label: 'شاشات تانية', icon: 'tag', mods: rest.map(m => m.id) };
+      if (shop) shop.items.push(extra); else out.push({ id: 'more', label: 'شاشات تانية', icon: 'tag', items: [extra] });
+    }
     return out;
+  }
+
+  function navOpen() {
+    try { const v = JSON.parse(localStorage.getItem(NAV_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
+  }
+  function setNavOpen(id, on) {
+    const v = navOpen(); v[id] = !!on;
+    try { localStorage.setItem(NAV_KEY, JSON.stringify(v)); } catch (e) { /* وضع خاص */ }
   }
 
   function buildChrome() {
     const mods = Object.values(ERP.modules).filter(allowed);
-    groups = buildGroups(mods);
-    $('rail-items').innerHTML = groups.map(g => {
-      const one = g.mods.length === 1;
-      return `<button class="ri" data-group="${g.id}" aria-expanded="false" title="${g.label}">` +
-        `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[g.icon] || ICONS.box}</svg>` +
-        `<span>${g.label}</span>${one ? '' : '<i class="ri-caret" aria-hidden="true"></i>'}</button>`;
-    }).join('');
+    groups = buildNav(mods);
+    renderSide();
     const bars = [];
     mods.forEach(m => [].concat(m.bar || []).forEach(b => bars.push({ m, b })));
     $('actions').innerHTML = bars.sort((x, y) => x.b.order - y.b.order).map(({ m, b }) =>
@@ -105,40 +126,49 @@
     applyTheme(getTheme());
   }
 
+  /* الشريط الجانبي: أقسام مفتوحة/مقفولة، وكل بند بيبان تحته الشاشات بتاعته */
+  function renderSide() {
+    const box = $('side-items');
+    if (!box) return;
+    const open = navOpen();
+    const cur = activeMod();
+    box.innerHTML = groups.map(sec => {
+      if (!sec.items) {
+        const on = sec.mods.includes(cur);
+        return '<button class="side-item top' + (on ? ' on' : '') + '" data-nav="' + sec.id + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[sec.icon] || ICONS.box) + '</svg><span>' + sec.label + '</span></button>';
+      }
+      const isOpen = open[sec.id] !== false;      // الأقسام مفتوحة افتراضيًا
+      const has = sec.items.some(it => it.mods.includes(cur));
+      return '<div class="side-sec' + (isOpen ? ' open' : '') + '" data-sec="' + sec.id + '">' +
+        '<button class="side-h" data-sectoggle="' + sec.id + '" aria-expanded="' + isOpen + '">' +
+          '<span>' + sec.label + '</span><i class="side-caret" aria-hidden="true"></i></button>' +
+        '<div class="side-list">' + sec.items.map(it => {
+          if (it.mods.length === 1) {
+            const m = ERP.modules[it.mods[0]];
+            const on = cur === it.mods[0];
+            return '<button class="side-item' + (on ? ' on' : '') + '" data-nav="' + it.mods[0] + '">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[it.icon] || ICONS.box) + '</svg><span>' + it.label + '</span></button>';
+          }
+          const anyOn = it.mods.includes(cur);
+          const subOpen = open[it.id] !== false && anyOn || (open[it.id] === true);
+          return '<div class="side-sub' + (subOpen ? ' open' : '') + '">' +
+            '<button class="side-item parent' + (anyOn ? ' on' : '') + '" data-subtoggle="' + it.id + '" aria-expanded="' + subOpen + '">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[it.icon] || ICONS.box) + '</svg><span>' + it.label + '</span><i class="side-caret" aria-hidden="true"></i></button>' +
+            '<div class="side-kids">' + it.mods.map(id => {
+              const mm = ERP.modules[id];
+              return '<button class="side-kid' + (cur === id ? ' on' : '') + '" data-nav="' + id + '">' + mm.title + '</button>';
+            }).join('') + '</div></div>';
+        }).join('') + '</div></div>';
+    }).join('');
+  }
+
   function activeMod() { const t = tabs.find(x => x.key === active); return t && t.mod; }
 
-  function closeFlyout() {
-    const f = document.querySelector('.rail-flyout');
-    if (f) f.remove();
-    const bd = document.querySelector('.rail-backdrop');
-    if (bd) bd.remove();
-    document.querySelectorAll('.ri[data-group]').forEach(b => {
-      b.setAttribute('aria-expanded', 'false');
-      b.classList.remove('open');
-    });
-  }
-
-  function openFlyout(gid) {
-    const g = groups.find(x => x.id === gid);
-    if (!g || g.mods.length < 2) return;
-    closeFlyout();
-    const el = document.createElement('div');
-    el.className = 'rail-flyout';
-    el.dataset.flyout = g.id; // مش data-group: كان بيخلّي ضغطة أي عنصر جواه تتحسب ضغطة على زرار المجموعة وتقفل القائمة
-    const cur = activeMod();
-    el.innerHTML = `<div class="rf-h">${g.label}</div>` + g.mods.map(id => {
-      const m = ERP.modules[id];
-      return `<button class="rf-item${id === cur ? ' on' : ''}" data-mod="${id}">` +
-        `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[(m.rail && m.rail.icon) || g.icon] || ICONS.box}</svg>` +
-        `<span>${m.title}</span></button>`;
-    }).join('');
-    const bd = document.createElement('div');
-    bd.className = 'rail-backdrop';
-    $('erp-app').appendChild(bd);
-    $('erp-app').appendChild(el);
-    const btn = document.querySelector(`.ri[data-group="${g.id}"]`);
-    if (btn) { btn.setAttribute('aria-expanded', 'true'); btn.classList.add('open'); }
-  }
+  /* على الموبايل الشريط بيتفتح كدرج (drawer) — دي فتحه وقفله */
+  function openDrawer() { document.body.classList.add('nav-open'); const b = $('side-backdrop'); if (b) b.hidden = false; }
+  function closeDrawer() { document.body.classList.remove('nav-open'); const b = $('side-backdrop'); if (b) b.hidden = true; }
+  function closeFlyout() { closeDrawer(); }
 
   ERP.open = function (id, params, forceNew) {
     const m = ERP.modules[id];
@@ -197,10 +227,7 @@
       b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    document.querySelectorAll('.ri[data-group]').forEach(b => {
-      const g = groups.find(x => x.id === b.dataset.group);
-      b.classList.toggle('on', !!t && !!g && g.mods.includes(t.mod));
-    });
+    renderSide();
     renderTabs();
   }
   function closeTab(key) {
@@ -229,15 +256,28 @@
     const t = e.target;
     const c = t.closest('[data-close]');
     if (c) { e.stopPropagation(); closeTab(c.dataset.close); return; }
-    const grp = t.closest('.ri[data-group]');
-    if (grp) {
-      const g = groups.find(x => x.id === grp.dataset.group);
-      if (!g) return;
-      if (g.mods.length === 1) { closeFlyout(); ERP.open(g.mods[0]); return; }
-      const open = document.querySelector('.rail-flyout');
-      if (open && open.dataset.flyout === g.id) closeFlyout(); else openFlyout(g.id);
+    const secT = t.closest('[data-sectoggle]');
+    if (secT) {
+      const id = secT.dataset.sectoggle, box = secT.closest('.side-sec');
+      const open = !box.classList.contains('open');
+      box.classList.toggle('open', open); secT.setAttribute('aria-expanded', String(open)); setNavOpen(id, open);
       return;
     }
+    const subT = t.closest('[data-subtoggle]');
+    if (subT) {
+      const id = subT.dataset.subtoggle, box = subT.closest('.side-sub');
+      const open = !box.classList.contains('open');
+      box.classList.toggle('open', open); subT.setAttribute('aria-expanded', String(open)); setNavOpen(id, open);
+      return;
+    }
+    const nav = t.closest('[data-nav]');
+    if (nav) {
+      const g = groups.find(x => x.id === nav.dataset.nav);
+      const first = g && g.mods ? g.mods[0] : nav.dataset.nav;
+      closeDrawer(); ERP.open(first); return;
+    }
+    if (t.closest('#nav-toggle')) { openDrawer(); return; }
+    if (t.closest('#side-backdrop')) { closeDrawer(); return; }
     const tb = t.closest('[data-tab]');
     if (tb) { activate(tb.dataset.tab); return; }
     if (t.closest('[data-newsale]')) { ERP.open('sales', null, true); return; }
@@ -245,10 +285,10 @@
     const m = t.closest('[data-mod]');
     if (m) { closeFlyout(); ERP.open(m.dataset.mod, m.dataset.params ? JSON.parse(m.dataset.params) : undefined); return; }
     if (t.closest('#signout')) { if (ERP._auth) ERP._auth.signOut().then(() => location.reload()); else location.reload(); return; }
-    if (!t.closest('.rail-flyout')) closeFlyout();
+    if (!t.closest('.side') && !t.closest('#nav-toggle')) closeDrawer();
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { const ob = document.querySelector('.ri[data-group].open'); closeFlyout(); if (ob) ob.focus(); }
+    if (e.key === 'Escape') closeDrawer();
     if (e.key === 'F11') { e.preventDefault(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
   });
 
