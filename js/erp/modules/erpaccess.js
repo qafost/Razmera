@@ -81,7 +81,7 @@
         '<ul class="ac-list">' +
           '<li><span>الإيميل</span><b dir="ltr">' + E(email || '—') + '</b></li>' +
           '<li><span>الدور</span><b>' + (ERP.user && ERP.user.role === 'owner' ? 'المالك' : E((ERP.user || {}).role || '—')) + '</b></li>' +
-          '<li><span>كلمة المرور</span><b class="' + (hasPw ? 'ok' : 'off') + '">' + (hasPw ? 'مفعّلة' : 'لسه مش متظبطة') + '</b></li>' +
+          '<li><span>كلمة المرور</span><b class="' + (hasPw ? 'ok' : 'off') + '">' + (hasPw ? 'مفعّلة' : 'مفيش كلمة مرور') + '</b></li>' +
           '<li><span>الدخول بجوجل</span><b class="ok">شغال</b></li>' +
         '</ul>' +
         '<p class="ac-note">الدخول بجوجل بيفضل شغال لحد ما تقرر تشيله. مفيش كلمة مرور بتتخزن عندنا — فايربيز بس هي اللي شايلاها.</p>';

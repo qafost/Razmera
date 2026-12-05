@@ -248,7 +248,10 @@ img{max-width:100%;height:auto}
   .tb-bar{flex-wrap:wrap;gap:6px}
   .tabs{order:1;flex:1 1 auto;max-width:100%;min-width:0;overflow-x:auto}
   .tb-add{order:2;flex:0 0 auto;width:auto;max-width:none}
-  .actions{order:3;flex:1 1 100%;min-width:0;overflow-x:auto}
+  .actions{order:3;flex:1 1 100%;min-width:0;overflow-x:auto;padding-bottom:6px}
+  /* السكرول بار كان بياكل من ارتفاع الزراير فبيقصّها من تحت */
+  .tabs,.actions{scrollbar-width:none}
+  .tabs::-webkit-scrollbar,.actions::-webkit-scrollbar{display:none;height:0}
   .panes{overflow-y:auto;-webkit-overflow-scrolling:touch}
   .erp-page{height:auto;min-height:0;overflow:visible;padding:14px;gap:14px}
   .act{padding:8px 12px;font-size:12.5px}
