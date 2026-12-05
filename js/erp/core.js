@@ -498,9 +498,10 @@
      بنقرا settings/login (فيه username + email) وبندخل بالإيميل ده وكلمة المرور.
      كلمة المرور بتتضاف لنفس الحساب (link) فجوجل بيفضل شغال زي ما هو. */
   async function loginMap() {
-    try { const d = await FS.getDoc(FS.doc(db, 'settings', 'login')); countReads(1, 'settings'); return d.exists() ? d.data() : null; }
-    catch (e) { return null; }
+    const d = await FS.getDoc(FS.doc(db, 'settings', 'login')); countReads(1, 'settings');
+    return d.exists() ? d.data() : null;
   }
+  async function loginMapSafe() { try { return await loginMap(); } catch (e) { dbg('loginMap: ' + ((e && e.code) || e)); return null; } }
   /* كل خطأ Firebase بيتحول لعربي — ممنوع أي نص إنجليزي خام يوصل للمستخدم */
   const AUTH_ERR = {
     'auth/argument-error': 'بيانات الدخول مش مكتملة — اتأكد من اسم المستخدم وكلمة المرور.',
@@ -548,14 +549,30 @@
     if (!u && !pw) throw new Error('اكتب اسم المستخدم وكلمة المرور.');
     if (!u) throw new Error('اكتب اسم المستخدم.');
     if (!pw) throw new Error('اكتب كلمة المرور.');
-    const map = await loginMap();
+    let map = null;
+    try { map = await loginMap(); }
+    catch (e) { dbg('loginMap failed: ' + ((e && e.code) || e)); throw new Error('مش قادر أقرا إعدادات الدخول — راجع النت وجرّب تاني.'); }
     if (!map || !map.username) throw new Error('لسه مفيش اسم مستخدم متظبط. ادخل بجوجل مرة واحدة، وظبطه من «الدخول والأمان».');
     if (u !== String(map.username).trim().toLowerCase()) throw new Error('اسم المستخدم أو كلمة المرور مش صح.');
     const email = String(map.email || ERP.ownerEmail || '').trim();
     if (!email || email.indexOf('@') < 1) throw new Error('الإعداد ناقص: مفيش إيميل مربوط باسم المستخدم. ادخل بجوجل مرة واحدة، واحفظ الاسم تاني من «الدخول والأمان».');
     try { await AU.setPersistence(auth, AU.browserLocalPersistence); } catch (e) { dbg('setPersistence: ' + e.message); }
     try { await AU.signInWithEmailAndPassword(auth, email, pw); }
-    catch (e) { throw new Error(authErrorText(e)); }
+    catch (e) {
+      const c = String((e && e.code) || '');
+      /* كلمة مرور غلط أو الحساب مالوش كلمة مرور خالص — بنفرّق بينهم لو الإصدار بيدعم */
+      if (c === 'auth/invalid-credential' || c === 'auth/wrong-password' || c === 'auth/invalid-login-credentials') {
+        if (typeof AU.fetchSignInMethodsForEmail === 'function') {
+          try {
+            const methods = await AU.fetchSignInMethodsForEmail(auth, email);
+            if (Array.isArray(methods) && methods.length && methods.indexOf('password') < 0) {
+              throw new Error('مفيش كلمة مرور متظبطة للحساب ده. ادخل بجوجل مرة واحدة، وظبطها من «الدخول والأمان».');
+            }
+          } catch (e2) { if (e2 && e2.message && /[\u0600-\u06FF]/.test(e2.message)) throw e2; }
+        }
+      }
+      throw new Error(authErrorText(e));
+    }
   }
   /* أول مرة: بنضيف كلمة مرور للحساب الحالي (link). بعد كده: بنغيّرها.
      لو فايربيز طلب دخول حديث، بنعيد التحقق بكلمة المرور الحالية ونحاول تاني. */
@@ -600,7 +617,7 @@
       signOut: () => AU.signOut(auth),
       desktop: IS_DESKTOP,
       current: () => (auth && auth.currentUser) || null,
-      loginInfo: () => loginMap(),
+      loginInfo: () => loginMapSafe(),
       saveLogin: (data) => ERP.data.save('settings', 'login', data),
       setPassword: (cur, next) => setOwnPassword(cur, next),
       photo: () => LS.get('rz.photo') || '',

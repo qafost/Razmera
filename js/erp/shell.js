@@ -306,17 +306,24 @@
   function showGate(msg) {
     $('gate').hidden = false; $('erp-app').hidden = true;
     const t = $('erp-toast'); if (t) t.hidden = true;   /* رسالة واحدة بس على شاشة القفل */
+    const pw = $('gate-pass'); if (pw) pw.value = '';   /* كلمة المرور دايمًا بتتطلب من جديد */
+    const b = $('gate-login'); if (b) { b.disabled = false; b.textContent = 'دخول'; }
     if (msg) $('gate-msg').textContent = msg;
   }
+  /* أي نداء ليه سقف زمني: مفيش زرار يفضل «بيدخل…» للأبد */
+  const withTimeout = (promise, ms, msg) => Promise.race([
+    promise,
+    new Promise((_, rej) => setTimeout(() => rej(new Error(msg || 'النت بطيء — جرّب تاني.')), ms))
+  ]);
   /* الدخول باسم المستخدم وكلمة المرور */
   const gateErr = $('gate-err');
   const gateSay = (msg) => { if (!gateErr) return; gateErr.textContent = msg || ''; gateErr.hidden = !msg; };
   const gateBusy = (on) => { const b = $('gate-login'); if (b) { b.disabled = !!on; b.textContent = on ? 'بيدخل…' : 'دخول'; } };
   /* جوجل: نفس الرسالة الواحدة، مش توست + رسالة */
   $('gate-signin').addEventListener('click', async () => {
-    if (!ERP._auth) return;
     gateSay('');
-    try { await ERP._auth.signIn(); }
+    if (!ERP._auth) return gateSay('الخدمة لسه بتحمّل — استنى ثانية وجرّب تاني.');
+    try { await withTimeout(ERP._auth.signIn(), 120000, 'نافذة جوجل مفتوحة — كمّلها أو اقفلها وجرّب تاني.'); }
     catch (e) { return gateSay(ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(e) : 'الدخول بجوجل مش ماشي دلوقتي — جرّب تاني.'); }
     let u = null; try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
     if (!u) return gateSay(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف.' : 'الحساب ده مش مضاف كموظف.');
@@ -328,9 +335,10 @@
     const user = ($('gate-user').value || '').trim(), pass = $('gate-pass').value || '';
     if (!user || !pass) return gateSay('اكتب اسم المستخدم وكلمة المرور.');
     if ($('gate-login') && $('gate-login').disabled) return;   /* ضغطة مكررة = محاولة واحدة */
+    if (!ERP._auth) return gateSay('الخدمة لسه بتحمّل — استنى ثانية وجرّب تاني.');
     gateBusy(true);
     let u = null;
-    try { await ERP._auth.signInPassword(user, pass); }
+    try { await withTimeout(ERP._auth.signInPassword(user, pass), 25000); }
     catch (err) { gateSay(ERP._auth && ERP._auth.errorText ? ERP._auth.errorText(err) : 'الدخول مش ماشي دلوقتي — جرّب تاني.'); gateBusy(false); return; }
     /* الدخول نجح: بنفتكر الاسم على الجهاز، وبندخل من غير ريفريش */
     try { localStorage.setItem('rz.lastuser', user); } catch (e) { /* */ }
@@ -346,13 +354,14 @@
     $('gate').hidden = true; $('erp-app').hidden = false;
     buildChrome();
     const want = new URLSearchParams(location.search).get('m');
-    ERP.open(want && ERP.modules[want] ? want : 'dashboard');
+    try { ERP.open(want && ERP.modules[want] ? want : 'dashboard'); }
+    catch (e) { console.error(e); ERP.ui.toast('الشاشة مش راضية تفتح — اعمل تحديث للصفحة.'); }
     setTimeout(() => { if (ERP.catalog) ERP.catalog.syncIfStale(); }, 8000);
   }
   (async function start() {
     let u = null;
     try { u = await ERP._boot(); } catch (e) { console.error(e); return showGate('مش قادر يتصل بالسيرفر، راجع النت.'); }
-    if (!u) return showGate(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف. اطلبي من صاحب المتجر يضيفه من «الموظفين».' : null);
+    if (!u) return showGate(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف. اطلب من صاحب المتجر يضيفه من «الموظفين».' : null);
     enterApp(u);
   })();
   ERP.events.on('auth:changed', () => location.reload());
