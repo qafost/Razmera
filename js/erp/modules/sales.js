@@ -29,7 +29,9 @@
       const no = ++seqNo; ctx.setTitle('فاتورة ' + U.num(no));
       const st = { lines: [], cust: null, pay: 'cash', split: {}, list: 'retail', box: '', notes: '', coupon: null, saving: false };
       let products = [], settings = { priceLists: [], points: { earnPerEgp: 100 } }, offers = [], boxes = [];
-      root.innerHTML = '<div class="m-sales"><aside class="ms-side"></aside><div class="ms-work"><div class="ms-entry"></div><div class="ms-tbl-wrap"></div></div><footer class="ms-totals"></footer></div>';
+      root.innerHTML = '<div class="m-sales"><div class="ms-entry"></div><aside class="ms-side"></aside>' +
+        '<div class="ms-work"><div class="ms-tbl-card"><div class="ms-tbl-h"><h3>الأصناف</h3><span class="ms-tbl-count"></span></div><div class="ms-tbl-wrap"></div></div></div>' +
+        '<footer class="ms-totals"></footer></div>';
       const $ = s => root.querySelector(s);
       try {
         products = (await ERP.data.list('products')).filter(p => !p.hidden);
@@ -58,10 +60,10 @@
           '<label>التاريخ<input readonly value="' + e(U.date(new Date(), true)) + '"></label>' +
           '<label>طريقة الدفع<select data-f="pay">' + Object.entries(PAY).map(([k, v]) => '<option value="' + k + '"' + (st.pay === k ? ' selected' : '') + '>' + v + '</option>').join('') + '</select></label>' +
           '<label>قائمة الأسعار<select data-f="list">' + settings.priceLists.map(p => '<option value="' + p.id + '"' + (st.list === p.id ? ' selected' : '') + '>' + e(p.label) + '</option>').join('') + '</select></label>' +
-          '<label>الخزنة<select data-f="box"><option value="">حسب طريقة الدفع</option>' + (boxes.length ? boxes.map(b => '<option value="' + b.id + '"' + (st.box === b.id ? ' selected' : '') + '>' + e(b.name) + '</option>').join('') : '<option value="">الخزنة الرئيسية</option>') + '</select></label>' +
-          '<label>كود خصم<div class="ms-inl"><input data-f="couponIn" dir="ltr" value="' + e(st.coupon ? st.coupon.code : '') + '"><button class="ms-ic" data-act="coupon">تطبيق</button></div></label>' +
-          '<label>ملاحظات<textarea rows="2" data-f="notes">' + e(st.notes) + '</textarea></label>' +
-          '<label class="chk"><input type="checkbox" data-f="wa"> ابعتي الفاتورة على واتساب بعد الحفظ</label><p class="erp-muted">المخزن: الرئيسي · الموظف: ' + e(ERP.user.name) + '</p>';
+          '<label>الخزنة<select data-f="box"><option value="">تلقائي</option>' + (boxes.length ? boxes.map(b => '<option value="' + b.id + '"' + (st.box === b.id ? ' selected' : '') + '>' + e(b.name) + '</option>').join('') : '<option value="">الخزنة الرئيسية</option>') + '</select></label>' +
+          '<label class="wide">كود خصم<div class="ms-inl"><input data-f="couponIn" dir="ltr" value="' + e(st.coupon ? st.coupon.code : '') + '"><button class="ms-ic" data-act="coupon">تطبيق</button></div></label>' +
+          '<label class="wide">ملاحظات<textarea rows="2" data-f="notes">' + e(st.notes) + '</textarea></label>' +
+          '<label class="chk wide"><input type="checkbox" data-f="wa"> ابعتي الفاتورة على واتساب بعد الحفظ</label><p class="erp-muted wide">المخزن: الرئيسي · الموظف: ' + e(ERP.user.name) + '</p>';
       }
       function drawEntry() {
         $('.ms-entry').innerHTML = '<div class="ms-cust"><label>العميلة</label><div class="ms-inl"><input readonly data-act="pickc" value="' + e(st.cust ? st.cust.name + (st.cust.type === 'wholesale' ? ' (جملة)' : '') : '') + '" placeholder="اضغطي لاختيار عميلة (اختياري)"><button class="ms-ic" data-act="pickc">+</button></div></div>' +
@@ -94,7 +96,9 @@
               '<td>' + U.num(l.price) + '</td><td><input type="number" min="0" max="100" value="' + (l.disc || 0) + '" data-d="' + i + '"></td>' +
               '<td class="tot"><b>' + U.num(lineTotal(l)) + '</b></td><td><input class="nt" value="' + e(l.note || '') + '" data-n="' + i + '" placeholder="ملاحظة"></td>' +
               '<td>' + (tracked ? U.num(p.stock) : '-') + '</td><td>' + (over ? '<span class="ms-warn">أكتر من المخزون</span>' : tracked && p.stock <= (p.minStock || 3) ? '<span class="ms-warn">مخزون قليل</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
-          (st.lines.length ? '' : '<div class="ms-empty">الفاتورة فاضية. دوري على منتج فوق وهيتضاف هنا.</div>');
+          (st.lines.length ? '' : '<div class="ms-empty"><b>الفاتورة فاضية.</b><br>دوري على منتج فوق وهيتضاف هنا.</div>');
+        const cnt = $('.ms-tbl-count');
+        if (cnt) cnt.textContent = st.lines.length ? (U.num(st.lines.reduce((n, l) => n + l.qty, 0)) + ' قطعة · ' + U.num(st.lines.length) + ' صنف') : 'لسه مفيش أصناف';
       }
       function drawTotals() {
         const c = calc();
@@ -152,6 +156,7 @@
         }
         if (ex) ex.qty++; else st.lines.push({ id, name: p.name, variant: variant || null, qty: 1, unit: p.unit || 'قطعة', price: unitPrice(p), basePrice: p.price, disc: offerPct(p), note: '' });
         redraw();
+        const qEl = $('[data-f="q"]'); if (qEl) qEl.value = '';
         focusQty(st.lines.indexOf(ex || st.lines[st.lines.length - 1]));
       }
       /* البحث: الكود/الباركود تطابق تام أو بادئة، وباقي الحقول (الاسم، الماركة، القسم، أي نص) بالاحتواء */
