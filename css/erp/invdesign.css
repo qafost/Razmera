@@ -1,4 +1,4 @@
-/* محرر شكل الفاتورة: تحكم على جنب ومعاينة حية على الجنب التاني */
+/* محرر شكل الفاتورة: تحكم على جنب ومعاينة حية على الجنب التاني، والعناصر بتتسحب */
 .m-invdesign .ivd-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .m-invdesign .ivd-title h2{margin:0 0 2px;font-size:19px}
 .m-invdesign .ivd-title p{margin:0;font-size:12.5px}
@@ -27,15 +27,34 @@
 .m-invdesign .ivd-note{font-size:11.5px;margin:6px 0 0}
 .m-invdesign .ivd-file{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12px}
 .m-invdesign .ivd-reset{align-self:flex-start}
+/* قائمة العناصر */
+.m-invdesign .ivd-ellist{display:flex;flex-direction:column;gap:2px;margin-bottom:4px}
+.m-invdesign .ivd-elrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px;padding:4px 6px;border-radius:9px;cursor:pointer}
+.m-invdesign .ivd-elrow:hover{background:var(--surface-2)}
+.m-invdesign .ivd-elrow.sel{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.m-invdesign .ivd-elname{font-size:12.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-invdesign .ivd-eye{font-size:10.5px;padding:2px 7px;border-radius:20px;background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.m-invdesign .ivd-eye.on{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--text);border-color:transparent}
+.m-invdesign .ivd-wbtn{display:inline-flex;gap:2px;background:var(--surface-2);border-radius:8px;padding:2px}
+.m-invdesign .ivd-wbtn button{font-size:10.5px;padding:2px 5px;border-radius:6px;color:var(--muted);line-height:1.5}
+.m-invdesign .ivd-wbtn button.on{background:var(--surface);color:var(--text);font-weight:700}
+.m-invdesign .ivd-undo{font-size:13px;line-height:1;padding:3px 6px;border-radius:7px;color:var(--muted)}
+.m-invdesign .ivd-undo:hover{background:var(--surface);color:var(--text)}
+/* المعاينة والسحب */
 .m-invdesign .ivd-preview{position:sticky;top:0;display:flex;justify-content:center;padding:8px;background:var(--surface-2);border-radius:var(--r-xl);min-height:300px}
-.m-invdesign .ivd-stage{background:#fff;border-radius:12px;box-shadow:var(--shadow-lg);width:100%;max-width:800px;overflow:hidden}
+.m-invdesign .ivd-stage{position:relative;background:#fff;border-radius:12px;box-shadow:var(--shadow-lg);width:100%;max-width:800px;overflow:hidden}
 .m-invdesign .ivd-stage.is-80{width:auto;max-width:100%}
 .m-invdesign .ivd-stage .rzp{margin:0 auto}
+.m-invdesign .rzp-el{cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;border-radius:6px;outline:1px dashed rgba(0,0,0,0);outline-offset:2px;transition:outline-color .12s}
+.m-invdesign .rzp-el:hover{outline-color:rgba(201,162,39,.5)}
+.m-invdesign .rzp-el.sel{outline:2px solid var(--accent);outline-offset:2px}
+.m-invdesign .rzp-el.dragging{opacity:.4;cursor:grabbing;z-index:6}
+.m-invdesign .ivd-ghost{position:absolute;border:2px dashed var(--accent);border-radius:8px;background:rgba(201,162,39,.12);pointer-events:none;z-index:7}
 @media (max-width:1100px){
   .m-invdesign .ivd-grid{display:flex;flex-direction:column;align-items:stretch;gap:10px}
   .m-invdesign .ivd-controls{max-height:none;overflow:visible}
-  .m-invdesign .ivd-preview{order:-1;position:sticky;top:0;z-index:3;display:block;max-height:42vh;padding:6px;border-radius:var(--r-lg)}
-  .m-invdesign .ivd-stage{max-height:calc(42vh - 12px);overflow:auto}
+  .m-invdesign .ivd-preview{order:-1;position:sticky;top:0;z-index:3;display:block;max-height:46vh;padding:6px;border-radius:var(--r-lg)}
+  .m-invdesign .ivd-stage{max-height:calc(46vh - 12px);overflow:auto}
 }
 @media (max-width:560px){
   .m-invdesign .ivd-checks{grid-template-columns:1fr}
@@ -43,6 +62,8 @@
   .m-invdesign .ivd-actions{width:100%}
   .m-invdesign .ivd-actions .erp-btn{flex:1}
   .m-invdesign .ivd-stage .rzp-a4{padding:16px 14px}
-  .m-invdesign .ivd-preview{max-height:38vh}
-  .m-invdesign .ivd-stage{max-height:calc(38vh - 12px)}
+  .m-invdesign .ivd-preview{max-height:40vh}
+  .m-invdesign .ivd-stage{max-height:calc(40vh - 12px)}
+  .m-invdesign .ivd-elrow{grid-template-columns:auto minmax(0,1fr) auto;row-gap:3px}
+  .m-invdesign .ivd-wbtn{grid-column:2 / span 2}
 }
