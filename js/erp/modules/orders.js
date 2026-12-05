@@ -16,8 +16,11 @@
     render(root) {
       const U = ERP.ui, E = U.esc, canAct = ERP.can('orders');
       let tab = 'orders', filter = 'all', q = '', pageLimit = 50;
-      root.innerHTML = '<div class="m-orders erp-page"><h2 class="erp-h">طلبات الموقع والشحن</h2>' +
-        '<div class="mo-tabs"><button data-t="orders" class="on">الطلبات</button>' + (canAct ? '<button data-t="shippers">المناديب</button>' : '') + '</div><div class="mo-body"></div></div>';
+      root.innerHTML = '<div class="m-orders erp-page">' +
+        '<div class="mo-top"><div class="mo-title"><h2>طلبات الموقع</h2>' +
+          '<p class="erp-muted">من التجهيز للتسليم — كل طلب في سطر، والحالة بتتقدم من هنا.</p></div>' +
+          '<div class="mo-tabs"><button data-t="orders" class="on">الطلبات</button>' + (canAct ? '<button data-t="shippers">المناديب</button>' : '') + '</div></div>' +
+        '<div class="mo-body"></div></div>';
       const body = root.querySelector('.mo-body');
       root.querySelectorAll('.mo-tabs button').forEach(b => b.onclick = () => {
         tab = b.dataset.t; root.querySelectorAll('.mo-tabs button').forEach(x => x.classList.toggle('on', x === b)); draw(true);
@@ -118,23 +121,69 @@
         let rows = await ERP.data.list('orders', { orderBy: ['createdAt', 'desc'], max: pageLimit, force });
         const counts = {}; rows.forEach(o => counts[o.status] = (counts[o.status] || 0) + 1);
         const vis = rows.filter(o => (filter === 'all' || o.status === filter) && (!q || (o.code + ' ' + o.name + ' ' + o.phone).toLowerCase().includes(q)));
-        body.innerHTML = '<div class="mo-filters">' + [['all', 'الكل']].concat(Object.entries(ST)).map(([k, v]) => '<button data-f="' + k + '" class="' + (filter === k ? 'on' : '') + '">' + v + (k !== 'all' && counts[k] ? ' <i>' + U.num(counts[k]) + '</i>' : '') + '</button>').join('') +
-          '<input class="mo-q" placeholder="بحث بالكود أو الاسم أو التليفون" value="' + E(q) + '"></div>' +
-          (vis.length ? '<table class="erp-table"><thead><tr><th>الكود</th><th>العميلة</th><th>المحافظة</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th>المندوب</th><th></th></tr></thead><tbody>' +
-            vis.map(o => '<tr><td dir="ltr">' + E(o.code) + '<div class="erp-muted">' + U.date(o.createdAt, true) + '</div></td><td>' + E(o.name) + '<div class="erp-muted" dir="ltr">' + E(o.phone) + '</div></td><td>' + E(o.gov) + '</td><td class="mo-items">' + itemsText(o) + '</td><td>' + U.money(o.total) + (badArith(o) ? ' <span class="mo-bad" title="الإجمالي مش مطابق للخصم">⚠</span>' : '') + '</td><td><span class="mo-chip s-' + E(o.status) + '">' + (ST[o.status] || E(o.status)) + '</span></td><td>' + E(o.shipperName || '—') + '</td><td class="mo-act"><button class="erp-btn" data-d="' + E(o.id) + '">تفاصيل</button>' +
-              '<button class="erp-btn" data-inv="' + E(o.id) + '" title="فاتورة من الطلب">فاتورة</button>' +
-              (canAct && NEXT[o.status] ? '<button class="erp-btn primary" data-n="' + E(o.id) + '">' + NEXT_LABEL[o.status] + '</button>' : '') + (canAct && (o.status === 'new' || o.status === 'confirmed') ? '<button class="erp-btn mo-del" data-c="' + E(o.id) + '">إلغاء</button>' : '') + '</td></tr>').join('') + '</tbody></table>'
+        const chip = o => '<span class="mo-chip s-' + E(o.status) + '">' + (ST[o.status] || E(o.status)) + '</span>';
+        const flag = o => badArith(o) ? ' <span class="mo-bad" title="الإجمالي مش مطابق للخصم">⚠</span>' : '';
+        const acts = o => '<div class="mo-act">' +
+          '<button class="erp-btn" data-d="' + E(o.id) + '">تفاصيل</button>' +
+          '<button class="erp-btn" data-inv="' + E(o.id) + '">فاتورة</button>' +
+          (canAct && NEXT[o.status] ? '<button class="erp-btn primary" data-n="' + E(o.id) + '">' + NEXT_LABEL[o.status] + '</button>' : '') +
+          (canAct && (o.status === 'new' || o.status === 'confirmed') ? '<button class="erp-btn mo-del" data-c="' + E(o.id) + '">إلغاء</button>' : '') + '</div>';
+        const newCount = counts['new'] || 0;
+        body.innerHTML =
+          '<div class="mo-bar"><div class="mo-filters">' +
+            [['all', 'الكل']].concat(Object.entries(ST)).map(([k, v]) => '<button data-f="' + k + '" class="' + (filter === k ? 'on' : '') + '">' + v + (k !== 'all' && counts[k] ? ' <i>' + U.num(counts[k]) + '</i>' : '') + '</button>').join('') +
+          '</div>' +
+          '<div class="mo-search"><input class="mo-q" placeholder="بحث بالكود أو الاسم أو التليفون" value="' + E(q) + '"></div></div>' +
+          (newCount && filter !== 'new' ? '<p class="mo-note">فيه <b>' + U.num(newCount) + '</b> طلب جديد محتاج تجهيز.</p>' : '') +
+          '<div class="mo-list">' +
+          (vis.length
+            ? '<div class="mo-table-wrap"><table class="erp-table mo-table"><thead><tr><th>الكود</th><th>العميلة</th><th>المحافظة</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th>المندوب</th><th></th></tr></thead><tbody>' +
+              vis.map(o => '<tr><td class="mo-code"><b dir="ltr">' + E(o.code) + '</b><small>' + U.date(o.createdAt, true) + '</small></td>' +
+                '<td class="mo-cust"><b>' + E(o.name) + '</b><small dir="ltr">' + E(o.phone) + '</small></td>' +
+                '<td>' + E(o.gov || '—') + '</td>' +
+                '<td class="mo-items">' + itemsText(o) + '</td>' +
+                '<td class="mo-total">' + U.money(o.total) + flag(o) + '</td>' +
+                '<td>' + chip(o) + '</td>' +
+                '<td>' + E(o.shipperName || '—') + '</td>' +
+                '<td>' + acts(o) + '</td></tr>').join('') + '</tbody></table></div>' +
+              '<div class="mo-cards">' + vis.map(o => '<article class="mo-card">' +
+                '<header class="mo-ch"><b dir="ltr">' + E(o.code) + '</b>' + chip(o) + '</header>' +
+                '<div class="mo-cc"><b>' + E(o.name) + '</b><span dir="ltr">' + E(o.phone) + '</span></div>' +
+                '<div class="mo-cm"><span>' + E(o.gov || '—') + '</span><span>' + U.date(o.createdAt, true) + '</span>' + (o.shipperName ? '<span>المندوب: ' + E(o.shipperName) + '</span>' : '') + '</div>' +
+                '<p class="mo-ci">' + itemsText(o) + '</p>' +
+                '<div class="mo-ct"><span>الإجمالي</span><b>' + U.money(o.total) + flag(o) + '</b></div>' +
+                acts(o) + '</article>').join('') + '</div>'
             : '<div class="erp-empty"><p>مفيش طلبات بالشكل ده.</p></div>') +
-          (rows.length >= pageLimit ? '<div style="text-align:center;margin:14px"><button class="erp-btn" id="mo-more">عرض المزيد</button></div>' : '');
+          (rows.length >= pageLimit ? '<div class="mo-more"><button class="erp-btn" id="mo-more">عرض المزيد</button></div>' : '') +
+          '</div>';
+        const barEl = body.querySelector('.mo-bar');
+        if (barEl) {
+          body.style.setProperty('--mo-barh', barEl.offsetHeight + 'px');
+          if (window.ResizeObserver) { try { new ResizeObserver(() => body.style.setProperty('--mo-barh', barEl.offsetHeight + 'px')).observe(barEl); } catch (e) { } }
+        }
         const moreBtn = body.querySelector('#mo-more');
         if (moreBtn) moreBtn.onclick = () => { pageLimit += 50; drawOrders(); };
         body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; drawOrders(); });
-        const qi = body.querySelector('.mo-q'); qi.oninput = () => { q = qi.value.trim().toLowerCase(); clearTimeout(qi._t); qi._t = setTimeout(() => { drawOrders().then(() => { const n = body.querySelector('.mo-q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 250); };
-        body.querySelectorAll('[data-d]').forEach(b => b.onclick = () => details(rows.find(o => o.id === b.dataset.d)));
-        body.querySelectorAll('[data-inv]').forEach(b => b.onclick = () => ERP.open('invoices', { fromOrder: b.dataset.inv }));
-        body.querySelectorAll('[data-n]').forEach(b => b.onclick = async () => { const o = rows.find(x => x.id === b.dataset.n); b.disabled = true; if (await setStatus(o, NEXT[o.status])) { U.toast('اتحدّثت الحالة'); drawOrders(true); } else b.disabled = false; });
-        body.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => { const o = rows.find(x => x.id === b.dataset.c); if (await U.confirm('إلغاء الطلب ' + o.code + '؟' + (o.stockDeducted ? ' المخزون هيرجع.' : ''), 'إلغاء الطلب') && await setStatus(o, 'cancelled')) { U.toast('اتلغى'); drawOrders(true); } });
+        const qi = body.querySelector('.mo-q');
+        qi.oninput = () => { q = qi.value.trim().toLowerCase(); clearTimeout(qi._t); qi._t = setTimeout(() => { drawOrders().then(() => { const n = body.querySelector('.mo-q'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); }); }, 250); };
+        const listEl = body.querySelector('.mo-list');
+        listEl.onclick = async ev => {
+          const b = ev.target.closest('button'); if (!b) return;
+          const find = id => rows.find(x => x.id === id);
+          if (b.dataset.d) return details(find(b.dataset.d));
+          if (b.dataset.inv) return ERP.open('invoices', { fromOrder: b.dataset.inv });
+          if (b.dataset.n) {
+            const o = find(b.dataset.n); b.disabled = true;
+            if (await setStatus(o, NEXT[o.status])) { U.toast('اتحدّثت الحالة'); drawOrders(true); } else b.disabled = false;
+            return;
+          }
+          if (b.dataset.c) {
+            const o = find(b.dataset.c);
+            if (await U.confirm('إلغاء الطلب ' + o.code + '؟' + (o.stockDeducted ? ' المخزون هيرجع.' : ''), 'إلغاء الطلب') && await setStatus(o, 'cancelled')) { U.toast('اتلغى'); drawOrders(true); }
+          }
+        };
       }
+
       async function drawShippers(force) {
         const rows = await ERP.data.list('shippers', { force });
         body.innerHTML = '<div class="erp-card"><h3>إضافة مندوب</h3><div class="erp-row"><label>الاسم<input id="sh-n"></label><label>التليفون<input id="sh-p" dir="ltr"></label><button class="erp-btn primary" id="sh-add">إضافة</button></div></div>' +
