@@ -24,32 +24,21 @@
       const U = ERP.ui, e = U.esc;
       root.innerHTML = '<div class="m-invoices erp-page"><div id="iv-body"><p class="erp-muted">بتحمّل…</p></div></div>';
       const body = root.querySelector('#iv-body');
-      let list = [], q = '', site = {}, view = 'list', cur = null, items = [], denied = false;
+      let list = [], q = '', site = {}, printDesign = {}, view = 'list', cur = null, items = [], denied = false;
 
       async function load(force) {
         try { list = await ERP.data.list('invoices', { force: !!force, max: 400 }); denied = false; }
         catch (err) { list = []; denied = true; }
         list.sort((a, b) => ts(b.createdAt) - ts(a.createdAt));
         try { site = (await ERP.data.get('settings', 'site')) || {}; } catch (err) { site = {}; }
+        try { printDesign = (await ERP.data.get('settings', 'print')) || {}; } catch (err) { printDesign = {}; }
       }
 
       /* ---------- كارت الفاتورة (نفس شكل صفحة الفاتورة اللي العميلة بتشوفها) ---------- */
       function card(inv) {
-        const wa = String(site.whatsapp || '201550218946');
-        const money = n => U.money(n);
-        return '<div class="iv-sheet">' +
-          '<div class="iv-head"><div class="iv-brand">رازميرا<span>لانجري وهوم وير</span></div>' +
-          '<div class="iv-num"><b dir="ltr">' + e(inv.num) + '</b><span>' + U.date(inv.createdAt) + '</span></div></div>' +
-          '<div class="iv-meta"><b>العميلة:</b> ' + e(inv.name || '—') + (inv.phone ? ' · <span dir="ltr">' + e(inv.phone) + '</span>' : '') +
-            (inv.address ? '<br><b>العنوان:</b> ' + e((inv.gov ? inv.gov + ' — ' : '') + inv.address) : '') +
-            '<br><b>طريقة الدفع:</b> دفع عند الاستلام' + (inv.orderCode ? '<br><b>رقم الطلب:</b> <span dir="ltr">' + e(inv.orderCode) + '</span>' : '') + '</div>' +
-          '<table class="iv-table"><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead><tbody>' +
-          (inv.items || []).map(it => '<tr><td>' + e(it.name) + '</td><td>' + U.num(it.qty) + '</td><td dir="ltr">' + U.num(it.price) + '</td><td dir="ltr">' + U.num((Number(it.price) || 0) * (Number(it.qty) || 0)) + '</td></tr>').join('') +
-          '</tbody></table>' +
-          '<div class="iv-totals"><div class="row"><span>المجموع</span><span>' + money(inv.subtotal) + '</span></div>' +
-            '<div class="row"><span>التوصيل</span><span>' + money(inv.delivery) + '</span></div>' +
-            '<div class="row grand"><span>الإجمالي</span><span>' + money(inv.total) + '</span></div></div>' +
-          '<div class="iv-foot">رازميرا · لانجري وهوم وير · واتساب <span dir="ltr">+' + e(wa) + '</span> · تغليف سري دايمًا</div></div>';
+        const P = window.RZ_PRINT;
+        if (!P) return '<div class="iv-sheet">' + e(inv.num || '') + '</div>';
+        return '<div class="iv-sheet iv-sheet-rzp">' + P.render(inv, printDesign) + '</div>';
       }
 
       /* ---------- مزامنة النسخ العامة (مرة واحدة للطلبات والفواتير القديمة) ----------

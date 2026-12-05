@@ -24,35 +24,13 @@
     body.innerHTML = `<div class="ad-msg"><b>${esc(title)}</b>${esc(text)}</div>`;
   }
 
-  function render(inv, whatsapp) {
+  function render(inv, whatsapp, design) {
     const wa = whatsapp || '201550218946';
+    const P = window.RZ_PRINT;
+    const d = P ? P.merge(design || {}) : null;
+    if (d && !design) { d.footer2 = 'تغليف سري دايمًا · واتساب <span dir="ltr">+' + esc(wa) + '</span>'; }
     body.innerHTML = `
-      <div class="inv-card" id="inv-print">
-        <div class="inv-head">
-          <img src="assets/logo-wordmark.png" alt="RAZMERA">
-          <div class="inv-num"><b>${esc(inv.num)}</b><span>${orderDate(inv.createdAt)}</span></div>
-        </div>
-        <div class="inv-meta">
-          <b>العميلة:</b> ${esc(inv.name)}<br>
-          ${inv.address ? `<b>العنوان:</b> ${esc(inv.gov ? inv.gov + ' — ' : '')}${esc(inv.address)}<br>` : ''}
-          <b>طريقة الدفع:</b> دفع عند الاستلام
-          ${inv.orderCode ? `<br><b>رقم الطلب:</b> <span dir="ltr">${esc(inv.orderCode)}</span>` : ''}
-        </div>
-        <table class="inv-table">
-          <thead><tr><th>الصنف</th><th>الكمية</th><th class="num">السعر</th><th class="num">الإجمالي</th></tr></thead>
-          <tbody>
-            ${(inv.items || []).map(it => `<tr><td>${esc(it.name)}</td><td>${arNum(it.qty)}</td>
-              <td class="num">${Number(it.price).toLocaleString('en-EG')}</td>
-              <td class="num">${Number(it.price * it.qty).toLocaleString('en-EG')}</td></tr>`).join('')}
-          </tbody>
-        </table>
-        <div class="inv-totals">
-          <div class="row"><span>المجموع</span><span>${formatPrice(inv.subtotal)}</span></div>
-          <div class="row"><span>التوصيل</span><span>${formatPrice(inv.delivery)}</span></div>
-          <div class="row grand"><span>الإجمالي</span><span>${formatPrice(inv.total)}</span></div>
-        </div>
-        <div class="inv-foot">رازميرا — لانجري وهوم وير · واتساب <span dir="ltr">+${esc(wa)}</span> · تغليف سري دايمًا</div>
-      </div>
+      <div class="inv-card" id="inv-print">${P ? P.render(inv, d) : esc(inv.num)}</div>
       <div class="no-print" style="text-align:center;">
         <button class="cta wide" onclick="window.print()">طباعة / حفظ PDF</button>
       </div>`;
@@ -85,13 +63,16 @@
       showMsg(num, 'مفيش فاتورة بالرقم ده — اتأكدي من اللينك.');
       return;
     }
-    let whatsapp = null;
+    let whatsapp = null, design = null;
     try {
-      const st = await fsMod.getDoc(fsMod.doc(db, 'settings', 'site'));
+      const [st, pd] = await Promise.all([
+        fsMod.getDoc(fsMod.doc(db, 'settings', 'site')),
+        fsMod.getDoc(fsMod.doc(db, 'settings', 'print')).catch(() => null)
+      ]);
       if (st.exists() && st.data().whatsapp) whatsapp = st.data().whatsapp;
-    } catch (e) { /* الرقم الافتراضي */
-    }
-    render({ num: snap.data().num || num, ...snap.data() }, whatsapp);
+      if (pd && pd.exists()) design = pd.data();
+    } catch (e) { /* الافتراضي */ }
+    render({ num: snap.data().num || num, ...snap.data() }, whatsapp, design);
   }).catch(() => {
     showMsg(num, 'حصلت مشكلة في تحميل الفاتورة — جرّبي تاني بعد شوية.');
   });

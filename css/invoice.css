@@ -18,11 +18,13 @@
     .inv-totals{ font-size:14px; }
     .inv-totals .row{ display:flex; justify-content:space-between; padding:3px 0; color:var(--ink-soft); }
     .inv-totals .row.grand{ color:var(--ink); font-weight:700; border-top:2px solid var(--ink); margin-top:6px; padding-top:8px; font-size:15.5px; }
+    #inv-print .rzp{ padding:0; }
+    #inv-print .rzp-a4{ max-width:none; }
     .inv-foot{ text-align:center; font-size:11.5px; color:var(--ink-soft); margin-top:14px; padding-top:10px; border-top:1px solid var(--line); }
 @media print{
   body *{ visibility:hidden; }
   #inv-print, #inv-print *{ visibility:visible; }
-  #inv-print{ position:absolute; inset:0; margin:0; border:0; box-shadow:none; }
+  #inv-print{ position:absolute; inset:0; margin:0; border:0; box-shadow:none; padding:0; }
   .no-print{ display:none !important; }
 }
 .ad-msg{ text-align:center; padding:60px 20px; color:var(--ink-soft); font-size:15px; line-height:2; }

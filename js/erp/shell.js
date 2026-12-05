@@ -43,6 +43,7 @@
     { id: 'store', label: 'المتجر', items: [
       { id: 'orders', label: 'الطلبات', icon: 'receipt', mods: ['orders'] },
       { id: 'invoices', label: 'فواتير المتجر', icon: 'receipt', mods: ['invoices'] },
+      { id: 'invdesign', label: 'تصميم الفاتورة', icon: 'receipt', mods: ['invdesign'] },
       { id: 'members', label: 'الأعضاء', icon: 'user', mods: ['members'] },
       { id: 'content', label: 'محتوى الموقع', icon: 'home', mods: ['content'] },
       { id: 'marketing', label: 'التسويق والكوبونات', icon: 'tag', mods: ['marketing'] }
