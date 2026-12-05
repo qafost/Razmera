@@ -31,7 +31,16 @@
           const mv = ERP.api.inventory && ERP.api.inventory.moveOps;
           const real = (o.items || []).filter(i => i.id && !String(i.id).startsWith('sample-'));
           if (real.length && !mv) { if (!ERP.demo) { U.toast('وحدة المخزون لسه مش جاهزة، مقدرش أخصم'); return false; } }
-          else if (mv) { real.forEach(i => ops.push(...mv({ productId: i.id, variant: i.variant, qty: -i.qty, type: 'sale', ref: o.code }))); upd.stockDeducted = true; }
+          else if (mv) {
+            /* منتج ليه مقاسات والطلب مش محدد مقاس: نوقف ونقول للمالك، بدل ما التأكيد يقع */
+            const need = [];
+            real.forEach(i => {
+              try { ops.push(...mv({ productId: i.id, variant: i.variant, qty: -i.qty, type: 'sale', ref: o.code })); }
+              catch (err) { need.push(i.name); }
+            });
+            if (need.length) { U.toast('الطلب فيه مقاسات ناقصة: ' + need.join('، ') + ' — حددي المقاس من تفاصيل الطلب الأول'); return false; }
+            upd.stockDeducted = true;
+          }
         }
         if (next === 'cancelled' && o.stockDeducted) {
           const mv = ERP.api.inventory && ERP.api.inventory.moveOps;

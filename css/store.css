@@ -1252,3 +1252,17 @@ html[data-theme="ramadan"] .pd-bar .cta{ background:var(--gold); color:#151824; 
   .pd-image{ grid-area:img; } .pd-info{ grid-area:info; position:static; } .pd-bar{ grid-area:bar; margin-top:0; }
   .pd-wrap{ padding-bottom:0; }
 }
+
+/* المقاس/اللون في صفحة المنتج — بيظهر بس للمنتجات اللي ليها مقاسات */
+.pd-vars{ margin:0 0 16px; }
+.pd-vars b{ display:block; font-size:13px; font-weight:600; color:var(--ink-soft); margin-bottom:8px; }
+.pd-vchips{ display:flex; flex-wrap:wrap; gap:8px; }
+.vchip{
+  min-width:46px; padding:9px 16px; border-radius:999px; border:1px solid var(--line);
+  background:var(--surface); color:var(--ink); font-size:14px; font-family:inherit;
+  transition:background .2s, color .2s, border-color .2s;
+}
+.vchip.on{ background:var(--ink); color:var(--gold); border-color:var(--ink); font-weight:600; }
+.vchip.off{ opacity:.4; text-decoration:line-through; cursor:not-allowed; }
+.ci-var{ font-size:12px; color:var(--ink-soft); margin:2px 0; }
+.cta[disabled]{ opacity:.5; cursor:not-allowed; }

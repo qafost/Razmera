@@ -240,8 +240,9 @@ function updateCartBadge() {
   });
 }
 
-function addToCart(id, btn) {
-  cart.set(id, (cart.get(id) || 0) + 1);
+function addToCart(id, variant, btn, qty) {
+  const k = ck(id, variant);
+  cart.set(k, (cart.get(k) || 0) + (qty || 1));
   saveCart();
   updateCartBadge();
   if (btn) {
@@ -265,24 +266,27 @@ async function renderCart() {
   empty.style.display = 'none';
   let total = 0;
   let html = '';
-  for (const [id, qty] of cart) {
-    const p = await DATA.getProductById(id);
+  for (const [key, qty] of cart) {
+    const parsed = ckParse(key);
+    const p = await DATA.getProductById(parsed.id);
     if (!p) continue;
     total += p.price * qty;
+    const vLab = parsed.v ? vLabelOf(p, parsed.v) : '';
     html += `
       <div class="cart-item">
         <img src="${esc(safeImg(p.image))}" alt="${esc(p.name)}">
         <div class="ci-info">
           <b>${p.name}</b>
+          ${vLab ? `<span class="ci-var">${esc(vLab)}</span>` : ''}
           <span class="price">${formatPrice(p.price)}</span>
         </div>
         <div class="ci-controls">
           <div class="ci-qty">
-            <button data-qty-plus="${id}" aria-label="زيادة">+</button>
+            <button data-qty-plus="${esc(key)}" aria-label="زيادة">+</button>
             <b>${qty.toLocaleString('ar-EG')}</b>
-            <button data-qty-minus="${id}" aria-label="تقليل">−</button>
+            <button data-qty-minus="${esc(key)}" aria-label="تقليل">−</button>
           </div>
-          <button class="ci-remove" data-remove="${id}">إزالة</button>
+          <button class="ci-remove" data-remove="${esc(key)}">إزالة</button>
         </div>
       </div>`;
   }
@@ -293,6 +297,14 @@ async function renderCart() {
 
 /* ---------- تفاصيل منتج ---------- */
 let pdQty = 1;
+let pdVar = '';
+/* المقاس/اللون اختياري: المنتج من غير variants بيمشي عادي من غير أي اختيار */
+function ck(id, v) { return v ? id + '::' + v : id; }
+function ckParse(k) { const s = String(k), i = s.indexOf('::'); return i < 0 ? { id: s, v: '' } : { id: s.slice(0, i), v: s.slice(i + 2) }; }
+function pVars(p) { return Array.isArray(p.variants) ? p.variants.filter(v => v && (v.key != null || v.label)) : []; }
+function vKeyOf(v) { return String(v.key != null ? v.key : v.label); }
+function vStock(v) { return Number(v.stock) || 0; }
+function vLabelOf(p, key) { const v = pVars(p).find(x => vKeyOf(x) === String(key)); return v ? String(v.label || v.key) : ''; }
 function pdTotal() {
   const t = document.getElementById('pd-total');
   if (t) t.textContent = formatPrice(Number(t.dataset.unit) * pdQty);
@@ -302,6 +314,15 @@ async function renderProduct(id) {
   if (!p) return;
   const catName = await DATA.categoryName(p.category);
   pdQty = 1;
+  const vs = pVars(p);
+  pdVar = vs.length === 1 ? vKeyOf(vs[0]) : '';
+  const varsHtml = vs.length
+    ? `<div class="pd-vars" role="group" aria-label="المقاس / اللون"><b>اختاري ${vs.length > 1 ? 'المقاس / اللون' : 'المقاس'}</b><div class="pd-vchips">` +
+      vs.map(v => {
+        const k = vKeyOf(v), st = vStock(v);
+        return `<button type="button" class="vchip${st <= 0 ? ' off' : ''}${pdVar === k ? ' on' : ''}" data-var="${esc(k)}"${st <= 0 ? ' disabled' : ''}>${esc(v.label || k)}</button>`;
+      }).join('') + '</div></div>'
+    : '';
   document.getElementById('pd-title').textContent = p.name;
   const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
   const wished = wishlist.has(p.id) ? ' on' : '';
@@ -332,6 +353,7 @@ async function renderProduct(id) {
         <div class="pd-tags"><span class="pd-cat">${esc(catName)}</span>${tags}</div>
         <h3 class="pd-name">${p.name}</h3>
         <p class="pd-price">${formatPrice(p.price)}${oldPrice}</p>
+        ${varsHtml}
         ${facts ? `<div class="pd-facts">${facts}</div>` : ''}
       </div>
       <div class="pd-bar">
@@ -341,7 +363,7 @@ async function renderProduct(id) {
           <b id="pd-qty" aria-live="polite">١</b>
           <button data-pd-minus aria-label="تقليل" disabled>−</button>
         </div>
-        <button class="cta" data-pd-add="${p.id}">أضيفي للسلة
+        <button class="cta" data-pd-add="${p.id}"${vs.length && !pdVar ? ' disabled aria-disabled="true"' : ''}>أضيفي للسلة
           <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
         </button>
       </div>
@@ -577,7 +599,12 @@ function bindGlobal() {
     const t = e.target;
 
     const add = t.closest('[data-add]');
-    if (add) { e.stopPropagation(); addToCart(add.dataset.add, add); return; }
+    if (add) {
+      e.stopPropagation();
+      const pid = add.dataset.add;
+      DATA.getProductById(pid).then(p => { if (p && pVars(p).length) openView(pid); else addToCart(pid, '', add); });
+      return;
+    }
 
     const wish = t.closest('[data-wish]');
     if (wish) { e.stopPropagation(); toggleWish(wish.dataset.wish, wish); return; }
@@ -646,13 +673,26 @@ function bindGlobal() {
       const mn = document.querySelector('[data-pd-minus]'); if (mn) mn.disabled = pdQty <= 1;
       return;
     }
+    const vbtn = t.closest('[data-var]');
+    if (vbtn) {
+      pdVar = vbtn.dataset.var;
+      document.querySelectorAll('.pd-vchips .vchip').forEach(x => x.classList.toggle('on', x === vbtn));
+      const cta = document.querySelector('[data-pd-add]');
+      if (cta) { cta.disabled = false; cta.removeAttribute('aria-disabled'); }
+      return;
+    }
     const pdAdd = t.closest('[data-pd-add]');
     if (pdAdd) {
       const id = pdAdd.dataset.pdAdd;
-      cart.set(id, (cart.get(id) || 0) + pdQty);
-      saveCart(); updateCartBadge();
-      toast('اتضافت للسلة ✓');
-      renderCart();
+      DATA.getProductById(id).then(p => {
+        const vs = p ? pVars(p) : [];
+        if (vs.length && !pdVar) { toast('اختاري المقاس الأول'); return; }
+        const k = ck(id, pdVar);
+        cart.set(k, (cart.get(k) || 0) + pdQty);
+        saveCart(); updateCartBadge();
+        toast('اتضافت للسلة ✓');
+        renderCart();
+      });
       return;
     }
 

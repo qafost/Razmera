@@ -69,11 +69,16 @@ if (DEMO && cartEntries.length === 0) {
 let items = []; // {id, name, price, qty, image}
 let subtotal = 0;
 
+function splitKey(k) { const s = String(k), i = s.indexOf('::'); return i < 0 ? { id: s, v: '' } : { id: s.slice(0, i), v: s.slice(i + 2) }; }
+
 async function loadCart() {
-  for (const [id, qty] of cartEntries) {
+  for (const [key, qty] of cartEntries) {
+    const { id, v } = splitKey(key);
     const p = await DATA.getProductById(id);
     if (!p || qty < 1) continue;
-    items.push({ id: p.id, name: p.name, price: p.price, qty, image: p.image });
+    const vs = Array.isArray(p.variants) ? p.variants : [];
+    const vv = v ? vs.find(x => String(x.key != null ? x.key : x.label) === v) : null;
+    items.push({ id: p.id, name: p.name, price: p.price, qty, image: p.image, variant: vv ? v : '', variantLabel: vv ? String(vv.label || vv.key) : '' });
     subtotal += p.price * qty;
   }
 }
@@ -86,6 +91,7 @@ function renderSummary() {
       <img src="${it.image}" alt="${it.name}">
       <div class="co-item-info">
         <b>${it.name}</b>
+        ${it.variantLabel ? `<span>المقاس: ${it.variantLabel}</span>` : ''}
         <span>الكمية: ${arNum(it.qty)}</span>
       </div>
       <span class="co-item-price">${formatPrice(it.price * it.qty)}</span>
@@ -204,10 +210,17 @@ async function verifyFresh() {
     const sn = snaps[i];
     const p = sn.exists() ? sn.data() : null;
     if (!p || p.hidden) { gone.push(it.id); problems.push(`«${it.name}» مبقاش متاح واتشال من طلبك.`); return; }
-    if (typeof p.stock === 'number' && p.stock < it.qty) {
-      if (p.stock <= 0) { gone.push(it.id); problems.push(`«${it.name}» خلص من المخزون واتشال من طلبك.`); return; }
-      it.qty = p.stock; changed = true;
-      problems.push(`المتاح من «${it.name}» ${arNum(p.stock)} بس، عدّلنا الكمية.`);
+    const pvs = Array.isArray(p.variants) ? p.variants : [];
+    let avail = typeof p.stock === 'number' ? p.stock : null;
+    if (pvs.length) {
+      const pv = it.variant ? pvs.find(x => String(x.key != null ? x.key : x.label) === it.variant) : null;
+      avail = pv ? (Number(pv.stock) || 0) : 0;
+      if (!it.variant) { gone.push(it.id); problems.push(`«${it.name}» بقى ليه مقاسات، اختاري المقاس من صفحة المنتج.`); return; }
+    }
+    if (avail != null && avail < it.qty) {
+      if (avail <= 0) { gone.push(it.id); problems.push(`«${it.name}»${it.variantLabel ? ' مقاس ' + it.variantLabel : ''} خلص من المخزون واتشال من طلبك.`); return; }
+      it.qty = avail; changed = true;
+      problems.push(`المتاح من «${it.name}» ${arNum(avail)} بس، عدّلنا الكمية.`);
     }
     if (Number(p.price) !== Number(it.price)) {
       problems.push(`سعر «${it.name}» اتغير من ${formatPrice(it.price)} لـ ${formatPrice(p.price)}.`);
@@ -222,7 +235,7 @@ async function verifyFresh() {
   }
   if (gone.length) {
     items = items.filter(it => !gone.includes(it.id));
-    cartEntries = cartEntries.filter(([id]) => !gone.includes(id));
+    cartEntries = cartEntries.filter(([k]) => !gone.includes(splitKey(k).id));
     store.write('rz_cart', cartEntries);
     changed = true;
   }
@@ -304,7 +317,7 @@ async function confirmOrder() {
     createdAt: new Date().toISOString(),
     createdAtMs: Date.now(),   // رقم للترتيب والتقسيم لصفحات (الطلبات القديمة مفيهاش)
     status: 'new',
-    items: items.map(it => ({ id: it.id, name: it.name, price: it.price, qty: it.qty })),
+    items: items.map(it => ({ id: it.id, name: it.name, price: it.price, qty: it.qty, variant: it.variant || null })),
     subtotal,
     delivery: DELIVERY_FEE,
     total: subtotal + DELIVERY_FEE,
