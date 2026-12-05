@@ -96,7 +96,11 @@
     render(root, ctx) {
       seedDemo();
       const S = { sec: (ctx.params && ctx.params.kind === 'stocktake') ? 'stocktake' : 'products', q: '', filter: 'all', rows: [], costs: {}, sel: new Set(), moves: null, cats: [] };
-      root.innerHTML = '<div class="m-inventory erp-page"><div class="inv-top"><h2 class="erp-h">المخزون</h2><div class="inv-tabs" id="iv-tabs"></div></div><div id="iv-body"></div></div>';
+      root.innerHTML = '<div class="m-inventory erp-page">' +
+        '<div class="iv-top"><div class="iv-title"><h2>المخزون</h2>' +
+          '<p class="erp-muted">المنتجات والأقسام وحركة المخزن والجرد والتقييم — كل حاجة من شاشة واحدة.</p></div>' +
+          '<div class="iv-tabs" id="iv-tabs"></div></div>' +
+        '<div id="iv-body"></div></div>';
       const body = root.querySelector('#iv-body'), tabsEl = root.querySelector('#iv-tabs');
       const SECS = [['products', 'المنتجات'], ['cats', 'الأقسام'], ['moves', 'حركة المخزون'], ['stocktake', 'الجرد'], ['value', 'تقييم المخزون']];
       const drawTabs = () => { tabsEl.innerHTML = SECS.map(([k, l]) => '<button class="inv-tab' + (S.sec === k ? ' on' : '') + '" data-sec="' + k + '">' + l + '</button>').join(''); };
@@ -174,9 +178,10 @@
       const catName = id => (S.cats.find(c => c.id === id) || {}).name || id || '—';
 
       /* ---------- المنتجات ---------- */
+      const chip = (key, label, n) => '<button class="iv-chip' + (S.filter === key ? ' on' : '') + '" data-f="' + key + '">' + label + '<i>' + U().num(n) + '</i></button>';
       function drawProducts() {
+        const q = S.q.trim().toLowerCase();
         const rows = S.rows.filter(p => {
-          const q = S.q.trim().toLowerCase();
           if (q && !((p.name || '') + ' ' + (p.code || '') + ' ' + (p.barcode || '') + ' ' + (p.category || '')).toLowerCase().includes(q)) return false;
           if (S.filter === 'low') return low(p) && (Number(p.stock) || 0) > 0;
           if (S.filter === 'out') return (Number(p.stock) || 0) <= 0;
@@ -184,24 +189,49 @@
         });
         const nLow = S.rows.filter(p => low(p) && (Number(p.stock) || 0) > 0).length, nOut = S.rows.filter(p => (Number(p.stock) || 0) <= 0).length;
         const cost = ERP.canSeeCost();
-        body.innerHTML = '<div class="erp-cards"><div class="erp-stat"><span>عدد المنتجات</span><b>' + U().num(S.rows.length) + '</b></div><div class="erp-stat inv-warn" data-f="low"><span>مخزون قليل</span><b>' + U().num(nLow) + '</b></div><div class="erp-stat inv-bad" data-f="out"><span>نفد</span><b>' + U().num(nOut) + '</b></div></div>' +
-          '<div class="erp-card"><div class="erp-row"><label>بحث (اسم / كود / باركود)<input id="iv-q" value="' + esc(S.q) + '" placeholder="اكتبي للبحث"></label><label style="min-width:120px">الفلتر<select id="iv-f"><option value="all">الكل</option><option value="low">قليل</option><option value="out">نفد</option></select></label>' +
-          '<button class="erp-btn primary" id="iv-new">+ منتج جديد</button><button class="erp-btn" id="iv-lab">طباعة ملصقات المحدد</button></div></div>' +
-          '<div class="erp-card inv-scroll"><table class="erp-table"><thead><tr><th></th><th>الكود</th><th>المنتج</th><th>القسم</th><th>المخزون</th><th>الحد الأدنى</th>' + (cost ? '<th>التكلفة</th>' : '') + '<th>السعر</th><th></th></tr></thead><tbody>' +
-          (rows.length ? rows.map(p => '<tr><td><input type="checkbox" data-sel="' + esc(p.id) + '"' + (S.sel.has(p.id) ? ' checked' : '') + '></td><td dir="ltr">' + esc(p.code || p.id) + '</td><td>' + esc(p.name) + '<div class="inv-vs">' + stockTxt(p) + '</div></td><td>' + esc(catName(p.category)) + '</td>' +
-            '<td><span class="inv-badge ' + ((Number(p.stock) || 0) <= 0 ? 'bad' : low(p) ? 'warn' : 'ok') + '">' + U().num(p.stock) + '</span></td><td>' + (p.minStock ? U().num(p.minStock) : '-') + '</td>' +
-            (cost ? '<td>' + (S.costs[p.id] ? U().money(S.costs[p.id].avgCost) : '-') + '</td>' : '') + '<td>' + U().money(p.price) + '</td>' +
-            '<td class="inv-acts"><button class="erp-btn" data-edit="' + esc(p.id) + '">تعديل</button><button class="erp-btn" data-adj="' + esc(p.id) + '">تسوية / هالك</button></td></tr>').join('') : '<tr><td colspan="9" class="erp-muted">مفيش منتجات مطابقة.</td></tr>') + '</tbody></table></div>';
-        body.querySelector('#iv-f').value = S.filter;
+        const badge = p => '<span class="iv-badge ' + ((Number(p.stock) || 0) <= 0 ? 'bad' : low(p) ? 'warn' : 'ok') + '">' + U().num(p.stock) + '</span>';
+        const table = '<div class="iv-table-wrap"><table class="iv-table"><thead><tr><th class="iv-cks"><input type="checkbox" data-selall></th><th>الكود</th><th>المنتج</th><th>القسم</th><th>المخزون</th><th>الحد الأدنى</th>' +
+          (cost ? '<th>التكلفة</th>' : '') + '<th>السعر</th><th></th></tr></thead><tbody>' +
+          rows.map(p => '<tr><td class="iv-cks"><input type="checkbox" data-sel="' + esc(p.id) + '"' + (S.sel.has(p.id) ? ' checked' : '') + '></td>' +
+            '<td dir="ltr" class="iv-code">' + esc(p.code || p.id) + '</td>' +
+            '<td><b class="iv-name">' + esc(p.name) + '</b><div class="inv-vs">' + stockTxt(p) + '</div></td>' +
+            '<td class="iv-cat">' + esc(catName(p.category)) + '</td><td>' + badge(p) + '</td><td>' + (p.minStock ? U().num(p.minStock) : '-') + '</td>' +
+            (cost ? '<td>' + (S.costs[p.id] ? U().money(S.costs[p.id].avgCost) : '-') + '</td>' : '') +
+            '<td class="iv-price">' + U().money(p.price) + '</td>' +
+            '<td class="inv-acts"><button class="erp-btn" data-edit="' + esc(p.id) + '">تعديل</button><button class="erp-btn" data-adj="' + esc(p.id) + '">تسوية / هالك</button></td></tr>').join('') +
+          '</tbody></table></div>';
+        const cards = '<div class="iv-cards">' + rows.map(p => '<article class="iv-card">' +
+          '<div class="iv-card-h"><input type="checkbox" data-sel="' + esc(p.id) + '"' + (S.sel.has(p.id) ? ' checked' : '') + '>' +
+            '<div class="iv-cn"><b>' + esc(p.name) + '</b><span class="iv-code" dir="ltr">' + esc(p.code || p.id) + '</span></div></div>' +
+          '<div class="iv-card-m"><span class="iv-mi">المخزون ' + badge(p) + '</span>' +
+            '<span class="iv-cat">' + esc(catName(p.category)) + '</span>' +
+            '<span class="iv-min">الحد الأدنى ' + (p.minStock ? U().num(p.minStock) : '—') + '</span>' +
+            (cost ? '<span class="iv-min">التكلفة ' + (S.costs[p.id] ? U().money(S.costs[p.id].avgCost) : '—') + '</span>' : '') + '</div>' +
+          (stockTxt(p) ? '<div class="inv-vs">' + stockTxt(p) + '</div>' : '') +
+          '<div class="iv-card-f"><b class="iv-price">' + U().money(p.price) + '</b></div>' +
+          '<div class="iv-card-a"><button class="erp-btn" data-edit="' + esc(p.id) + '">تعديل</button>' +
+            '<button class="erp-btn" data-adj="' + esc(p.id) + '">تسوية / هالك</button></div></article>').join('') + '</div>';
+
+        body.innerHTML = '<div class="iv-bar">' +
+            '<div class="iv-search"><input class="iv-q" id="iv-q" placeholder="دوري بالاسم أو الكود أو الباركود" value="' + esc(S.q) + '"></div>' +
+            '<div class="iv-filters">' + chip('all', 'الكل', S.rows.length) + chip('low', 'مخزون قليل', nLow) + chip('out', 'نفد', nOut) + '</div>' +
+            '<div class="iv-bar-acts"><button class="erp-btn" id="iv-lab">طباعة ملصقات</button>' +
+              '<button class="erp-btn primary" id="iv-new">+ منتج جديد</button></div></div>' +
+          (S.sel.size ? '<p class="iv-note">محدد <b>' + U().num(S.sel.size) + '</b> منتج — «طباعة ملصقات» بتطبع المحدد بس.</p>' : '') +
+          '<div class="iv-list">' + (rows.length ? table + cards : '<div class="erp-empty">مفيش منتجات مطابقة للبحث ده.</div>') + '</div>';
+
+        const bar = body.querySelector('.iv-bar');
+        if (bar) body.style.setProperty('--iv-barh', bar.offsetHeight + 'px');
         body.querySelector('#iv-q').oninput = e => { S.q = e.target.value; const pos = e.target.selectionStart; drawProducts(); const i = body.querySelector('#iv-q'); i.focus(); i.setSelectionRange(pos, pos); };
-        body.querySelector('#iv-f').onchange = e => { S.filter = e.target.value; drawProducts(); };
+        body.querySelectorAll('.iv-chip').forEach(b => b.onclick = () => { S.filter = b.dataset.f; drawProducts(); });
         body.querySelector('#iv-new').onclick = () => editProduct(null);
+        const all = body.querySelector('[data-selall]');
+        if (all) { all.checked = rows.length > 0 && rows.every(p => S.sel.has(p.id)); all.onchange = () => { rows.forEach(p => all.checked ? S.sel.add(p.id) : S.sel.delete(p.id)); drawProducts(); }; }
         body.querySelector('#iv-lab').onclick = () => {
           const items = S.rows.filter(p => S.sel.has(p.id)); if (!items.length) return U().toast('حددي منتج واحد على الأقل');
           const b = document.createElement('div'); b.innerHTML = '<label>عدد النسخ لكل منتج<input type="number" id="cp" min="1" max="100" value="1"></label>';
           U().modal({ title: 'طباعة ملصقات', body: b, actions: [{ label: 'إلغاء' }, { label: 'طباعة', primary: true, onClick: () => { const n = Math.max(1, Math.min(100, parseInt(b.querySelector('#cp').value) || 1)); printLabels(items.map(p => ({ name: p.name, code: p.barcode || p.code || p.id, price: p.price, copies: n }))); } }] });
         };
-        body.querySelectorAll('[data-f]').forEach(e => e.onclick = () => { S.filter = e.dataset.f; drawProducts(); });
       }
       body.addEventListener('change', e => { const s = e.target.closest('[data-sel]'); if (s) { s.checked ? S.sel.add(s.dataset.sel) : S.sel.delete(s.dataset.sel); } });
       body.addEventListener('click', e => {
