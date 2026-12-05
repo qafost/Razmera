@@ -172,7 +172,7 @@ img{max-width:100%;height:auto}
 .tab.add{background:transparent;color:var(--accent);border:1px dashed var(--border-strong);font-weight:700}
 .tab.add:hover{background:var(--accent-soft);border-color:var(--accent)}
 /* أزرار الشاشات */
-.actions{order:3;display:flex;gap:var(--s2);align-items:center;flex:1 1 auto;min-width:220px;padding-bottom:var(--s3);overflow-x:auto;-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent)}
+.actions{order:3;display:flex;gap:var(--s2);align-items:center;flex:1 1 auto;min-width:220px;padding:8px 0;overflow-x:auto;-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 22px),transparent)}
 .act{--c:var(--nav-default);color:var(--chrome-text);padding:8px 14px;border-radius:var(--r-md);white-space:nowrap;font-size:var(--fs-sm);
   display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);transition:background var(--ease),box-shadow var(--ease),border-color var(--ease)}
 .act svg{width:18px;height:18px;flex:none;stroke:var(--c);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -248,7 +248,7 @@ img{max-width:100%;height:auto}
   .tb-bar{flex-wrap:wrap;gap:6px}
   .tabs{order:1;flex:1 1 auto;max-width:100%;min-width:0;overflow-x:auto}
   .tb-add{order:2;flex:0 0 auto;width:auto;max-width:none}
-  .actions{order:3;flex:1 1 100%;min-width:0;overflow-x:auto;padding-bottom:6px}
+  .actions{order:3;flex:1 1 100%;min-width:0;overflow-x:auto;padding:8px 0}
   /* السكرول بار كان بياكل من ارتفاع الزراير فبيقصّها من تحت */
   .tabs,.actions{scrollbar-width:none}
   .tabs::-webkit-scrollbar,.actions::-webkit-scrollbar{display:none;height:0}

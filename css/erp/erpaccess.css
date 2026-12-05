@@ -39,10 +39,12 @@
 /* صورة الحساب */
 .side-av{width:26px;height:26px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;
   background:var(--accent-soft-2);color:var(--accent);font-weight:700;font-size:12px;background-size:cover;background-position:center}
-.m-erpaccess .ac-card.ac-photo{grid-column:1/-1;padding:12px 16px;gap:6px}
-.m-erpaccess .ac-ph{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.m-erpaccess .ac-card.ac-photo{grid-column:1/-1;padding:14px 18px;gap:8px}
+.m-erpaccess .ac-ph{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;min-height:0}
 .m-erpaccess .ac-av{width:52px;height:52px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;
   background:var(--accent-soft-2);color:var(--accent);font-weight:700;font-size:19px;background-size:cover;background-position:center;border:1px solid var(--border)}
 .m-erpaccess .ac-ph-b{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1 1 200px}
+.m-erpaccess .ac-ph .ac-msg{margin:0}
+.m-erpaccess .ac-photo .ac-hint{margin:0;text-align:center}
 .m-erpaccess .ac-ph-row{display:flex;gap:8px;flex-wrap:wrap}
 @media (max-width:560px){ .m-erpaccess .ac-av{width:46px;height:46px;font-size:17px} }

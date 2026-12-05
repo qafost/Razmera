@@ -53,11 +53,11 @@
       };
       photoEl.innerHTML = '<h3>صورة الحساب</h3>' +
         '<div class="ac-ph"><span class="ac-av" id="ac-av"></span>' +
-          '<div class="ac-ph-b"><input type="file" id="ac-file" accept="image/*" hidden>' +
-            '<div class="ac-ph-row"><button class="erp-btn primary" id="ac-pick">اختيار صورة</button>' +
-              '<button class="erp-btn" id="ac-clear">مسح</button></div>' +
-            '<p class="ac-hint">بتتقص مربعة وتتصغّر ٢٥٦ بكسل، وبتظهر جنب اسمك تحت في القايمة الجانبية.</p>' +
-            '<p class="ac-msg" id="ac-pmsg"></p></div></div>';
+          '<input type="file" id="ac-file" accept="image/*" hidden>' +
+          '<div class="ac-ph-row"><button class="erp-btn primary" id="ac-pick">اختيار صورة</button>' +
+            '<button class="erp-btn" id="ac-clear">مسح</button></div>' +
+          '<p class="ac-msg" id="ac-pmsg"></p></div>' +
+        '<p class="ac-hint">بتتقص مربعة وتتصغّر ٢٥٦ بكسل، وبتظهر جنب اسمك تحت في القايمة الجانبية.</p>';
       paint(curPhoto);
       const pmsg = root.querySelector('#ac-pmsg');
       const psay = (t, bad) => { pmsg.textContent = t || ''; pmsg.className = 'ac-msg' + (bad ? ' bad' : ' ok'); };
