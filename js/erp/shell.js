@@ -214,8 +214,10 @@
       (tabs.length > 1 && t.mod !== 'dashboard'
         ? `<button class="tab-x" data-close="${t.key}" title="إغلاق التبويب" aria-label="إغلاق التبويب">` +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-        : '') + '</div>').join('') +
-      (ERP.modules.sales && allowed(ERP.modules.sales) ? '<button class="tab add" data-newsale>+ فاتورة جديدة</button>' : '');
+        : '') + '</div>').join('');
+    const addBox = document.getElementById('tb-add');
+    if (addBox) addBox.innerHTML = (ERP.modules.sales && allowed(ERP.modules.sales))
+      ? '<button class="tab add" data-newsale>+ فاتورة جديدة</button>' : '';
   }
 
   document.addEventListener('click', e => {
