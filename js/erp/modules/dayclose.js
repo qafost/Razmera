@@ -98,7 +98,7 @@
           '<div class="dc-head"><h2 class="erp-h">تقفيل اليومية</h2><span class="dc-day">' + E(U.date(new Date())) + '</span>' +
           '<span class="dc-chip ' + (closed ? 'closed' : 'open') + '">' + (closed ? 'اليوم مقفول' : 'اليوم مفتوح') + '</span></div>' +
           '<div class="erp-cards">' +
-            k('مبيعات النهارده', U.money(c.total) + ' · ' + U.num(c.count) + ' فاتورة') +
+            '<div class="erp-stat"><span>مبيعات النهارده</span><b>' + U.money(c.total) + '</b><small class="dc-sub">' + U.num(c.count) + ' فاتورة</small></div>' +
             k('كاش المبيعات', U.money(c.cashSales)) +
             k('مرتجع كاش', U.money(c.cashReturns)) +
             k('المفروض في الدرج', U.money(c.expected), 'dc-expected') +
