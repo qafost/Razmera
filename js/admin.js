@@ -722,6 +722,9 @@ async function seedProducts() {
   const current = await window.RAZMERA_DATA.getProducts('all');
   for (const p of current) {
     const { id, ...data } = p;
+    /* السعر اللي بيتعرض ممكن يكون بعد عرض: نرجّع الأصلي قبل ما نكتب في Firestore */
+    if (data.offerRaw) { data.price = data.offerRaw.price; if (data.offerRaw.oldPrice === undefined) delete data.oldPrice; else data.oldPrice = data.offerRaw.oldPrice; }
+    delete data.offerRaw; delete data.offerPct;
     await fsMod.setDoc(fsMod.doc(db, 'products', id), data);
   }
   toast('اتسجلت المنتجات الحالية ✓');

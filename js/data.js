@@ -199,16 +199,33 @@ window.RAZMERA_DATA = (function () {
   }
 
   let _catalog = null; // null = لسه مش متجرب، [] = فشل أو فاضي
+  let _offers = [];    // عروض الـ ERP (من الباقة)، بتتفلتر بالتاريخ وقت العرض
+
+  /* عرض فعّال لمنتج: نفس منطق الـ ERP (منتج أو قسم، بين startsAt و endsAt شامل يوم النهاية) */
+  function offerPctFor(p, offers, now) {
+    now = now || Date.now();
+    const o = (offers || []).find(o => o && o.active !== false && Number(o.pct) > 0 &&
+      (!o.startsAt || now >= o.startsAt) && (!o.endsAt || now <= o.endsAt + 864e5) &&
+      ((o.scope === 'product' && o.targetId === p.id) || (o.scope === 'category' && o.targetId === p.category)));
+    return o ? Math.min(90, Number(o.pct)) : 0;
+  }
+  function priceWithPct(price, pct) { return Math.round(Number(price) * (1 - pct / 100) * 100) / 100; }
+  function withOffer(p) {
+    const pct = offerPctFor(p, _offers);
+    if (!pct || typeof p.price !== 'number') return p;
+    return Object.assign({}, p, { price: priceWithPct(p.price, pct), oldPrice: p.price, offerPct: pct, offerRaw: { price: p.price, oldPrice: p.oldPrice } });
+  }
 
   async function fetchCatalog() {
     if (_catalog !== null) return _catalog;
     const ver = await getVersion();
     const hit = cacheGet('catalog', ver);
-    if (hit) { _catalog = hit; return _catalog; }
+    if (hit) { _catalog = hit; _offers = cacheGet('offers', ver) || []; return _catalog; }
     const bun = await loadBundle();
     if (bun && Array.isArray(bun.products) && bun.products.length) {
       _catalog = bun.products.filter(p => !p.hidden);
-      if (_catalog.length) { cacheSet('catalog', _catalog, bun.__v); return _catalog; }
+      _offers = Array.isArray(bun.offers) ? bun.offers : [];
+      if (_catalog.length) { cacheSet('catalog', _catalog, bun.__v); cacheSet('offers', _offers, bun.__v); return _catalog; }
     }
     try {
       const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
@@ -230,7 +247,7 @@ window.RAZMERA_DATA = (function () {
 
   async function catalog() {
     const live = await fetchCatalog();
-    return live.length ? live : PLACEHOLDER_PRODUCTS;
+    return live.length ? live.map(withOffer) : PLACEHOLDER_PRODUCTS;
   }
 
   async function getNewArrivals() {
@@ -395,6 +412,7 @@ window.RAZMERA_DATA = (function () {
   return {
     getNewArrivals, getBestsellers, getProducts, searchProducts, getProductById,
     getSiteSettings, getCategories, categoryName, getMedia,
+    offerPctFor, priceWithPct,
     DEFAULT_SETTINGS, DEFAULT_CATEGORIES
   };
 })();

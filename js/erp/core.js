@@ -451,7 +451,7 @@
   /* ---------- نشر باقة المتجر بعد أي تعديل في المنتجات/الأقسام ----------
      المتجر بيقرا باقة مجمّعة (settings/catalog_N). بعد أي كتابة على products/categories
      بننشرها لوحدنا (debounce)، لكن من جلسة المالك بس لأن الكتابة على settings للمالك. */
-  const PUB_COLS = new Set(['products', 'categories']);
+  const PUB_COLS = new Set(['products', 'categories', 'offers']);
   let pubTimer = null, pubLast = 0, pubBusy = false;
   const canPublish = () => !ERP.demo && ERP.user && ERP.user.role === 'owner' && window.RZ_CATALOG && db && FS;
   ERP.catalog = {

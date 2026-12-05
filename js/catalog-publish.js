@@ -4,15 +4,17 @@
 (function () {
   window.RZ_CATALOG = {
     async publish(db, fs) {
-      const [ps, cs, st, old] = await Promise.all([
+      const [ps, cs, st, old, os] = await Promise.all([
         fs.getDocs(fs.collection(db, 'products')),
         fs.getDocs(fs.collection(db, 'categories')),
         fs.getDoc(fs.doc(db, 'settings', 'site')),
-        fs.getDoc(fs.doc(db, 'settings', 'catalog_0'))
+        fs.getDoc(fs.doc(db, 'settings', 'catalog_0')),
+        fs.getDocs(fs.collection(db, 'offers'))
       ]);
       const json = JSON.stringify({
         products: ps.docs.map(d => ({ id: d.id, ...d.data() })),
         categories: cs.docs.map(d => ({ id: d.id, ...d.data() })),
+        offers: os.docs.map(d => ({ id: d.id, ...d.data() })),
         settings: st.exists() ? st.data() : {}
       });
       const SIZE = 400000, parts = Math.max(1, Math.ceil(json.length / SIZE)), v = Date.now();

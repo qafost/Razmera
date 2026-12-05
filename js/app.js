@@ -132,7 +132,9 @@ function saveCart() { store.write('rz_cart', [...cart]); if (window.RZ_activityC
 
 /* ---------- بطاقة منتج ---------- */
 function productCard(p) {
-  const badge = p.discount
+  const badge = p.offerPct
+    ? `<span class="badge sale">خصم ${p.offerPct}%</span>`
+    : p.discount
     ? `<span class="badge sale">${p.discount}</span>`
     : (p.isNew ? '<span class="badge">جديد</span>' : '');
   const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
@@ -333,7 +335,7 @@ async function renderProduct(id) {
   const tags = [
     p.isNew ? '<span class="tag">جديد</span>' : '',
     p.bestseller ? '<span class="tag">الأكثر مبيعًا</span>' : '',
-    p.discount ? `<span class="tag sale">${esc(p.discount)}</span>` : ''
+    p.offerPct ? `<span class="tag sale">خصم ${p.offerPct}%</span>` : (p.discount ? `<span class="tag sale">${esc(p.discount)}</span>` : '')
   ].join('');
   document.getElementById('pd-body').innerHTML = `
     <div class="pd-wrap">

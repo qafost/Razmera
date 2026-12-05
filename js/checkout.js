@@ -247,11 +247,12 @@ async function verifyFresh() {
   const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
   const db = fsMod.getFirestore(app);
   const real = items.filter(it => !String(it.id).startsWith('sample-'));
-  const [snaps, st, shop] = await withTimeout(Promise.all([
+  const [snaps, st, shop, freshOffers] = await withTimeout(Promise.all([
     Promise.all(real.map(it => fsMod.getDoc(fsMod.doc(db, 'products', it.id)))),
     fsMod.getDoc(fsMod.doc(db, 'settings', 'site')),
-    fsMod.getDoc(fsMod.doc(db, 'settings', 'shop')).catch(() => null)
-  ]), 8000, null) || [null, null, null];
+    fsMod.getDoc(fsMod.doc(db, 'settings', 'shop')).catch(() => null),
+    fsMod.getDocs(fsMod.collection(db, 'offers')).then(q => q.docs.map(d => d.data())).catch(() => null)
+  ]), 8000, null) || [null, null, null, null];
   if (!snaps) throw new Error('verify-timeout');
   const gone = [];
   real.forEach((it, i) => {
@@ -270,9 +271,11 @@ async function verifyFresh() {
       it.qty = avail; changed = true;
       problems.push(`المتاح من «${it.name}» ${arNum(avail)} بس، عدّلنا الكمية.`);
     }
-    if (Number(p.price) !== Number(it.price)) {
-      problems.push(`سعر «${it.name}» اتغير من ${formatPrice(it.price)} لـ ${formatPrice(p.price)}.`);
-      it.price = Number(p.price); changed = true;
+    const opct = freshOffers ? DATA.offerPctFor({ id: it.id, category: p.category }, freshOffers) : 0;
+    const freshPrice = opct ? DATA.priceWithPct(p.price, opct) : Number(p.price);
+    if (freshPrice !== Number(it.price)) {
+      problems.push(`سعر «${it.name}» اتغير من ${formatPrice(it.price)} لـ ${formatPrice(freshPrice)}.`);
+      it.price = freshPrice; changed = true;
     }
     if (p.name && p.name !== it.name) { it.name = p.name; changed = true; }
   });
