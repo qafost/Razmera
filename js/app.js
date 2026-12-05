@@ -132,7 +132,10 @@ function saveCart() { store.write('rz_cart', [...cart]); if (window.RZ_activityC
 
 /* ---------- بطاقة منتج ---------- */
 function productCard(p) {
-  const badge = p.offerPct
+  const sold = pSoldOut(p);
+  const badge = sold
+    ? '<span class="badge out">نفد المخزون</span>'
+    : p.offerPct
     ? `<span class="badge sale">خصم ${p.offerPct}%</span>`
     : p.discount
     ? `<span class="badge sale">${p.discount}</span>`
@@ -143,7 +146,7 @@ function productCard(p) {
     : '';
   const wished = wishlist.has(p.id) ? ' on' : '';
   return `
-    <div class="pcard reveal" data-open-product="${p.id}">
+    <div class="pcard reveal${sold ? ' sold' : ''}" data-open-product="${p.id}">
       ${badge}
       <button class="heart${wished}" data-wish="${p.id}" aria-label="أضيفي ${p.name} للمفضلة">
         <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
@@ -153,7 +156,7 @@ function productCard(p) {
         <b>${p.name}</b>
         <div class="row">
           <span class="price">${formatPrice(p.price)}${oldPrice}</span>
-          <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${p.name} للسلة">
+          <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${p.name} للسلة"${sold ? ' disabled aria-disabled="true"' : ''}>
             <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
           </button>
         </div>
@@ -306,6 +309,13 @@ function ckParse(k) { const s = String(k), i = s.indexOf('::'); return i < 0 ? {
 function pVars(p) { return Array.isArray(p.variants) ? p.variants.filter(v => v && (v.key != null || v.label)) : []; }
 function vKeyOf(v) { return String(v.key != null ? v.key : v.label); }
 function vStock(v) { return Number(v.stock) || 0; }
+/* نفد المخزون: بنحكم على رقم المخزون بس لو موجود فعلًا. منتج من غير رقم مخزون بيفضل معروض للبيع */
+function pSoldOut(p) {
+  if (!p) return false;
+  const vs = pVars(p);
+  if (vs.length) return vs.every(v => vStock(v) <= 0);
+  return typeof p.stock === 'number' && p.stock <= 0;
+}
 function vLabelOf(p, key) { const v = pVars(p).find(x => vKeyOf(x) === String(key)); return v ? String(v.label || v.key) : ''; }
 function pdTotal() {
   const t = document.getElementById('pd-total');
@@ -316,6 +326,7 @@ async function renderProduct(id) {
   if (!p) return;
   const catName = await DATA.categoryName(p.category);
   pdQty = 1;
+  const sold = pSoldOut(p);
   const vs = pVars(p);
   pdVar = vs.length === 1 ? vKeyOf(vs[0]) : '';
   const varsHtml = vs.length
@@ -356,6 +367,7 @@ async function renderProduct(id) {
         <h3 class="pd-name">${p.name}</h3>
         <p class="pd-price">${formatPrice(p.price)}${oldPrice}</p>
         ${varsHtml}
+        ${sold ? '<p class="pd-out">المنتج ده خلص من المخزون دلوقتي</p>' : ''}
         ${facts ? `<div class="pd-facts">${facts}</div>` : ''}
       </div>
       <div class="pd-bar">
@@ -365,8 +377,8 @@ async function renderProduct(id) {
           <b id="pd-qty" aria-live="polite">١</b>
           <button data-pd-minus aria-label="تقليل" disabled>−</button>
         </div>
-        <button class="cta" data-pd-add="${p.id}"${vs.length && !pdVar ? ' disabled aria-disabled="true"' : ''}>أضيفي للسلة
-          <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <button class="cta" data-pd-add="${p.id}"${sold || (vs.length && !pdVar) ? ' disabled aria-disabled="true"' : ''}>${sold ? 'نفد المخزون' : 'أضيفي للسلة'}
+          ${sold ? '' : '<svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>'}
         </button>
       </div>
     </div>`;
@@ -604,7 +616,7 @@ function bindGlobal() {
     if (add) {
       e.stopPropagation();
       const pid = add.dataset.add;
-      DATA.getProductById(pid).then(p => { if (p && pVars(p).length) openView(pid); else addToCart(pid, '', add); });
+      DATA.getProductById(pid).then(p => { if (p && pSoldOut(p)) return toast('المنتج ده خلص من المخزون'); if (p && pVars(p).length) openView(pid); else addToCart(pid, '', add); });
       return;
     }
 

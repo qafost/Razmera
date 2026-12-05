@@ -312,6 +312,14 @@ html[data-theme="ramadan"]{
 .qadd svg{ width:20px; height:20px; stroke:var(--surface); stroke-width:1.8; fill:none; stroke-linecap:round; }
 .qadd:active{ transform:scale(1.12); }
 .qadd.added{ background:var(--gold-deep); }
+/* نفد المخزون */
+.badge.out{ background:var(--ink); color:var(--surface); }
+.pcard.sold .ph img.real{ filter:grayscale(.5); opacity:.8; }
+.pcard.sold .qadd{ background:rgba(22,20,18,.12); cursor:default; }
+.pcard.sold .qadd:hover{ background:rgba(22,20,18,.12); }
+.pcard.sold .qadd svg{ stroke:var(--muted); }
+.pd-out{ font-size:14px; color:var(--muted); margin:10px 0 0; }
+.pd-bar .cta[disabled]{ background:rgba(22,20,18,.14); color:var(--muted); cursor:default; white-space:nowrap; font-size:15px; }
 
 /* شريط المنتجات الأفقي */
 .rail{
