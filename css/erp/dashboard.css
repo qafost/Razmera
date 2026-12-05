@@ -77,6 +77,7 @@ html[data-theme="dark"] .dq.primary .dq-t small{color:rgba(20,16,36,.75)}
   .dash-grid{grid-template-columns:1fr;flex:0 0 auto;min-height:0}
   .dash-chart,.dash-side{overflow:visible}
   .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dash-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
   .m-dashboard-week{height:190px}
 }
 /* ---------- موبايل ---------- */

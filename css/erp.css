@@ -245,10 +245,10 @@ img{max-width:100%;height:auto}
 @media (max-width:1100px){
   .topbar{padding:12px 14px 0}
   .tb-title h1{font-size:var(--fs-xl)}
-  .tb-bar{flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap}
-  .tabs{order:1;flex:1 1 auto;min-width:0;overflow-x:auto}
-  .actions{order:2;flex:0 1 auto;min-width:0;overflow-x:auto}
-  .tb-add{order:3;flex:0 0 auto;width:auto;max-width:none}
+  .tb-bar{flex-wrap:wrap;gap:6px}
+  .tabs{order:1;flex:1 1 auto;max-width:100%;min-width:0;overflow-x:auto}
+  .tb-add{order:2;flex:0 0 auto;width:auto;max-width:none}
+  .actions{order:3;flex:1 1 100%;min-width:0;overflow-x:auto}
   .panes{overflow-y:auto;-webkit-overflow-scrolling:touch}
   .erp-page{height:auto;min-height:0;overflow:visible;padding:14px;gap:14px}
   .act{padding:8px 12px;font-size:12.5px}
