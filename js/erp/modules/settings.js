@@ -28,7 +28,8 @@
     async publishShop() {
       const f = await api.get('deliveryFees');
       const byGov = {}; Object.keys(f.byGov || {}).forEach(g => { if (typeof f.byGov[g] === 'number') byGov[g] = f.byGov[g]; });
-      await ERP.data.save('settings', 'shop', { deliveryFees: { default: Number(f.default) || 0, byGov } });
+      const pm = (await api.get('payMethods')).filter(m => m.id !== 'cash' && m.store === true && String(m.account || '').trim()).map(m => ({ id: m.id, label: m.label, account: String(m.account).trim() }));
+      await ERP.data.save('settings', 'shop', { deliveryFees: { default: Number(f.default) || 0, byGov }, payMethods: pm });
     }
   });
 
@@ -52,13 +53,16 @@
       const draw = () => {
         body.innerHTML =
           '<div class="erp-card"><h3>قوائم الأسعار</h3><p class="erp-muted">قطاعي هو سعر المنتج. جملة = خصم بنسبة من السعر. الافتراضي صفر لحد ما تحدديه.</p>' +
-          v.priceLists.map((p, i) => '<div class="erp-row"><label>' + e(p.label) + ' (خصم %)<input type="number" min="0" max="90" data-pl="' + i + '" value="' + (p.discountPct || 0) + '"></label></div>').join('') + '</div>' +
+          '<div class="erp-row">' + v.priceLists.map((p, i) => '<label>' + e(p.label) + ' (خصم %)<input type="number" min="0" max="90" data-pl="' + i + '" value="' + (p.discountPct || 0) + '"></label>').join('') + '</div></div>' +
           listEditor('units', 'وحدات القياس', 'بتظهر في الفاتورة وصفحة المنتج.') +
           listEditor('expenseCategories', 'تصنيفات المصروفات', 'بتظهر في سند المصروفات.') +
           '<div class="erp-card"><h3>النقاط</h3><div class="erp-row"><label>نقطة لكل كام جنيه<input type="number" min="1" data-pt="earnPerEgp" value="' + v.points.earnPerEgp + '"></label>' +
           '<label>قيمة النقطة بالجنيه عند الاستبدال (٠ = مقفول)<input type="number" min="0" step="0.1" data-pt="redeemValue" value="' + v.points.redeemValue + '"></label></div></div>' +
           '<div class="erp-card"><h3>التوصيل</h3><div class="erp-row"><label>رسوم التوصيل الافتراضية (ج.م)<input type="number" min="0" data-fee value="' + v.deliveryFees.default + '"></label></div><details><summary>رسوم لكل محافظة (سيبي الخانة فاضية = الرسوم الافتراضية)</summary><div class="erp-row">' + GOVS.map(g => '<label>' + g + '<input type="number" min="0" data-gov="' + g + '" value="' + (typeof v.deliveryFees.byGov[g] === 'number' ? v.deliveryFees.byGov[g] : '') + '"></label>').join('') + '</div></details></div>' +
-          '<div class="erp-card"><h3>طرق الدفع</h3><div class="m-settings-chips">' + v.payMethods.map(p => '<span class="chip">' + e(p.label) + '</span>').join('') + '</div><p class="erp-muted">ثابتة: كاش، فودافون كاش، إنستاباي (والدفع المقسّم من الفاتورة).</p></div>' +
+          '<div class="erp-card"><h3>طرق الدفع</h3><div class="pm-list">' + v.payMethods.map((p, i) => p.id === 'cash'
+            ? '<div class="pm-row"><b>' + e(p.label) + '</b><span class="erp-muted">شغال في المتجر دايمًا</span></div>'
+            : '<div class="pm-row"><label class="pm-on"><input type="checkbox" data-pm-on="' + i + '"' + (p.store ? ' checked' : '') + '> ' + e(p.label) + ' في المتجر</label><input class="pm-acc" data-pm-acc="' + i + '" placeholder="الرقم أو الحساب" value="' + e(p.account || '') + '"></div>').join('') +
+          '</div><p class="erp-muted">مبيظهرش في المتجر غير اللي مفعّلة ومكتوب جنبها رقمها.</p></div>' +
           '<button class="erp-btn primary" id="st-save">حفظ الإعدادات</button>';
       };
       draw();
@@ -71,6 +75,8 @@
           body.querySelectorAll('[data-pl]').forEach(i => v.priceLists[+i.dataset.pl].discountPct = Math.max(0, Math.min(90, +i.value || 0)));
           body.querySelectorAll('[data-pt]').forEach(i => v.points[i.dataset.pt] = Math.max(0, +i.value || 0));
           if (!v.points.earnPerEgp) v.points.earnPerEgp = 100;
+          body.querySelectorAll('[data-pm-on]').forEach(c => { const m = v.payMethods[+c.dataset.pmOn]; if (m) m.store = c.checked; });
+          body.querySelectorAll('[data-pm-acc]').forEach(c => { const m = v.payMethods[+c.dataset.pmAcc]; if (m) m.account = c.value.trim(); });
           v.deliveryFees.default = Math.max(0, +body.querySelector('[data-fee]').value || 0);
           v.deliveryFees.byGov = {}; body.querySelectorAll('[data-gov]').forEach(i => { if (i.value !== '') v.deliveryFees.byGov[i.dataset.gov] = Math.max(0, +i.value || 0); });
           Promise.all(Object.keys(v).map(k => api.set(k, v[k]))).then(() => api.publishShop()).then(() => U.toast('اتحفظت الإعدادات')).catch(() => U.toast('الحفظ فشل، راجعي الصلاحيات'));

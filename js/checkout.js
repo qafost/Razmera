@@ -18,6 +18,7 @@ const DATA = window.RAZMERA_DATA;
 let DELIVERY_FEE = 100;
 /* رسوم التوصيل لكل محافظة: نسخة عامة من إعدادات الـ ERP في settings/shop.
    لو النسخة مش موجودة (لسه مااتحفظتش من الـ ERP) بنكمل بالرسوم العامة زي الأول. */
+let SHOP_PAY = [];         // طرق دفع المحفظة المفعّلة من الـ ERP (لازم يكون ليها رقم)، فاضية = دفع عند الاستلام بس
 let SHOP_FEES = null;       // { default, byGov } أو null
 let BASE_FEE = 100;         // رسوم الموقع القديمة، بتتستخدم لو مفيش SHOP_FEES
 function feeFor(gov) {
@@ -27,6 +28,10 @@ function feeFor(gov) {
     if (typeof SHOP_FEES.default === 'number' && SHOP_FEES.default >= 0) return SHOP_FEES.default;
   }
   return BASE_FEE;
+}
+function pickShopPay(d) {
+  const a = d && Array.isArray(d.payMethods) ? d.payMethods : [];
+  return a.filter(m => m && typeof m.id === 'string' && m.id !== 'cash' && String(m.account || '').trim()).map(m => ({ id: m.id, label: String(m.label || m.id), account: String(m.account).trim() }));
 }
 function pickShopFees(d) {
   const f = d && d.deliveryFees;
@@ -122,6 +127,27 @@ function renderSummary() {
   const total = subtotal + DELIVERY_FEE;
   document.getElementById('co-total').textContent = formatPrice(total);
   document.getElementById('co-confirm').textContent = `تأكيد الطلب · الإجمالي ${formatPrice(total)}`;
+}
+
+/* ---------- طريقة الدفع ----------
+   الكاش عند الاستلام دايمًا موجود. المحافظ بتظهر بس لو اتفعّلت في إعدادات الـ ERP ومعاها رقم. */
+function renderPayment() {
+  const card = document.querySelector('.cod-card');
+  if (!card) return;
+  if (!SHOP_PAY.length) { card.hidden = false; const old = document.getElementById('co-pay'); if (old) old.remove(); return; }
+  card.hidden = true;
+  let box = document.getElementById('co-pay');
+  if (!box) { box = document.createElement('section'); box.id = 'co-pay'; box.className = 'co-card'; card.parentNode.insertBefore(box, card); }
+  const cur = (document.querySelector('input[name="co-paym"]:checked') || {}).value || 'cash';
+  const opt = (id, title, sub) => `<label class="pay-opt"><input type="radio" name="co-paym" value="${id}"${cur === id ? ' checked' : ''}><span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</span></label>`;
+  box.innerHTML = '<h2 class="co-card-title">طريقة الدفع</h2>' +
+    opt('cash', 'الدفع عند الاستلام', 'تدفعي كاش وقت ما الطلب يوصلك. التغليف سري دايمًا.') +
+    SHOP_PAY.map(m => opt(m.id, m.label, 'حوّلي على: <bdi dir="ltr">' + String(m.account).replace(/[<>&"]/g, '') + '</bdi>')).join('');
+}
+function chosenPay() {
+  const el = document.querySelector('input[name="co-paym"]:checked');
+  const id = el ? el.value : 'cash';
+  return id === 'cash' || SHOP_PAY.some(m => m.id === id) ? id : 'cash';
 }
 
 /* ---------- الفورم ---------- */
@@ -252,6 +278,10 @@ async function verifyFresh() {
   });
   if (st && st.exists() && st.data().deliveryFee !== '' && st.data().deliveryFee != null && Number(st.data().deliveryFee) >= 0) BASE_FEE = Number(st.data().deliveryFee);
   SHOP_FEES = shop && shop.exists() ? pickShopFees(shop.data()) : null;
+  const pickedPay = (document.querySelector('input[name="co-paym"]:checked') || {}).value || 'cash';
+  SHOP_PAY = shop && shop.exists() ? pickShopPay(shop.data()) : [];
+  if (pickedPay !== 'cash' && !SHOP_PAY.some(m => m.id === pickedPay)) { problems.push('طريقة الدفع اللي اخترتيها اتشالت، اتحولت لدفع عند الاستلام.'); changed = true; }
+  renderPayment();
   const gov = document.getElementById('f-gov').value;
   const freshFee = feeFor(gov);
   if (freshFee !== DELIVERY_FEE) {
@@ -346,6 +376,7 @@ async function confirmOrder() {
     subtotal,
     delivery: DELIVERY_FEE,
     total: subtotal + DELIVERY_FEE,
+    payMethod: chosenPay(),
     ...form
   };
 
@@ -414,7 +445,8 @@ function showSuccess(order) {
     const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
     const sh = await withTimeout(fsMod.getDoc(fsMod.doc(fsMod.getFirestore(app), 'settings', 'shop')), 5000, null);
     SHOP_FEES = sh && sh.exists() ? pickShopFees(sh.data()) : null;
-  } catch (e) { SHOP_FEES = null; }
+    SHOP_PAY = sh && sh.exists() ? pickShopPay(sh.data()) : [];
+  } catch (e) { SHOP_FEES = null; SHOP_PAY = []; }
   DELIVERY_FEE = feeFor('');
   await loadCart();
   if (items.length === 0) {
@@ -423,6 +455,7 @@ function showSuccess(order) {
     return;
   }
   fillGovernorates();
+  renderPayment();
   renderSummary();
   document.getElementById('co-confirm').addEventListener('click', confirmOrder);
   document.getElementById('f-gov').addEventListener('change', () => {
