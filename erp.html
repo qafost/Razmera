@@ -8,27 +8,36 @@
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('razmera-theme')==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
 <style id="gate-critical">
-/* ستايل شاشة القفل جوه الصفحة — عشان تبان مضبوطة حتى لو ملفات الستايل اتأخرت أو فشلت */
-:root{--g-bg:#F3F3F9;--g-surface:#fff;--g-surface2:#F7F7FC;--g-text:#16141F;--g-muted:#6E6A80;--g-accent:#B99B6C;--g-accent2:rgba(185,155,108,.24);--g-border:#E8E7F0;--g-danger:#C93B2E}
+/* ستايل شاشة القفل جوه الصفحة نفسها — مش محتاج أي ملف ستايل خارجي */
 html,body{margin:0}
-body{background:var(--g-bg);color:var(--g-text);font-family:Tajawal,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{background:#F3F3F9;color:#16141F;font-family:Tajawal,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
 [hidden]{display:none!important}
-.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
-.gate-card{text-align:center;background:var(--g-surface);border-radius:24px;padding:40px 32px;max-width:400px;width:100%;box-shadow:0 18px 44px rgba(22,20,31,.14);box-sizing:border-box}
-.gate-card .logo{font-family:Marcellus,serif;color:var(--g-accent);letter-spacing:3px;font-size:15px}
-.gate-card h1{font-size:26px;margin:12px 0;color:var(--g-text)}
-.gate-card p{color:var(--g-muted);line-height:1.9;margin:0 0 20px;font-size:15px}
-.gate-form{display:flex;flex-direction:column;gap:10px;margin:4px 0 0;text-align:start}
-.gate-f{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--g-muted)}
-.gate-f input{font:inherit;font-size:14px;padding:11px 13px;border-radius:14px;border:1px solid var(--g-border);background:var(--g-surface2);color:var(--g-text);width:100%;box-sizing:border-box}
-.gate-f input:focus{outline:2px solid var(--g-accent2);border-color:var(--g-accent)}
-.gate-card .erp-btn{font:inherit;font-size:13.5px;padding:9px 16px;border-radius:14px;border:1px solid var(--g-border);background:var(--g-surface);color:var(--g-text);cursor:pointer}
-.gate-card .erp-btn.primary{background:var(--g-accent);border-color:transparent;color:#fff;font-weight:600}
-.gate-submit{width:100%;padding:11px 16px;font-size:14px}
-.gate-err{margin:0;font-size:12.5px;color:var(--g-danger);background:rgba(201,59,46,.1);border-radius:10px;padding:8px 10px;line-height:1.6}
-.gate-or{display:flex;align-items:center;gap:10px;margin:14px 0 10px;color:var(--g-muted);font-size:12px}
-.gate-or::before,.gate-or::after{content:'';height:1px;background:var(--g-border);flex:1}
-.gate-hint{margin:10px 0 0;font-size:11.5px;color:var(--g-muted);line-height:1.6}
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:#F3F3F9}
+#gate .gate-card{text-align:center;background:#FFFFFF;border:1px solid #E8E7F0;border-radius:24px;padding:40px 32px;max-width:400px;width:100%;box-shadow:0 18px 44px rgba(22,20,31,.14);box-sizing:border-box;margin:0 auto}
+#gate .logo{font-family:Marcellus,serif;color:#B99B6C;letter-spacing:3px;font-size:15px;font-weight:400}
+#gate h1{font-size:26px;line-height:1.35;margin:12px 0;color:#16141F;font-weight:700}
+#gate .gate-card p{color:#6E6A80;line-height:1.9;margin:0 0 20px;font-size:15px}
+#gate .gate-form{display:flex;flex-direction:column;gap:10px;margin:4px 0 0;text-align:start;border:0;padding:0;background:none}
+#gate .gate-f{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:#6E6A80;font-weight:500}
+#gate .gate-f input{display:block;font-family:inherit;font-size:16px;line-height:1.2;height:46px;padding:0 14px;border-radius:14px;border:1px solid #DAD8E6;background:#F7F7FC;color:#16141F;width:100%;box-sizing:border-box;box-shadow:none;margin:0}
+#gate .gate-f input:focus{outline:2px solid rgba(185,155,108,.24);outline-offset:0;border-color:#B99B6C;background:#FFFFFF}
+#gate .erp-btn{font-family:inherit;font-size:13.5px;line-height:1.2;padding:10px 16px;border-radius:14px;border:1px solid #DAD8E6;background:#FFFFFF;color:#16141F;cursor:pointer;box-shadow:none}
+#gate .erp-btn.primary{background:#B99B6C;border-color:#B99B6C;color:#FFFFFF;font-weight:600}
+#gate .gate-submit{width:100%;height:46px;padding:0 16px;font-size:15px;display:block}
+#gate .gate-err{margin:0;font-size:12.5px;color:#C93B2E;background:rgba(201,59,46,.1);border:1px solid rgba(201,59,46,.18);border-radius:10px;padding:8px 10px;line-height:1.6}
+#gate .gate-or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:#6E6A80;font-size:12px}
+#gate .gate-or::before,#gate .gate-or::after{content:'';height:1px;background:#E8E7F0;flex:1;display:block}
+#gate .gate-or span{flex:none}
+#gate .gate-hint{margin:12px 0 0;font-size:11.5px;color:#6E6A80;line-height:1.7}
+html[data-theme="dark"] body,html[data-theme="dark"] #gate{background:#0B0A10}
+html[data-theme="dark"] body{color:#F4F2FB}
+html[data-theme="dark"] #gate .gate-card{background:#16141F;border-color:#262233;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+html[data-theme="dark"] #gate h1{color:#F4F2FB}
+html[data-theme="dark"] #gate .gate-card p,html[data-theme="dark"] #gate .gate-f,html[data-theme="dark"] #gate .gate-or,html[data-theme="dark"] #gate .gate-hint{color:#A6A1B8}
+html[data-theme="dark"] #gate .gate-f input{background:#1C1929;border-color:#262233;color:#F4F2FB}
+html[data-theme="dark"] #gate .erp-btn{background:#1C1929;border-color:#332E45;color:#F4F2FB}
+html[data-theme="dark"] #gate .gate-or::before,html[data-theme="dark"] #gate .gate-or::after{background:#262233}
+@media (max-width:560px){#gate{padding:16px}#gate .gate-card{padding:28px 20px;border-radius:20px}#gate h1{font-size:22px}#gate .gate-card p{font-size:14px}}
 </style>
 <link rel="stylesheet" href="css/erp.css?v=18">
 <link rel="stylesheet" href="css/erp/sales.css?v=11">
