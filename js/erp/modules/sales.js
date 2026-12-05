@@ -18,9 +18,53 @@
   }
 
   function receiptHtml(s) {
-    return '<html dir="rtl"><head><meta charset="utf-8"><title>إيصال ' + s.no + '</title><style>body{font-family:Tahoma,sans-serif;width:280px;margin:auto;font-size:13px}h2{text-align:center;margin:6px 0}table{width:100%;border-collapse:collapse}td{padding:3px 0;border-bottom:1px dashed #999}.t{font-weight:700;font-size:15px}</style></head><body><h2>RAZMERA</h2><p style="text-align:center">فاتورة رقم ' + s.no + '<br>' + U.date(s.createdAt, true) + '</p><table>' +
-      s.lines.map(l => '<tr><td>' + e(l.name) + (l.variant ? ' (' + e(l.variant) + ')' : '') + '<br>' + l.qty + ' × ' + l.price + (l.disc ? ' - ' + l.disc + '%' : '') + '</td><td style="text-align:left">' + l.total + '</td></tr>').join('') +
-      '</table><p>الإجمالي: ' + s.subtotal + '<br>الخصم: ' + (s.lineDiscount + s.couponDiscount) + '<br><span class="t">الصافي: ' + s.net + ' ج.م</span><br>الدفع: ' + (PAY[s.pay] || s.pay) + '</p><p style="text-align:center">شكرًا لتسوقك من رازميرا</p><script>window.onload=function(){window.print()}<\/script></body></html>';
+    const money = n => (Math.round((Number(n) || 0) * 100) / 100).toLocaleString('en-EG');
+    const rows = s.lines.map((l, i) => '<tr><td class="n">' + (i + 1) + '</td><td class="p">' + e(l.name) + (l.variant ? ' <span class="v">(' + e(l.variant) + ')</span>' : '') + '</td>' +
+      '<td>' + l.qty + '</td><td>' + money(l.price) + '</td><td>' + (l.disc ? l.disc + '%' : '—') + '</td><td class="b">' + money(l.total) + '</td></tr>').join('');
+    return '<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><title>فاتورة ' + s.no + '</title><style>' +
+      '*{box-sizing:border-box}' +
+      'body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#1b1830;background:#fff;margin:0;padding:18mm 16mm;font-size:13px;line-height:1.6}' +
+      '.bar{position:fixed;top:10px;left:10px}' +
+      '.bar button{font:inherit;background:#5b3df5;color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}' +
+      'header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;border-bottom:2px solid #1b1830;padding-bottom:14px;margin-bottom:18px}' +
+      '.logo{font-family:Georgia,"Times New Roman",serif;font-size:30px;letter-spacing:6px;color:#5b3df5;line-height:1}' +
+      '.logo small{display:block;font-family:inherit;font-size:11px;letter-spacing:1px;color:#7a7590;margin-top:6px}' +
+      '.meta{text-align:left;font-size:12px;color:#4a4560}' +
+      '.meta h1{font-size:17px;margin:0 0 6px;color:#1b1830}' +
+      '.meta b{color:#1b1830}' +
+      '.who{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:16px}' +
+      '.who div{flex:1;min-width:150px;background:#f6f5fb;border-radius:10px;padding:10px 12px}' +
+      '.who span{display:block;font-size:11px;color:#7a7590;margin-bottom:2px}' +
+      '.who b{font-size:13px;font-weight:600}' +
+      'table{width:100%;border-collapse:collapse;margin-bottom:16px}' +
+      'th{background:#1b1830;color:#fff;font-size:11.5px;font-weight:600;padding:9px 8px;text-align:center}' +
+      'th:first-child{border-radius:0 8px 0 0}th:last-child{border-radius:8px 0 0 0}' +
+      'td{padding:9px 8px;text-align:center;border-bottom:1px solid #e8e5f2}' +
+      'td.p{text-align:right;font-weight:600}td.n{color:#7a7590;width:32px}td.b{font-weight:700}' +
+      '.v{color:#7a7590;font-weight:400}' +
+      '.sum{margin-inline-start:auto;width:280px}' +
+      '.sum .r{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e8e5f2}' +
+      '.sum .r span{color:#4a4560}.sum .r b{font-weight:600}' +
+      '.sum .net{border:0;margin-top:8px;background:#f0ecff;border-radius:10px;padding:12px 14px}' +
+      '.sum .net span{color:#3a3450;font-weight:600}.sum .net b{font-size:19px;color:#5b3df5}' +
+      'footer{margin-top:26px;border-top:1px solid #e8e5f2;padding-top:12px;text-align:center;color:#7a7590;font-size:11.5px}' +
+      'footer b{color:#5b3df5;letter-spacing:2px;font-family:Georgia,serif}' +
+      '@page{size:A4;margin:0}' +
+      '@media print{.bar{display:none}body{padding:16mm}}' +
+      '</style></head><body>' +
+      '<div class="bar"><button onclick="window.print()">طباعة</button></div>' +
+      '<header><div class="logo">RAZMERA<small>لانجيري وبيجامات</small></div>' +
+      '<div class="meta"><h1>فاتورة مبيعات</h1><div>رقم <b>' + s.no + '</b></div><div>' + U.date(s.createdAt, true) + '</div></div></header>' +
+      '<div class="who"><div><span>العميلة</span><b>' + e(s.customerName || 'عميل نقدي') + '</b></div>' +
+      '<div><span>طريقة الدفع</span><b>' + (PAY[s.pay] || s.pay || '—') + '</b></div>' +
+      '<div><span>عدد الأصناف</span><b>' + s.lines.length + '</b></div></div>' +
+      '<table><thead><tr><th>#</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الخصم</th><th>الإجمالي</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="sum"><div class="r"><span>الإجمالي</span><b>' + money(s.subtotal) + ' ج.م</b></div>' +
+      '<div class="r"><span>الخصم</span><b>' + money((s.lineDiscount || 0) + (s.couponDiscount || 0)) + ' ج.م</b></div>' +
+      (s.points ? '<div class="r"><span>النقاط</span><b>' + s.points + '</b></div>' : '') +
+      '<div class="r net"><span>الصافي</span><b>' + money(s.net) + ' ج.م</b></div></div>' +
+      '<footer>شكرًا لتسوقك من <b>RAZMERA</b><br>فاتورة رقم ' + s.no + (s.notes ? ' · ' + e(s.notes) : '') + '</footer>' +
+      '</body></html>';
   }
 
   ERP.register({
