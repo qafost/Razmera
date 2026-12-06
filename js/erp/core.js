@@ -619,10 +619,30 @@
   /* ---------- الدخول بجوجل ----------
      نفس اللي في المتجر: بنفتح اختيار الحساب (prompt=select_account)،
      ولو المتصفح منع النافذة بنكمّل بالتحويل الكامل (redirect) بدل ما نفشل. */
+  /* ---------- الدخول بجوجل ----------
+     الموبايل: تحويل كامل (redirect) من أول ضغطة — popup مش مدعوم على Chrome أندرويد.
+     الديسكتوب: popup باختيار الحساب، ولو اتمنع بنكمّل تحويل. */
+  function prefersRedirect() {
+    const ua = navigator.userAgent || '';
+    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
+    try { return window.matchMedia('(max-width: 820px)').matches; } catch (e) { return false; }
+  }
   async function googleSignIn() {
     const S = (window.__RZ_GOOGLE_STEPS = window.__RZ_GOOGLE_STEPS || []);
     const provider = new AU.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
+    const goRedirect = async () => {
+      S.push('redirect-start');
+      try { sessionStorage.setItem('rz.redirecting', '1'); } catch (e) { /* */ }
+      try { await AU.signInWithRedirect(auth, provider); }
+      catch (e2) {
+        S.push('redirect-fail:' + ((e2 && e2.code) || '') + '|' + ((e2 && e2.message) || e2));
+        throw new Error('الدخول بجوجل مش راضي يفتح في المتصفح ده — جرّب تحديث الصفحة، أو افتح اللينك في تاب جديد، أو استخدم الإيميل وكلمة المرور.');
+      }
+      S.push('redirect-ok');
+      return new Promise(() => {});   /* الصفحة بتتنقل لجوجل وترجع */
+    };
+    if (prefersRedirect()) return goRedirect();
     S.push('popup-start');
     try { const r = await AU.signInWithPopup(auth, provider); S.push('popup-ok'); return r; }
     catch (e) {
@@ -630,17 +650,8 @@
       S.push('popup-fail:' + c);
       dbg('google popup failed: ' + c);
       if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') throw e;
-      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment' || c === 'auth/web-storage-unsupported' || c === 'auth/argument-error') {
-        S.push('redirect-start');
-        try { sessionStorage.setItem('rz.redirecting', '1'); } catch (e) { /* */ }
-        try { await AU.signInWithRedirect(auth, provider); }
-        catch (e2) {
-          S.push('redirect-fail:' + ((e2 && e2.code) || e2));
-          throw new Error('الدخول بجوجل مش راضي يفتح في المتصفح ده — جرّب تفتح الصفحة في Chrome، أو اسمح للنوافذ المنبثقة، أو اقفل حماية Brave وجرّب تاني.');
-        }
-        S.push('redirect-ok');
-        return new Promise(() => {});   /* الصفحة بتتنقل لجوجل وترجع */
-      }
+      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment'
+          || c === 'auth/web-storage-unsupported' || c === 'auth/argument-error') return goRedirect();
       S.push('no-fallback');
       throw e;
     }
@@ -656,19 +667,21 @@
     const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG); dbg('app initialised');
     db = makeDb(app); dbg('firestore ready');
     /* الجلسة تفضل محفوظة على الجهاز بعد الريفريش (بابل + ديسكتوب) */
-    try { auth = AU.initializeAuth(app, { persistence: AU.browserLocalPersistence }); } catch (e) { dbg('initializeAuth failed: ' + e.message); auth = AU.getAuth(app); }
+    try { auth = AU.initializeAuth(app, { persistence: AU.browserLocalPersistence, popupRedirectResolver: AU.browserPopupRedirectResolver }); } catch (e) { dbg('initializeAuth failed: ' + e.message); auth = AU.getAuth(app); }
     dbg('auth ready');
     /* رجوع من تحويل جوجل: بنقرا النتيجة بس لو إحنا اللي بدأنا تحويل (مش مع كل تحميل) */
     let redirectUser = null, wasRedirect = false;
     try { wasRedirect = sessionStorage.getItem('rz.redirecting') === '1'; } catch (e) { /* */ }
-    if (wasRedirect) {
-      try {
-        const r = await AU.getRedirectResult(auth);
-        if (r && r.user) redirectUser = r.user;
-        dbg('redirect result: ' + (redirectUser ? 'user' : 'none'));
-      } catch (e) { dbg('redirect result error: ' + ((e && e.code) || e)); ERP.bootAuthError = authErrorText(e); }
-      try { sessionStorage.removeItem('rz.redirecting'); } catch (e) { /* */ }
+    try {
+      const r = await AU.getRedirectResult(auth);
+      if (r && r.user) redirectUser = r.user;
+      dbg('redirect result: ' + (redirectUser ? 'user' : (wasRedirect ? 'none' : 'none(no-redirect)')));
+    } catch (e) {
+      /* تحويل مفيش أصلاً: الخطأ هنا مش مهم ومش بيتعرض للمستخدم */
+      dbg('redirect result error: ' + ((e && e.code) || e));
+      if (wasRedirect) ERP.bootAuthError = authErrorText(e);
     }
+    try { sessionStorage.removeItem('rz.redirecting'); } catch (e) { /* */ }
     ERP._auth = {
       signIn: () => IS_DESKTOP ? desktopSignIn() : googleSignIn(),
       onLateUser: (cb) => { try { AU.onAuthStateChanged(auth, u => { if (u && u.email) { try { cb(u); } catch (e) { /* */ } } }); } catch (e) { /* */ } },
