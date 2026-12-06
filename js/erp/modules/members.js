@@ -45,6 +45,22 @@
       const cartItems = c => Array.isArray(c && c.items) ? c.items : [];
       const cartTotal = c => cartItems(c).reduce((t, i) => t + (Number(i.qty) || 0) * (Number(priceOf(i.id)) || 0), 0);
       const priceOf = id => { const k = String(id || ''); const p = prods.find(x => x.id === k) || prods.find(x => String(x.code || '') === k); return p ? Number(p.price) || 0 : 0; };
+      const isOwner = () => !!(ERP.user && ERP.user.role === 'owner');
+      /* مسح سلة (للمالك بس): بيحذف مستند carts/{code} نهائيًا — السلة بترجع فاضية
+         عند الزائرة في أول تحديث، وبتختفي من كارت «السلال النشطة». */
+      async function deleteCart(id) {
+        if (!isOwner()) return U.toast('مسح السلال للمالك بس');
+        const ok = await U.confirm('تمسح السلة دي؟ الزائرة هتلاقي سلتها فاضية.', 'امسح');
+        if (!ok) return;
+        try {
+          await ERP.data.remove('carts', id);
+          carts = carts.filter(c => c.id !== id);
+          U.toast('اتمسحت');
+          draw();
+        } catch (err) {
+          U.toast('مش قادر يمسحها — جرّب تاني');
+        }
+      }
       function cartsCard() {
         const rows = activeCarts().slice(0, 20);
         if (!rows.length) return '<div class="erp-card"><h3>السلال النشطة</h3><p class="erp-muted">مفيش سلال في آخر ٧ أيام.</p></div>';
@@ -53,10 +69,11 @@
           return u ? (nameOf(u) || 'عضوة') : 'زائر';
         };
         return '<div class="erp-card"><h3>السلال النشطة <small class="erp-muted">(آخر ٧ أيام — الأحدث الأول)</small></h3>' +
-          '<table class="erp-table"><thead><tr><th>مين</th><th>اللي في السلة</th><th>قطعة</th><th>الإجمالي</th><th>آخر تحديث</th></tr></thead><tbody>' +
+          '<table class="erp-table"><thead><tr><th>مين</th><th>اللي في السلة</th><th>قطعة</th><th>الإجمالي</th><th>آخر تحديث</th><th></th></tr></thead><tbody>' +
           rows.map(c => '<tr><td>' + e(who(c)) + '</td><td>' + cartItems(c).map(i => e(pname(i.id)) + ' ×' + U.num(i.qty)).join('، ') +
             '</td><td>' + U.num(Number(c.count) || 0) + '</td><td>' + U.money(cartTotal(c)) + '</td><td>' +
-            U.date(new Date(Number(c.updatedAt)).toISOString(), true) + '</td></tr>').join('') +
+            U.date(new Date(Number(c.updatedAt)).toISOString(), true) + '</td><td class="mb-acts">' +
+            (isOwner() ? '<button class="erp-btn mb-del" data-delcart="' + e(c.id) + '">مسح السلة</button>' : '') + '</td></tr>').join('') +
           '</tbody></table></div>';
       }
       const activeCarts = () => carts.filter(c => c && Number(c.updatedAt) > DAY7 && cartItems(c).length)
@@ -101,6 +118,7 @@
         const qi = body.querySelector('#mb-q');
         qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; draw(); const n = body.querySelector('#mb-q'); n.focus(); n.setSelectionRange(pos, pos); };
         body.querySelectorAll('[data-mb]').forEach(b => b.onclick = () => profile(users.find(x => x.id === b.dataset.mb)));
+        body.querySelectorAll('[data-delcart]').forEach(b => b.onclick = () => deleteCart(b.dataset.delcart));
       }
 
       function profile(u) {
