@@ -126,7 +126,7 @@
        الجانبية، صف تحت صف، جوه مجموعتين: «الفواتير» و«السندات والجرد». */
     barList = bars.sort((x, y) => x.b.order - y.b.order);
     if ($('actions')) {
-      $('actions').innerHTML = barList.map(({ m, b }) => {
+      $('actions').innerHTML = barList.filter(({ m }) => m.id !== 'dashboard').map(({ m, b }) => {
         const bk = BAR[barKey(m.id, b.params)] || ['tag', 'default'];
         return '<button class="act' + (b.end ? ' end' : '') + '" data-mod="' + m.id + '" data-c="' + bk[1] + '"' +
           (b.params ? " data-params='" + JSON.stringify(b.params) + "'" : '') + '>' +
@@ -147,7 +147,7 @@
   /* ---------- الصف التاني تحت الشريط: «الرئيسية» و«الفواتير» جنب بعض ---------- */
   let subOpen = true;
   function renderSubrow() {
-    const box = $('subrow'), kids = $('subrow-kids');
+    const box = $('subrow');
     if (!box) return;
     const cur = activeMod();
     const grp = BAR_GROUPS[0];
@@ -159,14 +159,13 @@
         '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS.home || ICONS.box) + '</svg><span>الرئيسية</span></button>' +
       '<button class="sub-tab' + (inGrp ? ' on' : '') + (open ? ' open' : '') + '" data-subtoggle="1" aria-expanded="' + open + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS.receipt || ICONS.box) + '</svg><span>الفواتير</span>' +
-        '<i class="side-caret" aria-hidden="true"></i></button>';
+        '<i class="side-caret" aria-hidden="true"></i></button>' +
+      '<div class="subrow-kids"' + (open ? '' : ' hidden') + '>' +
+        rows.map(({ m, b }) => '<button class="sub-kid' + (m.id === cur ? ' on' : '') + '" data-mod="' + m.id + '"' +
+          (b.params ? " data-params='" + JSON.stringify(b.params) + "'" : '') + '>' + ERP.ui.esc(b.label) + '</button>').join('') +
+      '</div>';
     const tg = box.querySelector('[data-subtoggle]');
     if (tg) tg.onclick = () => { subOpen = !subOpen; renderSubrow(); };
-    if (kids) {
-      kids.hidden = !open;
-      kids.innerHTML = rows.map(({ m, b }) => '<button class="sub-kid' + (m.id === cur ? ' on' : '') + '" data-mod="' + m.id + '"' +
-        (b.params ? " data-params='" + JSON.stringify(b.params) + "'" : '') + '>' + ERP.ui.esc(b.label) + '</button>').join('');
-    }
   }
   function activeTab() { return tabs.find(t => t.key === active) || null; }
 
@@ -444,8 +443,10 @@
 
   function activate(key) {
     active = key;
-    tabs.forEach(t => t.pane.hidden = t.key !== key);
+    tabs.forEach(t => { t.pane.hidden = t.key !== key; if (t.pane.tabIndex < 0) t.pane.tabIndex = -1; });
     const t = tabs.find(x => x.key === key);
+    /* خلّي التاب نفسه هو اللي عليه التركيز عشان PageDown/Home/End يسكرولوا */
+    if (t && t.pane && !t.pane.contains(document.activeElement)) { try { t.pane.focus({ preventScroll: true }); } catch (e) { /* */ } }
     setPageTitle(t);
     const strip = document.getElementById('tabs');
     const cur = strip && strip.querySelector('.tab.on');
@@ -477,8 +478,9 @@
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
         : '') + '</div>').join('');
     const addBox = document.getElementById('tb-add');
-    if (addBox) addBox.innerHTML = (ERP.modules.sales && allowed(ERP.modules.sales))
-      ? '<button class="tab add" data-newsale>+ فاتورة جديدة</button>' : '';
+    if (addBox) addBox.innerHTML =
+      '<button class="home-btn' + (activeMod() === 'dashboard' ? ' on' : '') + '" data-mod="dashboard">الرئيسية</button>' +
+      ((ERP.modules.sales && allowed(ERP.modules.sales)) ? '<button class="tab add" data-newsale>+ فاتورة جديدة</button>' : '');
     /* خلّي التبويب المفتوح ظاهر بالكامل في الشريط لو الشريط بيتزحلق */
     const strip = $('tabs'), onTab = strip && strip.querySelector('.tab.on');
     if (onTab && strip.scrollWidth > strip.clientWidth + 2) {

@@ -164,7 +164,7 @@ img{max-width:100%;height:auto}
 .nav-toggle svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
 /* ---------- الهيدر ---------- */
 .main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
-.topbar{background:var(--chrome);color:var(--chrome-text);flex:none;padding:var(--s4) var(--s5) 0;border-bottom:1px solid var(--border)}
+.topbar{background:var(--chrome);color:var(--chrome-text);flex:none;padding:8px var(--s5) 0;border-bottom:1px solid var(--border)}
 .tb-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s4)}
 .tb-title h1{font-size:var(--fs-2xl);font-weight:700;letter-spacing:-.6px;line-height:1.25;color:var(--chrome-text)}
 .tb-title p{font-size:var(--fs-sm);color:var(--chrome-muted);margin-top:2px}
@@ -172,7 +172,7 @@ img{max-width:100%;height:auto}
 .theme-toggle:hover{background:var(--accent-soft)}
 .theme-toggle:active{transform:scale(.94)}
 .theme-toggle svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.tb-bar{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s4);min-height:48px}
+.tb-bar{display:flex;align-items:center;gap:var(--s3);margin-top:6px;min-height:0}
 /* زرار الفاتورة الجديدة: بره شريط التابات عشان ما يتقصّش معاه */
 .tb-add{order:2;display:flex;flex:none;padding-bottom:var(--s3)}
 .tb-add .tab.add{flex:1;justify-content:center}
@@ -208,7 +208,8 @@ img{max-width:100%;height:auto}
 .act.end:hover{background:var(--accent-strong)}
 /* ---------- المحتوى ---------- */
 .panes{flex:1;min-height:0;background:var(--bg);overflow:hidden;position:relative}
-.tabpane{height:100%;min-height:0;display:flex;flex-direction:column}
+/* التاب بيسكرول لو المحتوى أطول من الشاشة (كان بيتم قصّه على الكمبيوتر) */
+.tabpane{height:100%;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:var(--s5);background:var(--bg)}
 .gate-card{text-align:center;background:var(--surface);border-radius:var(--r-xl);padding:var(--s7) var(--s6);max-width:400px;box-shadow:var(--shadow-lg)}
 .gate-card .logo{font-family:'Marcellus',serif;color:var(--accent);letter-spacing:3px}
@@ -219,7 +220,9 @@ img{max-width:100%;height:auto}
 
 /* ---------- عناصر مشتركة لكل الشاشات ---------- */
 /* نفس حشو الهيدر بالظبط، عشان حواف التابات والمحتوى تيجي على خط واحد */
-.erp-page{padding:var(--s4) var(--s5) var(--s5);display:flex;flex-direction:column;gap:var(--s5);height:100%;min-height:0;overflow:hidden}
+.erp-page{padding:var(--s4) var(--s5) var(--s5);display:flex;flex-direction:column;gap:var(--s5);height:auto;min-height:100%;overflow:visible}
+/* الشاشات المعمولة بارتفاع ثابت (فاتورة/مرتجع/تصميم الفاتورة) تفضل زي ما هي */
+.erp-page:has(.m-sales),.erp-page:has(.m-returns),.erp-page:has(.m-invdesign){height:100%;overflow:hidden}
 .erp-page>*{flex:none}
 .erp-page>.erp-card:has(table),.erp-page>.erp-scroll{flex:1 1 0;min-height:160px;overflow:auto}
 .erp-h{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.3px;color:var(--text)}
@@ -294,10 +297,11 @@ img{max-width:100%;height:auto}
 
 /* ---------- شاشات الكمبيوتر (≥1101px): مفيش سكرول أفقي ومفيش زرار مقصوص ---------- */
 @media (min-width:1101px){
-  .tb-bar{flex-wrap:wrap;row-gap:6px}
-  .actions{flex-wrap:wrap;overflow-x:visible;min-width:0;flex:1 1 420px;padding-bottom:0;
+  .tb-bar{flex-wrap:wrap;row-gap:4px}
+  .actions{flex-wrap:wrap;overflow-x:visible;min-width:0;flex:1 1 420px;padding:2px 0;row-gap:4px;
     -webkit-mask-image:none;mask-image:none}
-  .tabs{max-width:100%;flex:0 1 auto}
+  .tabs{max-width:100%;flex:0 1 auto;padding-bottom:0}
+  .side-brand{padding:10px 16px 8px}
 }
 
 /* ============================================================
@@ -1798,3 +1802,35 @@ html[data-theme="dark"] .dq.primary .dq-t small{color:rgba(20,16,36,.75)}
 .sub-kid{padding:5px 12px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12.5px;transition:background var(--ease),color var(--ease),border-color var(--ease)}
 .sub-kid:hover{color:var(--text);border-color:var(--border-strong)}
 .sub-kid.on{background:var(--accent);color:#fff;border-color:transparent;font-weight:600}
+
+/* ============================================================================
+   عمود اليمين: «الرئيسية» فوق و«+ فاتورة جديدة» تحتها (وباقي الصفين أضغط)
+   ============================================================================ */
+.tb-add{order:2;display:flex;flex-direction:column;align-items:stretch;gap:6px;flex:none;padding-bottom:0}
+.tb-add .tab.add{flex:none;justify-content:center;padding:9px 18px}
+.tb-add .home-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;border-radius:999px;
+  background:var(--accent);color:#fff;font-weight:700;font-size:13.5px;border:0}
+.tb-add .home-btn.on{box-shadow:0 0 0 2px var(--accent-soft)}
+.subrow{padding:4px 0 0}
+.subrow-kids{padding:5px 0 3px}
+
+/* ============================================================================
+   هيدر مضغوط: العمود (الرئيسية فوق + فاتورة جديدة تحت) جوه سطر العنوان،
+   والشريط سطر واحد، و«الفواتير» وشرائحها في نفس الصف
+   ============================================================================ */
+.tb-head{align-items:center;gap:12px}
+.tb-title{flex:1 1 auto;min-width:0}
+.tb-title h1{font-size:22px;line-height:1.2}
+#page-sub{margin-top:1px;font-size:11.5px}
+.tb-add{order:0;flex-direction:column;align-items:stretch;gap:4px;flex:none;padding:0}
+.tb-add .tab.add,.tb-add .home-btn{padding:6px 16px;font-size:12.5px;border-radius:999px;line-height:1.5}
+.subrow{display:flex;align-items:center;gap:6px;padding:5px 0 0;flex-wrap:wrap}
+.subrow-kids{display:flex;flex-wrap:wrap;gap:5px;padding:0}
+.sub-tab{padding:5px 12px;font-size:12.5px;border-radius:9px}
+.sub-kid{padding:4px 10px;font-size:12px}
+@media (min-width:1101px){
+  #page-sub{display:none}
+  .topbar{padding:6px var(--s5) 0}
+  .act{padding:6px 11px;font-size:12.5px;gap:6px}
+  .act svg{width:16px;height:16px}
+}
