@@ -1,16 +1,17 @@
 /* ============================================================
-   البيانات — قراءة فقط من نفس كتالوج المتجر (Firestore).
-   مفيش أي كتابة، ومفيش تعديل على بيانات حد.
-   لو النت واقف أو القراءة فشلت، بيرجع لكتالوج تجريبي محلي
-   عشان النموذج يفضل شغال.
+   البيانات — قراءة فقط من نفس كتالوج المتجر على Firestore.
+   بنقرا عبر REST (مفتاح العميل العام من إعدادات المتجر)، من غير
+   SDK: أسرع على الموبايل ومفيش أي كتابة. لو القراءة فشلت،
+   بيرجع كتالوج تجريبي محلي عشان الصفحات تفضل شغالة.
    ============================================================ */
 window.RZ = window.RZ || {};
 
 RZ.catalog = (function () {
   'use strict';
 
-  const SDK = 'https://www.gstatic.com/firebasejs/10.12.2';
-  const TIMEOUT = 7000;
+  const PROJECT = 'razmera-eg';
+  const COLLECTION = 'products';
+  const TIMEOUT = 9000;
 
   /* كتالوج احتياطي — نفس شكل حقول المنتج الحقيقي */
   const FALLBACK = [
@@ -24,19 +25,46 @@ RZ.catalog = (function () {
 
   let cache = null;
 
-  function withTimeout(p, ms) {
-    return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+  /* فك قيم Firestore REST لأشكال جافاسكربت عادية */
+  function value(v) {
+    if (!v || typeof v !== 'object') return null;
+    if ('stringValue' in v) return v.stringValue;
+    if ('integerValue' in v) return Number(v.integerValue);
+    if ('doubleValue' in v) return v.doubleValue;
+    if ('booleanValue' in v) return v.booleanValue;
+    if ('nullValue' in v) return null;
+    if ('timestampValue' in v) return v.timestampValue;
+    if ('arrayValue' in v) return (v.arrayValue.values || []).map(value);
+    if ('mapValue' in v) return decode(v.mapValue.fields || {});
+    return null;
+  }
+  function decode(fields) {
+    const out = {};
+    Object.keys(fields || {}).forEach(k => { out[k] = value(fields[k]); });
+    return out;
   }
 
   async function fetchLive() {
     const cfg = window.RAZMERA_FIREBASE_CONFIG;
-    if (!cfg) throw new Error('no config');
-    const appMod = await import(SDK + '/firebase-app.js');
-    const fsMod = await import(SDK + '/firebase-firestore.js');
-    const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(cfg);
-    const db = fsMod.getFirestore(app);
-    const snap = await withTimeout(fsMod.getDocs(fsMod.collection(db, 'products')), TIMEOUT);
-    return snap.docs.map(d => Object.assign({ id: d.id }, d.data())).filter(p => !p.hidden);
+    if (!cfg || !cfg.apiKey) throw new Error('no config');
+    const url = 'https://firestore.googleapis.com/v1/projects/' + PROJECT +
+      '/databases/(default)/documents/' + COLLECTION +
+      '?pageSize=300&key=' + encodeURIComponent(cfg.apiKey);
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), TIMEOUT);
+    let res;
+    try {
+      res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+    } finally {
+      clearTimeout(timer);
+    }
+    if (!res.ok) throw new Error('http ' + res.status);
+    const data = await res.json();
+    return (data.documents || []).map(d => {
+      const id = d.name.split('/').pop();
+      return Object.assign({ id: id }, decode(d.fields));
+    }).filter(p => !p.hidden);
   }
 
   async function list() {
