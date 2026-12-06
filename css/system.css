@@ -605,3 +605,77 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}
 }
+
+/* ==========================================================================
+   ١٠) فاتورة المبيعات — الكارت الواحد والجدول وشريط الإجمالي
+   --------------------------------------------------------------------------
+   عرض بس: نفس الـ markup ونفس الـ grid areas. اللي بيتغير اللغة البصرية —
+   حد شعرة بدل الظل، مسافات على ٨، رأس جدول هادي، وشريط إجمالي حبر
+   والصافي فيه ذهبي.
+   ========================================================================== */
+@media (min-width:900px){
+  .m-sales{gap:var(--sp-4);padding:var(--sp-4) var(--page-x) var(--sp-5)}
+
+  .ms-side,.ms-entry,.ms-tbl-card{
+    background:var(--ink-50);
+    border:1px solid var(--ink-100);
+    border-radius:var(--r-lg);
+    box-shadow:none;
+  }
+
+  .ms-entry{padding:var(--sp-4) var(--sp-5);gap:var(--sp-4);align-items:flex-end}
+  .ms-entry .ms-cust,.ms-entry .ms-prod{flex:1 1 0;min-width:0}
+  .ms-entry label{font-size:var(--t-2);letter-spacing:.2px;color:var(--ink-500);margin-bottom:var(--sp-2)}
+  .ms-entry input{min-height:44px;font-size:var(--t-4);border-radius:var(--r-md)}
+  .ms-inl .ms-ic{min-width:44px;height:44px;border-radius:var(--r-md)}
+
+  .ms-side{padding:var(--sp-5);gap:var(--sp-3) var(--sp-4)}
+  .ms-side h3{font-size:var(--t-5);letter-spacing:-.2px;padding-bottom:var(--sp-2);border-bottom:1px solid var(--ink-100)}
+  .ms-side label{font-size:var(--t-2);color:var(--ink-500);gap:var(--sp-1)}
+  .ms-side input,.ms-side select,.ms-side textarea{
+    min-height:42px;font-size:var(--t-4);border-radius:var(--r-md);
+    background:#fff;border:1px solid var(--ink-100);
+  }
+  .ms-side input:focus,.ms-side select:focus,.ms-side textarea:focus{
+    border-color:var(--gold-400);outline:none;box-shadow:0 0 0 3px var(--gold-100);
+  }
+
+  .ms-tbl-h{padding:var(--sp-4) var(--sp-5) var(--sp-3);border-bottom:1px solid var(--ink-100)}
+  .ms-tbl-h h3{font-size:var(--t-5);font-weight:700;letter-spacing:-.2px}
+  .ms-tbl-count{font-size:var(--t-2);color:var(--ink-400)}
+  .ms-tbl th{
+    background:#fff;color:var(--ink-400);
+    font-size:var(--t-2);font-weight:600;letter-spacing:.3px;
+    padding:var(--sp-3);border-bottom:1px solid var(--ink-100);
+  }
+  .ms-tbl td{
+    padding:var(--sp-3);font-size:var(--t-4);color:var(--ink-800);
+    border-bottom:1px solid var(--ink-100);background:#fff;
+  }
+  .ms-tbl tbody tr:last-child td{border-bottom:0}
+  .ms-tbl tbody tr[data-row]:hover td{background:var(--gold-100)}
+  .ms-tbl td.tot b{color:var(--ink-900);font-weight:800}
+  .ms-empty{padding:var(--sp-10) var(--sp-4);color:var(--ink-400);font-size:var(--t-4)}
+
+  /* شريط الإجمالي: حبر، والصافي ذهبي */
+  .ms-totals{
+    background:var(--ink-900);border:0;box-shadow:none;border-radius:var(--r-lg);
+    padding:var(--sp-3) var(--sp-5);min-height:84px;gap:var(--sp-5);
+  }
+  .ms-totals .t{
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);
+    border-radius:var(--r-md);padding:var(--sp-2) var(--sp-4);min-width:104px;
+  }
+  .ms-totals .t span{font-size:var(--t-1);color:var(--ink-300);letter-spacing:.3px}
+  .ms-totals .t b{font-size:var(--t-5);color:#fff;font-weight:700}
+  .ms-totals .net{gap:var(--sp-3)}
+  .ms-totals .net span{font-size:var(--t-3);color:var(--ink-300)}
+  .ms-totals .net b{font-size:var(--t-7);color:var(--gold-400);font-weight:800;letter-spacing:-.5px}
+  .ms-totals .save{
+    background:var(--gold-500);color:var(--ink-900);
+    border-radius:var(--r-md);padding:var(--sp-3) var(--sp-7);
+    font-size:var(--t-5);font-weight:800;box-shadow:none;
+  }
+  .ms-totals .save:hover{background:var(--gold-400)}
+  .ms-totals .save kbd{background:rgba(14,13,12,.16);color:var(--ink-900)}
+}
