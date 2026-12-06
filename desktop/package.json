@@ -4,7 +4,10 @@
   "version": "0.2.0",
   "description": "RAZMERA ERP — تطبيق لينكس (Electron)",
   "main": "main.js",
-  "author": "RAZMERA",
+  "author": {
+    "name": "RAZMERA",
+    "email": "qafost@users.noreply.github.com"
+  },
   "license": "UNLICENSED",
   "scripts": {
     "prepare:dist": "node prepare-dist.mjs",
