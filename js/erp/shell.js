@@ -133,7 +133,6 @@
           '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[bk[0]] + '</svg><span>' + b.label + '</span></button>';
       }).join('');
     }
-    renderSideBars();
     renderSubrow();
     $('who').textContent = ERP.user.name + ' · ' + ERP.ROLES[ERP.user.role].label + (ERP.demo ? ' (تجربة)' : '');
     paintAvatar(ERP._auth && ERP._auth.photo ? ERP._auth.photo() : '');
@@ -141,10 +140,9 @@
     applyTheme(getTheme());
   }
 
-  /* ---------- أزرار الشاشات في القائمة الجانبية (صف تحت صف) ---------- */
+  /* أزرار الفواتير بقت في الصف اللي فوق بس — مش بنكررهاش في القائمة الجانبية */
   const BAR_GROUPS = [
-    { id: 'grp-invoices', label: 'الفواتير', icon: 'receipt', mods: ['sales', 'returns', 'purchases'] },
-    { id: 'grp-docs', label: 'السندات والجرد', icon: 'card', mods: ['expenses', 'inventory', 'shifts'] }
+    { id: 'grp-invoices', label: 'الفواتير', icon: 'receipt', mods: ['sales', 'returns', 'purchases'] }
   ];
   /* ---------- الصف التاني تحت الشريط: «الرئيسية» و«الفواتير» جنب بعض ---------- */
   let subOpen = true;
@@ -169,32 +167,6 @@
       kids.innerHTML = rows.map(({ m, b }) => '<button class="sub-kid' + (m.id === cur ? ' on' : '') + '" data-mod="' + m.id + '"' +
         (b.params ? " data-params='" + JSON.stringify(b.params) + "'" : '') + '>' + ERP.ui.esc(b.label) + '</button>').join('');
     }
-  }
-  function renderSideBars() {
-    const box = $('side-bars');
-    if (!box) return;
-    const cur = activeMod();
-    const open = navOpen();
-    box.innerHTML = BAR_GROUPS.map(grp => {
-      const rows = barList.filter(({ m }) => grp.mods.includes(m.id));
-      if (!rows.length) return '';
-      const isOpen = open[grp.id] !== false;   /* مفتوحة افتراضيًا */
-      const anyOn = rows.some(({ m }) => m.id === cur);
-      return '<div class="side-sec' + (isOpen ? ' open' : '') + (anyOn ? ' has-on' : '') + '" data-barsec="' + grp.id + '">' +
-        '<button class="side-h" data-bartoggle="' + grp.id + '" aria-expanded="' + isOpen + '">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[grp.icon] || ICONS.box) + '</svg>' +
-          '<span>' + grp.label + '</span><i class="side-caret" aria-hidden="true"></i></button>' +
-        '<div class="side-list">' + rows.map(({ m, b }) => {
-          const on = m.id === cur;
-          return '<button class="side-kid side-bar' + (on ? ' on' : '') + '" data-mod="' + m.id + '"' +
-            (b.params ? " data-params='" + JSON.stringify(b.params) + "'" : '') + '>' + ERP.ui.esc(b.label) + '</button>';
-        }).join('') + '</div></div>';
-    }).join('');
-    box.querySelectorAll('[data-bartoggle]').forEach(btn => btn.onclick = () => {
-      const id = btn.dataset.bartoggle, sec = btn.closest('.side-sec');
-      const on = !sec.classList.contains('open');
-      sec.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); setNavOpen(id, on);
-    });
   }
   function activeTab() { return tabs.find(t => t.key === active) || null; }
 
@@ -489,7 +461,7 @@
       b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    renderSide(); renderSideBars(); renderSubrow();
+    renderSide(); renderSubrow();
     renderTabs();
   }
   function closeTab(key) {
