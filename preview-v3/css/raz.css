@@ -209,7 +209,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   border-radius:var(--r1);padding:2px 6px;font-variant-numeric:tabular-nums;
 }
 .grid > .card:last-child:nth-child(odd){grid-column:1/-1}
-.grid > .card:last-child:nth-child(odd) .ph{aspect-ratio:16/10}
+.grid > .card:last-child:nth-child(odd) .ph{aspect-ratio:4/3}
+.grid > .card:last-child:nth-child(odd) .ph img{object-position:50% 12%}
 .grid > .card:last-child:nth-child(odd) .nm{font-size:17px}
 .card .nm{font-size:var(--fs-card);font-weight:600;line-height:1.55;color:var(--cream)}
 .card .pr{
