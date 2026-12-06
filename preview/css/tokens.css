@@ -1,0 +1,40 @@
+/* ============================================================
+   RAZMERA — توكنات التصميم
+   المرجع: design/PRINCIPLES.md
+   ممنوع أي رقم لون أو مسافة أو دايرة بره الملف ده.
+   ============================================================ */
+:root{
+  /* مسافات (٤/٨) */
+  --s1:4px;  --s2:8px;  --s3:12px; --s4:16px; --s5:24px;
+  --s6:32px; --s7:40px; --s8:64px; --s9:80px;
+
+  /* دواير: ٥ قيم + الحبة */
+  --r1:4px; --r2:8px; --r3:12px; --r4:16px; --r5:24px; --rfull:999px;
+
+  /* ألوان بأدوار */
+  --c-ink:#0E0D0C;
+  --c-paper:#F4F1EA;
+  --c-surface:#FFFFFF;
+  --c-line:#E6E0D4;
+  --c-muted:#6B6459;
+  --c-accent:#B99B6C;
+  --c-accent-text:#7A6035;
+  --c-danger:#AE3B2C;
+  --c-success:#3F6B4F;
+
+  /* خطوط */
+  --font-ar:"Alexandria",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fs-micro:11px; --fs-meta:12px; --fs-body:14px; --fs-body-b:15px;
+  --fs-card:17px; --fs-section:22px; --fs-page:28px; --fs-display:40px;
+  --lh-body:1.8; --lh-tight:1.3;
+
+  /* حركة */
+  --dur-fast:120ms; --dur-base:200ms; --dur-slow:320ms;
+  --ease:cubic-bezier(.2,0,0,1);
+
+  /* ظل واحد */
+  --shadow:0 1px 2px rgba(14,13,12,.06), 0 8px 24px rgba(14,13,12,.06);
+
+  /* قياسات الشل */
+  --bar-h:62px; --nav-h:62px;
+}

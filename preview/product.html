@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>روزميرا — المنتج</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<style>
+.hero-ph{margin:var(--s4) var(--s4) 0}
+.hero-ph .ph{height:320px;border-radius:var(--r5)}
+.hero-ph .ph .inner{inset:var(--s3);border-radius:var(--r4)}
+.info{padding:var(--s5) var(--s4) 0}
+.info h1{font-size:var(--fs-section);font-weight:700;line-height:var(--lh-tight)}
+.info .row{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3);margin-top:var(--s2)}
+.info .price{font-size:var(--fs-card);font-weight:600;color:var(--c-ink)}
+.info .stock{font-size:var(--fs-micro);font-weight:600;color:var(--c-accent-text)}
+.opt{margin-top:var(--s5)}
+.opt h3{font-size:var(--fs-meta);font-weight:600;margin-bottom:var(--s2)}
+.opt .chips{padding:0}
+.acc{margin-top:var(--s5);border-top:1px solid var(--c-line)}
+.acc details{border-bottom:1px solid var(--c-line)}
+.acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+  padding:var(--s4) 0;font-size:var(--fs-body);font-weight:600}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary svg{width:16px;height:16px;color:var(--c-muted);transition:transform var(--dur-base) var(--ease)}
+.acc details[open] summary svg{transform:rotate(-90deg)}
+.acc p{font-size:var(--fs-body);color:var(--c-muted);line-height:var(--lh-body);padding-bottom:var(--s4)}
+/* شريط الأكشن الثابت فوق الناف بار */
+.buy{position:fixed;z-index:35;inset-inline:var(--s4);bottom:calc(var(--nav-h) + var(--s4) + var(--s3));
+  max-width:calc(520px - var(--s4)*2);margin:0 auto;display:flex;gap:var(--s2);align-items:center;
+  background:rgba(244,241,234,.9);backdrop-filter:blur(16px);padding:var(--s2);border-radius:var(--rfull);
+  border:1px solid rgba(14,13,12,.06);box-shadow:var(--shadow)}
+.qty{display:flex;align-items:center;gap:var(--s1);background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--rfull);height:48px;padding:0 var(--s1)}
+.qty button{width:36px;height:36px;border-radius:var(--rfull);border:0;background:transparent;display:grid;place-items:center;color:var(--c-ink)}
+.qty button svg{width:15px;height:15px}
+.qty span{min-width:24px;text-align:center;font-size:var(--fs-body);font-weight:600;font-variant-numeric:tabular-nums}
+.buy .btn{flex:1}
+main{padding-bottom:calc(var(--nav-h) + 96px)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="top"></div>
+
+  <main>
+    <section class="hero-ph">
+      <div class="ph">
+        <div class="inner"></div>
+        <span class="ph-label">صورة المنتج</span>
+        <span class="tag" id="tag" style="display:none">جديد</span>
+      </div>
+    </section>
+
+    <section class="info">
+      <h1 id="pname">اسم المنتج</h1>
+      <div class="row">
+        <div class="price" id="pprice">٠٠٠ ج.م</div>
+        <div class="stock">متاح</div>
+      </div>
+
+      <div class="opt">
+        <h3>المقاس</h3>
+        <div class="chips" id="sizes"></div>
+      </div>
+      <div class="opt">
+        <h3>اللون</h3>
+        <div class="chips" id="colors"></div>
+      </div>
+
+      <div class="acc">
+        <details open>
+          <summary>الوصف <span data-i="arrow"></span></summary>
+          <p>الوصف بيتكتب من لوحة التحكم، وبيظهر هنا للعميلة.</p>
+        </details>
+        <details>
+          <summary>التوصيل <span data-i="arrow"></span></summary>
+          <p>التوصيل لكل محافظات مصر، وسعره بيتحدد حسب المحافظة عند تأكيد الطلب.</p>
+        </details>
+        <details>
+          <summary>الاستبدال <span data-i="arrow"></span></summary>
+          <p>الاستبدال متاح حسب سياسة المتجر، وبيتوضح في صفحة الطلب.</p>
+        </details>
+      </div>
+    </section>
+
+    <div class="section-head"><h2>ممكن يعجبك</h2></div>
+    <div class="grid" id="also"></div>
+    <div id="foot"></div>
+  </main>
+
+  <div class="buy">
+    <div class="qty">
+      <button id="minus" aria-label="أقل" data-i="minus"></button>
+      <span id="q">١</span>
+      <button id="plus" aria-label="أكتر" data-i="plus"></button>
+    </div>
+    <button class="btn" id="add">أضيفي للسلة</button>
+  </div>
+
+  <div id="nav"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  RZ.shell({ mode:'back', active:'shop' });
+  document.getElementById('foot').outerHTML = RZ.footer();
+  document.querySelectorAll('[data-i]').forEach(function(el){ el.innerHTML = RZ.ICONS[el.getAttribute('data-i')]; });
+
+  var id = new URLSearchParams(location.search).get('id');
+  var p = RZ.getProduct(id) || RZ.PRODUCTS[0];
+
+  document.title = 'روزميرا — ' + p.name;
+  document.getElementById('pname').textContent = p.name;
+  document.getElementById('pprice').textContent = RZ.money(p.price);
+  if (p.tag){ var t = document.getElementById('tag'); t.style.display = ''; t.textContent = p.tag; }
+
+  /* المقاسات والألوان */
+  var size = p.sizes[0], color = p.colors[0];
+  var sizesEl = document.getElementById('sizes'), colorsEl = document.getElementById('colors');
+  sizesEl.innerHTML = p.sizes.map(function(s,i){ return '<button class="chip' + (i===0?' on':'') + '">' + s + '</button>'; }).join('');
+  colorsEl.innerHTML = p.colors.map(function(c,i){ return '<button class="chip' + (i===0?' on':'') + '">' + c + '</button>'; }).join('');
+  function pick(el, cb){
+    el.addEventListener('click', function(e){
+      var b = e.target.closest('.chip'); if (!b) return;
+      el.querySelectorAll('.chip').forEach(function(c){ c.classList.remove('on'); });
+      b.classList.add('on'); cb(b.textContent);
+    });
+  }
+  pick(sizesEl, function(v){ size = v; });
+  pick(colorsEl, function(v){ color = v; });
+
+  /* الكمية */
+  var q = 1, qEl = document.getElementById('q');
+  function paintQ(){ qEl.textContent = RZ.ar(q); }
+  document.getElementById('plus').onclick = function(){ q = Math.min(20, q + 1); paintQ(); };
+  document.getElementById('minus').onclick = function(){ q = Math.max(1, q - 1); paintQ(); };
+  paintQ();
+
+  document.getElementById('add').onclick = function(){
+    RZ.addToCart(p.id, q, size + ' / ' + color);
+    RZ.toast('اتضافت للسلة');
+  };
+
+  /* ممكن يعجبك */
+  document.getElementById('also').innerHTML = RZ.PRODUCTS.filter(function(x){ return x.id !== p.id; })
+    .slice(0, 2).map(RZ.card).join('');
+</script>
+</body>
+</html>
