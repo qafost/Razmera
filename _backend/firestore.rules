@@ -134,6 +134,29 @@ service cloud.firestore {
       allow get: if true;
       allow write: if isAdmin();
     }
+    /* ---------- سلة الزايرة ----------
+       بتتكتب من غير تسجيل دخول (كل زائر له كود عشوائي طويل
+       هو اللي بيحمي سلته)، واللوحة بتقراها كلها للموظفين. */
+    function okCartItem(i) {
+      return i is map && i.keys().hasOnly(['id', 'qty'])
+        && isStr(i.id, 1, 60) && isIntField(i.qty, 1, 99);
+    }
+    function okCart(d) {
+      return d.keys().hasOnly(['id', 'items', 'count', 'updatedAt', 'uid'])
+        && isStr(d.id, 8, 40) && d.id.matches('^[A-Za-z0-9]+$')
+        && d.items is list && d.items.size() <= 50
+        && (d.items.size() == 0 || okCartItem(d.items[0]))
+        && isIntField(d.count, 0, 5000)
+        && isIntField(d.updatedAt, 1600000000000, 4202444800000)
+        && (d.uid == null || isStr(d.uid, 0, 128));
+    }
+    match /carts/{cartId} {
+      allow get: if true;
+      allow create, update: if okCart(request.resource.data) && request.resource.data.id == cartId;
+      allow list: if anyStaff();
+      allow delete: if isAdmin();
+    }
+
     match /users/{uid} {
       /* عضوة المتجر بتكتب ملفها هي بس، وبالحقول المعروفة بس —
          ممنوع تكتب role أو أي حقل إداري. */

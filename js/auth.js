@@ -154,15 +154,11 @@ window.RAZMERA_AUTH = (function () {
         { merge: true }
       ), 6000);
     } catch (e) { /* لو القواعد منعت، بنكمل عادي */ }
-    /* موافقة اتحطت قبل الدخول (المربع في صفحة الدخول) */
-    let pending = false;
-    try { pending = localStorage.getItem('rz_consent_pending') === '1'; } catch (e) {}
-    if (pending) {
-      try { localStorage.removeItem('rz_consent_pending'); } catch (e) {}
-      if (await setConsent(true)) return;
-    }
+    /* السلة والمفضلة بتتسجل تلقائي — مفيش موافقة بنطلبها.
+       (مكتوب في سياسة الخصوصية إن المتجر بيشوفها.) */
+    try { localStorage.removeItem('rz_consent_pending'); } catch (e) {}
     await loadConsent();
-    if (consentOn) scheduleActivity(3000);
+    scheduleActivity(1500);
   }
 
   /* ---------- نشاط العضوة (اختياري — بموافقتها بس) ----------
@@ -201,15 +197,51 @@ window.RAZMERA_AUTH = (function () {
     }
   }
   function scheduleActivity(ms) {
-    if (!consentOn || !auth || !auth.currentUser) return;
     actDirty = true;
     clearTimeout(actTimer);
     actTimer = setTimeout(flushActivity, ms == null ? 15000 : ms);
   }
+  /* ---------- سلة الزايرة: بتتسجل من غير تسجيل دخول ----------
+     كل جهاز بياخد كود عشوائي طويل، والسلة بتتحفظ في carts/{code}.
+     الكود ده هو اللي بيحميها (محدش يعرفه غير الجهاز)، ولما العضوة
+     تسجّل دخول بنربطها بحسابها. */
+  function cartId() {
+    let id = '';
+    try { id = localStorage.getItem('rz_cart_id') || ''; } catch (e) { /* */ }
+    if (!/^[A-Za-z0-9]{16,40}$/.test(id)) {
+      const b = new Uint8Array(12);
+      (window.crypto || window.msCrypto).getRandomValues(b);
+      id = 'c' + [...b].map(x => ('0' + x.toString(36)).slice(-2)).join('').slice(0, 30);
+      try { localStorage.setItem('rz_cart_id', id); } catch (e) { /* */ }
+    }
+    return id;
+  }
+  async function flushCart() {
+    const items = readLS('rz_cart').map(c => ({ id: String(c[0]), qty: Math.max(1, Math.min(99, Number(c[1]) || 1)) })).slice(0, 50);
+    const u = auth && auth.currentUser;
+    const id = cartId();
+    const doc = {
+      id, items,
+      count: items.reduce((n, i) => n + i.qty, 0),
+      updatedAt: Date.now(),
+      uid: u ? u.uid : null
+    };
+    try {
+      const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+      const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+      const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+      const db = fsMod.getFirestore(app);
+      await withTimeout(fsMod.setDoc(fsMod.doc(db, 'carts', id), doc, { merge: true }), 6000);
+    } catch (e) { /* النت فصل — بنحاول تاني في التغيير اللي بعده */ }
+  }
+  window.RZ_flushCart = () => flushCart();
+  /* أول ما الصفحة تفتح: لو فيه سلة على الجهاز، بنرفعها على طول */
+  setTimeout(() => { try { if (readLS('rz_cart').length) flushCart(); } catch (e) { /* */ } }, 2500);
   async function flushActivity() {
     actDirty = false;
     const u = auth && auth.currentUser;
-    if (!consentOn || !u) return;
+    try { await flushCart(); } catch (e) { /* */ }
+    if (!u) return;
     const payload = { cart: readLS('rz_cart').map(c => ({ id: String(c[0]), qty: Number(c[1]) || 1 })), wishlist: readLS('rz_wishlist').map(String) };   // Firestore ما بيقبلش مصفوفة جوه مصفوفة
     const sig = JSON.stringify(payload);
     let visited = false;
@@ -224,7 +256,7 @@ window.RAZMERA_AUTH = (function () {
       try { sessionStorage.setItem('rz_act_visit', '1'); } catch (e) {}
     } catch (e) { /* مش مشكلة */ }
   }
-  window.RZ_activityChanged = () => scheduleActivity(15000);
+  window.RZ_activityChanged = () => scheduleActivity(3000);
   window.addEventListener('pagehide', () => { if (actDirty) flushActivity(); });
 
   /* بنحفظ الرقم على الحساب — لو القواعد منعت، بنكمل بالجهاز عادي */
@@ -540,7 +572,7 @@ window.RAZMERA_AUTH = (function () {
       const methodEl = document.getElementById('profile-method');
       if (methodEl) methodEl.textContent = waUid ? 'مسجلة بالواتساب' : 'مسجلة بحساب Google';
       const ct = document.getElementById('consent-toggle');
-      if (ct) ct.checked = consentOn;
+      if (ct) { const w = ct.closest('.acc-consent') || ct.parentElement; if (w) w.hidden = true; }
       const photo = document.getElementById('profile-photo');
       if (photo && u.photoURL) {
         photo.innerHTML = '';

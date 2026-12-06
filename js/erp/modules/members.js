@@ -19,7 +19,7 @@
       const U = ERP.ui, e = U.esc;
       root.innerHTML = '<div class="m-members erp-page"><h2 class="erp-h">الأعضاء</h2><div id="mb-body"><p class="erp-muted">بتحمّل…</p></div></div>';
       const body = root.querySelector('#mb-body');
-      let users = [], orders = [], sales = [], prods = [], q = '', denied = false;
+      let users = [], orders = [], sales = [], prods = [], carts = [], q = '', denied = false;
 
       async function load(force) {
         try { users = await ERP.data.list('users', { force: !!force, max: 400 }); denied = false; }
@@ -27,6 +27,7 @@
         try { orders = await ERP.data.list('orders', { force: !!force, max: 400 }); } catch (err) { orders = []; }
         try { sales = await ERP.data.list('sales', { force: !!force, max: 400 }); } catch (err) { sales = []; }
         try { prods = await ERP.data.list('products', { force: !!force, max: 800 }); } catch (err) { prods = []; }
+        try { carts = await ERP.data.list('carts', { force: !!force, max: 500 }); } catch (err) { carts = []; }
       }
 
       /* اسم المنتج من مفتاح السلة/المفضلة (id المنتج أو كوده) */
@@ -34,6 +35,32 @@
       const provOf = u => u.provider === 'whatsapp' ? 'واتساب' : u.provider === 'google' ? 'جوجل' : (u.provider || '—');
       const nameOf = u => u.name || (u.provider === 'whatsapp' ? 'دخلت بالواتساب' : 'بدون اسم');
       const phoneOf = u => u.phone || (/^\+?\d{10,15}$/.test(u.id || '') ? u.id : '');
+      /* سلة الزايرة الحيّة: أحدث سلة مربوطة بالحساب أو اللي على الجهاز */
+      const DAY7 = Date.now() - 7 * 864e5;
+      const liveCart = u => {
+        const mine = carts.filter(c => c && c.uid && u.id && c.uid === u.id);
+        if (!mine.length) return null;
+        return mine.sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0))[0];
+      };
+      const cartItems = c => Array.isArray(c && c.items) ? c.items : [];
+      const cartTotal = c => cartItems(c).reduce((t, i) => t + (Number(i.qty) || 0) * (Number(priceOf(i.id)) || 0), 0);
+      const priceOf = id => { const k = String(id || ''); const p = prods.find(x => x.id === k) || prods.find(x => String(x.code || '') === k); return p ? Number(p.price) || 0 : 0; };
+      function cartsCard() {
+        const rows = activeCarts().slice(0, 20);
+        if (!rows.length) return '<div class="erp-card"><h3>السلال النشطة</h3><p class="erp-muted">مفيش سلال في آخر ٧ أيام.</p></div>';
+        const who = c => {
+          const u = c.uid ? users.find(x => x.id === c.uid) : null;
+          return u ? (nameOf(u) || 'عضوة') : 'زائر';
+        };
+        return '<div class="erp-card"><h3>السلال النشطة <small class="erp-muted">(آخر ٧ أيام — الأحدث الأول)</small></h3>' +
+          '<table class="erp-table"><thead><tr><th>مين</th><th>اللي في السلة</th><th>قطعة</th><th>الإجمالي</th><th>آخر تحديث</th></tr></thead><tbody>' +
+          rows.map(c => '<tr><td>' + e(who(c)) + '</td><td>' + cartItems(c).map(i => e(pname(i.id)) + ' ×' + U.num(i.qty)).join('، ') +
+            '</td><td>' + U.num(Number(c.count) || 0) + '</td><td>' + U.money(cartTotal(c)) + '</td><td>' +
+            U.date(new Date(Number(c.updatedAt)).toISOString(), true) + '</td></tr>').join('') +
+          '</tbody></table></div>';
+      }
+      const activeCarts = () => carts.filter(c => c && Number(c.updatedAt) > DAY7 && cartItems(c).length)
+        .sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
       const myOrders = u => { const k = localPh(phoneOf(u)); return k ? orders.filter(o => localPh(o.phone) === k).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))) : []; };
       const mySales = u => { const k = localPh(phoneOf(u)); return k ? sales.filter(s => localPh(s.customerPhone) === k).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) : []; };
 
@@ -53,9 +80,10 @@
           mySales(u).forEach(x => { shop.n++; shop.sum += Number(x.net) || 0; });
         });
         body.innerHTML = '<div class="erp-cards mb-stats"><div class="erp-stat"><span>عدد الأعضاء</span><b>' + U.num(users.length) + '</b></div>' +
-          '<div class="erp-stat"><span>وافقوا على حفظ النشاط</span><b>' + U.num(users.filter(u => u.consent && u.consent.activity === true).length) + '</b></div>' +
+          '<div class="erp-stat"><span>سلال نشطة (٧ أيام)</span><b>' + U.num(activeCarts().length) + '</b><small>' + U.num(activeCarts().reduce((n, c) => n + (Number(c.count) || 0), 0)) + ' قطعة</small></div>' +
           '<div class="erp-stat"><span>طلباتهم من المتجر</span><b>' + U.money(web.sum) + '</b><small>' + U.num(web.n) + ' طلب</small></div>' +
           '<div class="erp-stat"><span>تعاملهم في المحل</span><b>' + U.money(shop.sum) + '</b><small>' + U.num(shop.n) + ' فاتورة</small></div></div>' +
+          cartsCard() +
           '<div class="erp-card"><div class="erp-row"><label>بحث (اسم / موبايل / إيميل)<input id="mb-q" value="' + e(q) + '" placeholder="اكتب للبحث"></label>' +
           '<button class="erp-btn" id="mb-ref">تحديث</button></div>' +
           '<p class="erp-muted mb-hint">دول الأعضاء اللي عملوا حساب في المتجر. عملاء المحل عندهم شاشة لوحدها. الطلبات والفواتير بتتجمع بالرقم.</p></div>' +
@@ -83,10 +111,13 @@
         const shopSpend = ss.reduce((t, s) => t + (Number(s.net) || 0), 0);
         const ph = phoneOf(u);
         const row = (k, v) => '<div class="mb-row"><span>' + k + '</span><b>' + v + '</b></div>';
-        const okConsent = !!(u.consent && u.consent.activity === true);
-        const act = okConsent && u.activity;
-        const cartTxt = act && Array.isArray(u.activity.cart) && u.activity.cart.length
-          ? u.activity.cart.map(c => e(pname(c.id)) + ' ×' + U.num(c.qty)).join('<br>') : 'فاضية';
+        const act = u.activity || null;
+        const lc = liveCart(u);
+        const cartSrc = lc ? cartItems(lc) : (act && Array.isArray(u.activity.cart) ? u.activity.cart : []);
+        const cartTxt = cartSrc.length
+          ? cartSrc.map(c => e(pname(c.id)) + ' ×' + U.num(c.qty)).join('<br>') +
+            (lc ? '<br><b>الإجمالي ' + U.money(cartTotal(lc)) + '</b> · آخر تحديث ' + U.date(new Date(Number(lc.updatedAt)).toISOString(), true) : '')
+          : 'فاضية';
         const wishTxt = act && Array.isArray(u.activity.wishlist) && u.activity.wishlist.length
           ? u.activity.wishlist.map(w => e(pname(w))).join('<br>') : 'فاضية';
         const wrap = document.createElement('div');

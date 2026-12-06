@@ -474,6 +474,7 @@ async function confirmOrder() {
   saveOrderLocal(order);
   if (!DEMO) {
     store.write('rz_cart', []);
+    if (window.RZ_activityChanged) window.RZ_activityChanged();
   }
 
   if (!DEMO) syncMemberActivityAfterOrder(order).catch(() => {});
