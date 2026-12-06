@@ -128,7 +128,11 @@
     if ($('actions')) {
       $('actions').innerHTML = barList.filter(({ m }) => m.id !== 'dashboard').map(({ m, b }) => {
         const bk = BAR[barKey(m.id, b.params)] || ['tag', 'default'];
-        return '<button class="act' + (b.end ? ' end' : '') + '" data-mod="' + m.id + '" data-c="' + bk[1] + '"' +
+        /* الأزرار اللي ليها شريحة في صف «الفواتير» تحت بتتشال من الشريط على الشاشات الكبيرة
+           (CSS بتخفيها فوق 1100px) عشان الشريط يقعد في سطر واحد — وبتفضل موجودة في القائمة
+           الجانبية وفي صف الشرائح. مش بتتشال من الموقع. */
+        const dup = STRIP_DUP.indexOf(m.id) >= 0 ? ' data-dup="1"' : '';
+        return '<button class="act' + (b.end ? ' end' : '') + '" data-mod="' + m.id + '" data-c="' + bk[1] + '"' + dup +
           (b.params ? " data-params='" + JSON.stringify(b.params) + "'" : '') + '>' +
           '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[bk[0]] + '</svg><span>' + b.label + '</span></button>';
       }).join('');
@@ -140,6 +144,8 @@
     applyTheme(getTheme());
   }
 
+  /* الأزرار المتكررة: ليها شريحة في صف «الفواتير» تحت، فبتتشال من الشريط على الشاشات الكبيرة */
+  const STRIP_DUP = ['sales', 'returns', 'exchange', 'purchases', 'purchret'];
   /* أزرار الفواتير بقت في الصف اللي فوق بس — مش بنكررهاش في القائمة الجانبية */
   const BAR_GROUPS = [
     { id: 'grp-invoices', label: 'الفواتير', icon: 'receipt', mods: ['sales', 'returns', 'purchases'] }

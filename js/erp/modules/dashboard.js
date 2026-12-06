@@ -1,5 +1,6 @@
 /* وحدة: dashboard (الرئيسية). تقرا dailyStats لليوم والـ٧ أيام اللي فاتت (٨ قراءات بس).
-   وصول سريع لأكتر الشاشات استخدامًا + مؤشرات اليوم مع مقارنة بامبارح. */
+   الترتيب: رقم النهارده البطل، بعدين ٤ أرقام تشغيلية، بعدين الرسم والتفاصيل،
+   وأخيرًا صف وصول سريع مضغوط. التفاصيل الكاملة في design/DASHBOARD.md. */
 ERP.register({
   id: 'dashboard', title: 'الرئيسية', perm: 'dashboard', rail: { label: 'الرئيسية', icon: 'home', order: 1 },
   async render(root) {
@@ -11,17 +12,19 @@ ERP.register({
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
     };
     const QUICK = [
-      { mod: 'sales', label: 'فاتورة جديدة', desc: 'ابدأ بيع', icon: 'cart', forceNew: true, primary: true },
-      { mod: 'reports', label: 'المبيعات', desc: 'التقارير', icon: 'chart' },
-      { mod: 'inventory', label: 'المخزون', desc: 'المنتجات والكميات', icon: 'box' },
-      { mod: 'customers', label: 'العملاء', desc: 'البيانات والنقاط', icon: 'user' }
+      { mod: 'sales', label: 'فاتورة جديدة', icon: 'cart', forceNew: true, primary: true },
+      { mod: 'reports', label: 'المبيعات', icon: 'chart' },
+      { mod: 'inventory', label: 'المخزون', icon: 'box' },
+      { mod: 'customers', label: 'العملاء', icon: 'user' }
     ].filter(q => ERP.modules[q.mod] && (!ERP.modules[q.mod].perm || ERP.can(ERP.modules[q.mod].perm)));
 
     root.innerHTML = '<div class="m-dashboard erp-page">' +
-      (QUICK.length ? '<div class="dash-quick">' + QUICK.map(q =>
-        '<button class="dq' + (q.primary ? ' primary' : '') + '" data-qmod="' + q.mod + '"' + (q.forceNew ? ' data-qnew="1"' : '') + '>' +
-        '<span class="dq-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[q.icon] || ICONS.box) + '</svg></span>' +
-        '<span class="dq-t"><b>' + q.label + '</b><small>' + q.desc + '</small></span></button>').join('') + '</div>' : '') +
+      '<section class="dash-hero">' +
+        '<div class="dh-main"><span class="dh-l">مبيعات النهارده</span>' +
+          '<b class="dh-v" id="d-hero">' + U.money(0) + '</b>' +
+          '<span class="dh-t" id="d-hero-t"></span></div>' +
+        '<span class="dh-date">' + U.date(new Date()) + '</span>' +
+      '</section>' +
       '<div class="dash-kpis" id="d-cards"></div>' +
       '<div class="dash-grid">' +
         '<section class="erp-card dash-chart"><header class="card-h"><div class="ch-t"><h3>آخر ٧ أيام</h3>' +
@@ -29,7 +32,12 @@ ERP.register({
           '<div id="d-week" class="m-dashboard-week"></div></section>' +
         '<section class="erp-card dash-side"><header class="card-h"><h3>النهارده</h3><span class="card-sub">أرقام اليوم بالتفصيل</span></header>' +
           '<ul class="dash-list" id="d-list"></ul></section>' +
-      '</div></div>';
+      '</div>' +
+      (QUICK.length ? '<div class="dash-quick">' + QUICK.map(q =>
+        '<button class="dq' + (q.primary ? ' primary' : '') + '" data-qmod="' + q.mod + '"' + (q.forceNew ? ' data-qnew="1"' : '') + ' type="button">' +
+        '<span class="dq-ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[q.icon] || ICONS.box) + '</svg></span>' +
+        '<span class="dq-t">' + q.label + '</span></button>').join('') + '</div>' : '') +
+      '</div>';
     root.querySelectorAll('[data-qmod]').forEach(b => b.onclick = () => ERP.open(b.dataset.qmod, null, !!b.dataset.qnew));
 
     const today = U.dayKey(), from = U.dayKey(new Date(Date.now() - 6 * 864e5));
@@ -50,9 +58,19 @@ ERP.register({
     const kpi = (label, value, now, before, invert) =>
       '<div class="kpi"><span class="kpi-l">' + label + '</span><b class="kpi-v">' + value + '</b>' + trend(now, before, invert) + '</div>';
 
+    const salesToday = Number(t.salesTotal) || 0;
+    const hero = root.querySelector('#d-hero');
+    if (hero) hero.textContent = U.money(salesToday);
+    const heroT = root.querySelector('#d-hero-t');
+    if (heroT) heroT.innerHTML = trend(t.salesTotal, y.salesTotal);
+
+    const avg = t.salesCount ? salesToday / Number(t.salesCount) : 0;
+    const yCount = Number(y.salesCount) || 0;
+    const yAvg = yCount ? (Number(y.salesTotal) || 0) / yCount : 0;
+
     root.querySelector('#d-cards').innerHTML =
-      kpi('مبيعات النهارده', U.money(t.salesTotal || 0), t.salesTotal, y.salesTotal) +
       kpi('عدد الفواتير', U.num(t.salesCount || 0), t.salesCount, y.salesCount) +
+      kpi('متوسط الفاتورة', U.money(avg), avg, yAvg) +
       kpi('مصروفات النهارده', U.money(t.expensesTotal || 0), t.expensesTotal, y.expensesTotal, true) +
       kpi('مرتجعات', U.money(t.returnsTotal || 0), t.returnsTotal, y.returnsTotal, true);
 
@@ -69,17 +87,15 @@ ERP.register({
         }).join('')
       : '<div class="dash-empty"><b>لسه مفيش مبيعات في آخر ٧ أيام</b><span>أول ما تسجّل فاتورة، الرسم البياني هيبدأ يظهر هنا.</span></div>';
 
-    const avg = t.salesCount ? (Number(t.salesTotal) || 0) / Number(t.salesCount) : 0;
     const cash = Number(t.pay_cash) || 0;
     const row = (l, v, cls) => '<li' + (cls ? ' class="' + cls + '"' : '') + '><span>' + l + '</span><b>' + v + '</b></li>';
-    const active = (Number(t.salesCount) || 0) > 0 || (Number(t.salesTotal) || 0) > 0 ||
+    const active = (Number(t.salesCount) || 0) > 0 || salesToday > 0 ||
       (Number(t.expensesTotal) || 0) > 0 || (Number(t.returnsTotal) || 0) > 0;
     root.querySelector('#d-list').innerHTML = active
-      ? row('متوسط الفاتورة', U.money(avg)) +
-        row('كاش', U.money(cash)) +
+      ? row('كاش', U.money(cash)) +
         row('فودافون كاش', U.money(Number(t.pay_vodafone) || 0)) +
         row('انستاباي', U.money(Number(t.pay_instapay) || 0)) +
-        row('صافي اليوم', U.money((Number(t.salesTotal) || 0) - (Number(t.expensesTotal) || 0) - (Number(t.returnsTotal) || 0)), 'net')
+        row('صافي اليوم', U.money(salesToday - (Number(t.expensesTotal) || 0) - (Number(t.returnsTotal) || 0)), 'net')
       : '<li class="dash-none">لسه مفيش حركة النهارده. أول فاتورة هتظهر هنا.</li>';
   }
 });
