@@ -102,10 +102,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 @media(min-width:760px){
   .hero{
-    display:grid;grid-template-columns:5fr 6fr;gap:var(--s7);
+    display:grid;grid-template-columns:1fr 420px;gap:var(--s7);
     align-items:center;padding-top:var(--s7);padding-bottom:var(--s9);
   }
-  .hero-media{grid-column:2;grid-row:1;aspect-ratio:3/4;max-height:560px;border-radius:var(--r5)}
+  .hero-media{grid-column:2;grid-row:1;aspect-ratio:3/4;height:560px;border-radius:var(--r5)}
   .hero-copy{grid-column:1;grid-row:1;padding-top:0}
   .hero h1{font-size:var(--fs-h1-lg);line-height:1.15}
 }
