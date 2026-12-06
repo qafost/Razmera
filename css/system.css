@@ -540,6 +540,47 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   .erp-modal-actions{position:sticky;bottom:0;background:var(--surface);padding-top:8px}
 }
 
+/* ==========================================================================
+   ١٠) الموبايل: شاشات الفاتورة/المرتجع/المشتريات — عمود واحد حقيقي
+   الشاشات دي كانت معمولة بعمودين جانب بعض على الديسكتوب، وعلى الموبايل
+   كانت الحقول بتتزاحم وتتقص. هنا بقت عمود واحد، وشريط الإجمالي بيلزق فوق
+   البار السفلي مش تحته.
+   ========================================================================== */
+@media (max-width:700px){
+  .m-sales,.m-returns,.m-purchases,.m-invdesign{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:10px!important;
+    padding:10px 10px calc(150px + env(safe-area-inset-bottom,0px))!important;
+    height:auto!important;min-height:0!important;
+  }
+  .m-sales{grid-template-areas:"entry" "table" "side" "totals"!important}
+  .ms-entry,.mr-entry,.mp-entry{flex-direction:column;align-items:stretch;gap:8px;padding:12px}
+  .ms-cust,.ms-prod,.mr-cust,.mr-prod{width:100%;flex:1 1 auto}
+  .ms-side,.mr-side,.mp-side{
+    grid-template-columns:minmax(0,1fr)!important;
+    padding:12px;gap:10px;border-radius:var(--r-md);
+  }
+  .ms-side label,.mr-side label,.mp-side label{font-size:var(--t-2)}
+  .ms-side input,.ms-side select,.ms-side textarea,
+  .mr-side input,.mr-side select,.mr-side textarea{width:100%;font-size:var(--t-4);min-height:40px}
+  /* جدول الأصناف: بيسكرول جوه نفسه، ومفيش قص بره الكارت */
+  .ms-tbl-card,.mr-tbl-card,.mp-tbl-card{border-radius:var(--r-md);min-height:0}
+  .ms-tbl-wrap,.mr-tbl-wrap,.mp-tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .ms-tbl,.mr-tbl,.mp-tbl{min-width:360px}
+  /* شريط الإجمالي فوق البار السفلي */
+  .ms-totals,.mr-totals,.mp-totals{
+    bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;
+    border-radius:var(--r-md)!important;
+  }
+  /* «+ فاتورة جديدة» مش ليها معنى وانت جوه فاتورة/مرتجع/مشتريات، وبتعدّي على الحقول */
+  body:has(.m-sales) .tb-add,
+  body:has(.m-returns) .tb-add,
+  body:has(.m-purchases) .tb-add,
+  body:has(.m-invdesign) .tb-add{display:none}
+  /* الكروت اللي جوه الشاشات دي */
+  .m-sales .erp-card,.m-returns .erp-card,.m-purchases .erp-card{padding:12px;border-radius:var(--r-md)}
+}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}
 }
