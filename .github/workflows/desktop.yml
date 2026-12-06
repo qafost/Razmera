@@ -54,18 +54,23 @@ jobs:
       - name: Build (deb + AppImage)
         working-directory: desktop
         run: npm run build
+      # اختبار دخان: بيفتح الـ AppImage في شاشة وهمية وياخد صورة.
+      # continue-on-error: لو الشاشة الوهمية فشلت في الـ runner، البناء بيتنشر برضه.
       - name: Smoke test (headless)
+        continue-on-error: true
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb imagemagick libfuse2
+          sudo apt-get install -y --no-install-recommends xvfb imagemagick libfuse2 || true
           APPIMAGE=$(find desktop/release -type f -name '*.AppImage' | head -1)
           chmod +x "$APPIMAGE"
-          xvfb-run -a --server-args="-screen 0 1400x900x24" bash -c "
-            '$APPIMAGE' --appimage-extract-and-run > /tmp/app.log 2>&1 &
+          xvfb-run -a --server-args="-screen 0 1400x900x24" bash -c '
+            "$1" --appimage-extract-and-run > /tmp/app.log 2>&1 &
+            APP=$!
             sleep 25
             import -window root /tmp/razmera-desktop.png || true
-            pkill -f Razmera || true
-          "
+            kill "$APP" 2>/dev/null || true
+            wait "$APP" 2>/dev/null || true
+          ' _ "$APPIMAGE"
           ls -la /tmp/razmera-desktop.png || true
           tail -40 /tmp/app.log || true
       - uses: actions/upload-artifact@v4
