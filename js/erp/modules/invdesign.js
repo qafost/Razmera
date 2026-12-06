@@ -40,6 +40,7 @@
           '<div class="ivd-actions"><div class="ivd-seg" id="ivd-size">' +
             '<button data-size="a4" class="' + (view === 'a4' ? 'on' : '') + '">A4</button>' +
             '<button data-size="80" class="' + (view === '80' ? 'on' : '') + '">٨٠ مم</button></div>' +
+            '<button class="erp-btn" id="ivd-fit" title="تصغير/تكبير المعاينة">ملاءمة الشاشة</button>' +
             '<button class="erp-btn" id="ivd-print">طباعة / PDF</button>' +
             '<button class="erp-btn primary" id="ivd-save">حفظ</button></div></div>' +
         '<div class="ivd-grid">' +
@@ -50,6 +51,27 @@
       const controls = root.querySelector('#ivd-controls');
       const stage = root.querySelector('#ivd-stage');
       const ghost = root.querySelector('#ivd-ghost');
+      const fitBtn = root.querySelector('#ivd-fit');
+
+      /* المعاينة بتتقاس على المساحة الفاضية: افتراضيًا الفاتورة كلها
+         تبان من غير سكرول، والزرار بيبدّل بين «ملاءمة» و«١٠٠٪». */
+      let fit = true;
+      function applyFit() {
+        const box = stage.parentElement;
+        const sheet = stage.querySelector('.rzp');
+        if (!box || !sheet) return;
+        stage.style.zoom = 1;
+        const availH = Math.max(120, box.clientHeight - 14);
+        const availW = Math.max(120, box.clientWidth - 14);
+        const h = sheet.offsetHeight || 1, w = sheet.offsetWidth || 1;
+        let z = fit ? Math.min(availH / h, availW / w, 1) : 1;
+        z = Math.max(0.25, z);
+        stage.style.zoom = z.toFixed(3);
+        if (fitBtn) fitBtn.textContent = fit ? 'ملاءمة · ' + Math.round(z * 100) + '٪' : '١٠٠٪';
+      }
+      let fitT = null;
+      window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(applyFit, 120); });
+      if (fitBtn) fitBtn.onclick = () => { fit = !fit; applyFit(); };
 
       function paint(rebuild) {
         const keepSel = sel;
@@ -65,6 +87,7 @@
           el.addEventListener('click', onPick);
         });
         if (rebuild !== false) drawPanel();
+        requestAnimationFrame(applyFit);
       }
 
       /* ---------- السحب ---------- */

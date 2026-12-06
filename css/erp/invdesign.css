@@ -3,8 +3,10 @@
 .m-invdesign .ivd-title h2{margin:0 0 2px;font-size:19px}
 .m-invdesign .ivd-title p{margin:0;font-size:12.5px}
 .m-invdesign .ivd-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.m-invdesign .ivd-grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:14px;align-items:start;min-height:0}
-.m-invdesign .ivd-controls{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 240px);overflow:auto;padding-inline-end:2px}
+.m-invdesign{height:100%;min-height:0}
+.m-invdesign .ivd-top{flex:none}
+.m-invdesign .ivd-grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:14px;align-items:stretch;min-height:0;flex:1 1 0}
+.m-invdesign .ivd-controls{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding-inline-end:2px;overscroll-behavior:contain}
 .m-invdesign .ivd-card{margin:0;padding:14px}
 .m-invdesign .ivd-card h3{margin:0 0 10px;font-size:13.5px;color:var(--text)}
 .m-invdesign .ivd-card label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px}
@@ -41,7 +43,8 @@
 .m-invdesign .ivd-undo{font-size:13px;line-height:1;padding:3px 6px;border-radius:7px;color:var(--muted)}
 .m-invdesign .ivd-undo:hover{background:var(--surface);color:var(--text)}
 /* المعاينة والسحب */
-.m-invdesign .ivd-preview{position:sticky;top:0;display:flex;justify-content:center;padding:8px;background:var(--surface-2);border-radius:var(--r-xl);min-height:300px}
+.m-invdesign .ivd-preview{position:relative;display:flex;align-items:flex-start;justify-content:center;padding:8px;background:var(--surface-2);border-radius:var(--r-xl);min-height:0;overflow:auto;overscroll-behavior:contain}
+.m-invdesign .ivd-stage{transform-origin:top center}
 .m-invdesign .ivd-stage{position:relative;background:#fff;border-radius:12px;box-shadow:var(--shadow-lg);width:100%;max-width:800px;overflow:hidden}
 .m-invdesign .ivd-stage.is-80{width:auto;max-width:100%}
 .m-invdesign .ivd-stage .rzp{margin:0 auto}

@@ -270,3 +270,11 @@ img{max-width:100%;height:auto}
   .tabs{order:1}
   .actions{order:2;padding-bottom:2px}
 }
+
+/* ---------- شاشات الكمبيوتر (≥1101px): مفيش سكرول أفقي ومفيش زرار مقصوص ---------- */
+@media (min-width:1101px){
+  .tb-bar{flex-wrap:wrap;row-gap:6px}
+  .actions{flex-wrap:wrap;overflow-x:visible;min-width:0;flex:1 1 420px;padding-bottom:0;
+    -webkit-mask-image:none;mask-image:none}
+  .tabs{max-width:100%;flex:0 1 auto}
+}
