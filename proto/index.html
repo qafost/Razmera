@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رازميرا — نموذج تجريبي</title>
+<link rel="icon" href="../assets/logo-mark-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages.css">
+</head>
+<body data-page="home">
+
+<div id="app-header"></div>
+
+<main class="wrap">
+  <section class="cover">
+    <div class="cover-txt">
+      <div class="idx"><i></i>المجموعة ٠١</div>
+      <h1>هدوء<em>الحرير</em></h1>
+      <p class="lede">قطع قليلة، مختارة واحدة واحدة. خامات تتحسّ، وقَصّات تريّح، وتفاصيل مش محتاجة تتكلم.</p>
+    </div>
+    <a class="cover-img" href="shop.html">
+      <img id="cover-img" src="../assets/products/p6.png" alt="">
+      <span class="cap">SILK / ٠١</span>
+    </a>
+  </section>
+
+  <nav class="index-nav">
+    <a href="shop.html?cat=lingerie">لانجري</a>
+    <a href="shop.html?cat=homeware">هوم وير</a>
+    <a href="shop.html?cat=new">وصل حديثًا</a>
+    <a href="shop.html?cat=sale">العروض</a>
+  </nav>
+
+  <div class="sec-head">
+    <h2>مختارات المجموعة</h2>
+    <span id="grid-count"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="quote">
+    «التفاصيل الصغيرة هي اللي بتفضل في الذاكرة.»
+    <span>RAZMERA — عناية</span>
+  </div>
+
+  <div class="cats">
+    <a class="cat-row" href="shop.html?cat=lingerie">
+      <b>لانجري</b><span>قطع ناعمة بتفاصيل فاخرة</span><em>٠١ ←</em>
+    </a>
+    <a class="cat-row" href="shop.html?cat=homeware">
+      <b>هوم وير</b><span>لمسة دفء لبيتك</span><em>٠٢ ←</em>
+    </a>
+  </div>
+</main>
+
+<footer class="ft">
+  <img class="m" src="../assets/logo-mark-cream.svg" alt="رازميرا">
+  <div class="l"><a href="shop.html">المتجر</a><a href="index.html">الرئيسية</a><a href="cart.html">الحقيبة</a></div>
+  <small>نموذج تجريبي — مش المتجر الحقيقي. © رازميرا</small>
+</footer>
+
+<div id="app-dock"></div>
+
+<script src="../js/firebase-config.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/pages/home.js"></script>
+</body>
+</html>

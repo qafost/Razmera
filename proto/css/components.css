@@ -1,0 +1,80 @@
+/* ============================================================
+   الكومبوننتس — الحاجات اللي بتتكرر في أكتر من صفحة:
+   فهرس الأقسام، كارت المنتج، شريحة المقاس، الزرار، التنبيه.
+   ============================================================ */
+/* فهرس الأقسام — سطر خلايا، مش شرائح */
+.index-nav{display:flex;border-bottom:1px solid var(--line);background:var(--paper);
+  position:sticky;top:57px;z-index:30}
+.index-nav a{flex:1;text-align:center;padding:12px 6px;font-family:var(--ar);
+  font-size:var(--t-5);color:var(--ink-3);border-inline-start:1px solid var(--line)}
+.index-nav a:first-child{border-inline-start:0}
+.index-nav a.on{color:var(--ink);font-weight:700;background:var(--paper-2)}
+
+/* شبكة المنتجات — غير متساوية، من غير كارت */
+.grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.grid .it{position:relative;padding:14px 12px 16px;border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line)}
+.grid .it:nth-child(2n+1){border-inline-start:0}
+.grid .it:nth-child(2n){transform:translateY(18px)}
+.it .ph{position:relative;overflow:hidden;background:var(--paper-2);display:block}
+.it .ph img{width:100%;aspect-ratio:3/4;object-fit:cover;transition:transform var(--d3) var(--ease)}
+.it:hover .ph img{transform:scale(1.03)}
+.it .no{position:absolute;inset-block-start:10px;inset-inline-start:10px;
+  font-family:var(--lat);font-size:var(--t-1);letter-spacing:2px;color:#fff;mix-blend-mode:difference}
+.it h3{font-size:var(--t-6);margin-top:10px}
+.it .p{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.it .p b{font-size:var(--t-5);font-weight:700}
+.it .p s{font-size:var(--t-3);color:var(--ink-4)}
+.ph-wrap{position:relative;display:block}
+.it .add{position:absolute;inset-block-end:10px;inset-inline-end:10px;width:36px;height:36px;
+  border:1px solid var(--ink);background:rgba(244,240,232,.94);color:var(--ink);font-size:18px;line-height:1;
+  display:grid;place-items:center;transition:background var(--d1) var(--ease),color var(--d1) var(--ease);
+  z-index:2}
+.it .add:hover{background:var(--ink);color:var(--paper)}
+.it .sold{position:absolute;inset-block-start:10px;inset-inline-end:10px;font-size:var(--t-1);
+  background:var(--ink);color:var(--gold-3);padding:3px 7px}
+
+/* زرار أساسي */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:48px;padding:0 var(--s5);border:1px solid var(--ink);background:var(--ink);
+  color:var(--paper);font-size:var(--t-5);font-weight:700;
+  transition:background var(--d1) var(--ease),color var(--d1) var(--ease)}
+.btn:hover{background:var(--ink-2)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--paper-2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.btn.gold:hover{background:var(--gold-3)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* شريحة مقاس */
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:52px;height:40px;
+  padding:0 12px;border:1px solid var(--line-2);background:var(--paper-3);font-size:var(--t-4);
+  transition:all var(--d1) var(--ease)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper);font-weight:700}
+.chip:hover:not(.on){border-color:var(--ink-3)}
+
+/* تنبيه صغير */
+.toast{position:fixed;inset-block-end:80px;inset-inline:16px;z-index:80;
+  background:var(--ink);color:var(--paper);padding:12px 16px;font-size:var(--t-4);
+  text-align:center;opacity:0;transform:translateY(8px);pointer-events:none;
+  transition:opacity var(--d2) var(--ease),transform var(--d2) var(--ease)}
+.toast.show{opacity:1;transform:none}
+
+/* عنوان قسم */
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;
+  padding:var(--s6) var(--s4) var(--s2);gap:var(--s3)}
+.sec-head h2{font-size:var(--t-7)}
+.sec-head span{font-family:var(--lat);font-size:var(--t-1);letter-spacing:3px;color:var(--ink-4)}
+
+@media(min-width:900px){
+  .index-nav{top:65px}
+  .index-nav a{padding:14px 0;font-size:var(--t-6)}
+  .grid{grid-template-columns:repeat(4,1fr)}
+  .grid .it{padding:20px 18px 22px}
+  .grid .it:nth-child(2n){transform:none}
+  .grid .it:nth-child(2n+1){border-inline-start:1px solid var(--line)}
+  .grid .it:nth-child(4n+1){border-inline-start:0}
+  .it .ph img{aspect-ratio:4/5}
+  .sec-head{padding:var(--s7) var(--s7) var(--s3)}
+  .sec-head h2{font-size:var(--t-8)}
+  .toast{inset-inline:auto;inset-inline-end:32px;min-width:280px}
+}
