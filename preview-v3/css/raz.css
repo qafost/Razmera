@@ -51,8 +51,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   border-bottom:var(--hair) solid var(--line);
 }
 .top .row{height:58px;display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
-.top .mark{height:24px;width:auto}
-.top .word{height:11px;width:auto;opacity:.92;filter:brightness(0) invert(1)}
+.top .mark{height:27px;width:auto}
+.top .word{height:13px;width:auto;opacity:.92;filter:brightness(0) invert(1)}
 .top .lock{display:flex;align-items:center;gap:var(--s2)}
 .ico{width:38px;height:38px;display:grid;place-items:center;border:var(--hair) solid var(--line);border-radius:var(--rfull);color:var(--cream)}
 .ico svg{width:16px;height:16px}
@@ -208,6 +208,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   background:rgba(14,13,12,.6);border:var(--hair) solid var(--gold-faint);
   border-radius:var(--r1);padding:2px 6px;font-variant-numeric:tabular-nums;
 }
+.grid > .card:last-child:nth-child(odd){grid-column:1/-1}
+.grid > .card:last-child:nth-child(odd) .ph{aspect-ratio:16/10}
+.grid > .card:last-child:nth-child(odd) .nm{font-size:17px}
 .card .nm{font-size:var(--fs-card);font-weight:600;line-height:1.55;color:var(--cream)}
 .card .pr{
   font-size:var(--fs-meta);font-weight:600;color:var(--gold);
