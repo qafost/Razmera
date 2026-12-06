@@ -22,7 +22,11 @@ window.RAZMERA_DATA = (function () {
      تتستبدل بالكتالوج الحقيقي من صاحب البراند،
      وبعدها بقراءة مباشرة من Firestore.
      ------------------------------------------------- */
-  const PLACEHOLDER_PRODUCTS = [
+  /* -------------------------------------------------
+     ⚠️ منتجات تجريبية قديمة (Placeholder) — متسابة هنا
+     كمرجع بس، ومش بتتعرض في المتجر خلاص.
+     ------------------------------------------------- */
+  const SAMPLE_PRODUCTS = [
     {
       id: 'sample-1',
       name: 'طقم ساتان كلاسيك',
@@ -118,6 +122,222 @@ window.RAZMERA_DATA = (function () {
       discount: null,
       image: 'assets/products/p8.png',
       tone: 'linear-gradient(160deg,#E3D5CB,#AC927E)'
+    }
+  ];
+
+  /* -------------------------------------------------
+     الكتالوج الحقيقي: ١١ موديل من صور المورّد
+     (٥٧ صورة، كل لون له صورته، المنتج = كل ألوان نفس الكود).
+     الأسعار لسه مش واصلة، فـ price = null، وأي منتج من غير
+     سعر مش بيتعرض في المتجر لحد ما يتحدد سعره.
+     ------------------------------------------------- */
+  const PLACEHOLDER_PRODUCTS = [
+    {
+      id: 'rz-4485',
+      code: '4485',
+      name: 'فستان ساتان طويل بقصة كاول وفتحة جانبية',
+      price: null,
+      oldPrice: null,
+      category: 'lingerie',
+      isNew: true,
+      bestseller: false,
+      discount: null,
+      image: 'assets/products/4485-01-blue.webp',
+      images: [
+        'assets/products/4485-01-blue.webp',
+        'assets/products/4485-02-navy.webp',
+        'assets/products/4485-03-purple.webp',
+        'assets/products/4485-04-mauve.webp',
+        'assets/products/4485-05-red.webp',
+        'assets/products/4485-06-burgundy.webp',
+        'assets/products/4485-07-green.webp',
+        'assets/products/4485-08-black.webp',
+      ],
+      tone: 'linear-gradient(160deg,#E9E2D6,#C9B79C)'
+    },
+    {
+      id: 'rz-358',
+      code: '358',
+      name: 'فستان سواريه ترتر بأكمام ريش ورقبة شيفون',
+      price: null,
+      oldPrice: null,
+      category: 'lingerie',
+      isNew: true,
+      bestseller: false,
+      discount: null,
+      image: 'assets/products/358-01-burgundy.webp',
+      images: [
+        'assets/products/358-01-burgundy.webp',
+        'assets/products/358-02-green.webp',
+        'assets/products/358-03-brown.webp',
+        'assets/products/358-04-navy.webp',
+        'assets/products/358-05-black.webp',
+      ],
+      tone: 'linear-gradient(160deg,#E5E0D8,#B9B0A2)'
+    },
+    {
+      id: 'rz-577',
+      code: '577',
+      name: 'بودي سوت فيش نت مرصّع بشراشيب',
+      price: null,
+      oldPrice: null,
+      category: 'lingerie',
+      isNew: true,
+      bestseller: false,
+      discount: null,
+      image: 'assets/products/577-01-white.webp',
+      images: [
+        'assets/products/577-01-white.webp',
+        'assets/products/577-02-black.webp',
+        'assets/products/577-03-red.webp',
+        'assets/products/577-05-white-b.webp',
+        'assets/products/577-06-black-b.webp',
+        'assets/products/577-07-white-c.webp',
+      ],
+      tone: 'linear-gradient(160deg,#E9E2D6,#C9B79C)'
+    },
+    {
+      id: 'rz-340',
+      code: '340',
+      name: 'فستان طويل مطبوع بياقة وأكمام قصيرة',
+      price: null,
+      oldPrice: null,
+      category: 'lingerie',
+      isNew: true,
+      bestseller: false,
+      discount: null,
+      image: 'assets/products/340-01-purple.webp',
+      images: [
+        'assets/products/340-01-purple.webp',
+        'assets/products/340-02-grey.webp',
+        'assets/products/340-03-brown.webp',
+        'assets/products/340-04-grey-b.webp',
+      ],
+      tone: 'linear-gradient(160deg,#E5E0D8,#B9B0A2)'
+    },
+    {
+      id: 'rz-4835',
+      code: '4835',
+      name: 'فستان ساتان بحبات حمرا وتنورة شيفون',
+      price: null,
+      oldPrice: null,
+      category: 'lingerie',
+      isNew: true,
+      bestseller: false,
+      discount: null,
+      image: 'assets/products/4835-01-white.webp',
+      images: [
+        'assets/products/4835-01-white.webp',
+        'assets/products/4835-02-white-b.webp',
+        'assets/products/4835-03-white-c.webp',
+        'assets/products/4835-04-black.webp',
+        'assets/products/4835-05-black-b.webp',
+      ],
+      tone: 'linear-gradient(160deg,#E9E2D6,#C9B79C)'
+    },
+    {
+      id: 'rz-333',
+      code: '333',
+      name: 'قميص نوم طويل دانتيل أسود بمطبوع ورد',
+      price: null,
+      oldPrice: null,
+      category: 'lingerie',
+      isNew: true,
+      bestseller: false,
+      discount: null,
+      image: 'assets/products/333-01.webp',
+      images: [
+        'assets/products/333-01.webp',
+        'assets/products/333-02.webp',
+        'assets/products/333-03.webp',
+        'assets/products/333-04.webp',
+      ],
+      tone: 'linear-gradient(160deg,#E5E0D8,#B9B0A2)'
+    },
+    {
+      id: 'rz-533',
+      code: '533',
+      name: 'فستان قصير تول منقّط بريش على الأكتاف',
+      price: null,
+      oldPrice: null,
+      category: 'lingerie',
+      isNew: true,
+      bestseller: false,
+      discount: null,
+      image: 'assets/products/533-01.webp',
+      images: [
+        'assets/products/533-01.webp',
+        'assets/products/533-02.webp',
+        'assets/products/533-03.webp',
+        'assets/products/533-04.webp',
+        'assets/products/533-05.webp',
+        'assets/products/533-06.webp',
+        'assets/products/533-07.webp',
+        'assets/products/533-08.webp',
+        'assets/products/533-09.webp',
+        'assets/products/533-10.webp',
+        'assets/products/533-11.webp',
+        'assets/products/533-12.webp',
+      ],
+      tone: 'linear-gradient(160deg,#E9E2D6,#C9B79C)'
+    },
+    {
+      id: 'rz-429',
+      code: '429',
+      name: 'بودي سوت شبكة كريستال',
+      price: null,
+      oldPrice: null,
+      category: 'lingerie',
+      isNew: true,
+      bestseller: false,
+      discount: null,
+      image: 'assets/products/429-01-nude.webp',
+      images: [
+        'assets/products/429-01-nude.webp',
+        'assets/products/429-02-nude-b.webp',
+        'assets/products/429-03-silver.webp',
+        'assets/products/429-04-silver-b.webp',
+        'assets/products/429-05-silver.webp',
+      ],
+      tone: 'linear-gradient(160deg,#E5E0D8,#B9B0A2)'
+    },
+    {
+      id: 'rz-4910',
+      code: '4910',
+      name: 'فستان شيفون طويل بأكمام واسعة ومطبوع ورد',
+      price: null,
+      oldPrice: null,
+      category: 'lingerie',
+      isNew: true,
+      bestseller: false,
+      discount: null,
+      image: 'assets/products/4910-01-pink.webp',
+      images: [
+        'assets/products/4910-01-pink.webp',
+        'assets/products/4910-02-cream.webp',
+        'assets/products/4910-03-cream-b.webp',
+        'assets/products/4910-04-cream-c.webp',
+      ],
+      tone: 'linear-gradient(160deg,#E9E2D6,#C9B79C)'
+    },
+    {
+      id: 'rz-309',
+      code: '309',
+      name: 'فستان طويل بأكمام شيفون منقوشة على شكل أصداف',
+      price: null,
+      oldPrice: null,
+      category: 'lingerie',
+      isNew: true,
+      bestseller: false,
+      discount: null,
+      image: 'assets/products/309-01-navy.webp',
+      images: [
+        'assets/products/309-01-navy.webp',
+        'assets/products/309-02-olive.webp',
+        'assets/products/309-03-navy-b.webp',
+        'assets/products/309-04-purple.webp',
+      ],
+      tone: 'linear-gradient(160deg,#E5E0D8,#B9B0A2)'
     }
   ];
 
@@ -252,7 +472,7 @@ window.RAZMERA_DATA = (function () {
 
   async function catalog() {
     const live = await fetchCatalog();
-    return live.length ? live.map(withOffer) : PLACEHOLDER_PRODUCTS;
+    return live.length ? live.map(withOffer) : PLACEHOLDER_PRODUCTS.filter(p => typeof p.price === 'number');
   }
 
   async function getNewArrivals() {
