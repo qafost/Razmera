@@ -566,10 +566,21 @@
     if (!pw) throw new Error('اكتب كلمة المرور.');
     /* إيميل صريح = دخول مباشر (أول مرة، أو قبل ما اسم المستخدم يتظبط) */
     if (u.indexOf('@') > 0) return await signInWithEmail(u, pw);
+    /* حساب اللوحة المحلي: الاسم + @razmera.local — بيشتغل من غير
+       ما نقرا settings/login خالص (يعني بعد ما القواعد تتشدد،
+       الدخول بيفضل شغال). */
+    const localEmail = u + '@razmera.local';
     let map = null;
     try { map = await loginMap(); }
-    catch (e) { dbg('loginMap failed: ' + ((e && e.code) || e)); throw new Error('مش قادر أقرا إعدادات الدخول — راجع النت وجرّب تاني.'); }
-    if (!map || !map.username) throw new Error('لسه مفيش اسم مستخدم متظبط. اكتب إيميلك في خانة الاسم + كلمة المرور، أو اضغط «نسيت كلمة المرور» تحت.');
+    catch (e) {
+      dbg('loginMap failed: ' + ((e && e.code) || e));
+      try { return await signInWithEmail(localEmail, pw); }
+      catch (e2) { throw new Error('مش قادر أقرا إعدادات الدخول — اكتب إيميلك كامل في خانة الاسم وجرّب تاني.'); }
+    }
+    if (!map || !map.username) {
+      try { return await signInWithEmail(localEmail, pw); }
+      catch (e3) { throw new Error('لسه مفيش اسم مستخدم متظبط. اكتب إيميلك في خانة الاسم + كلمة المرور، أو اضغط «نسيت كلمة المرور» تحت.'); }
+    }
     if (u !== String(map.username).trim().toLowerCase()) throw new Error('اسم المستخدم أو كلمة المرور مش صح.');
     const email = String(map.email || ERP.ownerEmail || '').trim();
     if (!email || email.indexOf('@') < 1) throw new Error('الإعداد ناقص: مفيش إيميل مربوط باسم المستخدم. ادخل بجوجل مرة واحدة، واحفظ الاسم تاني من «الدخول والأمان».');

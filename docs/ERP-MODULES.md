@@ -4,7 +4,7 @@
 
 ## قواعد الشغل المتوازي (عشان مفيش تعارض)
 1. كل وحدة = ملفين بس: `js/erp/modules/<id>.js` و `css/erp/<id>.css` (بادئة CSS: `.m-<id>`). متعدّلش أي ملف تاني.
-2. الملفات المشتركة **مقفولة**: `js/erp/core.js`، `js/erp/shell.js`، `js/erp/demo-seed.js`، `css/erp.css`، `erp.html`، `backend/firestore.rules`، الوحدات التانية. لو محتاج تغيير فيها، اطلب من صاحب الأساس.
+2. الملفات المشتركة **مقفولة**: `js/erp/core.js`، `js/erp/shell.js`، `js/erp/demo-seed.js`، `css/erp.css`، `erp.html`، `_backend/firestore.rules`، الوحدات التانية. لو محتاج تغيير فيها، اطلب من صاحب الأساس.
 3. الوحدات بتكلّم بعض عن طريق `ERP.api.<id>.<fn>` و `ERP.events` بس (العقود تحت). متستوردش ملف وحدة تانية.
 4. Cache-bust: كل وحدة بتغيّر `?v=` بتاع ملفها في `erp.html` **ممنوع** (مشترك). بدل كده الأساس بيرفع الأرقام عند كل دفعة.
 5. الاختبار: `erp.html?demo` (ذاكرة فقط) + emulator لو محتاج. متكتبش على Firestore الحي. القراءات قليلة: استخدم `ERP.data.list` (مخبّأ ٦٠ث) ولا تقرا كل الفواتير للتقارير، استخدم `ERP.stats`.

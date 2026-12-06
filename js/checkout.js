@@ -155,14 +155,20 @@ async function loadCart() {
 }
 
 /* ---------- عرض الملخص ---------- */
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
 function renderSummary() {
   const wrap = document.getElementById('co-items');
   wrap.innerHTML = items.map(it => `
     <div class="co-item">
-      <img src="${it.image}" alt="${it.name}">
+      <img src="${esc(it.image)}" alt="${esc(it.name)}">
       <div class="co-item-info">
-        <b>${it.name}</b>
-        ${it.variantLabel ? `<span>المقاس: ${it.variantLabel}</span>` : ''}
+        <b>${esc(it.name)}</b>
+        ${it.variantLabel ? `<span>المقاس: ${esc(it.variantLabel)}</span>` : ''}
         <span>الكمية: ${arNum(it.qty)}</span>
       </div>
       <span class="co-item-price">${formatPrice(it.price * it.qty)}</span>

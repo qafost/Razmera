@@ -9,6 +9,9 @@
     async applyCoupon(code, cart) {
       code = String(code || '').trim().toUpperCase();
       if (!code) return { ok: false, discount: 0, msg: 'اكتب الكود' };
+      /* الكود بيتحول لـ document id — رموز غريبة بترمي خطأ،
+         فبنرفضه بهدوء برسالة بدل ما نكسر الفاتورة. */
+      if (!/^[A-Z0-9_-]{2,30}$/.test(code)) return { ok: false, discount: 0, msg: 'الكود فيه رموز مش مسموحة' };
       const c = await ERP.data.get('coupons', code);
       const now = Date.now(), sub = Number(cart && cart.subtotal) || 0;
       if (!c || c.active === false) return { ok: false, discount: 0, msg: 'الكود مش موجود' };
@@ -19,8 +22,9 @@
       const d = c.kind === 'pct' ? Math.round(sub * c.value) / 100 : Math.min(c.value, sub);
       return { ok: true, discount: Math.min(d, sub), msg: 'اتطبّق الكود ' + code, code };
     },
-    useOps(code) { return [{ op: 'update', col: 'coupons', id: String(code).toUpperCase(), data: { uses: ERP.inc(1) } }]; },
-    unuseOps(code) { return [{ op: 'update', col: 'coupons', id: String(code).toUpperCase(), data: { uses: ERP.inc(-1) } }]; },
+    useOps(code) { const id = this.cleanCode(code); return id ? [{ op: 'update', col: 'coupons', id, data: { uses: ERP.inc(1) } }] : []; },
+    unuseOps(code) { const id = this.cleanCode(code); return id ? [{ op: 'update', col: 'coupons', id, data: { uses: ERP.inc(-1) } }] : []; },
+    cleanCode(code) { const id = String(code == null ? '' : code).trim().toUpperCase(); return /^[A-Z0-9_-]{2,30}$/.test(id) ? id : ''; },
     async activeOffers() {
       const now = Date.now();
       return (await ERP.data.list('offers')).filter(o => o.active !== false && (!o.startsAt || now >= o.startsAt) && (!o.endsAt || now <= o.endsAt + 864e5));

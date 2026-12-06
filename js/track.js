@@ -97,8 +97,17 @@ function stepsMarkup(status) {
   const now = stepIndex(status);
   return STATUS_STEPS.map((s, i) => {
     const cls = i < now ? 'done' : (i === now ? 'now' : '');
-    return `<li class="step ${cls}"><span class="dot"></span><span class="step-label">${s.label}</span></li>`;
+    return `<li class="step ${cls}"><span class="dot"></span><span class="step-label">${esc(s.label)}</span></li>`;
   }).join('');
+}
+
+/* كل حاجة جاية من Firestore بتتعرض كنص مش HTML.
+   اسم الصنف والكود بييجوا من طلب العميلة — يعني أي حد يقدر
+   يكتب فيهم أي حاجة، فلازم نهربهم قبل ما نحطهم في الصفحة. */
+function esc(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
 }
 
 function renderOrder(order) {
@@ -109,13 +118,13 @@ function renderOrder(order) {
   const steps = stepsMarkup(order.status);
 
   const items = (order.items || []).map(it =>
-    `<div class="co-row"><span>${it.name} ×${arNum(it.qty)}</span><b>${formatPrice(it.price * it.qty)}</b></div>`
+    `<div class="co-row"><span>${esc(it.name)} ×${arNum(it.qty)}</span><b>${formatPrice(it.price * it.qty)}</b></div>`
   ).join('');
 
   document.getElementById('t-result').innerHTML = `
     <section class="co-card">
       <div class="track-head">
-        <h2 class="co-card-title">طلب رقم <b class="track-code" dir="ltr">${order.code}</b></h2>
+        <h2 class="co-card-title">طلب رقم <b class="track-code" dir="ltr">${esc(order.code)}</b></h2>
         <span class="track-date">${date}</span>
       </div>
       <ol class="stepper">${steps}</ol>
@@ -141,12 +150,12 @@ function orderCard(order) {
     : '';
   const steps = stepsMarkup(order.status);
   const items = (order.items || []).map(it =>
-    `<div class="co-row"><span>${it.name} ×${arNum(it.qty)}</span><b>${formatPrice(it.price * it.qty)}</b></div>`
+    `<div class="co-row"><span>${esc(it.name)} ×${arNum(it.qty)}</span><b>${formatPrice(it.price * it.qty)}</b></div>`
   ).join('');
   return `
     <section class="co-card">
       <div class="track-head">
-        <h2 class="co-card-title">طلب رقم <b class="track-code" dir="ltr">${order.code}</b></h2>
+        <h2 class="co-card-title">طلب رقم <b class="track-code" dir="ltr">${esc(order.code)}</b></h2>
         <span class="track-date">${date}</span>
       </div>
       <ol class="stepper">${steps}</ol>

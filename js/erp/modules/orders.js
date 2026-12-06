@@ -26,9 +26,34 @@
         tab = b.dataset.t; root.querySelectorAll('.mo-tabs button').forEach(x => x.classList.toggle('on', x === b)); draw(true);
       });
 
-      const itemsText = o => (o.items || []).map(i => E(i.name) + ' × ' + U.num(i.qty)).join('، ');
+      /* مستند طلب شكله غلط (مثلاً items نص) ميكسرش الشاشة كلها:
+         بنصلّحه للعرض وبنعلّمه «بيانات غير صالحة». */
+      const safeOrder = o => {
+        const src = (o && typeof o === 'object') ? o : {};
+        const itemsBad = !Array.isArray(src.items);
+        const out = Object.assign({}, src);
+        out.items = itemsBad ? [] : src.items.filter(i => i && typeof i === 'object' && !Array.isArray(i));
+        out.code = typeof src.code === 'string' ? src.code : String(src.code == null ? '' : src.code).slice(0, 40);
+        out.name = typeof src.name === 'string' ? src.name : String(src.name == null ? '' : src.name).slice(0, 80);
+        out.phone = typeof src.phone === 'string' ? src.phone : String(src.phone == null ? '' : src.phone).slice(0, 30);
+        out.gov = typeof src.gov === 'string' ? src.gov : '';
+        out.address = typeof src.address === 'string' ? src.address : '';
+        out.notes = typeof src.notes === 'string' ? src.notes : '';
+        out.status = typeof src.status === 'string' && src.status ? src.status : 'unknown';
+        out.invalid = itemsBad || typeof src.code !== 'string' || (src.total != null && typeof src.total !== 'number');
+        return out;
+      };
+      const badTag = o => o.invalid ? ' <span class="mo-bad" title="المستند شكله غلط">⚠ بيانات غير صالحة</span>' : '';
+      const itemsText = o => (o.invalid && !o.items.length ? '⚠ بيانات غير صالحة' : o.items.map(i => E(i.name) + ' × ' + U.num(i.qty)).join('، '));
       /* تدقيق الكوبون: الفرعي − الخصم + التوصيل لازم يساوي الإجمالي، والخصم لازم يطابق الكود الحالي */
-      const cCode = o => String((o.coupon && o.coupon.code) || '').trim().toUpperCase();
+      /* كود الكوبون جاي من مستند الطلب (يعني من بره) وبيستخدم
+         كـ document id — لازم يتنضف الأول، وإلا رموز غريبة بتكسر
+         الطلب كله. */
+      const cleanCode = v => {
+        const raw = String(v == null ? '' : v).trim().toUpperCase();
+        return /^[A-Z0-9_-]{2,30}$/.test(raw) ? raw : '';
+      };
+      const cCode = o => cleanCode(o.coupon && o.coupon.code);
       const cGot = o => Number((o.coupon && o.coupon.discount) || 0) || 0;
       const badArith = o => o.subtotal != null && Math.round(Number(o.total) || 0) !== Math.round((Number(o.subtotal) || 0) - cGot(o) + (Number(o.delivery) || 0));
       async function auditCoupon(o) {
@@ -71,15 +96,20 @@
         }
         /* الكوبون بيتحسب مرة واحدة وقت التجهيز، ولو الطلب اتلغى العدد بيرجع */
         const mk = ERP.api.marketing;
+        const cOps = [];   /* عدّاد الكوبون في دفعة لوحده: لو الكود غلط أو مش موجود، الطلب نفسه يتحدّث عادي */
         if (next === 'confirmed' && !o.couponCounted && cCode(o) && mk && mk.useOps) {
           let ex = null;
           try { ex = await ERP.data.getFresh('coupons', cCode(o)); } catch (e) { ex = null; }
-          if (ex) { ops.push(...mk.useOps(cCode(o))); upd.couponCounted = true; }
+          if (ex) { cOps.push(...mk.useOps(cCode(o))); upd.couponCounted = true; }
           else U.toast('كود ' + cCode(o) + ' مش موجود في التسويق، مش هيتحسب');
         }
-        if (next === 'cancelled' && o.couponCounted && cCode(o) && mk && mk.unuseOps) { ops.push(...mk.unuseOps(cCode(o))); upd.couponCounted = false; }
+        if (next === 'cancelled' && o.couponCounted && cCode(o) && mk && mk.unuseOps) { cOps.push(...mk.unuseOps(cCode(o))); upd.couponCounted = false; }
         ops.push({ op: 'update', col: 'orders', id: o.id, data: upd });
         await ERP.data.batch(ops);
+        if (cOps.length) {
+          try { await ERP.data.batch(cOps); }
+          catch (e) { U.toast('اتحفظ الطلب، بس عدّاد الكوبون مش اتحدّث — راجعه من التسويق'); }
+        }
         try { await ERP.data.save('orders_public', o.id, { status: next, deliveredAt: upd.deliveredAt }); } catch (e) { /* التتبع العام اختياري */ }
         if (next === 'delivered') ERP.stats.add(U.dayKey(), { ordersCount: 1, ordersTotal: Number(o.total) || 0 });
         if (ops.length > 1) ERP.events.emit('stock:changed', {});
@@ -118,7 +148,7 @@
           await mk('RZ-KP2WD', 'confirmed', 1, [{ id: '1002', name: 'روب حرير بحزام', price: 960, qty: 1 }, { id: '1003', name: 'قميص نوم قطن', price: 650, qty: 2 }], 'القاهرة', 'منى علي');
           await mk('RZ-Q8MTB', 'shipped', 2, [{ id: '1005', name: 'طقم سرير قطن مصري', price: 1450, qty: 1 }], 'الإسكندرية', 'هبة السيد');
         }
-        let rows = await ERP.data.list('orders', { orderBy: ['createdAt', 'desc'], max: pageLimit, force });
+        let rows = (await ERP.data.list('orders', { orderBy: ['createdAt', 'desc'], max: pageLimit, force })).map(safeOrder);
         const counts = {}; rows.forEach(o => counts[o.status] = (counts[o.status] || 0) + 1);
         const vis = rows.filter(o => (filter === 'all' || o.status === filter) && (!q || (o.code + ' ' + o.name + ' ' + o.phone).toLowerCase().includes(q)));
         const chip = o => '<span class="mo-chip s-' + E(o.status) + '">' + (ST[o.status] || E(o.status)) + '</span>';
@@ -138,7 +168,7 @@
           '<div class="mo-list">' +
           (vis.length
             ? '<div class="mo-table-wrap"><table class="erp-table mo-table"><thead><tr><th>الكود</th><th>العميلة</th><th>المحافظة</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th>المندوب</th><th></th></tr></thead><tbody>' +
-              vis.map(o => '<tr><td class="mo-code"><b dir="ltr">' + E(o.code) + '</b><small>' + U.date(o.createdAt, true) + '</small></td>' +
+              vis.map(o => '<tr><td class="mo-code"><b dir="ltr">' + E(o.code || '—') + '</b><small>' + U.date(o.createdAt, true) + '</small>' + badTag(o) + '</td>' +
                 '<td class="mo-cust"><b>' + E(o.name) + '</b><small dir="ltr">' + E(o.phone) + '</small></td>' +
                 '<td>' + E(o.gov || '—') + '</td>' +
                 '<td class="mo-items">' + itemsText(o) + '</td>' +
@@ -147,7 +177,7 @@
                 '<td>' + E(o.shipperName || '—') + '</td>' +
                 '<td>' + acts(o) + '</td></tr>').join('') + '</tbody></table></div>' +
               '<div class="mo-cards">' + vis.map(o => '<article class="mo-card">' +
-                '<header class="mo-ch"><b dir="ltr">' + E(o.code) + '</b>' + chip(o) + '</header>' +
+                '<header class="mo-ch"><b dir="ltr">' + E(o.code || '—') + '</b>' + chip(o) + '</header>' + badTag(o) +
                 '<div class="mo-cc"><b>' + E(o.name) + '</b><span dir="ltr">' + E(o.phone) + '</span></div>' +
                 '<div class="mo-cm"><span>' + E(o.gov || '—') + '</span><span>' + U.date(o.createdAt, true) + '</span>' + (o.shipperName ? '<span>المندوب: ' + E(o.shipperName) + '</span>' : '') + '</div>' +
                 '<p class="mo-ci">' + itemsText(o) + '</p>' +
@@ -191,7 +221,16 @@
         body.querySelector('#sh-add').onclick = async () => { const n = body.querySelector('#sh-n').value.trim(); if (!n) return U.toast('اكتب الاسم'); await ERP.data.save('shippers', null, { name: n, phone: body.querySelector('#sh-p').value.trim(), active: true }); drawShippers(true); };
         body.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => { await ERP.data.save('shippers', b.dataset.s, { active: b.dataset.a === '1' }); drawShippers(true); });
       }
-      function draw(force) { return tab === 'orders' ? drawOrders(force) : drawShippers(force); }
+      function draw(force) {
+        const run = tab === 'orders' ? drawOrders(force) : drawShippers(force);
+        return Promise.resolve(run).catch(err => {
+          console.error('orders draw failed', err);
+          body.innerHTML = '<div class="erp-empty"><p>تعذّر عرض الطلبات — في مستند شكله غلط أو النت فصل.</p>' +
+            '<button class="erp-btn" id="mo-retry">جرّب تاني</button></div>';
+          const b = body.querySelector('#mo-retry');
+          if (b) b.onclick = () => draw(true);
+        });
+      }
       draw();
     }
   });

@@ -16,8 +16,8 @@ js/app.js           العرض والتفاعل
 js/auth.js          تسجيل الدخول: SMS OTP + Google + الواتساب
 js/firebase-config.js   إعدادات Firebase + رقم واتساب المتجر + لينك الـ Worker
 assets/             اللوجوهات وصور المنتجات المولّدة من هوية البراند
-backend/worker.js   باك إند الدخول بالواتساب (Cloudflare Worker — خطة مجانية)
-backend/wrangler.toml   إعدادات wrangler (اختياري — للنشر من لابتوب)
+_backend/worker.js   باك إند الدخول بالواتساب (Cloudflare Worker — خطة مجانية)
+_backend/wrangler.toml   إعدادات wrangler (اختياري — للنشر من لابتوب)
 ```
 
 ## قواعد مهمة
@@ -31,19 +31,19 @@ backend/wrangler.toml   إعدادات wrangler (اختياري — للنشر �
 
 - **رقم الموبايل (SMS OTP):** Firebase Phone Auth.
 - **Google:** زر واحد.
-- **الواتساب:** العميلة بتبعت كود لرقم المتجر، والـ Worker بيأكده وبيرجع توكن دخول Firebase. التفاصيل في `backend/worker.js`.
+- **الواتساب:** العميلة بتبعت كود لرقم المتجر، والـ Worker بيأكده وبيرجع توكن دخول Firebase. التفاصيل في `_backend/worker.js`.
 
 ### نشر الباك إند (من الموبايل — الداشبورد)
 
 1. Workers & Pages ← Create Worker ← اسم `razmera-login` ← Deploy.
-2. Edit code ← الصق محتوى `backend/worker.js` ← Save and deploy.
+2. Edit code ← الصق محتوى `_backend/worker.js` ← Save and deploy.
 3. Worker ← Settings ← Bindings ← KV Namespace ← Create ← اسم `razmera-codes` ← اسم المتغير `CODES`.
 4. Worker ← Settings ← Variables and Secrets ← Secrets:
    - `FIREBASE_SERVICE_ACCOUNT` (محتوى ملف JSON من Firebase ← Service accounts)
    - `WHATSAPP_VERIFY_TOKEN` (أي كلمة سر من اختيارك)
 5. لينك الـ Worker (`https://razmera-login.<sub>.workers.dev`) يتحط في `js/firebase-config.js` في `functionsUrl`.
 
-أو من لابتوب: `npx wrangler deploy` من فولدر `backend/` (شوف `wrangler.toml`).
+أو من لابتوب: `npx wrangler deploy` من فولدر `_backend/` (شوف `wrangler.toml`).
 
 ## الطلبات والتتبع
 

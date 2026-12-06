@@ -138,25 +138,25 @@ function productCard(p) {
     : p.offerPct
     ? `<span class="badge sale">خصم ${p.offerPct}%</span>`
     : p.discount
-    ? `<span class="badge sale">${p.discount}</span>`
+    ? `<span class="badge sale">${esc(p.discount)}</span>`
     : (p.isNew ? '<span class="badge">جديد</span>' : '');
   const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
   const img = p.image
-    ? `<img class="real" src="${esc(safeImg(p.image))}" alt="${p.name}" loading="lazy">`
+    ? `<img class="real" src="${esc(safeImg(p.image))}" alt="${esc(p.name)}" loading="lazy">`
     : '';
   const wished = wishlist.has(p.id) ? ' on' : '';
   return `
     <div class="pcard reveal${sold ? ' sold' : ''}" data-open-product="${p.id}">
       ${badge}
-      <button class="heart${wished}" data-wish="${p.id}" aria-label="أضيفي ${p.name} للمفضلة">
+      <button class="heart${wished}" data-wish="${p.id}" aria-label="أضيفي ${esc(p.name)} للمفضلة">
         <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
       </button>
       <div class="ph" style="background:${p.tone}">${img}</div>
       <div class="info">
-        <b>${p.name}</b>
+        <b>${esc(p.name)}</b>
         <div class="row">
           <span class="price">${formatPrice(p.price)}${oldPrice}</span>
-          <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${p.name} للسلة"${sold ? ' disabled aria-disabled="true"' : ''}>
+          <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${esc(p.name)} للسلة"${sold ? ' disabled aria-disabled="true"' : ''}>
             <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
           </button>
         </div>
@@ -281,7 +281,7 @@ async function renderCart() {
       <div class="cart-item">
         <img src="${esc(safeImg(p.image))}" alt="${esc(p.name)}">
         <div class="ci-info">
-          <b>${p.name}</b>
+          <b>${esc(p.name)}</b>
           ${vLab ? `<span class="ci-var">${esc(vLab)}</span>` : ''}
           <span class="price">${formatPrice(p.price)}</span>
         </div>
@@ -364,7 +364,7 @@ async function renderProduct(id) {
       </div>
       <div class="pd-info">
         <div class="pd-tags"><span class="pd-cat">${esc(catName)}</span>${tags}</div>
-        <h3 class="pd-name">${p.name}</h3>
+        <h3 class="pd-name">${esc(p.name)}</h3>
         <p class="pd-price">${formatPrice(p.price)}${oldPrice}</p>
         ${varsHtml}
         ${sold ? '<p class="pd-out">المنتج ده خلص من المخزون دلوقتي</p>' : ''}

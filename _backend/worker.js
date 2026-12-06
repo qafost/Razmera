@@ -27,7 +27,9 @@
        FIREBASE_SERVICE_ACCOUNT  = محتوى ملف الـ JSON
          بتاع حساب الخدمة من Firebase (سري — سرّي)
        WHATSAPP_VERIFY_TOKEN     = أي كلمة سر تختارها
-       WHATSAPP_APP_SECRET       = اختياري (توقيع الرسايل)
+       WHATSAPP_APP_SECRET       = إجباري: توقيع رسايل Meta. من غيره
+         الووركر بيرفض كل الرسايل الجاية (عشان محدش يزوّر رسالة
+         ويكمّل دخول برقم مش بتاعه).
        WHATSAPP_TOKEN            = اختياري: Access Token من Meta (WhatsApp ← API Setup).
          لو موجود، بعد ما الكود يتأكد الووركر يبعت رد على واتساب فيه لينك
          بيرجّعها لصفحة الدخول (login.html?wa=الكود). من غيره الدخول شغال عادي.
@@ -218,9 +220,19 @@ async function sendLoginLink(env, metadata, to, code) {
   if (!res.ok) console.log('send link failed', res.status);
 }
 
-/* ---------- توقيع رسايل Meta (اختياري) ---------- */
+/* ---------- توقيع رسايل Meta (إجباري) ----------
+   من غير السر مفيش طريقة نتأكد إن الرسالة جاية من Meta فعلاً —
+   فأي حد يعرف رابط الووركر يقدر يبعت رسالة مزوّرة ويكمّل دخول
+   بأي رقم. عشان كده: مفيش سر = مفيش استقبال. */
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
 async function validSignature(env, request, rawBody) {
-  if (!env.WHATSAPP_APP_SECRET) return true; /* مش متظبط — عدّي */
+  if (!env.WHATSAPP_APP_SECRET) return false; /* السر مش متظبط — نرفض */
   const signature = request.headers.get('X-Hub-Signature-256') || '';
   const key = await crypto.subtle.importKey(
     'raw',
@@ -231,17 +243,139 @@ async function validSignature(env, request, rawBody) {
   );
   const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(rawBody));
   const expected = 'sha256=' + [...new Uint8Array(mac)].map(b => b.toString(16).padStart(2, '0')).join('');
-  return signature === expected;
+  return safeEqual(signature, expected);
+}
+
+/* ---------- حدود المعدّل + تنضيف الأكواد القديمة ----------
+   كل عداد بيتخزن في Firestore (rateLimits/<key>) وبيتزوّد
+   زيادة ذرّية في طلب واحد. لو Firestore وقع، بنعدّي
+   (الدخول أهم من الحماية في اللحظة دي) وبنكتب في اللوج. */
+async function bumpLimit(env, key, ttlSec) {
+  try {
+    const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+    const token = await accessToken(env);
+    const doc = 'projects/' + sa.project_id + '/databases/(default)/documents/rateLimits/' + key;
+    const res = await fetch('https://firestore.googleapis.com/v1/projects/' + sa.project_id + '/databases/(default)/documents:commit', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        writes: [{
+          transform: {
+            document: doc,
+            fieldTransforms: [
+              { fieldPath: 'n', increment: 1 },
+              { fieldPath: 'expiresAt', setTo: { integerValue: String(Date.now() + ttlSec * 1000) } }
+            ]
+          }
+        }]
+      })
+    });
+    if (!res.ok) return 0;
+    const data = await res.json();
+    const out = data.writeResults && data.writeResults[0];
+    const tr = out && out.transformResults && out.transformResults[0];
+    return tr ? Number(tr.integerValue || 0) : 0;
+  } catch (e) {
+    console.log('limit error', String(e));
+    return 0; /* مش عارفين نعدّ — منقفلش الباب في وش العميلة */
+  }
+}
+
+/* عداد جوه نافذة زمنية محددة: المفتاح فيه رقم النافذة، فكل
+   نافذة بتبدأ من صفر بدل ما العداد يفضل يزيد للأبد. */
+function windowKey(name, id, windowSec) {
+  return name + ':' + id + ':' + Math.floor(Date.now() / (windowSec * 1000));
+}
+
+/* علامة بتتاخد مرة واحدة كل فترة (للتنضيف) */
+async function claimOnce(env, key, ttlSec) {
+  try {
+    const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+    const token = await accessToken(env);
+    const url = 'https://firestore.googleapis.com/v1/projects/' + sa.project_id +
+      '/databases/(default)/documents/rateLimits/' + key;
+    const g = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
+    if (g.ok) {
+      const d = await g.json();
+      const exp = d.fields && d.fields.expiresAt && Number(d.fields.expiresAt.integerValue || 0);
+      if (exp && exp > Date.now()) return false;
+    }
+    const p = await fetch(url + '?updateMask.fieldPaths=expiresAt', {
+      method: 'PATCH',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fields: { expiresAt: { integerValue: String(Date.now() + ttlSec * 1000) } } })
+    });
+    return p.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+function clientIp(request) {
+  return (request.headers.get('CF-Connecting-IP') || 'unknown').replace(/[^0-9a-fA-F:.]/g, '').slice(0, 45) || 'unknown';
+}
+
+/* أكواد منتهية بتفضل في loginCodes للأبد — بنمسح دفعة صغيرة
+   كل ٥ دقايق (علامة في rateLimits عشان ميتعملش مع كل طلب). */
+async function sweepExpired(env) {
+  try {
+    if (!(await claimOnce(env, 'sweep', 300))) return;
+    const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+    const token = await accessToken(env);
+    const base = 'https://firestore.googleapis.com/v1/projects/' + sa.project_id + '/databases/(default)/documents';
+    for (const collection of [COLLECTION, 'rateLimits']) {
+      const q = await fetch(base + ':runQuery', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          structuredQuery: {
+            from: [{ collectionId: collection }],
+            where: {
+              fieldFilter: {
+                field: { fieldPath: 'expiresAt' },
+                op: 'LESS_THAN',
+                value: { integerValue: String(Date.now()) }
+              }
+            },
+            limit: 25
+          }
+        })
+      });
+      if (!q.ok) continue;
+      const rows = await q.json();
+      for (const row of rows) {
+        const name = row && row.document && row.document.name;
+        if (!name) continue;
+        await fetch('https://firestore.googleapis.com/v1/' + name, {
+          method: 'DELETE',
+          headers: { Authorization: 'Bearer ' + token }
+        }).catch(() => null);
+      }
+    }
+  } catch (e) {
+    console.log('sweep error', String(e));
+  }
 }
 
 /* ---------- المسارات ---------- */
-async function handleStart(env) {
+async function handleStart(env, request) {
+  const ip = clientIp(request);
+  const short = await bumpLimit(env, windowKey('start', ip, 600), 3600);
+  if (short > 6) return json({ error: 'rate_limited', message: 'حاول تاني بعد شوية' }, 429);
+  const daily = await bumpLimit(env, windowKey('startday', ip, 86400), 172800);
+  if (daily > 40) return json({ error: 'rate_limited', message: 'حاول تاني بكرة' }, 429);
+  await sweepExpired(env);
   const code = makeCode();
   await fsSet(env, code, { status: 'pending', expiresAt: Date.now() + CODE_TTL_SECONDS * 1000 });
   return json({ code, expiresInSeconds: CODE_TTL_SECONDS });
 }
 
 async function handleClaim(env, request) {
+  /* الموقع بيسأل كل ٣ ثواني — فالحد هنا واسع عن قصد
+     (٤٠٠ في ١٠ دقايق) وكفاية عشان يوقف أي حد بيحاول يخمّن. */
+  const ip = clientIp(request);
+  const hits = await bumpLimit(env, windowKey('claim', ip, 600), 3600);
+  if (hits > 400) return json({ error: 'rate_limited' }, 429);
   const body = await request.json().catch(() => ({}));
   const code = String(body.code || '').toUpperCase().trim();
   if (!/^[A-Z0-9]{8}$/.test(code)) return json({ status: 'invalid' }, 400);
@@ -438,7 +572,7 @@ export default {
 
     try {
       if (url.pathname === '/startWhatsAppLogin' && request.method === 'POST') {
-        return await handleStart(env);
+        return await handleStart(env, request);
       }
       if (url.pathname === '/claimWhatsAppLogin' && request.method === 'POST') {
         return await handleClaim(env, request);
@@ -454,26 +588,20 @@ export default {
         return new Response('RAZMERA WhatsApp login worker — شغال ✓', { status: 200 });
       }
       if (url.pathname === '/health') {
-        /* فحص الإعدادات — بيرجع صح/غلط بس، من غير ما يكشف أي سر */
-        let serviceAccountOk = false;
-        try {
-          const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT || '');
-          serviceAccountOk = Boolean(sa && sa.client_email && sa.private_key);
-        } catch (e) { /* JSON مش سليم */ }
-        return json({
-          ok: true,
-          share: true,
-          store: 'firestore',
-          firebaseServiceAccount: serviceAccountOk,
-          whatsappVerifyToken: Boolean(env.WHATSAPP_VERIFY_TOKEN),
-          whatsappAppSecret: Boolean(env.WHATSAPP_APP_SECRET),
-          whatsappToken: Boolean(env.WHATSAPP_TOKEN)
-        });
+        /* فحص بسيط: شغال ولا لأ. مفيش أي تفاصيل عن الإعدادات —
+           اللي بيسأل مش محتاج يعرف أي سر متظبط وأي مش. */
+        return json({ ok: true });
       }
       return json({ error: 'not found' }, 404);
     } catch (e) {
       return json({ error: 'internal' }, 500);
     }
+  },
+
+  /* كرون (اختياري): لو فيه Cron Trigger في Cloudflare بينضّف
+     الأكواد المنتهية كل ربع ساعة حتى لو مفيش حد بيدخل. */
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(sweepExpired(env));
   }
 };
 
