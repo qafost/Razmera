@@ -60,11 +60,37 @@ await copy('assets', 'assets');
 await vendorSdk();
 await localizeImports(path.join(dist, 'js'));
 
+/* الخطوط: بننزّلها جوّه التطبيق عشان يفتح من غير نت */
+async function vendorFonts() {
+  const cssUrl = 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@400;500;700&display=swap';
+  const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36';
+  const res = await fetch(cssUrl, { headers: { 'User-Agent': UA } });
+  if (!res.ok) throw new Error('fonts css failed: ' + res.status);
+  let css = await res.text();
+  const dir = path.join(dist, 'fonts');
+  await mkdir(dir, { recursive: true });
+  const urls = [...new Set(css.match(/https:\/\/fonts\.gstatic\.com\/[^)]+\.woff2/g) || [])];
+  for (const u of urls) {
+    const name = u.split('/').pop();
+    const r = await fetch(u);
+    if (!r.ok) throw new Error('font download failed ' + name);
+    await writeFile(path.join(dir, name), Buffer.from(await r.arrayBuffer()));
+    css = css.split(u).join('fonts/' + name);
+  }
+  await writeFile(path.join(dist, 'fonts.css'), css);
+  console.log('fonts vendored:', urls.length);
+}
+
+await vendorFonts();
+
 /* حقن إعدادات سطح المكتب */
 const p = path.join(dist, 'erp.html');
 let html = await readFile(p, 'utf8');
 const inject = `<script>window.__RAZMERA_DESKTOP__=true;window.RAZMERA_SDK_BASE=new URL('vendor/firebase/',document.baseURI).href;</script>\n`;
 if (!html.includes('__RAZMERA_DESKTOP__')) html = html.replace('</head>', inject + '</head>');
+/* الخطوط المحلية بدل جوجل */
+html = html.replace(/<link href="https:\/\/fonts\.googleapis\.com\/[^"]*" rel="stylesheet">/, '<link rel="stylesheet" href="fonts.css">');
+await writeFile(p, html);
 await writeFile(p, html);
 
 console.log('dist ready:', dist);
