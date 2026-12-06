@@ -505,6 +505,8 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   .tabpane{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
   .erp-page{min-height:0;height:auto;padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
   .panes{overflow:visible}
+  .tabpane{height:auto!important;min-height:0;overflow:visible!important}
+  .erp-page{overflow:visible!important}
 
   /* كروت بعرض كامل: مفيش كارت نصه فاضي */
   .dash-kpis{grid-template-columns:1fr 1fr;gap:8px}
@@ -572,6 +574,25 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
     bottom:calc(70px + env(safe-area-inset-bottom,0px))!important;
     border-radius:var(--r-md)!important;
   }
+  /* قائمة المنتجات على الموبايل: بتفتح جوه الصفحة (inline) مش طايرة فوق المحتوى */
+  .ms-results,.mr-results,.mp-results{
+    position:static!important;inset:auto!important;margin-top:8px;
+    max-height:min(52vh,340px)!important;
+    border-radius:var(--r-md);box-shadow:none;
+  }
+  .ms-res{min-height:44px}
+
+  /* شاشات فيها شريط بحث + أزرار: البحث بياخد سطر كامل فوق الأزرار
+     (كان no-wrap فالبحث بيتكبس لعمود حروف على الموبايل) */
+  .m-invoices .iv-top.iv-searchrow{flex-wrap:wrap!important;gap:8px}
+  .m-invoices .iv-top.iv-searchrow>label{flex:1 1 100%!important;width:100%}
+  .m-invoices .iv-top>label input{width:100%!important;min-height:40px;font-size:var(--t-4)}
+  .m-invoices .iv-top>button,.m-invoices .iv-top>.erp-btn{flex:1 1 auto}
+  .m-invoices .iv-top>label{font-size:var(--t-2)}
+  /* أي شريط بحث/فلاتر في أي شاشة: بيلفّ بدل ما يتقص */
+  .iv-top,.iv-bar{flex-wrap:wrap!important}
+  .iv-search,.iv-q{min-width:0!important;width:100%}
+
   /* «+ فاتورة جديدة» مش ليها معنى وانت جوه فاتورة/مرتجع/مشتريات، وبتعدّي على الحقول */
   body:has(.m-sales) .tb-add,
   body:has(.m-returns) .tb-add,
