@@ -125,9 +125,16 @@
     /* شريط الأزرار الأفقي اتشال من فوق خلاص — العناصر دي بقت في القائمة
        الجانبية، صف تحت صف، جوه مجموعتين: «الفواتير» و«السندات والجرد». */
     barList = bars.sort((x, y) => x.b.order - y.b.order);
-    const actBox = $('actions');
-    if (actBox) actBox.innerHTML = '';
+    if ($('actions')) {
+      $('actions').innerHTML = barList.map(({ m, b }) => {
+        const bk = BAR[barKey(m.id, b.params)] || ['tag', 'default'];
+        return '<button class="act' + (b.end ? ' end' : '') + '" data-mod="' + m.id + '" data-c="' + bk[1] + '"' +
+          (b.params ? " data-params='" + JSON.stringify(b.params) + "'" : '') + '>' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[bk[0]] + '</svg><span>' + b.label + '</span></button>';
+      }).join('');
+    }
     renderSideBars();
+    renderSubrow();
     $('who').textContent = ERP.user.name + ' · ' + ERP.ROLES[ERP.user.role].label + (ERP.demo ? ' (تجربة)' : '');
     paintAvatar(ERP._auth && ERP._auth.photo ? ERP._auth.photo() : '');
     if (ERP._auth && ERP._auth.loadPhoto) ERP._auth.loadPhoto().then(p => paintAvatar(p)).catch(() => {});
@@ -139,6 +146,30 @@
     { id: 'grp-invoices', label: 'الفواتير', icon: 'receipt', mods: ['sales', 'returns', 'purchases'] },
     { id: 'grp-docs', label: 'السندات والجرد', icon: 'card', mods: ['expenses', 'inventory', 'shifts'] }
   ];
+  /* ---------- الصف التاني تحت الشريط: «الرئيسية» و«الفواتير» جنب بعض ---------- */
+  let subOpen = true;
+  function renderSubrow() {
+    const box = $('subrow'), kids = $('subrow-kids');
+    if (!box) return;
+    const cur = activeMod();
+    const grp = BAR_GROUPS[0];
+    const rows = barList.filter(({ m }) => grp.mods.includes(m.id));
+    const inGrp = rows.some(({ m }) => m.id === cur);
+    const open = subOpen && rows.length > 0;
+    box.innerHTML =
+      '<button class="sub-tab' + (cur === 'dashboard' ? ' on' : '') + '" data-mod="dashboard">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS.home || ICONS.box) + '</svg><span>الرئيسية</span></button>' +
+      '<button class="sub-tab' + (inGrp ? ' on' : '') + (open ? ' open' : '') + '" data-subtoggle="1" aria-expanded="' + open + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS.receipt || ICONS.box) + '</svg><span>الفواتير</span>' +
+        '<i class="side-caret" aria-hidden="true"></i></button>';
+    const tg = box.querySelector('[data-subtoggle]');
+    if (tg) tg.onclick = () => { subOpen = !subOpen; renderSubrow(); };
+    if (kids) {
+      kids.hidden = !open;
+      kids.innerHTML = rows.map(({ m, b }) => '<button class="sub-kid' + (m.id === cur ? ' on' : '') + '" data-mod="' + m.id + '"' +
+        (b.params ? " data-params='" + JSON.stringify(b.params) + "'" : '') + '>' + ERP.ui.esc(b.label) + '</button>').join('');
+    }
+  }
   function renderSideBars() {
     const box = $('side-bars');
     if (!box) return;
@@ -458,7 +489,7 @@
       b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    renderSide(); renderSideBars();
+    renderSide(); renderSideBars(); renderSubrow();
     renderTabs();
   }
   function closeTab(key) {
