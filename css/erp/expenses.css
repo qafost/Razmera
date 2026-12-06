@@ -1,6 +1,0 @@
-/* أنماط وحدة expenses فقط. بادئة .m-expenses */
-.m-expenses .erp-card{display:flex;flex-direction:column;gap:12px}
-.m-expenses-notes{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--soft)}
-.m-expenses-save{min-width:200px}
-.m-expenses-neg{color:var(--red);font-weight:700}
-.m-expenses-pos{color:var(--green);font-weight:700}
