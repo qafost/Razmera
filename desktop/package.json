@@ -95,5 +95,10 @@
     "portable": {
       "artifactName": "Razmera-Portable-${version}.${ext}"
     }
+  },
+  "homepage": "https://qafost.github.io/Razmera/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qafost/Razmera.git"
   }
 }
