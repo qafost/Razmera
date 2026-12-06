@@ -52,7 +52,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 .top .row{height:58px;display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
 .top .mark{height:24px;width:auto}
-.top .word{height:11px;width:auto;opacity:.95}
+.top .word{height:11px;width:auto;opacity:.92;filter:brightness(0) invert(1)}
 .top .lock{display:flex;align-items:center;gap:var(--s2)}
 .ico{width:38px;height:38px;display:grid;place-items:center;border:var(--hair) solid var(--line);border-radius:var(--rfull);color:var(--cream)}
 .ico svg{width:16px;height:16px}
@@ -71,8 +71,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 /* مونوجرام شبحي كبير — الموتيف */
 .hero .ghost{
-  position:absolute;z-index:-1;inset-inline-end:-14%;top:-6%;
-  width:300px;opacity:.07;pointer-events:none;
+  position:absolute;z-index:-1;inset-inline-start:-16%;bottom:-4%;
+  width:280px;opacity:.08;pointer-events:none;
 }
 .hero .inner{
   min-height:600px;display:flex;flex-direction:column;justify-content:flex-end;
@@ -223,7 +223,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .foot{margin-top:var(--s8);border-top:var(--hair) solid var(--line);background:var(--ink-2);padding:var(--s7) 0 var(--s8)}
 .foot .lock{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s4)}
 .foot .mark{height:34px;width:auto}
-.foot .word{height:14px;width:auto;opacity:.9}
+.foot .word{height:14px;width:auto;opacity:.92;filter:brightness(0) invert(1)}
 .foot p{font-size:var(--fs-meta);color:var(--dim);max-width:38ch}
 .foot .line{margin-top:var(--s5);padding-top:var(--s3);border-top:var(--hair) solid var(--line);display:flex;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
 .foot .line span{font-size:var(--fs-micro);color:var(--dim);letter-spacing:.08em}
