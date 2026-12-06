@@ -80,7 +80,7 @@
   ERP.theme = { get: getTheme, set: applyTheme, toggle: () => applyTheme(getTheme() === 'dark' ? 'light' : 'dark') };
 
   const tabs = [];       // {key, mod, params, title, btn, pane}
-  let active = null, seq = 0, groups = [];
+  let active = null, seq = 0, groups = [], barList = [];
 
   function allowed(m) { return !m.perm || ERP.can(m.perm); }
 
@@ -122,15 +122,50 @@
     renderSide();
     const bars = [];
     mods.forEach(m => [].concat(m.bar || []).forEach(b => bars.push({ m, b })));
-    $('actions').innerHTML = bars.sort((x, y) => x.b.order - y.b.order).map(({ m, b }) =>
-      { const bk = BAR[barKey(m.id, b.params)] || ['tag', 'default'];
-        return `<button class="act${b.end ? ' end' : ''}" data-mod="${m.id}" data-c="${bk[1]}"${b.params ? " data-params='" + JSON.stringify(b.params) + "'" : ''}>` +
-          `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[bk[0]]}</svg><span>${b.label}</span></button>`; }).join('');
+    /* شريط الأزرار الأفقي اتشال من فوق خلاص — العناصر دي بقت في القائمة
+       الجانبية، صف تحت صف، جوه مجموعتين: «الفواتير» و«السندات والجرد». */
+    barList = bars.sort((x, y) => x.b.order - y.b.order);
+    const actBox = $('actions');
+    if (actBox) actBox.innerHTML = '';
+    renderSideBars();
     $('who').textContent = ERP.user.name + ' · ' + ERP.ROLES[ERP.user.role].label + (ERP.demo ? ' (تجربة)' : '');
     paintAvatar(ERP._auth && ERP._auth.photo ? ERP._auth.photo() : '');
     if (ERP._auth && ERP._auth.loadPhoto) ERP._auth.loadPhoto().then(p => paintAvatar(p)).catch(() => {});
     applyTheme(getTheme());
   }
+
+  /* ---------- أزرار الشاشات في القائمة الجانبية (صف تحت صف) ---------- */
+  const BAR_GROUPS = [
+    { id: 'grp-invoices', label: 'الفواتير', icon: 'receipt', mods: ['sales', 'returns', 'purchases'] },
+    { id: 'grp-docs', label: 'السندات والجرد', icon: 'card', mods: ['expenses', 'inventory', 'shifts'] }
+  ];
+  function renderSideBars() {
+    const box = $('side-bars');
+    if (!box) return;
+    const cur = activeMod();
+    const open = navOpen();
+    box.innerHTML = BAR_GROUPS.map(grp => {
+      const rows = barList.filter(({ m }) => grp.mods.includes(m.id));
+      if (!rows.length) return '';
+      const isOpen = open[grp.id] !== false;   /* مفتوحة افتراضيًا */
+      const anyOn = rows.some(({ m }) => m.id === cur);
+      return '<div class="side-sec' + (isOpen ? ' open' : '') + (anyOn ? ' has-on' : '') + '" data-barsec="' + grp.id + '">' +
+        '<button class="side-h" data-bartoggle="' + grp.id + '" aria-expanded="' + isOpen + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[grp.icon] || ICONS.box) + '</svg>' +
+          '<span>' + grp.label + '</span><i class="side-caret" aria-hidden="true"></i></button>' +
+        '<div class="side-list">' + rows.map(({ m, b }) => {
+          const on = m.id === cur;
+          return '<button class="side-kid side-bar' + (on ? ' on' : '') + '" data-mod="' + m.id + '"' +
+            (b.params ? " data-params='" + JSON.stringify(b.params) + "'" : '') + '>' + ERP.ui.esc(b.label) + '</button>';
+        }).join('') + '</div></div>';
+    }).join('');
+    box.querySelectorAll('[data-bartoggle]').forEach(btn => btn.onclick = () => {
+      const id = btn.dataset.bartoggle, sec = btn.closest('.side-sec');
+      const on = !sec.classList.contains('open');
+      sec.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); setNavOpen(id, on);
+    });
+  }
+  function activeTab() { return tabs.find(t => t.key === active) || null; }
 
   /* ---------- الشريط الجانبي: سحب من الحرف + تصغير + حفظ المقاس ---------- */
   const SIDE_KEY = 'rz.side.w', SIDE_MIN = 'rz.side.min';
@@ -153,9 +188,6 @@
     if (se && min) se.style.setProperty('width', '72px', 'important');
     const side = document.querySelector('.side');
     if (!side || side.querySelector('.side-grip')) return;
-    /* TODO: السحب لسه مش بيأثر على العرض (المقاس ثابت ٢٤٦ مهما اتغيّر) —
-       مش بنحط المقبض لحد ما يتصلح، عشان مايبقاش فيه حاجة باينة ومش شغالة. */
-    if (true) return;
     const grip = document.createElement('div');
     grip.className = 'side-grip';
     grip.title = 'اسحب لتغيير العرض · دبل كليك يرجّعه';
@@ -215,29 +247,104 @@
     el.addEventListener('pointerdown', e => { if (e.target === el) close(); });
     draw(); q.focus();
   }
+  /* ---------- خريطة الاختصارات (كلها بتظهر في F1) ---------- */
+  const KEYS = [
+    { k: 'Ctrl K', g: 'nav', label: 'انتقل لأي شاشة', run: () => palette() },
+    { k: 'F1', g: 'nav', label: 'ورقة الاختصارات', run: () => shortcutsSheet() },
+    { k: 'Alt ArrowRight', g: 'nav', label: 'التاب اللي بعده', run: () => cycleTab(1) },
+    { k: 'Alt ArrowLeft', g: 'nav', label: 'التاب اللي قبله', run: () => cycleTab(-1) },
+    { k: 'Alt W', g: 'nav', label: 'يقفل التاب الحالي', run: () => { const t = activeTab(); if (t) closeTab(t.key); } },
+    { k: 'Alt B', g: 'nav', label: 'تصغير/تكبير القائمة', run: () => sideToggle() },
+    { k: 'Alt H', g: 'screen', label: 'لوحة التحكم', run: () => ERP.open('dashboard') },
+    { k: 'Alt S', g: 'screen', label: 'فاتورة مبيعات', run: () => ERP.open('sales') },
+    { k: 'Alt N', g: 'screen', label: 'فواتير المبيعات', run: () => ERP.open('invoices') },
+    { k: 'Alt R', g: 'screen', label: 'مرتجع مبيعات', run: () => ERP.open('returns', { kind: 'return' }) },
+    { k: 'Alt X', g: 'screen', label: 'تبديلات', run: () => ERP.open('returns', { kind: 'exchange' }) },
+    { k: 'Alt P', g: 'screen', label: 'فاتورة مشتريات', run: () => ERP.open('purchases') },
+    { k: 'Alt O', g: 'screen', label: 'طلبات الموقع', run: () => ERP.open('orders') },
+    { k: 'Alt I', g: 'screen', label: 'المخزون', run: () => ERP.open('inventory') },
+    { k: 'Alt C', g: 'screen', label: 'العملاء', run: () => ERP.open('customers') },
+    { k: 'Alt F', g: 'screen', label: 'الموردين', run: () => ERP.open('suppliers') },
+    { k: 'Alt A', g: 'screen', label: 'الحسابات والخزنة', run: () => ERP.open('accounts') },
+    { k: 'Alt M', g: 'screen', label: 'التسويق والكوبونات', run: () => ERP.open('marketing') },
+    { k: 'Alt G', g: 'screen', label: 'التقارير', run: () => ERP.open('reports') },
+    { k: 'Alt E', g: 'screen', label: 'المصروفات', run: () => ERP.open('expenses') },
+    { k: 'Alt J', g: 'screen', label: 'الورديات', run: () => ERP.open('shifts') },
+    { k: 'Alt D', g: 'screen', label: 'تقفيل اليوم', run: () => ERP.open('dayclose') },
+    { k: 'Alt U', g: 'screen', label: 'الموظفين', run: () => ERP.open('staff') },
+    { k: 'Alt T', g: 'screen', label: 'إعدادات المتجر', run: () => ERP.open('settings') },
+    { k: 'Alt L', g: 'screen', label: 'محتوى الموقع', run: () => ERP.open('content') },
+    { k: 'Ctrl P', g: 'act', label: 'طباعة الشاشة الحالية', run: () => printScreen() },
+    { k: '/', g: 'act', label: 'روح لخانة البحث', run: () => focusSearch() },
+    { k: 'Ctrl Enter', g: 'act', label: 'حفظ الفورم المفتوح', run: () => saveActive() },
+    { k: 'Esc', g: 'act', label: 'يقفل النافذة أو القايمة', run: () => escAll() },
+    { k: 'Shift F10', g: 'act', label: 'قايمة سريعة (كليك يمين)', run: () => contextOnActive() }
+  ];
+  function escAll() {
+    const p = document.querySelector('.rz-pal-back'); if (p) { p.remove(); return; }
+    if (ERP.ui.closeContextMenu) ERP.ui.closeContextMenu();
+    const m = document.querySelector('.erp-modal'); if (m) m.remove();
+  }
+  function printScreen() {
+    const pane = document.querySelector('.tabpane:not([hidden])');
+    const btn = pane && pane.querySelector('[data-print],#ivd-print,.erp-print,.print-btn,#inv-print');
+    if (btn) { btn.click(); return; }
+    window.print();
+  }
+  function saveActive() {
+    const pane = document.querySelector('.tabpane:not([hidden])');
+    const btn = pane && pane.querySelector('[data-save],#inv-save,.erp-save,.btn-save,.save-btn');
+    if (btn) { btn.click(); ERP.ui.toast('اتحفظ'); return; }
+    ERP.ui.toast('مفيش فورم مفتوح بيحتاج حفظ');
+  }
+  function focusSearch() {
+    const pane = document.querySelector('.tabpane:not([hidden])');
+    const inp = pane && pane.querySelector('input[type=search],input[placeholder*="بحث"],input[placeholder*="ابحث"],input[placeholder*="دور"]');
+    if (inp) { inp.focus(); if (inp.select) inp.select(); } else ERP.ui.toast('مفيش خانة بحث في الشاشة دي');
+  }
+  function contextOnActive() {
+    const pane = document.querySelector('.tabpane:not([hidden])');
+    const row = pane && (pane.querySelector('tr[data-code]') || pane.querySelector('tbody tr'));
+    if (!row) { ERP.ui.toast('مفيش صف تفتح عليه القايمة'); return; }
+    const r = row.getBoundingClientRect();
+    row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: r.left + 60, clientY: r.top + 16 }));
+  }
+  function matchKey(e, spec) {
+    const parts = spec.toLowerCase().split(' ');
+    const want = parts[parts.length - 1];
+    if (String(e.key || '').toLowerCase() !== want) return false;
+    if (parts.includes('ctrl') !== !!(e.ctrlKey || e.metaKey)) return false;
+    if (parts.includes('alt') !== !!e.altKey) return false;
+    if (parts.includes('shift') !== !!e.shiftKey) return false;
+    return true;
+  }
+  function disp(spec) {
+    const map = { arrowright: '→', arrowleft: '←', enter: 'Enter', esc: 'Esc' };
+    return spec.split(' ').map(w => map[w.toLowerCase()] || w).join('+').replace(/\+/g, '</kbd><kbd>');
+  }
   function shortcutsSheet() {
+    const sec = (title, list, cols) => '<div class="rz-keys-sec"><h4>' + title + '</h4><div class="rz-keys-grid' + (cols === 3 ? ' cols3' : '') + '">' +
+      list.map(it => '<div><span>' + ERP.ui.esc(it.label) + '</span><kbd>' + disp(it.k) + '</kbd></div>').join('') + '</div></div>';
+    const nav = KEYS.filter(it => it.g === 'nav'), screens = KEYS.filter(it => it.g === 'screen'), acts = KEYS.filter(it => it.g === 'act');
     ERP.ui.modal({
       title: 'اختصارات الكيبورد',
-      body: '<div class="rz-keys"><div><kbd>Ctrl</kbd>+<kbd>K</kbd><span>انتقل لأي شاشة</span></div>' +
-        '<div><kbd>Alt</kbd>+<kbd>→</kbd><span>التاب اللي بعده</span></div>' +
-        '<div><kbd>Alt</kbd>+<kbd>←</kbd><span>التاب اللي قبله</span></div>' +
-        '<div><kbd>Alt</kbd>+<kbd>B</kbd><span>تصغير/تكبير الشريط الجانبي</span></div>' +
-        '<div><kbd>Esc</kbd><span>يقفل النافذة أو القايمة</span></div>' +
-        '<div><kbd>F1</kbd><span>الاختصارات دي</span></div>' +
-        '<div><kbd>Shift</kbd>+<kbd>F10</kbd> أو كليك يمين<span>قايمة سريعة على الصف</span></div></div>',
+      body: '<div class="rz-keys">' + sec('تنقل', nav) + sec('الشاشات', screens, 3) + sec('أوامر', acts) + '</div>',
       actions: [{ label: 'تمام', primary: true }]
     });
   }
   function installKeys() {
     document.addEventListener('keydown', e => {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
-      if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') { e.preventDefault(); palette(); return; }
-      if (e.key === 'F1') { e.preventDefault(); shortcutsSheet(); return; }
-      if (e.key === 'Escape') { ERP.ui.closeContextMenu && ERP.ui.closeContextMenu(); const p = document.querySelector('.rz-pal-back'); if (p) p.remove(); return; }
-      if (typing) return;
-      if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); const t = document.querySelector('.tabs .tab.on'); cycleTab(1); return; }
-      if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); cycleTab(-1); return; }
-      if (e.altKey && String(e.key).toLowerCase() === 'b') { e.preventDefault(); sideToggle(); }
+      for (const item of KEYS) {
+        const spec = item.k;
+        const isPlain = !/ctrl|alt|shift|f1|esc|shift f10/i.test(spec) && spec !== '/';
+        if (typing && isPlain) continue;
+        if (matchKey(e, spec)) {
+          if (spec === 'Ctrl K' || spec === 'F1' || spec === 'Ctrl P' || spec === '/' || /^Alt /.test(spec) || spec === 'Shift F10' || spec === 'Esc') e.preventDefault();
+          try { item.run(); } catch (err) { console.error(err); }
+          return;
+        }
+      }
     });
   }
   function cycleTab(dir) {
@@ -250,16 +357,18 @@
 
   /* الشريط الجانبي: أقسام مفتوحة/مقفولة، وكل بند بيبان تحته الشاشات بتاعته */
   function renderSide() {
-    const box = $('side-items');
+    const box = $('side-items'), home = $('side-home');
     if (!box) return;
     const open = navOpen();
     const cur = activeMod();
-    box.innerHTML = groups.map(sec => {
-      if (!sec.items) {
-        const on = sec.mods.includes(cur);
-        return '<button class="side-item top' + (on ? ' on' : '') + '" data-nav="' + sec.id + '">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[sec.icon] || ICONS.box) + '</svg><span>' + sec.label + '</span></button>';
-      }
+    const topHtml = groups.filter(sec => !sec.items).map(sec => {
+      const on = sec.mods.includes(cur);
+      return '<button class="side-item top' + (on ? ' on' : '') + '" data-nav="' + sec.id + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[sec.icon] || ICONS.box) + '</svg><span>' + sec.label + '</span></button>';
+    }).join('');
+    if (home) home.innerHTML = topHtml;
+    else box.insertAdjacentHTML('afterbegin', topHtml);
+    box.innerHTML = groups.filter(sec => sec.items).map(sec => {
       const isOpen = open[sec.id] !== false;      // الأقسام مفتوحة افتراضيًا
       const has = sec.items.some(it => it.mods.includes(cur));
       return '<div class="side-sec' + (isOpen ? ' open' : '') + '" data-sec="' + sec.id + '">' +
@@ -349,7 +458,7 @@
       b.classList.toggle('on', on);
       if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
     });
-    renderSide();
+    renderSide(); renderSideBars();
     renderTabs();
   }
   function closeTab(key) {
@@ -498,7 +607,8 @@
     ERP.user = u || ERP.user;
     $('gate').hidden = true; $('erp-app').hidden = false;
     buildChrome();
-    try { sideInit(); installKeys(); } catch (e) { console.error('desktop extras', e); }
+    try { sideInit(); } catch (e) { console.error('side init', e); }
+    try { installKeys(); } catch (e) { console.error('keys init', e); }
     const want = new URLSearchParams(location.search).get('m');
     try { ERP.open(want && ERP.modules[want] ? want : 'dashboard'); }
     catch (e) { console.error(e); ERP.ui.toast('الشاشة مش راضية تفتح — اعمل تحديث للصفحة.'); }
