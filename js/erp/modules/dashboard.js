@@ -12,7 +12,6 @@ ERP.register({
       user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>'
     };
     const QUICK = [
-      { mod: 'sales', label: 'فاتورة جديدة', icon: 'cart', forceNew: true, primary: true },
       { mod: 'reports', label: 'المبيعات', icon: 'chart' },
       { mod: 'inventory', label: 'المخزون', icon: 'box' },
       { mod: 'customers', label: 'العملاء', icon: 'user' }
@@ -24,6 +23,7 @@ ERP.register({
           '<b class="dh-v" id="d-hero">' + U.money(0) + '</b>' +
           '<span class="dh-t" id="d-hero-t"></span></div>' +
         '<span class="dh-date">' + U.date(new Date()) + '</span>' +
+        ((ERP.modules.sales && ERP.can('sales')) ? '<button class="dh-new" data-newsale type="button">+ فاتورة جديدة</button>' : '') +
       '</section>' +
       '<div class="dash-kpis" id="d-cards"></div>' +
       '<div class="dash-grid">' +
@@ -39,6 +39,8 @@ ERP.register({
         '<span class="dq-t">' + q.label + '</span></button>').join('') + '</div>' : '') +
       '</div>';
     root.querySelectorAll('[data-qmod]').forEach(b => b.onclick = () => ERP.open(b.dataset.qmod, null, !!b.dataset.qnew));
+    const nb = root.querySelector('[data-newsale]');
+    if (nb) nb.onclick = () => ERP.open('sales', null, true);
 
     const today = U.dayKey(), from = U.dayKey(new Date(Date.now() - 6 * 864e5));
     let days = [];
@@ -83,7 +85,7 @@ ERP.register({
       ? days.map(d => {
           const v = Number(d.salesTotal) || 0;
           return '<div class="bar" title="' + U.money(v) + '"><span class="bar-plot"><i style="height:' + Math.max(3, Math.round((v / max) * 100)) + '%"></i></span>' +
-            '<small>' + d.id.slice(5).replace('-', '/') + '</small></div>';
+            '<small>' + (function () { const md = d.id.slice(5).split('-'); return U.num(+md[1]) + '/' + U.num(+md[0]); })() + '</small></div>';
         }).join('')
       : '<div class="dash-empty"><b>لسه مفيش مبيعات في آخر ٧ أيام</b><span>أول ما تسجّل فاتورة، الرسم البياني هيبدأ يظهر هنا.</span></div>';
 

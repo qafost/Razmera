@@ -1,0 +1,537 @@
+/* ============================================================================
+   RAZMERA ERP — نظام التصميم الجديد (System v2)
+   ----------------------------------------------------------------------------
+   الملف ده بيتحمّل بعد erp.css، وبيعرّف اللغة البصرية الجديدة للنظام كله:
+   الألوان، الخط، المسافات، الكروت، الجداول، الأزرار، الحركة، والريسبونسيف.
+
+   قواعد الملف:
+     • صفر منطق وصفر بيانات: مفيش أي كلاس هنا بيغيّر سلوك، كله عرض بس.
+     • لون رئيسي واحد: الذهبي. الباقي حبر على ورق. ألوان التنبيه (أخضر/أحمر)
+       للحالة بس (نسبة زيادة/نقص)، ومش بتستخدم كديكور.
+     • كل مقاس من مضاعفات ٨ (والمسافات الصغيرة من مضاعفات ٤).
+     • إعادة تعريف التوكنز القديمة (--bg, --surface, --text …) عشان كل الشاشات
+       تاخد اللون الجديد من غير ما نلمس ملف الشاشات.
+   ============================================================================ */
+
+/* ==========================================================================
+   ١) التوكنز
+   ========================================================================== */
+:root{
+  /* ---- سلّم الحبر (مبني على #0E0D0C) ---- */
+  --ink-900:#0E0D0C; --ink-800:#1A1714; --ink-700:#2A2621; --ink-600:#453F37;
+  --ink-500:#6B6459; --ink-400:#8F8779; --ink-300:#B7AF9F; --ink-200:#DBD4C7;
+  --ink-100:#EDE8DE; --ink-50:#F7F4EE;
+  /* ---- سلّم الذهبي (مبني على #B99B6C) ---- */
+  --gold-700:#8E7444; --gold-600:#A2854F; --gold-500:#B99B6C; --gold-400:#C9AE86;
+  --gold-300:#D9C4A4; --gold-200:#E8D9C1; --gold-100:#F3EBDF;
+
+  /* ---- مقاسات هندسية ---- */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px;
+  --sp-6:24px; --sp-7:32px; --sp-8:40px; --sp-9:48px; --sp-10:64px;
+  --page-x:24px; --page-y:20px; --gap:16px;
+
+  /* ---- سلّم الخط (قاعدة ١٤، نسب مقرّبة) ---- */
+  --t-1:11px; --t-2:12px; --t-3:13px; --t-4:14px; --t-5:16px;
+  --t-6:20px; --t-7:26px; --t-8:34px; --t-9:44px;
+  --lh-1:16px; --lh-2:16px; --lh-3:20px; --lh-4:20px; --lh-5:24px;
+  --lh-6:28px; --lh-7:32px; --lh-8:40px; --lh-9:52px;
+
+  /* ---- زوايا وظلال ---- */
+  --r-xs:6px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px;
+  --e1:0 0 0 1px var(--border);
+  --e2:0 1px 2px rgba(14,13,12,.04),0 8px 20px -8px rgba(14,13,12,.10);
+  --e3:0 12px 32px -8px rgba(14,13,12,.18),0 2px 6px rgba(14,13,12,.06);
+
+  /* ---- حركة واحدة للنظام كله ---- */
+  --dur-1:120ms; --dur-2:180ms; --dur-3:260ms;
+  --ease-out:cubic-bezier(.2,.8,.25,1);
+  --ease-inout:cubic-bezier(.4,0,.2,1);
+  --ease:var(--dur-2) var(--ease-out);
+
+  /* ---- أسماء قديمة بتتقرا في كل الشاشات: بنعيد تعريفها على النظام الجديد ---- */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:40px;
+  --fs-xs:12px; --fs-sm:13px; --fs-md:15px; --fs-lg:18px; --fs-xl:20px; --fs-2xl:26px; --fs-3xl:34px;
+  --font-base:15px;
+  --pill:999px;
+  --radius:var(--r-lg); --radius-sm:var(--r-sm); --radius-pill:999px;
+}
+
+/* ---------- الفاتح: ورق دافي، حبر غامق، ذهبي واحد ---------- */
+html[data-theme="light"]{
+  --bg:#F4F1EA;
+  --surface:#FFFFFF;
+  --surface-2:#FAF7F2;
+  --surface-3:#F0EBE1;
+  --text:#0E0D0C;
+  --muted:#6B6459;
+  --accent:#B99B6C;
+  --accent-strong:#A2854F;
+  --accent-soft:rgba(185,155,108,.12);
+  --accent-soft-2:rgba(185,155,108,.22);
+  --border:#E6E0D4;
+  --border-strong:#D5CCBA;
+  --chrome:#FFFFFF;
+  --chrome-text:#0E0D0C;
+  --chrome-muted:#6B6459;
+  --chrome-hover:rgba(185,155,108,.10);
+  --shadow:var(--e2);
+  --shadow-lg:var(--e3);
+  --danger:#AE3B2C; --ok:#1C7A4C; --warn:#9A6A17;
+  --tint:rgba(14,13,12,.035);
+  --backdrop:rgba(14,13,12,.44);
+  --accent-rgb:185,155,108;
+  --on-solid:#FFFFFF;
+  /* الشريط العلوي: كل الأيقونات بلون واحد (حبر)، والمفعّل ذهبي */
+  --nav-sales:#6B6459; --nav-returns:#6B6459; --nav-exchange:#6B6459; --nav-purchases:#6B6459;
+  --nav-purchret:#6B6459; --nav-expense:#6B6459; --nav-income:#6B6459; --nav-stocktake:#6B6459;
+  --nav-shifts:#6B6459; --nav-default:#6B6459;
+}
+/* ---------- الغامق: حبر عميق بدل البنفسجي ---------- */
+html[data-theme="dark"]{
+  --bg:#0B0A09;
+  --surface:#151311;
+  --surface-2:#1B1815;
+  --surface-3:#231F1A;
+  --text:#F6F2EA;
+  --muted:#A79E8F;
+  --accent:#B99B6C;
+  --accent-strong:#CFB58A;
+  --accent-soft:rgba(185,155,108,.16);
+  --accent-soft-2:rgba(185,155,108,.26);
+  --border:#282320;
+  --border-strong:#38322A;
+  --chrome:#121010;
+  --chrome-text:#F6F2EA;
+  --chrome-muted:#A79E8F;
+  --chrome-hover:rgba(185,155,108,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 24px -10px rgba(0,0,0,.7);
+  --shadow-lg:0 20px 44px -12px rgba(0,0,0,.8);
+  --danger:#F0736A; --ok:#43D19A; --warn:#E8B45F;
+  --tint:rgba(255,255,255,.05);
+  --backdrop:rgba(0,0,0,.66);
+  --on-solid:#141210;
+  --nav-sales:#A79E8F; --nav-returns:#A79E8F; --nav-exchange:#A79E8F; --nav-purchases:#A79E8F;
+  --nav-purchret:#A79E8F; --nav-expense:#A79E8F; --nav-income:#A79E8F; --nav-stocktake:#A79E8F;
+  --nav-shifts:#A79E8F; --nav-default:#A79E8F;
+}
+
+/* ==========================================================================
+   ٢) الأساس: الخط والأرقام
+   ========================================================================== */
+body{
+  font-family:'Tajawal',system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  font-size:var(--t-4);
+  line-height:1.55;
+  letter-spacing:-.1px;
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+/* الأرقام في الجداول والكروت بعرض ثابت عشان الأعمدة تتحاذى */
+.erp-table td,.erp-table th,.kpi-v,.dh-v,.dash-list b,.dash-week-total,
+.tot b,.erp-money{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+h1,h2,h3,h4{letter-spacing:-.4px;font-weight:700;color:var(--text)}
+h3{font-size:var(--t-5);line-height:var(--lh-5)}
+
+/* ==========================================================================
+   ٣) الشل: القائمة الجانبية + الهيدر + الشريط
+   ========================================================================== */
+.side{
+  background:var(--chrome);
+  border-inline-start:0;
+  border-inline-end:1px solid var(--border);
+}
+.side-brand{padding:14px 16px 12px;border-bottom:1px solid var(--border)}
+.side-brand b{font-family:'Marcellus',serif;font-size:14px;letter-spacing:2.4px;color:var(--text)}
+/* عنصر التنقل: نص حبر، والمفعّل عليه ذهبي + خلفية ذهبية خفيفة */
+.ri,.side-item{font-size:var(--t-3);font-weight:500;color:var(--ink-600);border-radius:var(--r-sm)}
+html[data-theme="dark"] .ri,html[data-theme="dark"] .side-item{color:var(--muted)}
+.ri:hover,.side-item:hover{background:var(--accent-soft);color:var(--text)}
+.ri.on,.side-item.on{background:var(--accent-soft);color:var(--text);font-weight:700}
+.ri.on svg,.side-item.on svg{color:var(--accent);stroke:var(--accent)}
+
+/* الهيدر: سطر عنوان رفيع + سطر أدوات، والحد الفاصل واحد بس */
+.topbar{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:12px var(--page-x) 0;
+  box-shadow:none;
+}
+.tb-head{align-items:center;gap:var(--sp-3);min-height:44px}
+.tb-title{flex:1 1 auto;min-width:0}
+.tb-add{display:none}   /* على الكمبيوتر: «فاتورة جديدة» في باند الرئيسية وفي القائمة الجانبية، مش مكررة في الهيدر */
+.tb-add .tab.add{padding:7px 16px;min-height:36px;border-radius:var(--r-sm);border:0;background:var(--accent);color:#fff;font-weight:700}
+.tb-add .tab.add:hover{background:var(--accent-strong);border:0}
+html[data-theme="dark"] .tb-add .tab.add{color:var(--on-solid)}
+.tb-title h1{
+  font-size:var(--t-6);line-height:var(--lh-6);font-weight:700;letter-spacing:-.6px;
+  color:var(--text);
+}
+.tb-title p{font-size:var(--t-2);color:var(--muted);margin-top:0}
+.tb-bar{margin-top:var(--sp-2);min-height:0;align-items:center;gap:var(--sp-3)}
+.theme-toggle{width:36px;height:36px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface)}
+.theme-toggle:hover{background:var(--accent-soft);border-color:var(--border-strong)}
+
+/* التابات: شيبس حادّة، المفتوح عليه حد سفلي ذهبي */
+.tab{
+  border-radius:var(--r-sm);
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  color:var(--muted);
+  font-size:var(--t-3);font-weight:600;
+  padding:6px 12px;
+  transition:background var(--ease),color var(--ease),border-color var(--ease);
+}
+.tab:hover{background:var(--surface-3);color:var(--text)}
+.tab.on{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:700}
+html[data-theme="dark"] .tab.on{background:var(--accent);border-color:var(--accent);color:var(--on-solid)}
+.tab.add{border:1px dashed var(--border-strong);background:transparent;color:var(--accent)}
+.tab.add:hover{background:var(--accent-soft);border-color:var(--accent)}
+
+/* أزرار الشاشات: شبحية (ghost) بلون واحد، والمفعّل عليه ذهبي */
+.act{
+  border:1px solid transparent;background:transparent;
+  color:var(--ink-600);
+  font-size:var(--t-3);font-weight:600;
+  padding:6px 10px;border-radius:var(--r-sm);
+  transition:background var(--ease),color var(--ease),border-color var(--ease);
+}
+html[data-theme="dark"] .act{color:var(--muted)}
+.act svg{width:16px;height:16px;stroke:var(--ink-400);stroke-width:1.7}
+.act:hover{background:var(--accent-soft);border-color:transparent;color:var(--text)}
+.act:hover svg{stroke:var(--accent)}
+.act.on{background:var(--accent-soft-2);border-color:transparent;color:var(--text);font-weight:700}
+.act.on svg{stroke:var(--accent)}
+#actions .act-home{display:none}
+.act.end{background:var(--accent);border-color:transparent;color:#fff}
+.act.end svg{stroke:#fff}
+.act.end:hover{background:var(--accent-strong);color:#fff}
+html[data-theme="dark"] .act.end{color:var(--on-solid)}
+html[data-theme="dark"] .act.end svg{stroke:var(--on-solid)}
+
+/* صف الشرائح (الفواتير) */
+.subrow{padding:6px 0 2px;gap:6px;border-top:1px solid var(--border);margin-top:6px}
+.sub-tab{background:transparent;border:1px solid transparent;color:var(--muted);font-size:var(--t-2);font-weight:600;padding:5px 10px;border-radius:var(--r-sm)}
+.sub-tab:hover{background:var(--accent-soft);color:var(--text)}
+.sub-tab.on{background:var(--accent-soft-2);color:var(--text);border-color:transparent}
+.sub-tab svg{width:15px;height:15px;stroke:var(--accent)}
+.sub-kid{border-radius:var(--r-sm);border:1px solid var(--border);font-size:var(--t-2);padding:4px 10px;color:var(--muted)}
+.sub-kid:hover{color:var(--text);border-color:var(--border-strong);background:var(--surface-2)}
+.sub-kid.on{background:var(--text);border-color:var(--text);color:var(--bg);font-weight:700}
+html[data-theme="dark"] .sub-kid.on{background:var(--accent);border-color:var(--accent);color:var(--on-solid)}
+
+/* زر «الرئيسية» العمودي في الهيدر */
+.tb-add .home-btn{background:transparent;color:var(--ink-600);border:1px solid var(--border);font-size:var(--t-2);padding:5px 14px}
+html[data-theme="dark"] .tb-add .home-btn{color:var(--muted)}
+.tb-add .home-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none}
+html[data-theme="dark"] .tb-add .home-btn.on{color:var(--on-solid)}
+
+/* ==========================================================================
+   ٤) الصفحة والكروت: لغة واحدة لكل الشاشات
+   ========================================================================== */
+.erp-page{padding:var(--page-y) var(--page-x) var(--page-y);gap:var(--gap)}
+.panes{background:var(--bg)}
+
+.erp-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  box-shadow:none;
+  padding:var(--sp-5);
+}
+.erp-card:hover{box-shadow:var(--e2)}
+.card-h{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-3);
+  margin-bottom:var(--sp-4);padding-bottom:var(--sp-3);
+  border-bottom:1px solid var(--border);
+}
+.card-h h3{font-size:var(--t-4);line-height:var(--lh-4);font-weight:700;letter-spacing:-.2px}
+.ch-t{gap:2px}
+.card-sub{font-size:var(--t-2);color:var(--muted);line-height:var(--lh-2)}
+
+.erp-h{font-size:var(--t-6);line-height:var(--lh-6);font-weight:700;letter-spacing:-.5px}
+.erp-muted{color:var(--muted);font-size:var(--t-3)}
+
+/* ==========================================================================
+   ٥) الجداول
+   ========================================================================== */
+.erp-table{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--t-3)}
+.erp-table thead th{
+  background:var(--surface-2);
+  color:var(--muted);
+  font-size:var(--t-1);font-weight:700;letter-spacing:.2px;
+  text-align:start;
+  padding:10px 12px;
+  border-bottom:1px solid var(--border);
+  white-space:nowrap;
+  position:sticky;top:0;z-index:2;
+}
+.erp-table thead th:first-child{border-start-start-radius:var(--r-sm)}
+.erp-table thead th:last-child{border-start-end-radius:var(--r-sm)}
+.erp-table tbody td{
+  padding:11px 12px;
+  border-bottom:1px solid var(--border);
+  color:var(--text);
+  vertical-align:middle;
+}
+.erp-table tbody tr:last-child td{border-bottom:0}
+.erp-table tbody tr{transition:background var(--dur-1) var(--ease-out)}
+.erp-table tbody tr:hover{background:var(--surface-2)}
+.erp-table td .erp-muted,.erp-table td small{font-size:var(--t-2)}
+.erp-table td.num,.erp-table th.num{text-align:end;font-variant-numeric:tabular-nums}
+
+/* ==========================================================================
+   ٦) الأزرار والحقول
+   ========================================================================== */
+.erp-btn{
+  font-family:inherit;font-size:var(--t-3);font-weight:600;
+  min-height:36px;padding:8px 14px;
+  border-radius:var(--r-sm);
+  border:1px solid var(--border-strong);
+  background:var(--surface);
+  color:var(--text);
+  transition:background var(--ease),border-color var(--ease),color var(--ease),transform var(--dur-1) var(--ease-out);
+}
+.erp-btn:hover{background:var(--surface-2);border-color:var(--ink-300)}
+.erp-btn:active{transform:translateY(1px)}
+.erp-btn.primary,.erp-btn.act.end{background:var(--accent);border-color:var(--accent);color:#fff}
+.erp-btn.primary:hover{background:var(--accent-strong)}
+html[data-theme="dark"] .erp-btn.primary{color:var(--on-solid)}
+.erp-btn.danger{color:var(--danger);border-color:var(--danger)}
+.erp-btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.erp-btn.ghost:hover{background:var(--accent-soft);color:var(--text)}
+.erp-btn:focus-visible,.act:focus-visible,.tab:focus-visible,.sub-kid:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px
+}
+
+.main input:not([type=checkbox]):not([type=radio]),.main select,.main textarea{
+  font-family:inherit;font-size:var(--t-3);
+  min-height:36px;padding:7px 10px;
+  border-radius:var(--r-sm);
+  border:1px solid var(--border-strong);
+  background:var(--surface);
+  color:var(--text);
+  transition:border-color var(--ease),box-shadow var(--ease);
+}
+.main input:focus,.main select:focus,.main textarea:focus{
+  outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)
+}
+.main label{font-size:var(--t-2);color:var(--muted);font-weight:600}
+
+/* المودالات */
+.erp-modal{backdrop-filter:blur(2px)}
+.erp-modal-card{
+  border-radius:var(--r-xl);
+  border:1px solid var(--border);
+  box-shadow:var(--e3);
+  background:var(--surface);
+  animation:rzModalIn var(--dur-3) var(--ease-out) both;
+}
+@keyframes rzModalIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+.erp-modal-card h3{font-size:var(--t-6);line-height:var(--lh-6)}
+
+/* ==========================================================================
+   ٧) الحركة: واحدة للنظام كله
+   ========================================================================== */
+.tabpane{animation:rzPane var(--dur-2) var(--ease-out) both}
+@keyframes rzPane{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ==========================================================================
+   ٨) الرئيسية على النظام الجديد
+   ========================================================================== */
+.dash-hero{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);
+  background:var(--text);
+  border:1px solid var(--text);
+  border-radius:var(--r-lg);
+  color:var(--bg);
+  padding:var(--sp-4) var(--sp-6);
+  min-height:0;
+}
+.dh-main{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap;min-width:0}
+html[data-theme="dark"] .dash-hero{background:var(--surface-2);border-color:var(--border);color:var(--text)}
+.dash-hero .dh-l{color:var(--gold-300);font-size:var(--t-2);font-weight:700;letter-spacing:.3px}
+html[data-theme="dark"] .dash-hero .dh-l{color:var(--accent)}
+.dash-hero .dh-v{color:inherit;font-size:var(--t-8);line-height:var(--lh-8);letter-spacing:-1.4px}
+.dash-hero .dh-date{color:var(--ink-300);font-size:var(--t-2)}
+.dh-new{
+  flex:none;min-height:40px;padding:0 var(--sp-5);border:0;border-radius:var(--r-sm);
+  background:var(--accent);color:#fff;font-family:inherit;font-size:var(--t-3);font-weight:700;
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  transition:background var(--ease),transform var(--dur-1) var(--ease-out);
+}
+.dh-new:hover{background:var(--accent-strong)}
+.dh-new:active{transform:translateY(1px)}
+html[data-theme="dark"] .dh-new{color:var(--on-solid)}
+html[data-theme="dark"] .dash-hero .dh-date{color:var(--muted)}
+.dash-hero .kpi-t{background:rgba(255,255,255,.12);color:#fff}
+html[data-theme="dark"] .dash-hero .kpi-t{background:var(--tint);color:var(--text)}
+.dash-hero .kpi-t.up{background:rgba(67,209,154,.18);color:#9BEBC7}
+.dash-hero .kpi-t.down{background:rgba(240,115,106,.18);color:#FFB4AD}
+
+.kpi{
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px var(--sp-2);
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  box-shadow:none;
+  padding:var(--sp-4);
+  transition:border-color var(--ease),box-shadow var(--ease);
+}
+.kpi-l{grid-column:1;grid-row:1;justify-self:start}
+.kpi-t{grid-column:2;grid-row:1;justify-self:end;align-self:center}
+.kpi-v{grid-column:1/-1;grid-row:2}
+.kpi:hover{border-color:var(--border-strong);box-shadow:var(--e2)}
+.kpi-l{font-size:var(--t-1);font-weight:700;color:var(--muted);letter-spacing:.3px}
+.kpi-v{font-size:var(--t-7);line-height:var(--lh-7);letter-spacing:-.9px;color:var(--text)}
+.kpi-t{font-size:var(--t-1);font-weight:700;padding:3px 8px;border-radius:var(--r-xs)}
+.kpi-t.up{background:rgba(28,122,76,.10);color:var(--ok)}
+.kpi-t.down{background:rgba(174,59,44,.10);color:var(--danger)}
+.kpi-t.flat{background:var(--surface-2);color:var(--muted);font-weight:600}
+
+.dash-grid{gap:var(--gap)}
+.m-dashboard-week{height:170px;gap:8px}
+.m-dashboard-week .bar-plot i{
+  background:var(--accent);
+  border-radius:var(--r-xs) var(--r-xs) 2px 2px;
+  background-image:none;
+}
+.m-dashboard-week .bar:hover .bar-plot i{background:var(--accent-strong)}
+.m-dashboard-week small{font-size:var(--t-1);color:var(--muted);font-variant-numeric:tabular-nums}
+.dash-week-total{color:var(--text);font-size:var(--t-5);font-weight:700}
+.dash-list li{padding:10px 0;font-size:var(--t-3);border-bottom:1px solid var(--border)}
+.dash-list b{font-size:var(--t-4);font-weight:700}
+.dash-list li.net{border-top:1px solid var(--border-strong);margin-top:2px;padding-top:12px}
+.dash-list li.net b{color:var(--accent);font-size:var(--t-5)}
+
+.dash-quick{gap:var(--sp-2)}
+.dq{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  font-size:var(--t-2);font-weight:600;color:var(--text);padding:7px 12px;min-height:36px;
+  transition:background var(--ease),border-color var(--ease),color var(--ease);
+}
+.dq:hover{background:var(--surface-2);border-color:var(--border-strong)}
+.dq-ic svg{width:15px;height:15px;stroke:var(--accent)}
+.dq.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:none}
+.dq.primary .dq-ic svg{stroke:#fff}
+.dq.primary:hover{background:var(--accent-strong)}
+html[data-theme="dark"] .dq.primary{color:var(--on-solid)}
+html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
+
+/* ==========================================================================
+   ٩) الريسبونسيف
+   ========================================================================== */
+/* ---- شاشة كبيرة: مساحة تنفّس أوسع، والمحتوى مش بيتمدد لآخر الشاشة ---- */
+@media (min-width:1600px){
+  :root{--page-x:40px;--page-y:24px;--gap:20px}
+  .erp-page{max-width:1600px;margin-inline:auto;width:100%}
+}
+
+/* ---- تابلت ---- */
+@media (max-width:1100px){
+  :root{--page-x:16px;--page-y:16px;--gap:12px}
+  .topbar{padding:10px var(--page-x) 0}
+  .tb-title h1{font-size:var(--t-5);line-height:var(--lh-5)}
+  .erp-card{padding:var(--sp-4);border-radius:var(--r-md)}
+  .dash-hero{padding:var(--sp-5)}
+  .dash-hero .dh-v{font-size:var(--t-7);line-height:var(--lh-7)}
+  .m-dashboard-week{height:160px}
+  .dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .kpi-v{font-size:var(--t-6);line-height:var(--lh-6)}
+}
+
+/* ---- موبايل: شريط تنقل سفلي بشكل تطبيق، كروت بعرض كامل، مفيش فراغ ميت ---- */
+@media (max-width:700px){
+  :root{--page-x:12px;--page-y:12px;--gap:10px;--font-base:15px}
+  body{font-size:var(--t-4)}
+  .topbar{padding:8px 12px 0;position:sticky;top:0;z-index:40}
+  .tb-title h1{font-size:var(--t-5);line-height:var(--lh-5);letter-spacing:-.4px}
+  .tb-head{min-height:36px;gap:8px}
+  .theme-toggle{width:32px;height:32px}
+
+  /* الهيدر بيسيب مكان للشريط السفلي، والشريط الأفقي بيبقى بار تحت */
+  .tb-bar{margin-top:6px}
+  .tabs{max-width:100%;flex:1 1 auto;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .tabs::-webkit-scrollbar{display:none}
+  #actions{
+    position:fixed;inset-inline:0;bottom:0;z-index:70;
+    display:flex;gap:2px;align-items:stretch;
+    padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));
+    margin:0;background:var(--surface);
+    border-top:1px solid var(--border);
+    box-shadow:0 -6px 20px -12px rgba(14,13,12,.35);
+    overflow-x:auto;overflow-y:hidden;
+    -webkit-mask-image:none;mask-image:none;
+    scrollbar-width:none;
+  }
+  #actions::-webkit-scrollbar{display:none}
+  #actions .act{
+    flex:0 0 auto;min-width:62px;min-height:52px;
+    flex-direction:column;justify-content:center;gap:3px;
+    padding:5px 8px;border:0;border-radius:var(--r-sm);
+    font-size:10px;font-weight:600;line-height:1.2;
+  }
+  #actions .act svg{width:20px;height:20px;stroke-width:1.7}
+  #actions .act-home{display:flex}
+  #actions .act.on{background:var(--accent-soft);color:var(--text)}
+  #actions .act.end{background:transparent;color:var(--text)}
+  #actions .act.end svg{stroke:var(--accent)}
+
+  /* الشرائح مش محتاجة تظهر على الموبايل: كلها موجودة في البار السفلي */
+  .subrow{display:none}
+  /* «+ فاتورة جديدة» جوه البار السفلي نفسه */
+  .tb-add{
+    position:fixed;bottom:calc(6px + env(safe-area-inset-bottom,0px));inset-inline-end:6px;
+    z-index:72;display:flex;flex-direction:row;gap:0;padding:0;
+  }
+  .tb-add .tab.add{
+    min-height:48px;padding:0 14px;border-radius:var(--r-sm);border:0;
+    background:var(--accent);color:#fff;font-size:var(--t-2);font-weight:700;
+    box-shadow:none;
+  }
+  #actions{padding-inline-end:104px}
+  html[data-theme="dark"] .tb-add .tab.add{color:var(--on-solid)}
+
+  /* المساحة السفلية: التاب بيسيب مكان للبار، والفراغ الميت بيتشال */
+  .tabpane{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
+  .erp-page{min-height:0;height:auto;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .panes{overflow:visible}
+
+  /* كروت بعرض كامل: مفيش كارت نصه فاضي */
+  .dash-kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{padding:12px;border-radius:var(--r-md)}
+  .kpi-l{font-size:10px}
+  .kpi-v{font-size:var(--t-6);line-height:var(--lh-6);letter-spacing:-.6px}
+  .dash-hero{padding:var(--sp-4);border-radius:var(--r-md);flex-wrap:wrap}
+  .dh-new{display:none}
+  .dash-hero .dh-v{font-size:var(--t-8);line-height:var(--lh-8);letter-spacing:-1.2px}
+  .dash-grid{grid-template-columns:1fr;gap:10px}
+  .erp-card{padding:14px;border-radius:var(--r-md)}
+  .card-h{margin-bottom:10px;padding-bottom:8px}
+  .card-h h3{font-size:var(--t-3)}
+  .card-sub{font-size:var(--t-1)}
+
+  /* الرسم: ارتفاع كافي، ومفيش قص للأعمدة أو التسميات */
+  .m-dashboard-week{height:150px;gap:6px;padding-top:6px}
+  .m-dashboard-week .bar-plot i{width:min(72%,22px);min-height:4px;border-radius:6px 6px 2px 2px}
+  .m-dashboard-week small{font-size:10px}
+  .dash-empty{min-height:120px;padding:12px}
+
+  /* الجداول: بتسكرول أفقي جوه الكارت بدل ما الأعمدة تتكدس */
+  .erp-card:has(table){padding:0;overflow:hidden}
+  .erp-card:has(table) .card-h{padding:14px 14px 0;margin-bottom:10px;border-bottom:0}
+  .erp-card>div:has(> table){overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .erp-table{min-width:600px}
+  .erp-table thead th{position:static;font-size:10px;padding:9px 10px}
+  .erp-table tbody td{padding:10px;font-size:var(--t-3)}
+  .mb-scroll{overflow-x:auto}
+
+  /* المودالات بعرض الشاشة */
+  .erp-modal-card{width:calc(100% - 24px);max-height:88vh;overflow:auto;border-radius:var(--r-lg)}
+  .erp-modal-actions{position:sticky;bottom:0;background:var(--surface);padding-top:8px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;transition-duration:1ms!important}
+}

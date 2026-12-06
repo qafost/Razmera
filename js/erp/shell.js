@@ -126,7 +126,10 @@
        الجانبية، صف تحت صف، جوه مجموعتين: «الفواتير» و«السندات والجرد». */
     barList = bars.sort((x, y) => x.b.order - y.b.order);
     if ($('actions')) {
-      $('actions').innerHTML = barList.filter(({ m }) => m.id !== 'dashboard').map(({ m, b }) => {
+      /* زرار «الرئيسية» للشريط السفلي على الموبايل بس (CSS بتخفيه على الكمبيوتر) */
+      const homeBtn = '<button class="act act-home" data-mod="dashboard" data-c="default">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS.home || ICONS.box) + '</svg><span>الرئيسية</span></button>';
+      $('actions').innerHTML = homeBtn + barList.filter(({ m }) => m.id !== 'dashboard').map(({ m, b }) => {
         const bk = BAR[barKey(m.id, b.params)] || ['tag', 'default'];
         /* الأزرار اللي ليها شريحة في صف «الفواتير» تحت بتتشال من الشريط على الشاشات الكبيرة
            (CSS بتخفيها فوق 1100px) عشان الشريط يقعد في سطر واحد — وبتفضل موجودة في القائمة
@@ -161,8 +164,6 @@
     const inGrp = rows.some(({ m }) => m.id === cur);
     const open = subOpen && rows.length > 0;
     box.innerHTML =
-      '<button class="sub-tab' + (cur === 'dashboard' ? ' on' : '') + '" data-mod="dashboard">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS.home || ICONS.box) + '</svg><span>الرئيسية</span></button>' +
       '<button class="sub-tab' + (inGrp ? ' on' : '') + (open ? ' open' : '') + '" data-subtoggle="1" aria-expanded="' + open + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS.receipt || ICONS.box) + '</svg><span>الفواتير</span>' +
         '<i class="side-caret" aria-hidden="true"></i></button>' +
@@ -485,7 +486,6 @@
         : '') + '</div>').join('');
     const addBox = document.getElementById('tb-add');
     if (addBox) addBox.innerHTML =
-      '<button class="home-btn' + (activeMod() === 'dashboard' ? ' on' : '') + '" data-mod="dashboard">الرئيسية</button>' +
       ((ERP.modules.sales && allowed(ERP.modules.sales)) ? '<button class="tab add" data-newsale>+ فاتورة جديدة</button>' : '');
     /* خلّي التبويب المفتوح ظاهر بالكامل في الشريط لو الشريط بيتزحلق */
     const strip = $('tabs'), onTab = strip && strip.querySelector('.tab.on');
