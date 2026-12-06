@@ -1,8 +1,9 @@
-name: desktop-linux
+name: desktop
 
-# بيبني تطبيق سطح المكتب لنظام لينكس (AppImage + deb) وينشره في Releases.
+# بيبني تطبيق سطح المكتب (Electron) وينشره في Releases:
+#   - لينكس: AppImage + deb
+#   - ويندوز: مثبّت NSIS + نسخة portable (بتشتغل من غير تثبيت)
 # بيتشغّل على أي تغيير في desktop/ على main، أو يدويًا من تبويب Actions.
-# (التشغيل على tag كان بيفشل في خطوة checkout: couldn't find remote ref <sha>)
 on:
   push:
     branches: [main]
@@ -15,8 +16,10 @@ permissions:
   contents: write
 
 jobs:
-  build:
-    runs-on: ubuntu-22.04
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
       # الريبو بصيغة sha256 وgit بتاع checkout بصيغة sha1، فبنجيب الملفات كـ tarball من الـ API
       - name: Fetch sources (tarball, no git)
@@ -27,81 +30,104 @@ jobs:
             -o src.tgz "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}"
           tar -xzf src.tgz --strip-components=1
           rm src.tgz
-          ls
+      - id: v
+        run: echo "version=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Install Linux build deps
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libwebkit2gtk-4.1-dev build-essential curl wget file \
-            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
-            xvfb imagemagick libfuse2
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: swatinem/rust-cache@v2
-        with:
-          workspaces: desktop/src-tauri
-
-      - name: npm install
-        working-directory: desktop
-        run: npm install --no-audit --no-fund
-
-      - name: Build bundles + publish release
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          projectPath: desktop
-          tagName: desktop-v__VERSION__
-          releaseName: 'RAZMERA Desktop v__VERSION__'
-          releaseBody: 'نسخة سطح المكتب من برنامج إدارة المتجر (لينكس: AppImage و deb). نفس الكود اللي على الويب، بس بيشتغل من غير إنترنت وبيحفظ نسخة محلية.'
-          releaseDraft: false
-          prerelease: false
-
-      - name: Smoke test (headless) + screenshot
-        run: |
-          set -x
-          export WEBKIT_DISABLE_COMPOSITING_MODE=1
-          export WEBKIT_DISABLE_DMABUF_RENDERER=1
-          APPDIR=$(find desktop/src-tauri/target -type d -name appimage -path '*bundle*' | head -1)
-          APPIMAGE=$(find desktop/src-tauri/target -type f -name '*.AppImage' | head -1)
-          BIN=$(find desktop/src-tauri/target -type f -name 'razmera-desktop' -path '*/release/*' -perm -u+x | head -1)
-          echo "appdir=$APPDIR appimage=$APPIMAGE bin=$BIN"
-          ls -la desktop/src-tauri/target/release/bundle 2>/dev/null || true
-          chmod +x "$APPIMAGE" 2>/dev/null || true
-          xvfb-run -a --server-args="-screen 0 1400x900x24" bash -c "
-            if [ -n '$APPIMAGE' ]; then
-              '$APPIMAGE' --appimage-extract-and-run > /tmp/app.log 2>&1 &
-            else
-              '$BIN' > /tmp/app.log 2>&1 &
-            fi
-            APP=\$!
-            sleep 30
-            import -window root /tmp/razmera-desktop.png || true
-            kill \$APP 2>/dev/null || true
-          "
-          ls -la /tmp/razmera-desktop.png || true
-          tail -60 /tmp/app.log || true
-
-      - name: Upload screenshot to release
+  linux:
+    needs: version
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Fetch sources (tarball, no git)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="desktop-v$(node -p "require('./desktop/src-tauri/tauri.conf.json').version")"
-          if [ -f /tmp/razmera-desktop.png ]; then
-            gh release upload "$TAG" /tmp/razmera-desktop.png --clobber || true
-          fi
-
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -o src.tgz "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}"
+          tar -xzf src.tgz --strip-components=1
+          rm src.tgz
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Build (deb + AppImage)
+        working-directory: desktop
+        run: npm run build
+      - name: Smoke test (headless)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb imagemagick libfuse2
+          APPIMAGE=$(find desktop/release -type f -name '*.AppImage' | head -1)
+          chmod +x "$APPIMAGE"
+          xvfb-run -a --server-args="-screen 0 1400x900x24" bash -c "
+            '$APPIMAGE' --appimage-extract-and-run > /tmp/app.log 2>&1 &
+            sleep 25
+            import -window root /tmp/razmera-desktop.png || true
+            pkill -f Razmera || true
+          "
+          ls -la /tmp/razmera-desktop.png || true
+          tail -40 /tmp/app.log || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-dist
+          path: |
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: desktop-linux-artifacts
+          name: linux-shot
           path: |
             /tmp/razmera-desktop.png
             /tmp/app.log
           if-no-files-found: warn
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - name: Fetch sources (tarball, no git)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl.exe -fsSL -H "Authorization: Bearer $env:GH_TOKEN" -H "Accept: application/vnd.github+json" -o src.tgz "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}"
+          tar -xzf src.tgz --strip-components=1
+          Remove-Item src.tgz
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Build (NSIS installer + portable exe)
+        working-directory: desktop
+        run: npm run build:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-dist
+          path: |
+            desktop/release/*.exe
+          if-no-files-found: error
+
+  release:
+    needs: [version, linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="desktop-v${{ needs.version.outputs.version }}"
+          ls -la dist
+          gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create "$TAG" -R "${{ github.repository }}" \
+              --title "RAZMERA Desktop v${{ needs.version.outputs.version }}" \
+              --notes "نسخة سطح المكتب من برنامج إدارة المتجر — لينكس (AppImage و deb) وويندوز (مثبّت ونسخة portable). نفس الكود اللي على الويب، بس بيشتغل من غير إنترنت وبيحفظ نسخة محلية. النسخة غير موقّعة، فالنظام ممكن يعرض تحذير ناشر غير معروف."
+          gh release upload "$TAG" dist/*.AppImage dist/*.deb dist/*.exe -R "${{ github.repository }}" --clobber

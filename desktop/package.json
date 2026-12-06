@@ -10,7 +10,8 @@
     "prepare:dist": "node prepare-dist.mjs",
     "start": "node prepare-dist.mjs && electron .",
     "build": "node prepare-dist.mjs && electron-builder --linux deb AppImage --publish never",
-    "release": "node prepare-dist.mjs && electron-builder --linux deb AppImage --publish always"
+    "release": "node prepare-dist.mjs && electron-builder --linux deb AppImage --publish always",
+    "build:win": "node prepare-dist.mjs && electron-builder --win nsis portable --publish never"
   },
   "devDependencies": {
     "electron": "^31.7.7",
@@ -35,11 +36,21 @@
     ],
     "linux": {
       "target": [
-        { "target": "deb", "arch": ["x64"] },
-        { "target": "AppImage", "arch": ["x64"] }
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "category": "Office",
-      "icon": "build/icon.png",
+      "icon": "build/icons",
       "synopsis": "RAZMERA — إدارة المتجر",
       "description": "تطبيق سطح المكتب لإدارة متجر RAZMERA: مبيعات، مشتريات، مخزون، حسابات وتقارير — يشتغل من غير نت ويرفع لما النت يرجع.",
       "desktop": {
@@ -53,6 +64,36 @@
       "owner": "qafost",
       "repo": "Razmera",
       "releaseType": "release"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Razmera-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "RAZMERA",
+      "artifactName": "Razmera-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Razmera-Portable-${version}.${ext}"
     }
   }
 }

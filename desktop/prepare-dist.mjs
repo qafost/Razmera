@@ -58,6 +58,9 @@ await copy('css', 'css');
 await copy('js', 'js');
 await copy('assets', 'assets');
 await vendorSdk();
+
+/* أيقونة التطبيق جوه dist (بتستخدمها النافذة في لينكس وويندوز) */
+await cp(path.join(here, 'build', 'icon.png'), path.join(dist, 'assets', 'app-icon.png'));
 await localizeImports(path.join(dist, 'js'));
 
 /* الخطوط: بننزّلها جوّه التطبيق عشان يفتح من غير نت */

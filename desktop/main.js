@@ -37,6 +37,7 @@ function createWindow() {
     minWidth: 900, minHeight: 600,
     show: false,
     backgroundColor: '#EDEAE3',
+    icon: path.join(__dirname, 'dist', 'assets', 'app-icon.png'),
     title: 'RAZMERA — إدارة المتجر',
     autoHideMenuBar: false,
     webPreferences: {
