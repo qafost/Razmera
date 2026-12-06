@@ -158,6 +158,11 @@
   function renderSubrow() {
     const box = $('subrow');
     if (!box) return;
+    /* الصف التاني اتشال: الخمس أزرار بقت في القائمة الجانبية تحت «الفواتير»،
+       والشريط بقى سطر واحد على كل المقاسات. */
+    box.innerHTML = '';
+    box.hidden = true;
+    return;
     const cur = activeMod();
     const grp = BAR_GROUPS[0];
     const rows = barList.filter(({ m }) => grp.mods.includes(m.id));
@@ -365,6 +370,31 @@
   }
 
   /* الشريط الجانبي: أقسام مفتوحة/مقفولة، وكل بند بيبان تحته الشاشات بتاعته */
+  /* الخمس أزرار اللي كانت بتاخد سطر تاني تحت الشريط: مكانها هنا في القائمة الجانبية.
+     كل واحد بيفتح نفس الشاشة بنفس النوع (params) زي ما كان في الشريط بالظبط. */
+  const INV_NAV = [
+    { mod: 'sales', label: 'فاتورة مبيعات', icon: 'cart' },
+    { mod: 'returns', label: 'مرتجع مبيعات', icon: 'exchange', params: { kind: 'return' } },
+    { mod: 'returns', label: 'تبديلات', icon: 'exchange', params: { kind: 'exchange' } },
+    { mod: 'purchases', label: 'فاتورة مشتريات', icon: 'box', params: { kind: 'invoice' } },
+    { mod: 'purchases', label: 'مرتجع مشتريات', icon: 'box', params: { kind: 'return' } }
+  ];
+  function invNavHtml(cur) {
+    const open = navOpen();
+    const isOpen = open['inv-sec'] !== false;
+    const anyOn = INV_NAV.some(x => x.mod === cur);
+    const btns = INV_NAV.filter(x => ERP.modules[x.mod] && allowed(ERP.modules[x.mod])).map(x =>
+      '<button class="side-item' + (x.mod === cur ? ' on' : '') + '" data-mod="' + x.mod + '"' +
+        (x.params ? " data-params='" + JSON.stringify(x.params) + "'" : '') + '>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[x.icon] || ICONS.box) + '</svg><span>' + x.label + '</span></button>'
+    ).join('');
+    if (!btns) return '';
+    return '<div class="side-sec' + (isOpen ? ' open' : '') + '" data-sec="inv-sec">' +
+      '<button class="side-h" data-sectoggle="inv-sec" aria-expanded="' + isOpen + '">' +
+        '<span>الفواتير</span><i class="side-caret" aria-hidden="true"></i></button>' +
+      '<div class="side-list">' + btns + '</div></div>';
+  }
+
   function renderSide() {
     const box = $('side-items'), home = $('side-home');
     if (!box) return;
@@ -377,7 +407,7 @@
     }).join('');
     if (home) home.innerHTML = topHtml;
     else box.insertAdjacentHTML('afterbegin', topHtml);
-    box.innerHTML = groups.filter(sec => sec.items).map(sec => {
+    box.innerHTML = invNavHtml(cur) + groups.filter(sec => sec.items).map(sec => {
       const isOpen = open[sec.id] !== false;      // الأقسام مفتوحة افتراضيًا
       const has = sec.items.some(it => it.mods.includes(cur));
       return '<div class="side-sec' + (isOpen ? ' open' : '') + '" data-sec="' + sec.id + '">' +
@@ -478,7 +508,7 @@
     if (active === key) { if (tabs.length) activate(tabs[Math.max(0, i - 1)].key); else ERP.open('dashboard'); } else renderTabs();
   }
   function renderTabs() {
-    $('tabs').innerHTML = tabs.map(t => `<div class="tab${t.key === active ? ' on' : ''}" data-tab="${t.key}">` +
+    $('tabs').innerHTML = tabs.map(t => `<div class="tab${t.key === active ? ' on' : ''}${String(t.key).split(':')[0] === 'dashboard' ? ' tab-dash' : ''}" data-tab="${t.key}">` +
       `<span class="tab-t">${ERP.ui.esc(t.title)}</span>` +
       (tabs.length > 1 && t.mod !== 'dashboard'
         ? `<button class="tab-x" data-close="${t.key}" title="إغلاق التبويب" aria-label="إغلاق التبويب">` +

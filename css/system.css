@@ -204,6 +204,7 @@ html[data-theme="dark"] .act{color:var(--muted)}
 .act.on{background:var(--accent-soft-2);border-color:transparent;color:var(--text);font-weight:700}
 .act.on svg{stroke:var(--accent)}
 #actions .act-home{display:none}
+#actions .act[data-dup]{display:none}   /* الخمس أزرار المتكررة: مكانها القائمة الجانبية تحت «الفواتير» */
 .act.end{background:var(--accent);border-color:transparent;color:#fff}
 .act.end svg{stroke:#fff}
 .act.end:hover{background:var(--accent-strong);color:#fff}
@@ -211,7 +212,8 @@ html[data-theme="dark"] .act.end{color:var(--on-solid)}
 html[data-theme="dark"] .act.end svg{stroke:var(--on-solid)}
 
 /* صف الشرائح (الفواتير) */
-.subrow{padding:6px 0 2px;gap:6px;border-top:1px solid var(--border);margin-top:6px}
+/* الصف التاني تحت الشريط اتشال خلاص: الشريط سطر واحد على كل المقاسات */
+.subrow,.subrow-kids{display:none!important}
 .sub-tab{background:transparent;border:1px solid transparent;color:var(--muted);font-size:var(--t-2);font-weight:600;padding:5px 10px;border-radius:var(--r-sm)}
 .sub-tab:hover{background:var(--accent-soft);color:var(--text)}
 .sub-tab.on{background:var(--accent-soft-2);color:var(--text);border-color:transparent}
@@ -473,10 +475,11 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   }
   #actions::-webkit-scrollbar{display:none}
   #actions .act{
-    flex:0 0 auto;min-width:62px;min-height:52px;
+    flex:1 1 0;min-width:0;min-height:52px;
     flex-direction:column;justify-content:center;gap:3px;
     padding:5px 8px;border:0;border-radius:var(--r-sm);
     font-size:10px;font-weight:600;line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   #actions .act svg{width:20px;height:20px;stroke-width:1.7}
   #actions .act-home{display:flex}
@@ -484,24 +487,23 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   #actions .act.end{background:transparent;color:var(--text)}
   #actions .act.end svg{stroke:var(--accent)}
 
-  /* الشرائح مش محتاجة تظهر على الموبايل: كلها موجودة في البار السفلي */
-  .subrow{display:none}
-  /* «+ فاتورة جديدة» جوه البار السفلي نفسه */
+  /* تاب الرئيسية مش محتاج يظهر في هيدر الموبايل: الرئيسية هي أول عنصر في البار السفلي */
+  #tabs .tab-dash{display:none}
+  /* «+ فاتورة جديدة»: زرار عائم فوق البار السفلي على اليمين (بداية السطر في RTL) */
   .tb-add{
-    position:fixed;bottom:calc(6px + env(safe-area-inset-bottom,0px));inset-inline-end:6px;
+    position:fixed;bottom:calc(66px + env(safe-area-inset-bottom,0px));inset-inline-start:12px;
     z-index:72;display:flex;flex-direction:row;gap:0;padding:0;
   }
   .tb-add .tab.add{
-    min-height:48px;padding:0 14px;border-radius:var(--r-sm);border:0;
-    background:var(--accent);color:#fff;font-size:var(--t-2);font-weight:700;
-    box-shadow:none;
+    min-height:46px;padding:0 18px;border-radius:var(--r-sm);border:0;
+    background:var(--accent);color:#fff;font-size:var(--t-3);font-weight:700;
+    box-shadow:0 10px 22px -8px rgba(185,155,108,.6);
   }
-  #actions{padding-inline-end:104px}
   html[data-theme="dark"] .tb-add .tab.add{color:var(--on-solid)}
 
   /* المساحة السفلية: التاب بيسيب مكان للبار، والفراغ الميت بيتشال */
   .tabpane{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));overflow-x:hidden}
-  .erp-page{min-height:0;height:auto;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  .erp-page{min-height:0;height:auto;padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
   .panes{overflow:visible}
 
   /* كروت بعرض كامل: مفيش كارت نصه فاضي */
