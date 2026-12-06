@@ -119,10 +119,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .cats{padding-bottom:var(--s7)}
 .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
 .cat{
+  position:relative;
   border:var(--hair) solid var(--line);border-radius:var(--r4);
   background:var(--paper);padding:var(--s4);
   display:flex;flex-direction:column;gap:var(--s1);
   min-height:104px;justify-content:flex-end;
+}
+.cat:before{
+  content:"";position:absolute;top:var(--s4);inset-inline-start:var(--s4);
+  width:28px;height:var(--hair);background:var(--gold);
 }
 .cat b{font-size:var(--fs-body);font-weight:600}
 .cat span{font-size:var(--fs-meta);color:var(--muted)}
@@ -140,7 +145,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .card .ph img{width:100%;height:100%;object-fit:cover;transition:transform 320ms ease}
 @media(hover:hover){.card:hover .ph img{transform:scale(1.02)}}
 .card .nm{font-size:var(--fs-card);font-weight:600;line-height:1.5}
-.card .pr{font-size:var(--fs-meta);font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.card .pr{font-size:13px;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:normal}
 
 /* ---------- الفوتر ---------- */
 .foot{border-top:var(--hair) solid var(--line);padding:var(--s6) 0 var(--s7)}
