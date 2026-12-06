@@ -428,6 +428,12 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   .erp-page{max-width:1600px;margin-inline:auto;width:100%}
 }
 
+/* ---- تابلت: الشريط بيلفّ سطرين بدل ما يتقص ---- */
+@media (min-width:701px) and (max-width:1100px){
+  #actions{flex-wrap:wrap;overflow-x:visible;row-gap:2px;-webkit-mask-image:none;mask-image:none}
+  .subrow{flex-wrap:wrap;row-gap:4px}
+}
+
 /* ---- تابلت ---- */
 @media (max-width:1100px){
   :root{--page-x:16px;--page-y:16px;--gap:12px}
