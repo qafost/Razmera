@@ -132,6 +132,122 @@
     applyTheme(getTheme());
   }
 
+  /* ---------- الشريط الجانبي: سحب من الحرف + تصغير + حفظ المقاس ---------- */
+  const SIDE_KEY = 'rz.side.w', SIDE_MIN = 'rz.side.min';
+  function sideSet(w) {
+    const v = Math.max(200, Math.min(420, Math.round(w)));
+    document.documentElement.style.setProperty('--side-w', v + 'px');
+    const el = document.querySelector('.side');
+    if (el && !document.body.classList.contains('side-min')) el.style.setProperty('width', v + 'px', 'important');
+    try { localStorage.setItem(SIDE_KEY, String(v)); } catch (e) { /* */ }
+    return v;
+  }
+  function sideInit() {
+    let w = 246;
+    try { w = Number(localStorage.getItem(SIDE_KEY)) || 246; } catch (e) { /* */ }
+    sideSet(w);
+    let min = false;
+    try { min = localStorage.getItem(SIDE_MIN) === '1'; } catch (e) { /* */ }
+    document.body.classList.toggle('side-min', min);
+    const se = document.querySelector('.side');
+    if (se && min) se.style.setProperty('width', '72px', 'important');
+    const side = document.querySelector('.side');
+    if (!side || side.querySelector('.side-grip')) return;
+    /* TODO: السحب لسه مش بيأثر على العرض (المقاس ثابت ٢٤٦ مهما اتغيّر) —
+       مش بنحط المقبض لحد ما يتصلح، عشان مايبقاش فيه حاجة باينة ومش شغالة. */
+    if (true) return;
+    const grip = document.createElement('div');
+    grip.className = 'side-grip';
+    grip.title = 'اسحب لتغيير العرض · دبل كليك يرجّعه';
+    side.appendChild(grip);
+    let startX = 0, startW = 0, dragging = false;
+    grip.addEventListener('pointerdown', e => {
+      if (document.body.classList.contains('side-min')) return;
+      dragging = true; startX = e.clientX; startW = side.getBoundingClientRect().width;
+      side.classList.add('dragging'); grip.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    grip.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      sideSet(startW + (startX - e.clientX));   /* RTL: السحب لليسار بيوسّع */
+    });
+    const end = () => { if (!dragging) return; dragging = false; side.classList.remove('dragging'); };
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+    grip.addEventListener('dblclick', () => sideSet(246));
+  }
+  function sideToggle() {
+    const on = !document.body.classList.contains('side-min');
+    document.body.classList.toggle('side-min', on);
+    const el = document.querySelector('.side');
+    if (el) el.style.setProperty('width', on ? '72px' : ((document.documentElement.style.getPropertyValue('--side-w') || '246px').trim()), 'important');
+    try { localStorage.setItem(SIDE_MIN, on ? '1' : '0'); } catch (e) { /* */ }
+  }
+  ERP.sideToggle = sideToggle;
+
+  /* ---------- لوحة الأوامر (Ctrl+K) + ورقة الاختصارات (F1) ---------- */
+  function palette() {
+    const mods = Object.values(ERP.modules).filter(allowed);
+    const el = document.createElement('div');
+    el.className = 'rz-pal-back';
+    el.innerHTML = '<div class="rz-pal" role="dialog" aria-label="انتقل لشاشة">' +
+      '<input id="rz-pal-q" placeholder="اكتب اسم الشاشة… (Enter يفتح الأولى · Esc يقفل)" autocomplete="off">' +
+      '<div class="rz-pal-list" id="rz-pal-list"></div>' +
+      '<div class="rz-pal-foot"><kbd>↑</kbd><kbd>↓</kbd> تنقل · <kbd>Enter</kbd> فتح · <kbd>Esc</kbd> إغلاق</div></div>';
+    document.body.appendChild(el);
+    const q = el.querySelector('#rz-pal-q'), list = el.querySelector('#rz-pal-list');
+    let idx = 0, rows = [];
+    const close = () => el.remove();
+    function draw() {
+      const t = q.value.trim().toLowerCase();
+      rows = mods.filter(m => !t || String(m.title).toLowerCase().includes(t) || m.id.includes(t)).slice(0, 9);
+      idx = Math.min(idx, Math.max(0, rows.length - 1));
+      list.innerHTML = rows.length ? rows.map((m, i) => '<button class="rz-pal-row' + (i === idx ? ' on' : '') + '" data-i="' + i + '">' + ERP.ui.esc(m.title) + '<small>' + ERP.ui.esc(m.id) + '</small></button>').join('')
+        : '<p class="rz-pal-empty">مفيش شاشة بالاسم ده</p>';
+      list.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { close(); ERP.open(rows[Number(b.dataset.i)].id); });
+    }
+    q.oninput = () => { idx = 0; draw(); };
+    q.onkeydown = e => {
+      if (e.key === 'ArrowDown') { idx = Math.min(idx + 1, rows.length - 1); draw(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { idx = Math.max(idx - 1, 0); draw(); e.preventDefault(); }
+      else if (e.key === 'Enter') { const m = rows[idx]; if (m) { close(); ERP.open(m.id); } }
+      else if (e.key === 'Escape') close();
+    };
+    el.addEventListener('pointerdown', e => { if (e.target === el) close(); });
+    draw(); q.focus();
+  }
+  function shortcutsSheet() {
+    ERP.ui.modal({
+      title: 'اختصارات الكيبورد',
+      body: '<div class="rz-keys"><div><kbd>Ctrl</kbd>+<kbd>K</kbd><span>انتقل لأي شاشة</span></div>' +
+        '<div><kbd>Alt</kbd>+<kbd>→</kbd><span>التاب اللي بعده</span></div>' +
+        '<div><kbd>Alt</kbd>+<kbd>←</kbd><span>التاب اللي قبله</span></div>' +
+        '<div><kbd>Alt</kbd>+<kbd>B</kbd><span>تصغير/تكبير الشريط الجانبي</span></div>' +
+        '<div><kbd>Esc</kbd><span>يقفل النافذة أو القايمة</span></div>' +
+        '<div><kbd>F1</kbd><span>الاختصارات دي</span></div>' +
+        '<div><kbd>Shift</kbd>+<kbd>F10</kbd> أو كليك يمين<span>قايمة سريعة على الصف</span></div></div>',
+      actions: [{ label: 'تمام', primary: true }]
+    });
+  }
+  function installKeys() {
+    document.addEventListener('keydown', e => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
+      if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'k') { e.preventDefault(); palette(); return; }
+      if (e.key === 'F1') { e.preventDefault(); shortcutsSheet(); return; }
+      if (e.key === 'Escape') { ERP.ui.closeContextMenu && ERP.ui.closeContextMenu(); const p = document.querySelector('.rz-pal-back'); if (p) p.remove(); return; }
+      if (typing) return;
+      if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); const t = document.querySelector('.tabs .tab.on'); cycleTab(1); return; }
+      if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); cycleTab(-1); return; }
+      if (e.altKey && String(e.key).toLowerCase() === 'b') { e.preventDefault(); sideToggle(); }
+    });
+  }
+  function cycleTab(dir) {
+    const all = [...document.querySelectorAll('.tabs .tab[data-key]')];
+    if (all.length < 2) return;
+    const i = all.findIndex(t => t.classList.contains('on'));
+    const next = all[(i + dir + all.length) % all.length];
+    if (next) next.click();
+  }
+
   /* الشريط الجانبي: أقسام مفتوحة/مقفولة، وكل بند بيبان تحته الشاشات بتاعته */
   function renderSide() {
     const box = $('side-items');
@@ -382,6 +498,7 @@
     ERP.user = u || ERP.user;
     $('gate').hidden = true; $('erp-app').hidden = false;
     buildChrome();
+    try { sideInit(); installKeys(); } catch (e) { console.error('desktop extras', e); }
     const want = new URLSearchParams(location.search).get('m');
     try { ERP.open(want && ERP.modules[want] ? want : 'dashboard'); }
     catch (e) { console.error(e); ERP.ui.toast('الشاشة مش راضية تفتح — اعمل تحديث للصفحة.'); }

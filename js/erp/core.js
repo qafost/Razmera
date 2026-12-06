@@ -493,6 +493,31 @@
     }
   };
 
+  /* ---------- كليك يمين: قايمة سياق ----------
+     ERP.ui.contextMenu(x, y, [{label, onClick, danger, sep}]) */
+  let ctxEl = null;
+  function closeCtx() { if (ctxEl) { ctxEl.remove(); ctxEl = null; } }
+  ERP.ui.contextMenu = function (x, y, items) {
+    closeCtx();
+    if (!items || !items.length) return;
+    const el = document.createElement('div');
+    el.className = 'rz-ctx';
+    el.innerHTML = items.map((it, i) => it.sep
+      ? '<i class="rz-ctx-sep"></i>'
+      : '<button class="rz-ctx-item' + (it.danger ? ' danger' : '') + '" data-i="' + i + '">' + (it.icon || '') + '<span>' + ERP.ui.esc(it.label) + '</span>' + (it.kbd ? '<kbd>' + ERP.ui.esc(it.kbd) + '</kbd>' : '') + '</button>').join('');
+    document.body.appendChild(el);
+    const r = el.getBoundingClientRect();
+    el.style.left = Math.max(6, Math.min(x, window.innerWidth - r.width - 8)) + 'px';
+    el.style.top = Math.max(6, Math.min(y, window.innerHeight - r.height - 8)) + 'px';
+    el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const it = items[Number(b.dataset.i)]; closeCtx(); try { it.onClick && it.onClick(); } catch (e) { console.error(e); } });
+    ctxEl = el;
+    setTimeout(() => {
+      document.addEventListener('pointerdown', function off(ev) { if (ctxEl && !ctxEl.contains(ev.target)) { closeCtx(); document.removeEventListener('pointerdown', off); } });
+    }, 0);
+    return el;
+  };
+  ERP.ui.closeContextMenu = closeCtx;
+
   /* ---------- الدخول باسم المستخدم وكلمة المرور ----------
      الحساب هو نفسه حساب المالك (نفس الإيميل)، فاسم المستخدم مجرد اسم مختصر:
      بنقرا settings/login (فيه username + email) وبندخل بالإيميل ده وكلمة المرور.

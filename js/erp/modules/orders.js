@@ -141,6 +141,12 @@
             } }] : [])
         });
       }
+      function copyText(t) {
+        try {
+          navigator.clipboard.writeText(String(t || ''));
+          U.toast('اتنسخ');
+        } catch (e) { U.toast('مش قادر أنسخ'); }
+      }
       async function drawOrders(force) {
         if (ERP.demo && !(await ERP.data.list('orders')).length) {
           const mk = (c, st, ago, items, gov, nm) => ERP.data.save('orders', c, { code: c, status: st, createdAt: new Date(Date.now() - ago * 864e5).toISOString(), items, subtotal: items.reduce((t, i) => t + i.price * i.qty, 0), delivery: 100, total: items.reduce((t, i) => t + i.price * i.qty, 0) + 100, name: nm, phone: '01001234567', gov, address: 'شارع الهرم، برج النور، الدور ٥', notes: '' });
@@ -168,7 +174,7 @@
           '<div class="mo-list">' +
           (vis.length
             ? '<div class="mo-table-wrap"><table class="erp-table mo-table"><thead><tr><th>الكود</th><th>العميلة</th><th>المحافظة</th><th>المنتجات</th><th>الإجمالي</th><th>الحالة</th><th>المندوب</th><th></th></tr></thead><tbody>' +
-              vis.map(o => '<tr><td class="mo-code"><b dir="ltr">' + E(o.code || '—') + '</b><small>' + U.date(o.createdAt, true) + '</small>' + badTag(o) + '</td>' +
+              vis.map(o => '<tr data-code="' + E(o.id) + '"><td class="mo-code"><b dir="ltr">' + E(o.code || '—') + '</b><small>' + U.date(o.createdAt, true) + '</small>' + badTag(o) + '</td>' +
                 '<td class="mo-cust"><b>' + E(o.name) + '</b><small dir="ltr">' + E(o.phone) + '</small></td>' +
                 '<td>' + E(o.gov || '—') + '</td>' +
                 '<td class="mo-items">' + itemsText(o) + '</td>' +
@@ -191,6 +197,22 @@
           body.style.setProperty('--mo-barh', barEl.offsetHeight + 'px');
           if (window.ResizeObserver) { try { new ResizeObserver(() => body.style.setProperty('--mo-barh', barEl.offsetHeight + 'px')).observe(barEl); } catch (e) { } }
         }
+        /* كليك يمين على صف: قايمة سريعة (Shift+F10 من الكيبورد) */
+        body.querySelectorAll('tr[data-code]').forEach(rowEl => {
+          const code = rowEl.dataset.code;
+          if (!code) return;
+          rowEl.addEventListener('contextmenu', ev => {
+            ev.preventDefault();
+            const o = rows.find(x => x.id === code) || { id: code };
+            ERP.ui.contextMenu(ev.clientX, ev.clientY, [
+              { label: 'تفاصيل الطلب', onClick: () => details(o) },
+              { label: 'فاتورة', onClick: () => ERP.open('invoices', { fromOrder: o.id }) },
+              { sep: true },
+              { label: 'نسخ كود الطلب', kbd: 'Ctrl+C', onClick: () => copyText(o.code || '') },
+              { label: 'نسخ بيانات العميلة', onClick: () => copyText([o.name, o.phone, o.gov, o.address].filter(Boolean).join(' · ')) }
+            ]);
+          });
+        });
         const moreBtn = body.querySelector('#mo-more');
         if (moreBtn) moreBtn.onclick = () => { pageLimit += 50; drawOrders(); };
         body.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; drawOrders(); });
