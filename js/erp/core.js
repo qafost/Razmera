@@ -97,6 +97,47 @@
     },
     confirm(msg, okLabel) { return new Promise(res => ERP.ui.modal({ title: 'تأكيد', body: '<p>' + ERP.ui.esc(msg) + '</p>', actions: [{ label: 'لأ', onClick: () => res(false) }, { label: okLabel || 'أيوة', primary: true, onClick: () => res(true) }] })); }
   };
+  /* ---------- سحب الصفوف لإعادة الترتيب (ماوس ولمس) ----------
+     ERP.ui.dragSort(tbody, { attr: 'data-row', onMove(from, to) })
+     بيسحب من أي حتة في الصف ما عدا الخانات والأزرار، وبيسيب خط مكان الهبوط. */
+  ERP.ui.dragSort = function (tbody, opts) {
+    if (!tbody) return;
+    const attr = (opts && opts.attr) || 'data-row';
+    const rows = () => Array.from(tbody.querySelectorAll('[' + attr + ']'));
+    let from = -1, to = -1, y0 = 0, moved = false, src = null;
+    const clear = () => { rows().forEach(r => r.classList.remove('drag-src', 'drag-over')); };
+    rows().forEach(tr => {
+      tr.addEventListener('pointerdown', e => {
+        if (e.button != null && e.button !== 0) return;
+        if (e.target.closest('input,button,select,textarea,a,[data-ra]')) return;
+        from = Number(tr.getAttribute(attr)); y0 = e.clientY; moved = false; src = tr;
+        try { tr.setPointerCapture(e.pointerId); } catch (err) { /* */ }
+      });
+      tr.addEventListener('pointermove', e => {
+        if (from < 0 || !src) return;
+        if (!moved) {
+          if (Math.abs(e.clientY - y0) < 6) return;
+          moved = true; src.classList.add('drag-src'); document.body.classList.add('drag-on');
+        }
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        const over = el && el.closest && el.closest('[' + attr + ']');
+        clear(); src.classList.add('drag-src');
+        if (over && over !== src) { over.classList.add('drag-over'); to = Number(over.getAttribute(attr)); }
+        else to = -1;
+      });
+      const end = () => {
+        const f = from, t = to;
+        from = -1; to = -1;
+        document.body.classList.remove('drag-on');
+        if (src) src.classList.remove('drag-src');
+        clear(); src = null;
+        if (moved && f >= 0 && t >= 0 && f !== t && opts && opts.onMove) opts.onMove(f, t);
+        moved = false;
+      };
+      tr.addEventListener('pointerup', end);
+      tr.addEventListener('pointercancel', end);
+    });
+  };
   ERP.inc = n => ({ __inc: Number(n) });   // زيادة/نقص ذرّي في batch: ERP.inc(-2)
 
   /* ============================================================

@@ -160,7 +160,16 @@
               '<td>' + (tracked ? U.num(p.stock) : '-') + '</td><td>' + (over ? '<span class="ms-warn">أكتر من المخزون</span>' : tracked && p.stock <= (p.minStock || 3) ? '<span class="ms-warn">مخزون قليل</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
           (st.lines.length ? '' : '<div class="ms-empty"><b>الفاتورة فاضية.</b><br>دوّر على منتج فوق وهيتضاف هنا.</div>');
         const cnt = $('.ms-tbl-count');
-        if (cnt) cnt.textContent = st.lines.length ? (U.num(st.lines.reduce((n, l) => n + l.qty, 0)) + ' قطعة · ' + U.num(st.lines.length) + ' صنف') : 'لسه مفيش أصناف';
+        if (cnt) cnt.textContent = st.lines.length ? (U.num(st.lines.reduce((n, l) => n + l.qty, 0)) + ' قطعة · ' + U.num(st.lines.length) + ' صنف · اسحب الصف ترتّب') : 'لسه مفيش أصناف';
+        /* سحب الصف بترتيب تاني (ترتيب محلي بس — بيتحفظ مع الفاتورة زي ما هو) */
+        U.dragSort(w.querySelector('.ms-tbl tbody'), {
+          onMove(f, t) {
+            const x = st.lines.splice(f, 1)[0];
+            st.lines.splice(t, 0, x);
+            st.coupon = null;
+            drawRows(); drawTotals();
+          }
+        });
       }
       function drawTotals() {
         const c = calc();
