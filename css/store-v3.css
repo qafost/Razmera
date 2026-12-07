@@ -736,3 +736,18 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 .cart-sum-row b{ font-size:var(--t7); color:var(--ink); font-variant-numeric:tabular-nums; }
 .cart-note{ font-size:var(--t2); color:var(--muted); margin:0; }
 .cart-back{ text-align:center; font-size:var(--t3); color:var(--gold); }
+
+/* كنترول الكمية على هوية v3 */
+.qty{ height:46px; border:var(--hair) solid var(--line); background:var(--well); }
+.qty button{
+  width:38px; height:38px; display:grid; place-items:center;
+  border-radius:999px; background:transparent; color:var(--ink);
+  font-size:18px; line-height:1;
+}
+.qty button::before{ display:none !important; }
+.qty button:hover:not(:disabled){ background:color-mix(in srgb, var(--gold) 16%, transparent); color:var(--gold); }
+.qty b{ min-width:26px; font-size:var(--t5); color:var(--ink); }
+.pd-wrap{ padding-bottom:var(--s6); }
+.pd-facts{ gap:var(--s2); }
+.pd-facts span{ font-size:var(--t1); padding:5px 10px; border-radius:999px; background:var(--well); color:var(--muted); }
+@media(min-width:900px){ .qty{ height:50px; } .qty button{ width:42px; height:42px; } }
