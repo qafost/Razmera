@@ -53,9 +53,9 @@
   --heart-bg:rgba(14,13,12,.7);
   --shadow:0 1px 2px rgba(0,0,0,.4), 0 18px 40px -22px rgba(0,0,0,.9);
   --radius:14px; --r-lg:18px; --r-md:14px; --r-sm:10px;
-  --font-ar:'Alexandria', system-ui, sans-serif;
-  --font-body:'Alexandria', system-ui, sans-serif;
-  --font-latin:'Alexandria', system-ui, sans-serif;
+  --font-ar:'Amiri', serif;
+  --font-body:'Tajawal', sans-serif;
+  --font-latin:'Marcellus', serif;
 }
 body{ background:var(--cream); color:var(--ink); }
 h1,h2,h3,h4{ font-family:var(--font-ar); }
@@ -291,9 +291,9 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 @media(hover:hover){ .pcard:hover .ph img{ transform:scale(1.04); } }
 .pcard .info{ padding:0; gap:6px; }
 .pcard .info b{
-  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  display:block; overflow:visible; -webkit-line-clamp:none; text-overflow:clip;
   font-size:14.5px; font-weight:600; line-height:1.65; color:var(--ink);
-  min-height:calc(2 * 1.65em);
+  min-height:calc(2 * 1.65em); word-break:break-word;
 }
 .pcard .row{
   display:flex; align-items:center; justify-content:space-between; gap:8px;
@@ -783,3 +783,24 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 @media(max-width:899px){
   .page-main{ padding-bottom:calc(var(--s6) + 66px); } /* مساحة للبار الثابت */
 }
+
+/* الخط: رجوع لعائلة المتجر القديمة */
+body, button, input, select, textarea{ font-family:var(--font-body); }
+
+/* اسم المنتج بيلتف كامل من غير قطع */
+.pcard .info b a{ display:block; overflow:visible; text-overflow:clip; }
+
+/* شريط الأقسام بيلتف على الموبايل — مفيش شيب مقطوع */
+@media(max-width:899px){
+  .chips{ flex-wrap:wrap; overflow-x:visible; padding-inline:var(--gut); row-gap:8px; }
+  .chips::-webkit-scrollbar{ display:none; }
+}
+
+/* هيدر المتجر: كان هيدر داخلي (سهم رجوع + صندوق) — بقى عنوان سكشن عادي */
+#view-store > .view-head{
+  background:transparent !important; border:0 !important; box-shadow:none !important;
+  padding-inline:var(--gut); min-height:0; height:auto; margin:var(--s6) 0 var(--s2);
+  border-radius:0 !important;
+}
+#view-store > .view-head > .icon-btn:first-child{ display:none; }
+#view-store > .view-head h2{ font-family:var(--font-ar); font-size:var(--t6); font-weight:700; }
