@@ -206,3 +206,21 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
 
 /* السلة الحالية في الدائرة */
 .pbag.on{ border-color:var(--gold); color:var(--gold); }
+
+/* --------------------------------------------------- ديسكتوب: الهيرو مقسوم */
+@media(min-width:900px){
+  .site-header .search-pill{ display:none; }
+  .hero{ overflow:hidden; }
+  .hero-slide .hero-media{
+    inset-inline-start:auto; inset-inline-end:0; width:44%;
+    border-radius:0 28px 28px 0;
+  }
+  .hero-slide .hero-media img{ object-position:50% 22%; }
+  .hero-slide .hero-media::after{
+    background:linear-gradient(to left, rgba(20,16,13,0) 40%, rgba(20,16,13,.85) 78%, var(--ink-2) 100%);
+  }
+  .hero-content{ inset-inline-start:56px; inset-inline-end:auto; max-width:520px; inset-block-end:50px; }
+  .hero-title{ font-size:clamp(44px,4.4vw,62px); max-width:14ch; }
+  .hero-dots{ inset-inline-end:auto; inset-inline-start:56px; inset-block-end:22px; }
+  .hero-meta{ max-width:420px; }
+}
