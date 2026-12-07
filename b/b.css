@@ -1,0 +1,45 @@
+:root{ --bg:#FFFFFF; --ink:#0B0B0B; --soft:#767676; --line:#E9E9E9; }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif}
+body{padding-bottom:96px}
+img{display:block;max-width:100%}
+/* شريط رفيع عائم */
+.phead{position:fixed;z-index:40;top:8px;inset-inline:8px;height:50px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;border-radius:10px;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line)}
+.phead .mark img{height:24px}
+.phead .bag{color:var(--ink);width:34px;height:34px;display:grid;place-items:center}
+.phead .bag svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+/* عنوان ضخم */
+.top{padding:86px 16px 22px}
+.top h1{font-weight:800;font-size:clamp(38px,13vw,64px);line-height:1.02;letter-spacing:-.02em;margin:0 0 12px}
+.top p{margin:0 0 20px;color:var(--soft);font-size:14px;line-height:1.6;max-width:32ch}
+.btn{display:inline-block;background:#0B0B0B;color:#fff;text-decoration:none;padding:13px 26px;border-radius:999px;
+  font-size:14px;font-weight:500}
+/* شبكة منتجات محكمة */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 6px}
+.card{text-decoration:none;color:inherit;display:block}
+.card .im{aspect-ratio:3/4;overflow:hidden;background:#F4F4F4}
+.card .im img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+@media(hover:hover){.card:hover .im img{transform:scale(1.03)}}
+.card h3{font-size:13px;font-weight:500;line-height:1.5;margin:9px 4px 2px;letter-spacing:-.01em}
+.card p{font-size:13px;font-weight:700;margin:0 4px 16px;font-variant-numeric:tabular-nums}
+/* فوتر */
+.foot{padding:34px 16px 8px;border-top:1px solid var(--line);margin-top:24px}
+.foot p{margin:0 0 14px;color:var(--soft);font-size:13px}
+.flinks{display:flex;gap:16px;flex-wrap:wrap}
+.flinks a{color:var(--ink);text-decoration:none;font-size:13px}
+/* بار سفلي */
+.pnav{position:fixed;z-index:40;inset-inline:0;bottom:0;display:flex;justify-content:space-around;align-items:center;height:62px;
+  padding-bottom:env(safe-area-inset-bottom);background:rgba(255,255,255,.94);backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+.pnav a{display:flex;flex-direction:column;align-items:center;gap:2px;color:#9A9A9A;text-decoration:none;font-size:9px}
+.pnav a svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7}
+.pnav a.on{color:var(--ink)}
+@media(min-width:900px){
+  .top{max-width:1240px;margin:0 auto;padding:110px 40px 34px}
+  .top h1{font-size:clamp(56px,6vw,84px);max-width:14ch}
+  .grid{grid-template-columns:repeat(4,1fr);gap:10px;padding:0 40px;max-width:1320px;margin:0 auto}
+  .foot{max-width:1240px;margin:40px auto 0;padding-inline:40px}
+  .phead{inset-inline:24px;max-width:1240px;margin:0 auto;top:12px;height:58px}
+}
