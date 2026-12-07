@@ -14,7 +14,7 @@
   function pic(p) { return (p.images && p.images[0]) ? p.images[0] : (p.image || FALLBACK); }
 
   async function load() {
-    var D = window.DATA;
+    var D = window.DATA || window.RAZMERA_DATA;
     var out = { products: [], settings: {} };
     try { out.settings = await D.getSiteSettings(); } catch (e) { out.settings = {}; }
     try {
