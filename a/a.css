@@ -12,7 +12,7 @@ img{display:block;max-width:100%}
 .phead .bag svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.4}
 /* هيرو */
 .hero{position:relative;padding-top:78px}
-.hero-img{height:min(72vh,560px);background:center/cover no-repeat;background-color:#EFE9E0}
+.hero-img{height:min(54vh,460px);background:center/cover no-repeat;background-color:#EFE9E0}
 .hero-type{padding:26px 22px 8px;text-align:center}
 .kick{font-family:Tajawal;font-size:11.5px;letter-spacing:.16em;color:var(--soft);margin:0 0 10px}
 .hero-type h1{font-family:Amiri,serif;font-weight:400;font-size:clamp(30px,9vw,44px);line-height:1.25;margin:0 0 18px}

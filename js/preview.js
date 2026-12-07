@@ -11,7 +11,13 @@
     });
   }
   function money(n) { return Number(n || 0).toLocaleString('en-US') + ' ج.م'; }
-  function pic(p) { return (p.images && p.images[0]) ? p.images[0] : (p.image || FALLBACK); }
+  function abs(u) {
+    u = String(u || '');
+    if (!u) return FALLBACK;
+    if (/^(data:|https?:|\/)/i.test(u)) return u;
+    return '../' + u.replace(/^\.\//, '');
+  }
+  function pic(p) { return abs((p.images && p.images[0]) ? p.images[0] : p.image); }
 
   async function load() {
     var D = window.DATA || window.RAZMERA_DATA;

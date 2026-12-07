@@ -11,7 +11,7 @@ img{display:block;max-width:100%}
 .phead .bag svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.5}
 /* هيرو تحريري مقسوم */
 .split{padding-top:74px}
-.pic{height:58vh;min-height:320px;background:center/cover no-repeat;background-color:var(--blush);
+.pic{height:46vh;min-height:260px;background:center/cover no-repeat;background-color:var(--blush);
   border-bottom-left-radius:32px;border-bottom-right-radius:32px}
 .type{padding:24px 20px 4px}
 .kick{display:inline-block;font-size:11px;letter-spacing:.18em;color:var(--gold);margin-bottom:10px}
