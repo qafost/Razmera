@@ -1,50 +1,84 @@
-:root{ --sand:#F0E2D6; --blush:#F6E7E1; --card:#FBF4ED; --ink:#2A1C15; --soft:#7A6455; --gold:#C0985F; --line:rgba(192,152,95,.34); }
+:root{
+  --night:#14100D; --night2:#1A1511; --card:#1D1713; --img:#221A15;
+  --ink:#F4E9DC; --soft:#A38F7C; --gold:#D9B27A;
+  --line:rgba(217,178,122,.20); --line2:rgba(217,178,122,.40);
+  --r:16px;
+}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--sand);color:var(--ink);font-family:Tajawal,system-ui,sans-serif}
-body{padding-bottom:96px}
+html,body{margin:0;background:var(--night);color:var(--ink);font-family:Tajawal,system-ui,sans-serif}
+body{padding-bottom:104px}
 img{display:block;max-width:100%}
+::selection{background:var(--gold);color:#1A1208}
+
+/* شريط علوي عائم — نفس لغة الشريط السفلي */
 .phead{position:fixed;z-index:40;top:10px;inset-inline:10px;height:54px;display:flex;align-items:center;justify-content:space-between;
-  padding:0 14px;border-radius:999px;background:rgba(251,244,237,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  border:1px solid var(--line);box-shadow:0 10px 24px -18px rgba(42,28,21,.5)}
+  padding:0 14px;border-radius:999px;background:rgba(26,21,17,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);box-shadow:0 18px 40px -26px #000}
 .phead .mark img{height:26px}
 .phead .bag{color:var(--ink);width:34px;height:34px;display:grid;place-items:center}
 .phead .bag svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.5}
-/* هيرو تحريري مقسوم */
-.split{padding-top:74px}
-.pic{height:46vh;min-height:260px;background:center/cover no-repeat;background-color:var(--blush);
-  border-bottom-left-radius:32px;border-bottom-right-radius:32px}
-.type{padding:24px 20px 4px}
-.kick{display:inline-block;font-size:11px;letter-spacing:.18em;color:var(--gold);margin-bottom:10px}
-.type h1{font-family:Amiri,serif;font-weight:400;font-size:clamp(30px,9.5vw,46px);line-height:1.2;margin:0 0 12px}
-.type .body{font-size:13.5px;line-height:1.9;color:var(--soft);margin:0 0 18px;max-width:34ch}
-.cta{display:inline-block;background:var(--ink);color:#F7EEE4;text-decoration:none;padding:13px 24px;border-radius:999px;font-size:13.5px}
-/* كروت مستديرة دافية */
-.grid-wrap{padding:30px 16px 8px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;text-decoration:none;color:inherit;
-  display:flex;flex-direction:column}
-.card .im{aspect-ratio:3/4;overflow:hidden;background:var(--blush)}
+
+/* هيرو غامر */
+.hero{position:relative;height:66vh;min-height:430px;overflow:hidden;background:var(--img);
+  border-bottom-left-radius:28px;border-bottom-right-radius:28px}
+.hero-img{position:absolute;inset:0;background:center top/cover no-repeat}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(20,16,13,.42) 0%,rgba(20,16,13,.12) 30%,rgba(20,16,13,.78) 72%,var(--night) 100%)}
+.hero-in{position:absolute;z-index:2;inset-inline:20px;bottom:24px}
+.kick{display:inline-block;font-size:11px;letter-spacing:.2em;color:var(--gold);margin-bottom:10px}
+.hero h1{font-family:Amiri,serif;font-weight:700;font-size:clamp(34px,11vw,54px);line-height:1.14;margin:0 0 10px;color:#FBF3E8}
+.sub{font-size:13.5px;line-height:1.85;color:#D9C8B7;margin:0 0 18px;max-width:32ch}
+.cta{display:inline-block;background:var(--gold);color:#1A1208;font-weight:700;padding:14px 26px;border-radius:999px;
+  font-size:13.5px;text-decoration:none;box-shadow:0 16px 34px -18px rgba(217,178,122,.75)}
+
+/* الوعود — نفس الحواف والخطوط */
+.promises{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 16px 0;border:1px solid var(--line);
+  border-radius:var(--r);background:var(--night2);overflow:hidden}
+.promises div{padding:12px 6px;text-align:center;font-size:10.5px;line-height:1.55;color:var(--soft)}
+.promises div+div{border-inline-start:1px solid var(--line)}
+
+/* عنوان القسم */
+.grid-wrap{padding:26px 16px 8px}
+.seclabel{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.seclabel span{font-size:11px;letter-spacing:.18em;color:var(--gold);white-space:nowrap}
+.seclabel:after{content:"";height:1px;flex:1;background:var(--line2)}
+
+/* كروت */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;
+  text-decoration:none;color:inherit;display:flex;flex-direction:column}
+.card .im{aspect-ratio:3/4;overflow:hidden;background:var(--img)}
 .card .im img{width:100%;height:100%;object-fit:cover}
-.card .txt{padding:12px 12px 14px;display:flex;flex-direction:column;gap:4px}
-.card h3{font-size:13px;font-weight:500;line-height:1.55;margin:0;min-height:calc(2*1.55em)}
-.card p{font-size:12.5px;color:var(--gold);font-weight:700;margin:0;font-variant-numeric:tabular-nums}
-.foot{margin-top:34px;padding:24px 20px 8px;border-top:1px solid var(--line);text-align:center}
+.card .txt{padding:11px 12px 13px;display:flex;flex-direction:column;gap:4px}
+.card h3{font-size:12.5px;font-weight:500;line-height:1.6;margin:0;min-height:calc(2*1.6em);color:#F1E5D7}
+.card p{font-size:13px;color:var(--gold);font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+
+/* فوتر */
+.foot{margin-top:30px;padding:24px 20px 8px;border-top:1px solid var(--line);text-align:center}
 .foot p{font-family:Amiri,serif;font-size:15px;color:var(--soft);margin:0 0 14px}
 .flinks{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
 .flinks a{color:var(--soft);text-decoration:none;font-size:12.5px}
 .wmark{margin-top:22px;font-family:Tajawal,sans-serif;font-weight:500;font-size:14px;letter-spacing:.32em;color:var(--gold);direction:ltr}
-.pnav{position:fixed;z-index:40;inset-inline:0;bottom:0;display:flex;justify-content:space-around;align-items:center;height:64px;
-  padding-bottom:env(safe-area-inset-bottom);background:rgba(251,244,237,.94);backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-.pnav a{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--soft);text-decoration:none;font-size:9px}
-.pnav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5}
-.pnav a.on{color:var(--ink)}
+
+/* شريط سفلي مقسوم — شبه اللي فوق */
+.pnav{position:fixed;z-index:40;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:62px;display:flex;
+  border-radius:999px;background:rgba(26,21,17,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);box-shadow:0 22px 44px -24px #000;overflow:hidden}
+.pnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  color:var(--soft);text-decoration:none;font-size:9px;position:relative}
+.pnav a+a{border-inline-start:1px solid var(--line)}
+.pnav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;position:relative;z-index:1}
+.pnav a span{position:relative;z-index:1}
+.pnav a.on{color:var(--gold)}
+.pnav a.on:before{content:"";position:absolute;inset:5px;border-radius:999px;background:rgba(217,178,122,.10)}
+
 @media(min-width:900px){
-  .split{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:40px;max-width:1240px;margin:0 auto;
-    padding:110px 40px 30px}
-  .pic{height:70vh;border-radius:28px;order:1}
-  .type{order:0;padding:0}
-  .grid{grid-template-columns:repeat(4,1fr);gap:22px}
-  .grid-wrap,.foot{max-width:1240px;margin:0 auto;padding-inline:40px}
+  .hero{max-width:1240px;margin:96px auto 0;height:78vh;min-height:560px;border-radius:28px}
+  .hero-in{inset-inline:56px;bottom:56px;max-width:620px}
+  .promises{max-width:1160px;margin:28px auto 0}
+  .grid-wrap{max-width:1240px;margin:0 auto;padding:34px 40px 8px}
+  .grid{grid-template-columns:repeat(4,1fr);gap:20px}
+  .foot{max-width:1240px;margin:40px auto 0;padding-inline:40px}
   .phead{inset-inline:24px;max-width:1240px;margin:0 auto;top:14px;height:60px}
+  .pnav{inset-inline:auto;left:50%;transform:translateX(-50%);width:540px;bottom:16px}
 }
