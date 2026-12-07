@@ -224,3 +224,11 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
   .hero-dots{ inset-inline-end:auto; inset-inline-start:56px; inset-block-end:22px; }
   .hero-meta{ max-width:420px; }
 }
+
+/* ------------------------------------------------------------- تشطيبات */
+.chips{ flex-wrap:nowrap; }
+.legal-wrap{ text-align:start; }
+.legal-wrap h1{ text-align:center; }
+.legal-wrap .legal-updated{ font-family:Tajawal,sans-serif; font-variant-numeric:tabular-nums; }
+.legal-wrap ul{ margin-inline-start:20px; margin-inline-end:0; }
+.hero-meta b, .price, .tot b, .total b, .sum b, .money, .co-card b{ font-family:Tajawal,sans-serif; }
