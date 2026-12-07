@@ -1,0 +1,182 @@
+/* ============================================================================
+   RAZMERA — طبقة الاتجاه (ج) الداكنة
+   بتتحمّل بعد store.css و store-v3.css على كل صفحات المتجر.
+   تصميم بس: مفيش أي لمس للمنطق (السلة، الدفع، الكوبونات، الدخول).
+   ========================================================================== */
+
+:root{
+  --cream:#14100D; --surface:#14100D; --ink-2:#14100D; --ink-3:#1A1511;
+  --card:#1D1713; --well:rgba(244,233,220,.05);
+  --ink:#F4E9DC; --ink-soft:#CDBBA8; --muted:#A38F7C;
+  --gold:#D9B27A; --gold-deep:#E9D3AE;
+  --line:rgba(217,178,122,.20);
+  --gold-faint:rgba(217,178,122,.14);
+  --header-bg:rgba(26,21,17,.78); --nav-bg:rgba(26,21,17,.90);
+  --view-head-bg:rgba(20,16,13,.92); --chrome-bg:rgba(20,16,13,.92);
+  --chrome-edge:rgba(217,178,122,.22);
+  --radius:16px; --r-lg:28px; --r-md:16px; --r-sm:12px;
+  --v-h1:clamp(34px,11vw,54px);
+  --shadow:0 22px 44px -24px rgba(0,0,0,.9);
+}
+html,body{ background:var(--cream); color:var(--ink); }
+body{ padding-bottom:96px; }
+::selection{ background:var(--gold); color:#1A1208; }
+
+/* ---------------------------------------------------------------- الهيدر */
+.site-header{
+  position:fixed !important; top:10px; inset-inline:10px; width:auto; height:54px;
+  margin:0 !important; padding:0 14px !important; max-width:none;
+  border-radius:999px !important; border:1px solid var(--line) !important;
+  background:var(--header-bg) !important;
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  box-shadow:0 18px 40px -26px #000;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+.site-header .brandmark{ height:26px; }
+.site-header .main-nav{ display:none; }
+.site-header .search-pill{ flex:1; max-width:190px; height:36px; }
+.site-header .header-icons{ display:flex; align-items:center; gap:6px; }
+@media(max-width:899px){ .site-header .bagwrap{ display:none; } }
+.site-header .icon-btn{ border-color:transparent; }
+
+/* ---------------------------------------------------------------- الهيرو */
+.hero{
+  height:66vh; min-height:430px; border-radius:0 0 28px 28px;
+  margin:0; background:var(--ink-2);
+}
+.hero-slide .hero-media img{ object-position:50% 18%; }
+.hero-slide .hero-media::after{
+  background:
+    linear-gradient(180deg, rgba(20,16,13,.62) 0%, rgba(20,16,13,.20) 22%, rgba(20,16,13,.68) 46%, rgba(20,16,13,.93) 74%, var(--cream) 100%),
+    linear-gradient(to left, rgba(20,16,13,.45), rgba(20,16,13,.05) 60%);
+}
+.hero-ghost{ display:none; }
+.hero-content{ inset-inline:20px; inset-block-end:22px; padding:0; gap:12px; }
+.hero-eyebrow{ color:#E8DAC6; font-size:11px; font-weight:500; letter-spacing:.2em; }
+.hero-eyebrow::before{ width:22px; background:#E8DAC6; }
+.hero-title{ font-size:var(--v-h1); line-height:1.12; color:#FBF3E8; max-width:12ch; }
+.hero-cta{
+  height:50px; padding:0 26px; border:0; border-radius:999px;
+  background:var(--gold); color:#1A1208; font-size:13.5px; font-weight:700;
+  box-shadow:0 16px 34px -18px rgba(217,178,122,.75);
+}
+.hero-cta::after{ display:none; }
+.hero-cta:hover{ background:#E5C48F; }
+.hero-meta{ border-top:1px solid rgba(217,178,122,.18); color:#B7A492; font-size:10.5px; }
+.hero-meta b{ color:var(--gold); }
+.hero-dots{ inset-block-end:24px; inset-inline-end:20px; }
+.hero-dot{ background:rgba(244,233,220,.30); }
+.hero-dot.is-active{ background:var(--gold); }
+
+/* ------------------------------------------------- الوعود كشريط مقسوم */
+.promise{
+  display:grid !important; grid-template-columns:1fr 1px 1fr 1px 1fr;
+  align-items:stretch; gap:0; margin:18px 16px 0; padding:0;
+  background:var(--ink-3); border:1px solid var(--line); border-radius:16px; overflow:hidden;
+}
+.promise .f{
+  display:flex !important; flex-direction:column; align-items:center; justify-content:center;
+  gap:6px; padding:12px 6px !important; text-align:center;
+}
+.promise .f svg{ width:15px; height:15px; stroke:var(--gold); }
+.promise .f span{ font-size:10.5px; line-height:1.5; color:var(--muted); white-space:normal; }
+.promise .sep{
+  display:block !important; width:1px !important; height:auto !important;
+  background:var(--line) !important; transform:none !important; border:0 !important;
+}
+
+/* ------------------------------------------------------------ رأس السكشن */
+.sec-head{ margin:0 0 14px; gap:12px; }
+.sec-head .idx{
+  font-size:10px; letter-spacing:.16em; color:var(--gold);
+  border:0; padding:0; background:none;
+}
+.sec-head h2{ font-size:20px; font-weight:700; }
+.sec-head::after{ background:linear-gradient(to left, var(--line), transparent); }
+.sec-head .more{ font-size:11.5px; color:var(--gold); }
+
+/* --------------------------------------------------------------- الكروت */
+.pcard{
+  background:var(--card); border:1px solid var(--line); border-radius:16px; overflow:hidden;
+  gap:0;
+}
+.pcard .ph{ border:0; border-radius:0; aspect-ratio:3/4; }
+.pcard .info{ padding:11px 12px 13px; gap:4px; }
+.pcard .info b{ font-size:12.5px; font-weight:500; line-height:1.6; color:#F1E5D7; min-height:calc(2*1.6em); }
+.pcard .row{ border-top:1px solid rgba(217,178,122,.14); padding-top:7px; margin-top:2px; }
+.pcard .price{ font-size:13px; font-weight:700; color:var(--gold); }
+.pcard .qadd{ width:28px; height:28px; }
+
+/* -------------------------------------------------------------- الشرائح */
+.chips{ padding:14px 16px; }
+.chip{ border-color:var(--line); color:var(--muted); }
+.chip.active{ background:var(--gold); border-color:var(--gold); color:#1A1208; }
+
+/* ----------------------------------------------------- البانر والأقسام */
+.banner{ border-radius:16px; border-color:var(--line); background:linear-gradient(160deg,var(--ink-3),var(--ink-2)); }
+.banner h3{ font-size:24px; }
+.banner .story-link{ border-bottom-color:var(--gold); }
+
+/* --------------------------------------------------------- الفوتر */
+.site-footer{ padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)); }
+.site-footer .links button{ color:var(--muted); }
+
+/* ============================== الشريط السفلي: كبسولة + دائرة سلة ====== */
+.pnav-wrap{
+  position:fixed; z-index:38; inset-inline:10px;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  display:flex; align-items:center; gap:8px;
+}
+.pnav{
+  flex:1; min-width:0; height:62px; display:flex; align-items:center; gap:2px; padding:5px;
+  border-radius:999px; background:var(--nav-bg);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  border:1px solid var(--line); box-shadow:0 22px 44px -24px #000;
+}
+.pnav .item{
+  flex:1; min-width:0; height:52px; display:flex; flex-direction:row; align-items:center;
+  justify-content:center; gap:7px; padding:0; border:0; border-radius:999px;
+  background:none; color:var(--muted); font-size:11.5px; font-weight:500; white-space:nowrap;
+  transition:background .22s, color .22s;
+}
+.pnav .item svg{ width:20px; height:20px; flex:none; stroke:currentColor; fill:none; stroke-width:1.5; }
+.pnav .item span{ display:none; }
+.pnav .item.active{
+  flex:0 0 auto; padding:0 15px; color:var(--gold);
+  background:rgba(217,178,122,.13); box-shadow:inset 0 0 0 1px rgba(217,178,122,.40);
+}
+.pnav .item.active span{ display:inline; }
+
+.pbag{
+  position:relative; flex:none; width:62px; height:62px; display:grid; place-items:center;
+  border-radius:999px; background:var(--nav-bg);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  border:1px solid var(--line); box-shadow:0 22px 44px -24px #000;
+  color:var(--ink); text-decoration:none;
+}
+.pbag svg{ width:21px; height:21px; stroke:currentColor; fill:none; stroke-width:1.5; }
+.pbag .bagdot{
+  position:absolute; top:-3px; inset-inline-start:-3px; min-width:19px; height:19px; padding:0 5px;
+  border-radius:999px; background:#E14B45; color:#fff;
+  font-family:Tajawal,sans-serif; font-size:10.5px; font-weight:700; line-height:19px; text-align:center;
+  box-shadow:0 4px 10px -3px rgba(0,0,0,.7);
+}
+.pbag .bagdot[hidden]{ display:none; }
+
+/* -------------------------------------------------- صفحات فيها هيدر عائم */
+.co-wrap, .legal-wrap{ padding-top:82px !important; }
+.page-auth .view, .page-auth main{ padding-top:78px; }
+.page-main{ padding-top:22px; }
+
+/* ------------------------------------------------------------ الديسكتوب */
+@media(min-width:900px){
+  .site-header{ inset-inline:24px; max-width:1240px; margin:0 auto !important; top:14px; height:60px; }
+  .site-header .main-nav{ display:flex; }
+  .site-header .search-pill{ max-width:260px; }
+  .hero{ max-width:1240px; margin:96px auto 0; height:78vh; min-height:560px; border-radius:28px; }
+  .hero-content{ inset-inline:56px; inset-block-end:56px; max-width:620px; }
+  .promise{ max-width:1160px; margin:28px auto 0; }
+  .pnav-wrap{ inset-inline:auto; left:50%; transform:translateX(-50%); width:600px; bottom:16px; }
+  .co-wrap{ padding-top:110px !important; }
+  .legal-wrap{ padding-top:110px !important; }
+}
