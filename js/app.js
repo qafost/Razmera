@@ -85,18 +85,27 @@ async function applySite() {
 
   /* صور الهيرو (متخزنة مضغوطة في Firestore media) */
   const setImg = async (key, id, show) => {
-    if (!key) return;
-    const data = await DATA.getMedia(key);
     const el = document.getElementById(id);
-    if (data && el && /^data:image\//i.test(data)) {
+    if (!el) return;
+    const data = key ? await DATA.getMedia(key) : null;
+    if (data && /^data:image\//i.test(data)) {
       el.src = data;
       if (show) el.hidden = false;
+      return;
+    }
+    /* مفيش صورة في اللوحة → الشريحة دي تتشال بدل ما تفضل صورة احتياطية */
+    const slide = el.closest('.hero-slide');
+    if (slide) slide.hidden = true;
+    if (slide) {
+      const i = Array.prototype.indexOf.call(document.querySelectorAll('.hero-slide'), slide);
+      const dot = document.querySelectorAll('.hero-dots .hero-dot')[i];
+      if (dot) dot.hidden = true;
     }
   };
   await Promise.all([
-    setImg('hero-slide-1', 'hero-slide-1', true),
-    setImg('hero-slide-2', 'hero-slide-2', false),
-    setImg('hero-slide-3', 'hero-slide-3', false)
+    setImg(SITE.heroMain, 'hero-slide-1', true),
+    setImg(SITE.heroTile1, 'hero-slide-2', false),
+    setImg(SITE.heroTile2, 'hero-slide-3', false)
   ]);
 }
 

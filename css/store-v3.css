@@ -110,7 +110,7 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 .hero-slide .hero-media::after{
   content:""; position:absolute; inset:0;
   background:
-    linear-gradient(to top, rgba(14,13,12,.97) 0%, rgba(14,13,12,.86) 26%, rgba(14,13,12,.3) 60%, rgba(14,13,12,.55) 100%),
+    linear-gradient(to top, rgba(14,13,12,.96) 0%, rgba(14,13,12,.72) 30%, rgba(14,13,12,.18) 62%, rgba(14,13,12,.45) 100%),
     radial-gradient(120% 70% at 78% 8%, color-mix(in srgb, var(--gold) 18%, transparent), transparent 60%);
 }
 .hero-veil{ display:none; }
