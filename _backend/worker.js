@@ -779,6 +779,13 @@ async function handleCreateOrder(env, request) {
     if (!ok) return BAD('طريقة الدفع مش متاحة.');
   }
 
+  /* فحص جاف: بيحسب كل حاجة وبيرجّع الأرقام من غير ما يكتب أي مستند.
+     بيستخدمه الفحص بعد النشر عشان نتأكد إن السيرفر بيحسب نفس اللي الشاشة بتحسبه. */
+  if (body.dryRun === true) {
+    return json({ ok: true, dryRun: true, subtotal, discount, delivery, total,
+      coupon: coupon ? coupon.code : null, items: items.map(it => ({ id: it.id, price: it.price, qty: it.qty })) });
+  }
+
   /* ---- الكتابة ---- */
   const code = newOrderCode();
   const createdAt = new Date().toISOString();
