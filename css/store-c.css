@@ -267,3 +267,5 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
 
 /* ٣) الأرقام في كل مكان لاتينية — التواريخ كانت بتطلع عربية على صفحة التتبّع */
 .legal-updated, .track-date, .order-date, .ci-price, .tot, .sum{ font-variant-numeric:tabular-nums; }
+.qty button{ min-width:44px; min-height:44px; }
+.more, .sec-head .more{ min-height:36px; display:inline-flex; align-items:center; padding-inline:10px; border-radius:999px; }
