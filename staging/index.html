@@ -8,11 +8,13 @@
   <meta name="theme-color" content="#141210">
   <style>
     html,body{margin:0;height:100%;background:#0E0D0C;color:#F6F3EC;font-family:Tajawal,system-ui,sans-serif}
+    body{display:flex;flex-direction:column}
     .bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
          padding:10px 14px;background:#B99B6C;color:#141210;font-size:12.5px;font-weight:600;text-align:center}
     .bar span{font-weight:400;opacity:.85}
     .bar a{color:#141210;text-decoration:underline;font-weight:700}
-    iframe{display:block;width:100%;height:calc(100% - 44px);border:0;background:#0E0D0C}
+    .bar{flex:0 0 auto}
+    iframe{display:block;width:100%;flex:1 1 auto;min-height:0;border:0;background:#0E0D0C}
     @media(max-width:520px){ .bar{font-size:11.5px;padding:8px 10px} }
   </style>
 </head>
