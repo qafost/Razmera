@@ -87,20 +87,32 @@ async function applySite() {
   const setImg = async (key, id, show) => {
     const el = document.getElementById(id);
     if (!el) return;
+    const drop = () => {
+      const slide = el.closest('.hero-slide');
+      if (!slide) return;
+      slide.hidden = true;
+      const i = Array.prototype.indexOf.call(document.querySelectorAll('.hero-slide'), slide);
+      const dot = document.querySelectorAll('.hero-dots .hero-dot')[i];
+      if (dot) dot.hidden = true;
+    };
     const data = key ? await DATA.getMedia(key) : null;
     if (data && /^data:image\//i.test(data)) {
       el.src = data;
       if (show) el.hidden = false;
+      /* بانر عريض (لوك-أب أو بروشور) مش صورة هيرو → يتشال، الهيرو صور منتجات بس */
+      await new Promise(res => {
+        if (el.complete && el.naturalWidth) return res();
+        el.addEventListener('load', res, { once: true });
+        el.addEventListener('error', res, { once: true });
+      });
+      if (el.naturalWidth && el.naturalHeight && el.naturalWidth / el.naturalHeight > 1.6) {
+        drop();
+        return;
+      }
       return;
     }
     /* مفيش صورة في اللوحة → الشريحة دي تتشال بدل ما تفضل صورة احتياطية */
-    const slide = el.closest('.hero-slide');
-    if (slide) slide.hidden = true;
-    if (slide) {
-      const i = Array.prototype.indexOf.call(document.querySelectorAll('.hero-slide'), slide);
-      const dot = document.querySelectorAll('.hero-dots .hero-dot')[i];
-      if (dot) dot.hidden = true;
-    }
+    drop();
   };
   await Promise.all([
     setImg(SITE.heroMain, 'hero-slide-1', true),
