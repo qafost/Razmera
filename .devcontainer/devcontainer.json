@@ -1,0 +1,15 @@
+{
+  "name": "RAZMERA — بيئة تطوير",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:20",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "معاينة الموقع", "onAutoForward": "openPreview" }
+  },
+  "postStartCommand": "npx --yes serve -l 8000 .",
+  "postAttachCommand": "echo 'الموقع شغال على البورت 8000 — افتح تبويب Ports وشوف Preview'",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ritwickdey.LiveServer", "esbenp.prettier-vscode"]
+    }
+  }
+}

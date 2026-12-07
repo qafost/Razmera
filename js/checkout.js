@@ -137,7 +137,7 @@ function makeOrderCode() {
 
 /* ---------- بيانات الطلب ---------- */
 const params = new URLSearchParams(location.search);
-const DEMO = params.has('demo');
+const DEMO = params.has('demo') || !!window.__STAGING__;
 
 let cartEntries = store.read('rz_cart', []);
 if (DEMO && cartEntries.length === 0) {
