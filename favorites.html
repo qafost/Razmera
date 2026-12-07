@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>المفضلة — RAZMERA</title>
+  <meta name="theme-color" content="#0E0D0C">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/store.css?v=6">
+  <link rel="stylesheet" href="css/store-v3.css?v=12">
+</head>
+<body>
+  <div id="rz-head"></div>
+  <main class="page-main">
+    <div class="wrap">
+      <div class="sec-head"><h2>المفضلة</h2><span class="rule"></span></div>
+      <div id="fav-list"></div>
+    </div>
+  </main>
+  <div id="rz-foot"></div>
+  <div id="rz-nav"></div>
+
+  <script src="js/firebase-config.js?v=10"></script>
+  <script src="js/data.js?v=15"></script>
+  <script src="js/shop.js?v=1"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var S = window.RZ_SHOP;
+    S.mount('wishlist');
+    var wrap = document.getElementById('fav-list');
+    var wish = S.wishSet();
+    var list = await S.catalog();
+    var items = list.filter(function (p) { return wish.has(p.id); });
+    if (!items.length) {
+      wrap.innerHTML = '<div class="page-empty"><b>مفيش حاجة في المفضلة</b><p>دوسي على القلب في أي منتج يعجبك.</p>' +
+        '<a class="cta" href="index.html">تصفّحي المتجر</a></div>';
+      return;
+    }
+    wrap.className = 'grid2';
+    wrap.innerHTML = items.map(S.card).join('');
+    wrap.addEventListener('click', function (e) {
+      var w = e.target.closest('[data-wish]');
+      if (w) { w.closest('.pcard').remove(); if (!wrap.children.length) location.reload(); }
+    });
+  })();
+  </script>
+</body>
+</html>

@@ -656,7 +656,7 @@ function bindGlobal() {
     if (wish) { e.stopPropagation(); toggleWish(wish.dataset.wish, wish); return; }
 
     const card = t.closest('[data-open-product]');
-    if (card) { renderProduct(card.dataset.openProduct).then(() => openView('view-product')); return; }
+    if (card) { location.href = 'product.html?id=' + encodeURIComponent(card.dataset.openProduct); return; }
 
     const nav = t.closest('[data-nav]');
     if (nav) { handleNav(nav.dataset.nav); return; }
