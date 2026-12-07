@@ -173,14 +173,23 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
    ٤) شريط الوعود والشرائح
    ========================================================================== */
 .promise{
-  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px;
-  min-height:48px; padding:10px 16px; margin:0; border-radius:0; box-shadow:none;
-  border-block:var(--hair) solid var(--line); background:var(--ink-2);
+  display:flex !important; flex-direction:row; flex-wrap:wrap;
+  align-items:center; justify-content:center; gap:12px;
+  min-height:0; padding:11px 14px; margin:0; border-radius:0; box-shadow:none;
+  border:0; border-block:var(--hair) solid var(--line); background:var(--ink-2);
+  grid-template-columns:none;
 }
-.promise .f{ display:inline-flex; align-items:center; gap:7px; color:var(--muted); }
-.promise .f svg{ width:14px; height:14px; stroke:var(--gold); fill:none; stroke-width:1.5; }
-.promise .f span{ font-size:11px; letter-spacing:normal; white-space:nowrap; }
-.promise .sep{ width:4px; height:4px; background:var(--gold); transform:rotate(45deg); border:0; }
+.promise .f{
+  display:inline-flex; align-items:center; gap:6px; color:var(--muted);
+  background:none !important; border:0 !important; border-radius:0 !important;
+  box-shadow:none !important; padding:0 !important; min-height:0; flex:0 0 auto;
+}
+.promise .f svg{ width:13px; height:13px; stroke:var(--gold); fill:none; stroke-width:1.5; }
+.promise .f span{ font-size:10.5px; letter-spacing:normal; white-space:nowrap; }
+.promise .sep{
+  display:block !important; width:3px; height:3px; background:var(--gold);
+  transform:rotate(45deg); border:0; border-radius:0; flex:0 0 auto;
+}
 
 .chips{
   display:flex; gap:8px; overflow-x:auto; scrollbar-width:none;
@@ -246,7 +255,18 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
   content:""; position:absolute; inset-inline-start:0; top:0; bottom:0; width:2px;
   background:linear-gradient(to bottom, transparent, var(--gold), transparent); opacity:.85;
 }
-.cat .label{ display:flex; flex-direction:column; gap:3px; }
+.duo .cat, .cat{
+  background:linear-gradient(150deg, var(--ink-3), var(--ink-2)) !important;
+  border:var(--hair) solid var(--line) !important;
+  box-shadow:none !important; min-height:112px; padding:16px !important;
+}
+.cat .label{
+  display:flex; flex-direction:column; gap:3px;
+  background:none !important; border:0 !important; border-radius:0 !important;
+  padding:0 !important; box-shadow:none !important;
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  position:static;
+}
 .cat .label b{ font-size:20px; font-weight:700; color:var(--ink); }
 .cat .label span{ font-size:11.5px; color:var(--muted); }
 
@@ -321,7 +341,8 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 }
 .banner .sp{ display:none; }
 .banner .bcontent{ display:flex; flex-direction:column; align-items:flex-start; gap:10px; }
-.banner h3{ font-size:26px; font-weight:700; line-height:1.25; color:var(--gold); margin:0; }
+.banner{ min-height:0 !important; }
+.banner h3, .banner .bcontent h3{ font-size:26px; font-weight:700; line-height:1.25; color:var(--gold) !important; margin:0; }
 .banner p{ font-size:13.5px; line-height:1.8; color:#CFC6B4; max-width:34ch; margin:0; }
 .banner .story-link{
   margin-top:6px; padding:0 0 4px; border:0; border-bottom:var(--hair) solid var(--gold);
@@ -349,7 +370,7 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
   font-size:10.5px; color:var(--muted); letter-spacing:.06em;
 }
 .site-footer .foot-word{ margin-top:18px; padding-top:16px; border-top:var(--hair) solid var(--line); }
-.site-footer .foot-word img{ height:15px; width:auto; opacity:.9; filter:brightness(0) invert(1); }
+.site-footer .foot-word img{ height:20px; width:auto; opacity:1; filter:brightness(0) invert(1); }
 .bottomnav{
   position:fixed; z-index:35; inset-inline:0; bottom:0;
   background:var(--nav-bg);

@@ -202,7 +202,15 @@ async function renderRail(filter = 'new') {
 async function renderGrid() {
   const wrap = document.getElementById('grid');
   if (!wrap) return;
-  const products = await DATA.getBestsellers();
+  let products = await DATA.getBestsellers();
+  const head = wrap.closest('.section');
+  const title = document.getElementById('sec-title-best');
+  /* مفيش منتجات معلّمة "الأكثر مبيعًا" → السكشن يعرض الكتالوج كله بدل ما يفضل فاضي */
+  if (!products.length) {
+    products = await DATA.getProducts('all');
+    if (title) title.textContent = 'كل المنتجات';
+  }
+  if (!products.length) { if (head) head.hidden = true; return; }
   wrap.innerHTML = products.map(productCard).join('');
   observeReveals(wrap);
 }
