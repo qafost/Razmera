@@ -37,14 +37,23 @@
   let timer = null;
   let paused = false;
 
+  /* الشرائح اللي اتحذفت (مفيش صورة أو بانر عريض) مش بتتحسب في التقليب */
+  function liveSlides() {
+    return slides.filter(function (s) { return !s.hidden; });
+  }
+
   function paint() {
-    slides.forEach(function (slide, i) {
-      const on = i === index;
+    const vis = liveSlides();
+    if (!vis.length) return;
+    if (index >= vis.length) index = 0;
+    const active = vis[index];
+    slides.forEach(function (slide) {
+      const on = slide === active;
       slide.classList.toggle('is-active', on);
       slide.setAttribute('aria-hidden', on ? 'false' : 'true');
     });
     dots.forEach(function (dot, i) {
-      const on = i === index;
+      const on = slides[i] === active;
       dot.classList.toggle('is-active', on);
       dot.setAttribute('aria-selected', on ? 'true' : 'false');
     });
@@ -68,14 +77,16 @@
     clearTimeout(timer);
     if (reduce.matches || paused || document.hidden) return;
     timer = setTimeout(function () {
-      index = (index + 1) % slides.length;
+      const n = liveSlides().length || 1;
+      index = (index + 1) % n;
       paint();
       restart();
     }, DELAY);
   }
 
   function go(next) {
-    index = (next + slides.length) % slides.length;
+    const n = liveSlides().length || 1;
+    index = (next + n) % n;
     paint();
     restart();
   }
