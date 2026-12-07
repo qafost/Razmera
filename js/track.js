@@ -24,7 +24,7 @@ function formatPrice(n) {
   return n.toLocaleString('en-EG') + ' ج.م';
 }
 function arNum(n) {
-  return n.toLocaleString('ar-EG');
+  return n.toLocaleString('ar-EG-u-nu-latn');
 }
 function inquiryUrl(code) {
   const text = `أهلاً، عايزة أطمن على حالة طلبي رقم ${code}`;
@@ -112,7 +112,7 @@ function esc(v) {
 
 function renderOrder(order) {
   const date = order.createdAt
-    ? new Date(order.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? new Date(order.createdAt).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
 
   const steps = stepsMarkup(order.status);
@@ -146,7 +146,7 @@ function renderNotFound(code) {
 /* ---------- طلبات الجهاز (التتبع التلقائي) ---------- */
 function orderCard(order) {
   const date = order.createdAt
-    ? new Date(order.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
+    ? new Date(order.createdAt).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
   const steps = stepsMarkup(order.status);
   const items = (order.items || []).map(it =>

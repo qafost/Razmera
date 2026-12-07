@@ -27,7 +27,7 @@ function couponDiscount() {
   return Math.max(0, Math.min(d, subtotal));
 }
 function orderTotal() { return subtotal - couponDiscount() + DELIVERY_FEE; }
-const arDay = t => new Date(t).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+const arDay = t => new Date(t).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
 /* بترجّع { ok, c } أو { ok:false, msg } بسبب مكتوب بالكلام */
 function checkCoupon(c, sub) {
   const now = Date.now();
