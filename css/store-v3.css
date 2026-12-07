@@ -900,3 +900,7 @@ body, button, input, select, textarea{ font-family:var(--font-body); }
   }
   .site-header .main-nav button{ font-size:12.5px; padding:7px 11px; }
 }
+@media(max-width:899px){
+  .site-header .main-nav{ display:none !important; }
+  .site-header{ padding-inline:8px; }
+}
