@@ -468,6 +468,8 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
   .banner .bwm{ width:340px; }
 }
 @media(min-width:960px){
+  .duo .cat{ height:180px !important; }
+  .cat .label b{ font-size:24px; }
   .bottomnav{ display:none !important; }
   .site-footer{ padding-bottom:26px; }
   .site-header{ display:grid !important; grid-template-columns:1fr auto 1fr; align-items:center; gap:18px; }
@@ -482,8 +484,8 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
     padding:0; gap:18px;
   }
   .hero-dots{ inset-block-end:clamp(48px,7vw,84px); inset-inline-end:clamp(36px,5vw,88px); }
-  .grid2{ grid-template-columns:repeat(4,1fr); gap:32px 16px; }
-  .rail{ grid-auto-columns:22.5%; }
+  .grid2{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:32px 16px; }
+  .rail{ grid-auto-columns:calc((100% - 48px) / 4); }
   .sec-head h2{ font-size:26px; }
   .section{ padding-inline:clamp(36px,5vw,88px); padding-bottom:56px; }
   .chips{ padding-inline:clamp(36px,5vw,88px); }
