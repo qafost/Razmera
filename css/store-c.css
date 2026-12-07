@@ -180,3 +180,29 @@ body{ padding-bottom:96px; }
   .co-wrap{ padding-top:110px !important; }
   .legal-wrap{ padding-top:110px !important; }
 }
+
+/* ------------------------------------------------------- تكميل الصفحات */
+/* الدخول */
+.page-auth .view-head{ display:none; }
+.page-auth .view{ padding-top:78px; }
+.auth-brand{ border:1px solid var(--line); }
+.auth-brand h1{ font-size:30px; }
+.gbtn{ background:transparent; border:1px solid var(--line); color:var(--ink); }
+.gbtn:active{ background:rgba(217,178,122,.10); }
+.wa-btn{ background:rgba(37,211,102,.10); border:1px solid rgba(37,211,102,.35); color:#EAF6EE; }
+.wa-btn:active{ background:rgba(37,211,102,.18); }
+.divider{ color:var(--muted); }
+
+/* الدفع */
+.co-coupon-btn{ background:transparent; border:1px solid var(--gold); color:var(--gold); }
+.co-coupon-btn:active{ background:rgba(217,178,122,.14); }
+.co-coupon-msg.ok{ color:#9BD3A9; }
+.co-coupon-msg.bad{ color:#E9A79C; }
+
+/* حقول الإدخال في كل الصفحات */
+input, textarea, select{ background:rgba(244,233,220,.04); border:1px solid var(--line); color:var(--ink); border-radius:12px; }
+input::placeholder, textarea::placeholder{ color:var(--muted); }
+input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:none; }
+
+/* السلة الحالية في الدائرة */
+.pbag.on{ border-color:var(--gold); color:var(--gold); }

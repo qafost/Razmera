@@ -62,6 +62,7 @@
   bag.setAttribute('aria-label', 'السلة');
   bag.innerHTML = '<svg viewBox="0 0 24 24">' + ICON.bag + '</svg>' +
                   '<span class="bagdot" data-cart-count hidden>0</span>';
+  if (page === 'cart.html') bag.className = 'pbag on';
 
   wrap.appendChild(pill);
   wrap.appendChild(bag);
