@@ -10,21 +10,13 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/store.css?v=6">
-  <link rel="stylesheet" href="css/store-v2.css?v=1">
+  <link rel="stylesheet" href="css/store-v3.css?v=1">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 </head>
 <body>
-
-  <!-- شريط إعلان علوي -->
-  <div class="announce">
-    <img src="assets/sprig.png" alt="" aria-hidden="true">
-    <span id="an-1">توصيل لكل المحافظات</span><i class="dot"></i>
-    <span id="an-2">الدفع عند الاستلام</span><i class="dot"></i>
-    <span id="an-3">تغليف سري</span>
-  </div>
 
   <!-- الهيدر -->
   <header class="site-header">
@@ -49,7 +41,7 @@
       </button>
       <button class="icon-btn bagwrap" aria-label="السلة" data-open-cart>
         <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-        <span class="bagdot" data-cart-count hidden>٠</span>
+        <span class="bagdot" data-cart-count hidden>0</span>
       </button>
     </div>
   </header>
@@ -59,17 +51,17 @@
     <!-- الهيرو: سلايدر أوتوماتيك -->
     <section class="hero" id="hero" aria-roledescription="carousel" aria-label="مجموعة رازميرا">
       <div class="hero-track" id="hero-track">
-        <article class="hero-slide is-active" aria-roledescription="slide" aria-label="١ من ٣">
+        <article class="hero-slide is-active" aria-roledescription="slide" aria-label="1 من 3">
           <div class="hero-media">
             <img id="hero-slide-1" src="assets/products/p3.png" alt="من المجموعة الجديدة">
           </div>
         </article>
-        <article class="hero-slide" aria-roledescription="slide" aria-label="٢ من ٣" aria-hidden="true">
+        <article class="hero-slide" aria-roledescription="slide" aria-label="2 من 3" aria-hidden="true">
           <div class="hero-media">
             <img id="hero-slide-2" src="assets/products/p6.png" alt="من المجموعة الجديدة" loading="lazy">
           </div>
         </article>
-        <article class="hero-slide" aria-roledescription="slide" aria-label="٣ من ٣" aria-hidden="true">
+        <article class="hero-slide" aria-roledescription="slide" aria-label="3 من 3" aria-hidden="true">
           <div class="hero-media">
             <img id="hero-slide-3" src="assets/products/p1.png" alt="من المجموعة الجديدة" loading="lazy">
           </div>
@@ -77,77 +69,26 @@
       </div>
 
       <div class="hero-veil" aria-hidden="true"></div>
+      <img class="hero-ghost" src="assets/logo-mark-cream.svg" alt="" aria-hidden="true">
 
       <div class="hero-content" id="hero-content">
         <span class="hero-eyebrow"><img src="assets/sprig.png" alt="" aria-hidden="true">رازميرا</span>
         <h1 class="hero-title" id="hero-cap-text">مجموعة الموسم الجديدة</h1>
-        <a href="#new" class="hero-cta" id="hero-cap-go">تسوّقي الآن ←</a>
+        <a href="#new" class="hero-cta" id="hero-cap-go">تسوّقي الآن</a>
+        <div class="hero-meta">
+          <span>المجموعة الحالية</span><i></i><b id="hero-count">—</b><span>موديل</span>
+        </div>
       </div>
 
       <div class="hero-dots" id="hero-dots" role="tablist" aria-label="صور المجموعة">
-        <button class="hero-dot is-active" role="tab" aria-selected="true" aria-label="الصورة ١"></button>
-        <button class="hero-dot" role="tab" aria-selected="false" aria-label="الصورة ٢"></button>
-        <button class="hero-dot" role="tab" aria-selected="false" aria-label="الصورة ٣"></button>
+        <button class="hero-dot is-active" role="tab" aria-selected="true" aria-label="الصورة 1"></button>
+        <button class="hero-dot" role="tab" aria-selected="false" aria-label="الصورة 2"></button>
+        <button class="hero-dot" role="tab" aria-selected="false" aria-label="الصورة 3"></button>
       </div>
 
       <div class="hero-progress" aria-hidden="true"><i id="hero-bar"></i></div>
     </section>
 
-    <!-- فلاتر الأقسام -->
-    <nav class="chips" aria-label="تصفية الأقسام" id="chips">
-      <button class="chip active" data-filter="all">الكل</button>
-      <button class="chip" data-filter="lingerie">لانجري</button>
-      <button class="chip" data-filter="homeware">هوم وير</button>
-      <button class="chip" data-filter="new">وصل حديثًا</button>
-      <button class="chip" data-filter="bestseller">الأكثر مبيعًا</button>
-      <button class="chip" data-filter="sale">العروض</button>
-    </nav>
-
-    <!-- وصل حديثًا -->
-    <section class="section" id="new">
-      <div class="sec-head reveal">
-        <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-new">وصل حديثًا</span></h2>
-        <button class="more" data-open-store="new">عرض الكل</button>
-      </div>
-      <div class="rail" id="rail"><!-- بتتبني من js/app.js --></div>
-    </section>
-
-    <!-- الأقسام -->
-    <section class="section">
-      <div class="sec-head reveal">
-        <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-cats">تسوّقي حسب القسم</span></h2>
-      </div>
-      <div class="duo" id="cat-duo">
-        <button class="cat c1 reveal" data-open-store="lingerie">
-          <span class="label"><b>لانجري</b><span>قطع ناعمة بتفاصيل فاخرة</span></span>
-        </button>
-        <button class="cat c2 reveal" data-open-store="homeware">
-          <span class="label"><b>هوم وير</b><span>لمسة دفء لبيتك</span></span>
-        </button>
-      </div>
-    </section>
-
-    <!-- بانر البراند -->
-    <section class="banner reveal">
-      <img class="bwm" src="assets/logo-mark-cream.svg" alt="" aria-hidden="true">
-      <div class="bcontent">
-        <img class="sp" src="assets/sprig.png" alt="" aria-hidden="true">
-        <h3 id="banner-title">قطع تُقتنى</h3>
-        <p id="banner-text">خامات مختارة وتفاصيل مدروسة، من أول غرزة لآخر تغليف.</p>
-        <button class="story-link" id="banner-cta" data-open-info="story">اكتشفي قصة رازميرا</button>
-      </div>
-    </section>
-
-    <!-- الأكثر مبيعًا -->
-    <section class="section" id="bestsellers">
-      <div class="sec-head reveal">
-        <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-best">الأكثر مبيعًا</span></h2>
-        <button class="more" data-open-store="bestseller">عرض الكل</button>
-      </div>
-      <div class="grid2" id="grid"><!-- بتتبني من js/app.js --></div>
-    </section>
-
-    <!-- شريط الثقة -->
     <section class="promise reveal">
       <div class="f">
         <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
@@ -165,19 +106,81 @@
       </div>
     </section>
 
+    <!-- فلاتر الأقسام -->
+    <nav class="chips" aria-label="تصفية الأقسام" id="chips">
+      <button class="chip active" data-filter="all">الكل</button>
+      <button class="chip" data-filter="lingerie">لانجري</button>
+      <button class="chip" data-filter="homeware">هوم وير</button>
+      <button class="chip" data-filter="new">وصل حديثًا</button>
+      <button class="chip" data-filter="bestseller">الأكثر مبيعًا</button>
+      <button class="chip" data-filter="sale">العروض</button>
+    </nav>
+
+    <!-- وصل حديثًا -->
+    <section class="section" id="new">
+      <div class="sec-head reveal">
+        <span class="idx">01</span>
+        <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-new">وصل حديثًا</span></h2>
+        <button class="more" data-open-store="new">عرض الكل</button>
+      </div>
+      <div class="rail" id="rail"><!-- بتتبني من js/app.js --></div>
+    </section>
+
+    <!-- الأقسام -->
+    <section class="section">
+      <div class="sec-head reveal">
+        <span class="idx">02</span>
+        <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-cats">تسوّقي حسب القسم</span></h2>
+      </div>
+      <div class="duo" id="cat-duo">
+        <button class="cat c1 reveal" data-open-store="lingerie">
+          <span class="label"><b>لانجري</b><span>قطع ناعمة بتفاصيل فاخرة</span></span>
+        </button>
+        <button class="cat c2 reveal" data-open-store="homeware">
+          <span class="label"><b>هوم وير</b><span>لمسة دفء لبيتك</span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- بانر البراند -->
+    <section class="banner reveal">
+      <div class="bcontent">
+        <img class="sp" src="assets/sprig.png" alt="" aria-hidden="true">
+        <h3 id="banner-title">قطع تُقتنى</h3>
+        <p id="banner-text">خامات مختارة وتفاصيل مدروسة، من أول غرزة لآخر تغليف.</p>
+        <button class="story-link" id="banner-cta" data-open-info="story">اكتشفي قصة رازميرا</button>
+      </div>
+    </section>
+
+    <!-- الأكثر مبيعًا -->
+    <section class="section" id="bestsellers">
+      <div class="sec-head reveal">
+        <span class="idx">03</span>
+        <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-best">الأكثر مبيعًا</span></h2>
+        <button class="more" data-open-store="bestseller">عرض الكل</button>
+      </div>
+      <div class="grid2" id="grid"><!-- بتتبني من js/app.js --></div>
+    </section>
+
+    <div class="orn" aria-hidden="true">
+      <svg viewBox="0 0 160 30" fill="none">
+        <path d="M3 27C21 7 49 2 80 2s59 5 77 25" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+        <path d="M80 2v7" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="80" cy="12" r="2" fill="currentColor"/>
+      </svg>
+    </div>
   </main>
 
   <!-- الفوتر -->
   <footer class="site-footer">
-    <img class="mono-f" src="assets/logo-mark-cream.svg" alt="RM">
-    <div class="fest">LINGERIE &amp; HOME WARE</div>
     <nav class="links" aria-label="روابط">
       <button data-open-store="all">المتجر</button>
       <button data-open-info="story">قصتنا</button>
       <button data-open-info="privacy">سياسة الخصوصية</button>
       <button data-open-info="contact">تواصلي معنا</button>
     </nav>
-    <small>RAZMERA © <span id="year">٢٠٢٦</span> — <span id="footer-tagline">صُنع بحب في القاهرة</span></small>
+    <small>RAZMERA © <span id="year">2026</span></small>
+    <div class="foot-word"><img src="assets/logo-wordmark.svg" alt="RAZMERA" width="1158" height="221"></div>
   </footer>
 
   <!-- شريط تنقل سفلي -->
@@ -372,7 +375,7 @@
     <div class="drawer-foot" id="cart-foot" hidden>
       <div class="total-row">
         <span>الإجمالي</span>
-        <b id="cart-total">٠ ج.م</b>
+        <b id="cart-total">0 ج.م</b>
       </div>
       <button class="cta wide" id="checkout-btn">إتمام الطلب</button>
       <button class="share-btn" data-share-cart>ابعتي السلة على واتساب</button>
@@ -391,7 +394,7 @@
   <script src="js/firebase-config.js?v=10"></script>
   <script src="js/themes.js?v=10"></script>
   <script src="js/data.js?v=15"></script>
-  <script src="js/app.js?v=18"></script>
+  <script src="js/app.js?v=19"></script>
   <script src="js/hero.js?v=10"></script>
   <script src="js/auth.js?v=13"></script>
 </body>

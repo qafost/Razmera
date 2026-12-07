@@ -51,13 +51,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   border-bottom:var(--hair) solid var(--line);
 }
 .top .row{height:58px;display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}
-.top .mark{height:27px;width:auto}
+.top .mark{height:32px;width:auto}
 .top .word{height:13px;width:auto;opacity:.92;filter:brightness(0) invert(1)}
 .top .lock{display:flex;align-items:center;gap:var(--s2)}
 .ico{width:38px;height:38px;display:grid;place-items:center;border:var(--hair) solid var(--line);border-radius:var(--rfull);color:var(--cream)}
 .ico svg{width:16px;height:16px}
 .ico.gold{border-color:var(--gold-soft);color:var(--gold)}
-@media(min-width:820px){.top .row{height:68px}.top .mark{height:28px}.top .word{height:13px}}
+@media(min-width:820px){.top .row{height:68px}.top .mark{height:34px}}
 
 /* ---------- الهيرو ---------- */
 .hero{position:relative;isolation:isolate;overflow:hidden;background:var(--ink)}
@@ -229,6 +229,8 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .foot .mark{height:34px;width:auto}
 .foot .word{height:14px;width:auto;opacity:.92;filter:brightness(0) invert(1)}
 .foot p{font-size:var(--fs-meta);color:var(--dim);max-width:38ch}
+.foot .foot-word{margin-top:var(--s5);padding-top:var(--s4);border-top:var(--hair) solid var(--line)}
+.foot .foot-word img{height:15px;width:auto;filter:brightness(0) invert(1);opacity:.9}
 .foot .line{margin-top:var(--s5);padding-top:var(--s3);border-top:var(--hair) solid var(--line);display:flex;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
 .foot .line span{font-size:var(--fs-micro);color:var(--dim);letter-spacing:.08em}
 

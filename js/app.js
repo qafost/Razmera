@@ -57,11 +57,26 @@ async function applySite() {
   };
   const an = SITE.announce || [];
   set('an-1', an[0]); set('an-2', an[1]); set('an-3', an[2]);
-  set('hero-cap-text', SITE.heroCaption);
-  set('hero-cap-go', SITE.heroCta);
+  (function heroCap() {
+    const el = document.getElementById('hero-cap-text');
+    const cap = (SITE.heroCaption || '').trim();
+    if (!el || !cap) return;
+    const v3 = getComputedStyle(document.documentElement).getPropertyValue('--v3').trim() === '1';
+    if (!v3) { el.textContent = cap; return; }
+    const w = cap.split(/\s+/);
+    el.innerHTML = w.length > 2
+      ? esc(w.slice(0, -1).join(' ')) + ' <em>' + esc(w[w.length - 1]) + '</em>'
+      : esc(cap);
+  })();
+  set('hero-cap-go', String(SITE.heroCta || '').replace(/[\u2190\u2192]\s*$/, '').trim());
   set('sec-title-new', SITE.secNew);
   set('sec-title-cats', SITE.secCats);
   set('sec-title-best', SITE.secBest);
+  DATA.getProducts('all').then(list => {
+    const el = document.getElementById('hero-count');
+    const n = (list || []).filter(p => p && p.price != null).length;
+    if (el && n) el.textContent = String(n);
+  }).catch(() => {});
   set('banner-title', SITE.bannerTitle);
   set('banner-text', SITE.bannerText);
   set('banner-cta', SITE.bannerCta);
@@ -227,7 +242,7 @@ function toggleWish(id, btn) {
 
 function updateWishCount() {
   const el = document.querySelector('[data-wish-count]');
-  if (el) el.textContent = wishlist.size ? wishlist.size.toLocaleString('ar-EG') + ' قطعة' : '';
+  if (el) el.textContent = wishlist.size ? wishlist.size.toLocaleString('en-US') + ' قطعة' : '';
 }
 
 /* ---------- السلة ---------- */
@@ -240,7 +255,7 @@ function cartCount() {
 function updateCartBadge() {
   const n = cartCount();
   document.querySelectorAll('[data-cart-count]').forEach(el => {
-    el.textContent = n.toLocaleString('ar-EG');
+    el.textContent = n.toLocaleString('en-US');
     el.hidden = n === 0;
   });
 }
@@ -288,7 +303,7 @@ async function renderCart() {
         <div class="ci-controls">
           <div class="ci-qty">
             <button data-qty-plus="${esc(key)}" aria-label="زيادة">+</button>
-            <b>${qty.toLocaleString('ar-EG')}</b>
+            <b>${qty.toLocaleString('en-US')}</b>
             <button data-qty-minus="${esc(key)}" aria-label="تقليل">−</button>
           </div>
           <button class="ci-remove" data-remove="${esc(key)}">إزالة</button>
@@ -673,14 +688,14 @@ function bindGlobal() {
 
     if (t.closest('[data-pd-plus]')) {
       pdQty++;
-      document.getElementById('pd-qty').textContent = pdQty.toLocaleString('ar-EG');
+      document.getElementById('pd-qty').textContent = pdQty.toLocaleString('en-US');
       pdTotal();
       const mn = document.querySelector('[data-pd-minus]'); if (mn) mn.disabled = pdQty <= 1;
       return;
     }
     if (t.closest('[data-pd-minus]')) {
       pdQty = Math.max(1, pdQty - 1);
-      document.getElementById('pd-qty').textContent = pdQty.toLocaleString('ar-EG');
+      document.getElementById('pd-qty').textContent = pdQty.toLocaleString('en-US');
       pdTotal();
       { const mn = document.querySelector('[data-pd-minus]'); if (mn) mn.disabled = pdQty <= 1; }
       pdTotal();
@@ -755,7 +770,7 @@ function initReveal() {
 /* ---------- متفرقات ---------- */
 function setYear() {
   const el = document.getElementById('year');
-  if (el) el.textContent = new Date().getFullYear().toLocaleString('ar-EG', { useGrouping: false });
+  if (el) el.textContent = String(new Date().getFullYear());
 }
 
 /* وضع المعاينة: ?static-nav يخلي شريط التنقل في مكانه

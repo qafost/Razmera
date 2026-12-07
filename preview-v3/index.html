@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/raz.css?v=5">
+  <link rel="stylesheet" href="css/raz.css?v=6">
 </head>
 <body>
 
@@ -20,8 +20,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h16"/></svg>
       </button>
       <span class="lock">
-        <img class="mark" src="../assets/logo-mark-cream.svg" alt="" width="343" height="332">
-        <img class="word" src="../assets/logo-wordmark.svg" alt="RAZMERA" width="1158" height="221">
+        <img class="mark" src="../assets/logo-mark-cream.svg" alt="RAZMERA" width="343" height="332">
       </span>
       <span class="ico gold" aria-label="السلة">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 7h12l-1 12.5a1.5 1.5 0 0 1-1.5 1.4H8.5A1.5 1.5 0 0 1 7 19.5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
@@ -44,8 +43,7 @@
         </a>
         <div class="meta">
           <span>المجموعة الحالية</span><i class="dot"></i>
-          <b id="m-count">—</b><span>موديل</span><i class="dot"></i>
-          <span>توصيل لكل المحافظات</span>
+          <b id="m-count">—</b><span>موديل</span>
         </div>
       </div>
     </section>
@@ -85,14 +83,12 @@
 
   <footer class="foot">
     <div class="wrap">
-      <div class="lock">
-        <img class="mark" src="../assets/logo-mark-cream.svg" alt="" width="343" height="332">
-        <img class="word" src="../assets/logo-wordmark.svg" alt="RAZMERA" width="1158" height="221">
-      </div>
-      <p id="foot-tag"></p>
       <div class="line">
         <span>لانجري · هوم وير</span>
         <span>الدفع عند الاستلام</span>
+      </div>
+      <div class="foot-word">
+        <img src="../assets/logo-wordmark.svg" alt="RAZMERA" width="1158" height="221">
       </div>
     </div>
   </footer>
@@ -136,7 +132,7 @@
       document.getElementById('hero-cta').textContent = (settings.heroCta || 'تسوّقي الآن').replace(/[←→]\s*$/, '').trim();
       document.getElementById('sec-cats').textContent = settings.secCats || 'تسوّقي حسب القسم';
       document.getElementById('sec-new').textContent = settings.secNew || 'وصل حديثًا';
-      document.getElementById('foot-tag').textContent = settings.footerTagline || '';
+      
       document.getElementById('m-count').textContent = list.length;
 
       if (first) {
