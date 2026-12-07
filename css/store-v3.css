@@ -691,7 +691,7 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
    ============================================================ */
 .page-main{
   padding-top:var(--s5);
-  padding-bottom:calc(66px + var(--s6) + env(safe-area-inset-bottom,0px));
+  padding-bottom:calc(76px + var(--s4) + env(safe-area-inset-bottom,0px));
 }
 .page-main > .wrap{
   width:100%; max-width:var(--maxw); margin-inline:auto;
@@ -747,7 +747,7 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 .qty button::before{ display:none !important; }
 .qty button:hover:not(:disabled){ background:color-mix(in srgb, var(--gold) 16%, transparent); color:var(--gold); }
 .qty b{ min-width:26px; font-size:var(--t5); color:var(--ink); }
-.pd-wrap{ padding-bottom:var(--s6); }
+.pd-wrap{ padding-bottom:var(--s4); }
 .pd-facts{ gap:var(--s2); }
 .pd-facts span{ font-size:var(--t1); padding:5px 10px; border-radius:999px; background:var(--well); color:var(--muted); }
 @media(min-width:900px){ .qty{ height:50px; } .qty button{ width:42px; height:42px; } }
