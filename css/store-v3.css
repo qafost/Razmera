@@ -751,3 +751,20 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 .pd-facts{ gap:var(--s2); }
 .pd-facts span{ font-size:var(--t1); padding:5px 10px; border-radius:999px; background:var(--well); color:var(--muted); }
 @media(min-width:900px){ .qty{ height:50px; } .qty button{ width:42px; height:42px; } }
+
+/* السلة على الديسكتوب: عمودين — الأصناف وملخص ثابت */
+@media(min-width:900px){
+  #cart-list{
+    display:grid; grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
+    gap:var(--s3) var(--s5); align-items:start;
+  }
+  #cart-list .cart-item{ grid-column:1; margin-bottom:0; padding:var(--s3) var(--s4); }
+  #cart-list .cart-item img{ width:92px; height:118px; }
+  #cart-list .cart-item .ci-info b{ font-size:var(--t5); }
+  #cart-list .cart-sum{
+    grid-column:2; grid-row:1 / span 99; margin-top:0;
+    position:sticky; top:calc(72px + var(--s4)); padding:var(--s5);
+  }
+  #cart-list .cart-sum-row b{ font-size:var(--t8); }
+  #cart-list .cart-item{ grid-template-columns:92px minmax(0,1fr) auto; }
+}
