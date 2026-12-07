@@ -710,3 +710,29 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
   .page-main{ padding-top:var(--s7); padding-bottom:var(--s8); }
   .pd-name{ font-size:var(--t8); }
 }
+
+/* كارت السلة — توازن الصورة والاسم والكمية */
+.cart-item{
+  grid-template-columns:76px minmax(0,1fr) auto;
+  gap:var(--s3); padding:var(--s3); margin-bottom:var(--s3);
+  border:var(--hair) solid var(--line); border-radius:var(--r-md);
+}
+.cart-item img{ width:76px; height:96px; border-radius:10px; }
+.cart-item .ci-info b{ font-size:var(--t5); line-height:1.45; font-weight:600; margin-bottom:2px; }
+.cart-item .ci-info .ci-var{ font-size:var(--t1); color:var(--muted); }
+.cart-item .ci-info .price{ font-size:var(--t5); color:var(--gold); }
+.ci-controls{ gap:6px; padding-inline-end:0; }
+.ci-qty{ gap:8px; padding:2px; }
+.ci-qty button{ width:26px; height:26px; }
+.ci-qty b{ font-size:var(--t4); min-width:16px; }
+.ci-remove{ font-size:var(--t1); color:var(--muted); }
+.cart-sum{
+  margin-top:var(--s5); padding:var(--s4);
+  background:var(--card); border:var(--hair) solid var(--line); border-radius:var(--r-md);
+  display:flex; flex-direction:column; gap:var(--s3);
+}
+.cart-sum-row{ display:flex; align-items:baseline; justify-content:space-between; }
+.cart-sum-row span{ font-size:var(--t4); color:var(--muted); }
+.cart-sum-row b{ font-size:var(--t7); color:var(--ink); font-variant-numeric:tabular-nums; }
+.cart-note{ font-size:var(--t2); color:var(--muted); margin:0; }
+.cart-back{ text-align:center; font-size:var(--t3); color:var(--gold); }
