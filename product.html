@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/store.css?v=6">
-  <link rel="stylesheet" href="css/store-v3.css?v=20">
+  <link rel="stylesheet" href="css/store-v3.css?v=21">
 </head>
 <body>
   <div id="rz-head"></div>
@@ -76,6 +76,20 @@
           (p.description ? '<p class="pd-desc">' + S.esc(p.description) + '</p>' : '') +
         '</div>' +
       '</div>';
+
+    /* قسم "من نفس المجموعة" — منتجات حقيقية من نفس الكاتالوج */
+    var rel = list.filter(function (x) { return x.id !== p.id && x.category === p.category; });
+    if (rel.length < 2) rel = list.filter(function (x) { return x.id !== p.id; });
+    rel = rel.slice(0, 4);
+    if (rel.length) {
+      var sec = document.createElement('section');
+      sec.className = 'section pd-rel';
+      sec.innerHTML = '<div class="sec-head">' +
+          '<span class="idx">02</span><h2><span>من نفس المجموعة</span></h2>' +
+          '<a class="more" href="index.html#store">عرض الكل</a></div>' +
+        '<div class="grid2">' + rel.map(S.card).join('') + '</div>';
+      root.appendChild(sec);
+    }
 
     var thumbs = document.getElementById('pd-thumbs');
     if (thumbs) thumbs.addEventListener('click', function (e) {

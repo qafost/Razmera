@@ -776,3 +776,10 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 .page-auth .view .view-head{ justify-content:center; padding-inline:var(--gut); }
 .page-auth .view .view-head > .icon-btn:first-child{ display:none; }
 .page-auth .view .view-head h2{ font-size:var(--t6); }
+
+/* صفحة المنتج: قسم من نفس المجموعة + مسافة الفوتر */
+.pd-rel{ margin-top:var(--s7); }
+.page-main{ padding-bottom:var(--s6); }
+@media(max-width:899px){
+  .page-main{ padding-bottom:calc(var(--s6) + 66px); } /* مساحة للبار الثابت */
+}
