@@ -101,7 +101,8 @@ function formatPrice(n) {
   return n.toLocaleString('en-EG') + ' ج.م';
 }
 function arNum(n) {
-  return n.toLocaleString('ar-EG');
+  // أرقام لاتينية زي كل الأسعار في المتجر
+  return Number(n).toLocaleString('en-EG');
 }
 const store = {
   read(key, fallback) {
