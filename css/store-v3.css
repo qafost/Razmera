@@ -768,3 +768,10 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
   #cart-list .cart-sum-row b{ font-size:var(--t8); }
   #cart-list .cart-item{ grid-template-columns:92px minmax(0,1fr) auto; }
 }
+
+/* صفحة الدخول: نفس الهيدر، والشيت يبدأ تحته */
+.page-auth .site-header{ z-index:90; }
+.page-auth .view{ top:56px; background:var(--bg); }
+.page-auth .view .view-head{ justify-content:center; padding-inline:var(--gut); }
+.page-auth .view .view-head > .icon-btn:first-child{ display:none; }
+.page-auth .view .view-head h2{ font-size:var(--t6); }
