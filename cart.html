@@ -41,10 +41,10 @@
          بديلة واسم واضح، ومن غير أي أزرار كمية — الطريق الوحيد إنها تتشال. */
       var gone = !p;
       var name = gone ? 'منتج مش متاح' : p.name;
-      var img = gone ? 'assets/placeholder.svg' : S.pic(p);
+      var img = gone ? '' : S.pic(p);
       var unit = gone ? 0 : Number(p.price);
       return '<div class="cart-item' + (gone ? ' is-gone' : '') + '" data-key="' + S.esc(key) + '">' +
-        '<img src="' + S.esc(img) + '" alt="">' +
+        (img ? '<img src="' + S.esc(img) + '" alt="">' : '<span class="ci-noimg"></span>') +
         '<div class="ci-info">' +
           '<b>' + S.esc(name) + '</b>' +
           (!gone && v ? '<span class="ci-var">' + S.esc(v) + '</span>' : '') +
