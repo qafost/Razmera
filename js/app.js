@@ -119,6 +119,8 @@ async function applySite() {
     setImg(SITE.heroTile1, 'hero-slide-2', false),
     setImg(SITE.heroTile2, 'hero-slide-3', false)
   ]);
+  /* بلّغ السلايدر إن الشرائح النهائية اتحددت */
+  window.dispatchEvent(new Event('rz:hero-ready'));
 }
 
 /* فلاتر الأقسام: بتتبني من الأقسام المتسجلة في لوحة التحكم */
