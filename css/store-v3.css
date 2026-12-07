@@ -685,3 +685,28 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
   color:var(--ink); font-size:var(--t5); background:var(--card);
 }
 .acct-list .row-item i{ color:var(--gold); font-style:normal; }
+
+/* ============================================================
+   11. هيكل الصفحات الداخلية — نفس حواف الكونتينر بتاع الرئيسية
+   ============================================================ */
+.page-main{
+  padding-top:var(--s5);
+  padding-bottom:calc(66px + var(--s6) + env(safe-area-inset-bottom,0px));
+}
+.page-main > .wrap{
+  width:100%; max-width:var(--maxw); margin-inline:auto;
+  padding-inline:var(--gut);
+}
+.page-main .sec-head{ margin-bottom:var(--s5); }
+.pd-info{ align-items:flex-start; }
+.pd-info > .pd-cat{
+  align-self:flex-start; padding:5px 12px; border-radius:999px;
+  font-size:var(--t2); letter-spacing:.04em;
+}
+.pd-name{ font-size:var(--t7); line-height:1.3; }
+.pd-price{ font-size:var(--t6); }
+.page-empty{ padding:var(--s7) 0; }
+@media(min-width:900px){
+  .page-main{ padding-top:var(--s7); padding-bottom:var(--s8); }
+  .pd-name{ font-size:var(--t8); }
+}
