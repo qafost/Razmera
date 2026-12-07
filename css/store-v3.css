@@ -810,3 +810,40 @@ body, button, input, select, textarea{ font-family:var(--font-body); }
 .qty b, #pd-qty, .money, .sum b, .tot b, .total b, .sum-row b, .pd-price{
   font-family:var(--font-body); font-variant-numeric:tabular-nums;
 }
+
+/* ==========================================================================
+   كرت المنتج: إطار واحد لكل كروت المتجر في كل الصفحات
+   ========================================================================== */
+.pcard{
+  display:flex; flex-direction:column; gap:0;
+  background:var(--surface); border:var(--hair) solid var(--line);
+  border-radius:16px; overflow:hidden; padding:0;
+}
+.pcard .ph{ border:0; border-radius:0; margin:0; aspect-ratio:3/4; }
+.pcard .info{
+  display:flex; flex-direction:column; flex:1 1 auto;
+  padding:var(--s3); gap:var(--s2);
+}
+.pcard .info b{ min-height:calc(2 * 1.6em); }
+.pcard .row{
+  margin-top:auto; padding-top:var(--s2);
+  border-top:var(--hair) solid var(--gold-faint);
+  display:flex; align-items:center; justify-content:space-between; gap:var(--s2);
+  min-height:38px;
+}
+.pcard .qadd{ width:30px; height:30px; flex:0 0 30px; border-radius:999px; }
+.pcard .price.out{ color:var(--muted); font-size:var(--t3); font-weight:600; }
+.pcard.sold .info b{ color:var(--muted); }
+
+/* الهيدر بنفس لغة الشريط السفلي */
+.site-header{ background:var(--nav-bg); }
+.site-header .icon-btn{
+  width:38px; height:38px; border:0 !important; background:transparent;
+  color:var(--muted); border-radius:999px;
+}
+.site-header .icon-btn svg{
+  width:19px; height:19px; stroke:currentColor; fill:none;
+  stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;
+}
+.site-header .icon-btn:hover,
+.site-header .icon-btn.active{ color:var(--gold); }

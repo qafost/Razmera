@@ -171,32 +171,21 @@ function saveCart() { store.write('rz_cart', [...cart]); if (window.RZ_activityC
 /* ---------- بطاقة منتج ---------- */
 function productCard(p) {
   const sold = pSoldOut(p);
-  const badge = sold
-    ? '<span class="badge out">نفد المخزون</span>'
-    : p.offerPct
-    ? `<span class="badge sale">خصم ${p.offerPct}%</span>`
-    : p.discount
-    ? `<span class="badge sale">${esc(p.discount)}</span>`
-    : (p.isNew ? '<span class="badge">جديد</span>' : '');
   const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
   const img = p.image
     ? `<img class="real" src="${esc(safeImg(p.image))}" alt="${esc(p.name)}" loading="lazy">`
     : '';
-  const wished = wishlist.has(p.id) ? ' on' : '';
   return `
     <div class="pcard reveal${sold ? ' sold' : ''}" data-open-product="${p.id}">
-      ${badge}
-      <button class="heart${wished}" data-wish="${p.id}" aria-label="أضيفي ${esc(p.name)} للمفضلة">
-        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
-      </button>
       <div class="ph" style="background:${p.tone}">${img}</div>
       <div class="info">
         <b>${esc(p.name)}</b>
         <div class="row">
-          <span class="price">${formatPrice(p.price)}${oldPrice}</span>
-          <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${esc(p.name)} للسلة"${sold ? ' disabled aria-disabled="true"' : ''}>
+          ${sold ? '<span class="price out">نفد المخزون</span>'
+                 : `<span class="price">${formatPrice(p.price)}${oldPrice}</span>
+          <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${esc(p.name)} للسلة">
             <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          </button>
+          </button>`}
         </div>
       </div>
     </div>`;
@@ -384,7 +373,6 @@ async function renderProduct(id) {
     : '';
   document.getElementById('pd-title').textContent = p.name;
   const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
-  const wished = wishlist.has(p.id) ? ' on' : '';
   const facts = [1, 2, 3]
     .map(i => (document.getElementById('promise-' + i) || {}).textContent)
     .filter(Boolean)

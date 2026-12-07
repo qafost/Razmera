@@ -65,12 +65,7 @@ window.RZ_SHOP = (function () {
   const PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
 
   function card(p) {
-    const w = wishSet().has(p.id);
-    const badgeHtml = p.offerPct ? `<span class="badge sale">خصم ${p.offerPct}%</span>`
-      : p.isNew ? '<span class="badge">جديد</span>' : '';
     return `<article class="pcard">
-      ${badgeHtml}
-      <button class="heart${w ? ' on' : ''}" data-wish="${esc(p.id)}" aria-label="أضيفي ${esc(p.name)} للمفضلة">${HEART}</button>
       <a class="ph" href="product.html?id=${encodeURIComponent(p.id)}"><img src="${esc(pic(p))}" alt="${esc(p.name)}" loading="lazy"></a>
       <div class="info">
         <b><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></b>
@@ -82,7 +77,7 @@ window.RZ_SHOP = (function () {
     </article>`;
   }
 
-  function header() {
+  function header(active) {
     return `<header class="site-header">
       <div class="hd-start">
         <button class="icon-btn" data-back aria-label="رجوع">
@@ -93,7 +88,7 @@ window.RZ_SHOP = (function () {
         <img class="brandmark" src="assets/logo-mark.svg" alt="RAZMERA" width="343" height="332">
       </a>
       <div class="header-icons">
-        <a class="icon-btn bagwrap" href="cart.html" aria-label="السلة">
+        <a class="icon-btn bagwrap${active === 'cart' ? ' active' : ''}" href="cart.html" aria-label="السلة">
           <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
           <span class="bagdot" data-cart-count hidden>0</span>
         </a>
@@ -131,7 +126,7 @@ window.RZ_SHOP = (function () {
 
   function mount(active) {
     const h = document.getElementById('rz-head');
-    if (h) h.outerHTML = header();
+    if (h) h.outerHTML = header(active);
     const f = document.getElementById('rz-foot');
     if (f) f.outerHTML = footer();
     const n = document.getElementById('rz-nav');
