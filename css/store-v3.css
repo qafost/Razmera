@@ -33,7 +33,7 @@
   --v-h1:clamp(34px,9.2vw,64px);
 }
 /* المودات بتغيّر الذهبي بس — الأسطح تفضل حبر عشان الهوية متتكسرش */
-html[data-theme]{
+:root, html[data-theme]{
   --gold:#B99B6C;
   --cream:#0E0D0C;
   --surface:#141210;
@@ -64,12 +64,14 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
    ٢) الهيدر
    ========================================================================== */
 .site-header{
-  position:sticky; top:0; z-index:40;
+  position:sticky !important; top:0; z-index:40;
+  margin:0 !important; border-radius:0 !important; inset:auto;
   background:var(--header-bg);
   -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%);
   border-bottom:var(--hair) solid var(--line);
   box-shadow:none;
 }
+.site-header{ width:100%; }
 .site-header .brandmark{ height:30px; width:auto; filter:brightness(0) invert(1) opacity(.95); }
 .site-header .wordmark{ display:none; }
 .main-nav button{ font-size:12.5px; letter-spacing:.02em; color:var(--muted); background:none; border:0; padding:6px 10px; }
