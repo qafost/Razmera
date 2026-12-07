@@ -639,9 +639,20 @@
     let map = null;
     try { map = await loginMap(); }
     catch (e) {
+      /* settings/login بقى مقفول على الأدمن — قبل الدخول مفيش قراءة للخريطة.
+         الإيميل الرسمي للمالك موجود في firebase-config.js، فبنجرب بيه الأول،
+         وبعدها حساب اللوحة المحلي username@razmera.local. */
       dbg('loginMap failed: ' + ((e && e.code) || e));
-      try { return await signInWithEmail(localEmail, pw); }
-      catch (e2) { throw new Error('مش قادر أقرا إعدادات الدخول — اكتب إيميلك كامل في خانة الاسم وجرّب تاني.'); }
+      const tries = [];
+      const owner = String(ERP.ownerEmail || '').trim();
+      if (owner.indexOf('@') > 0) tries.push(owner);
+      if (tries.indexOf(localEmail) < 0) tries.push(localEmail);
+      let last = null;
+      for (let i = 0; i < tries.length; i++) {
+        try { return await signInWithEmail(tries[i], pw); }
+        catch (err) { last = err; }
+      }
+      throw last || new Error('مش قادر أقرا إعدادات الدخول — اكتب إيميلك كامل في خانة الاسم وجرّب تاني.');
     }
     if (!map || !map.username) {
       try { return await signInWithEmail(localEmail, pw); }
