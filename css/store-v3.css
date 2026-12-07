@@ -519,3 +519,94 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 .drawer .cart-item .ci-qty b{ font-size:12px; color:var(--ink); font-variant-numeric:tabular-nums; }
 .drawer .cart-item .ci-qty button{ background:none; border:0; color:var(--gold); font-size:14px; line-height:1; padding:2px 4px; }
 .drawer .cart-item .ci-remove{ background:none; border:0; color:var(--muted); font-size:11px; padding:0; }
+
+/* ==========================================================================
+   ١٠) المقاييس — سلّم واحد للمسافات والخطوط، وحاوية واحدة لكل حاجة
+   ========================================================================== */
+:root{
+  /* المسافات: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 — مفيش رقم برّا السلّم */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px;
+  --s5:24px; --s6:32px; --s7:48px; --s8:64px;
+  /* الخطوط */
+  --t1:10px; --t2:11px; --t3:12px; --t4:13px; --t5:14px;
+  --t6:16px; --t7:20px; --t8:24px; --t9:32px;
+  /* الحاوية */
+  --maxw:1200px;
+  --gut:16px;
+}
+@media(min-width:820px){ :root{ --gut:24px; } }
+@media(min-width:960px){ :root{ --gut:32px; } }
+
+/* حاوية واحدة: كل بلوك بيقف على نفس الحدين */
+.section, .chips, .site-footer, .hero-content{
+  width:100%; max-width:calc(var(--maxw) + var(--gut) * 2);
+  margin-inline:auto; padding-inline:var(--gut);
+}
+.banner{
+  width:calc(100% - var(--gut) * 2); max-width:var(--maxw);
+  margin:0 auto var(--s7); padding:var(--s6) var(--s5);
+}
+@media(min-width:960px){ .banner{ padding:var(--s7) var(--s6); } }
+
+/* إيقاع السكاشن: نفس المسافة قبل وبعد كل سكشن */
+.section{ padding-top:0; padding-bottom:var(--s7); }
+.section:first-of-type{ padding-top:var(--s6); }
+.sec-head{ margin:0 0 var(--s5); gap:var(--s3); }
+.sec-head h2{ font-size:var(--t8); }
+.sec-head .idx{ font-size:var(--t1); padding:2px var(--s2); }
+.sec-head .more{ font-size:var(--t3); }
+
+/* الشرائح: مسافة قبلها وبعدها من نفس السلّم */
+.chips{ padding-top:var(--s4); padding-bottom:var(--s3); gap:var(--s2); }
+.chip{ height:34px; padding:0 var(--s4); font-size:var(--t3); }
+@media(min-width:960px){ .chips{ padding-top:var(--s5); padding-bottom:var(--s4); } }
+
+/* شريط الوعود */
+.promise{ padding:var(--s3) var(--gut); gap:var(--s4); }
+.promise .f span{ font-size:var(--t2); }
+
+/* الهيرو: ترتيب واضح — eyebrow ← عنوان ← وصف ← فعل ← معلومات */
+.hero-content{ gap:var(--s3); padding-bottom:var(--s5); }
+.hero-eyebrow{ font-size:var(--t2); }
+.hero-title{ font-size:var(--t9); line-height:1.1; max-width:15ch; }
+.hero-cta{ height:48px; padding:0 var(--s5) 0 var(--s2); font-size:var(--t5); margin-top:var(--s2); }
+.hero-cta::after{ width:32px; height:32px; }
+.hero-meta{ margin-top:var(--s5); padding-top:var(--s3); font-size:var(--t2); }
+@media(min-width:960px){
+  .hero-content{ gap:var(--s4); padding-bottom:var(--s7); }
+  .hero-title{ font-size:clamp(40px, 4.4vw, 64px); }
+  .hero-cta{ height:52px; }
+  .hero-meta{ margin-top:var(--s6); }
+}
+
+/* كروت المنتجات: نفس الفراغ جوه الكارت وبينه وبين اللي جنبه */
+.grid2{ gap:var(--s6) var(--s3); }
+.rail{ gap:var(--s3); }
+.pcard{ gap:var(--s2); }
+.pcard .info b{ font-size:var(--t5); line-height:1.6; min-height:calc(2 * 1.6em); }
+.pcard .row{ margin-top:var(--s1); padding-top:var(--s2); }
+.pcard .price{ font-size:var(--t4); }
+.pcard .qadd{ width:28px; height:28px; }
+@media(min-width:960px){ .grid2{ gap:var(--s7) var(--s4); } }
+
+/* الأقسام والبانر */
+.duo{ gap:var(--s3); }
+.cat{ height:128px; padding:var(--s4); }
+.cat .label b{ font-size:var(--t7); }
+.cat .label span{ font-size:var(--t3); }
+@media(min-width:960px){ .cat{ height:160px; } .cat .label b{ font-size:var(--t8); } }
+.banner h3{ font-size:var(--t8); }
+.banner p{ font-size:var(--t5); line-height:1.8; }
+.banner .story-link{ font-size:var(--t3); }
+
+/* الفوتر */
+.site-footer{ padding-top:var(--s6); padding-bottom:var(--s6); }
+.site-footer .links{ gap:var(--s2) var(--s5); margin-bottom:var(--s4); }
+.site-footer .links button{ font-size:var(--t3); }
+.site-footer small{ font-size:var(--t2); padding-top:var(--s3); }
+.site-footer .foot-word{ margin-top:var(--s4); padding-top:var(--s4); }
+.orn{ padding:var(--s5) 0 var(--s6); }
+
+/* التذييل السفلي على الموبايل */
+.bottomnav{ padding:var(--s2) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom,0px)); }
+.bottomnav .item{ font-size:var(--t1); gap:2px; }
