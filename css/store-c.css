@@ -273,3 +273,12 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
 /* الهيدر على الموبايل: السلة في الشريط السفلي بس — القاعدة دي بعد قاعدة
    مساحات اللمس فوق عشان ما ترجّعش أيقونة السلة تاني */
 @media(max-width:899px){ .site-header .bagwrap{ display:none; } }
+
+/* منتج مش متاح في السلة: صورة باهتة، اسم مكتوم، ووسم واضح — من غير أزرار كمية */
+.cart-item.is-gone img{ opacity:.4; filter:grayscale(1); }
+.cart-item.is-gone .ci-info b{ color:var(--muted); }
+.ci-gone{
+  display:inline-block; margin-top:5px; padding:2px 9px; border-radius:999px;
+  font-size:10.5px; color:#E9A79C; border:1px solid rgba(233,167,156,.35);
+  background:rgba(233,167,156,.07);
+}

@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/store.css?v=6">
   <link rel="stylesheet" href="css/store-v3.css?v=27">
-  <link rel="stylesheet" href="css/store-c.css?v=9">
+  <link rel="stylesheet" href="css/store-c.css?v=10">
 </head>
 <body>
   <div id="rz-head"></div>
@@ -37,18 +37,22 @@
 
     function lineRow(key, qty, p) {
       var v = S.ckParse(key).v;
-      var name = p ? p.name : 'منتج مش متاح';
-      var img = p ? S.pic(p) : '';
-      var unit = p ? Number(p.price) : 0;
-      return '<div class="cart-item" data-key="' + S.esc(key) + '">' +
-        (img ? '<img src="' + S.esc(img) + '" alt="">' : '<span class="ci-noimg"></span>') +
+      /* منتج اتشال من الكتالوج أو اتنشر مخفي: بنعرضه «غير متاح» بصورة
+         بديلة واسم واضح، ومن غير أي أزرار كمية — الطريق الوحيد إنها تتشال. */
+      var gone = !p;
+      var name = gone ? 'منتج مش متاح' : p.name;
+      var img = gone ? 'assets/placeholder.svg' : S.pic(p);
+      var unit = gone ? 0 : Number(p.price);
+      return '<div class="cart-item' + (gone ? ' is-gone' : '') + '" data-key="' + S.esc(key) + '">' +
+        '<img src="' + S.esc(img) + '" alt="">' +
         '<div class="ci-info">' +
           '<b>' + S.esc(name) + '</b>' +
-          (v ? '<span class="ci-var">' + S.esc(v) + '</span>' : '') +
-          '<span class="price">' + S.money(unit * qty) + '</span>' +
+          (!gone && v ? '<span class="ci-var">' + S.esc(v) + '</span>' : '') +
+          (gone ? '<span class="ci-gone">غير متاح — اتشال من المتجر</span>'
+                : '<span class="price">' + S.money(unit * qty) + '</span>') +
         '</div>' +
         '<div class="ci-controls">' +
-          '<div class="ci-qty"><button data-step="-1">−</button><b>' + qty + '</b><button data-step="1">+</button></div>' +
+          (gone ? '' : '<div class="ci-qty"><button data-step="-1" aria-label="تقليل">−</button><b>' + qty + '</b><button data-step="1" aria-label="زيادة">+</button></div>') +
           '<button class="ci-remove" data-rm="1">إزالة</button>' +
         '</div>' +
       '</div>';
