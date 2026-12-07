@@ -283,6 +283,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
   background:rgba(233,167,156,.07);
 }
 .ci-noimg{
+  flex:none; width:66px; height:82px; border-radius:8px;
   background:url(../assets/sprig.png) center/26px no-repeat, linear-gradient(160deg,#221A15,#16120F);
   opacity:.75;
 }
