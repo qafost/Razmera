@@ -39,6 +39,7 @@
 
   /* لما app.js يخلص يحدد شرائح الهيرو، نعيد الرسم على الشرائح المتبقية */
   window.addEventListener('rz:hero-ready', function () { index = 0; paint(); restart(); });
+  window.addEventListener('load', function () { paint(); restart(); });
 
   /* الشرائح اللي اتحذفت (مفيش صورة أو بانر عريض) مش بتتحسب في التقليب */
   function liveSlides() {
