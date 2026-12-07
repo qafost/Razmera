@@ -49,5 +49,8 @@
       '@media(min-width:900px){.site-header{top:calc(12px + ' + h + 'px) !important}}';
     document.head.appendChild(st);
   }
-  if (document.body) banner(); else document.addEventListener('DOMContentLoaded', banner);
+  /* جوه الإطار بنعتمد على شريط الصفحة الأم، مفيش داعي لشريطين */
+  if (window.self === window.top) {
+    if (document.body) banner(); else document.addEventListener('DOMContentLoaded', banner);
+  }
 })();
