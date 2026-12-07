@@ -463,7 +463,7 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
   .banner{ margin-inline:32px; padding:44px 36px; }
   .site-footer{ padding-inline:32px; }
   .hero-content{ padding-inline:32px; padding-bottom:36px; }
-  .hero .hero-ghost{ width:520px; inset-inline-start:auto; inset-inline-end:-6%; top:-10%; bottom:auto; }
+  .hero .hero-ghost{ width:380px; inset-inline-start:auto; inset-inline-end:-14%; top:auto; bottom:-20%; opacity:.05; }
   .hero-meta{ max-width:420px; }
   .banner .bwm{ width:340px; }
 }
