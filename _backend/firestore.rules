@@ -123,11 +123,11 @@ service cloud.firestore {
       allow write: if hasRole(['owner', 'warehouse']);
     }
     match /settings/{id} {
-      /* settings/login فيه اسم المستخدم وإيميل المالك عشان الدخول
-         باسم المستخدم. ده معروف ومقصود حاليًا — بيتشال لما المالك
-         يعمل حساب admin@razmera.local من لوحة Firebase (الخطوات
-         في التقرير)، وبعدها بنحوّله لـ isAdmin() بس. */
-      allow get, list: if true;
+      /* settings/login فيه اسم المستخدم وإيميل المالك — ممنوع يتقرا
+         من غير تسجيل دخول. باقي الإعدادات (site, catalog_*) عامة
+         عشان المتجر يشتغل للزوار. الليستة كلها للمالك بس. */
+      allow get: if id != 'login' || isAdmin();
+      allow list: if isAdmin();
       allow write: if isAdmin();
     }
     match /media/{id} {
@@ -254,7 +254,12 @@ service cloud.firestore {
         && request.resource.data.keys().hasAny(['balance'])
         && (request.resource.data.balance is int || request.resource.data.balance is float)
         && request.resource.data.balance >= -100000000
-        && request.resource.data.balance <= 100000000;
+        && request.resource.data.balance <= 100000000
+        /* حركة واحدة معقولة بس: مفيش قفزة أكبر من 200 ألف في كتابة واحدة */
+        && (!resource.data.keys().hasAny(['balance'])
+            || (request.resource.data.balance - resource.data.balance) <= 200000)
+        && (!resource.data.keys().hasAny(['balance'])
+            || (resource.data.balance - request.resource.data.balance) <= 200000);
     }
     match /cashTx/{id} {
       allow read: if hasRole(['owner', 'accountant']);
@@ -268,7 +273,17 @@ service cloud.firestore {
     }
     match /dailyStats/{day} {                      // مبيعات وعدد وطرق دفع. من غير تكلفة أو ربح.
       allow read: if hasRole(['owner', 'accountant', 'cashier']);
-      allow create, update: if anyStaff();
+      /* الكتابة من الكاشير والمخزن بس، وبأرقام حقيقية — مفيش نص
+         ولا قيم سالبة ولا حقل زيادة. */
+      allow create, update: if hasRole(['owner', 'cashier', 'warehouse'])
+        && request.resource.data.keys().hasOnly(['date', 'sales', 'orders', 'cash', 'wallet',
+                                                  'instapay', 'returns', 'updatedAt'])
+        && (!request.resource.data.keys().hasAny(['sales']) || isNum(request.resource.data.sales, 0, 100000000))
+        && (!request.resource.data.keys().hasAny(['orders']) || isIntField(request.resource.data.orders, 0, 100000))
+        && (!request.resource.data.keys().hasAny(['cash']) || isNum(request.resource.data.cash, 0, 100000000))
+        && (!request.resource.data.keys().hasAny(['wallet']) || isNum(request.resource.data.wallet, 0, 100000000))
+        && (!request.resource.data.keys().hasAny(['instapay']) || isNum(request.resource.data.instapay, 0, 100000000))
+        && (!request.resource.data.keys().hasAny(['returns']) || isNum(request.resource.data.returns, 0, 100000000));
       allow delete: if isAdmin();
     }
 
@@ -296,8 +311,12 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
     match /auditLog/{id} {
+      /* سجل تدقيق: بيتكتب ومبيتعدّلش ومبيتشالش من غير المالك. */
       allow read: if isAdmin();
-      allow create: if anyStaff();
+      allow create: if hasRole(['owner', 'cashier', 'warehouse', 'accountant'])
+        && request.resource.data.keys().hasOnly(['at', 'by', 'action', 'target', 'details'])
+        && isStr(request.resource.data.action, 1, 60);
+      allow update, delete: if false;
     }
   }
 }
