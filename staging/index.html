@@ -9,21 +9,19 @@
   <style>
     html,body{margin:0;height:100%;background:#0E0D0C;color:#F6F3EC;font-family:Tajawal,system-ui,sans-serif}
     body{display:flex;flex-direction:column}
-    .bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;
-         padding:10px 14px;background:#B99B6C;color:#141210;font-size:12.5px;font-weight:600;text-align:center}
-    .bar span{font-weight:400;opacity:.85}
-    .bar a{color:#141210;text-decoration:underline;font-weight:700}
-    .bar{flex:0 0 auto}
     iframe{display:block;width:100%;flex:1 1 auto;min-height:0;border:0;background:#0E0D0C}
+    .back{position:fixed;z-index:50;inset-inline-start:10px;bottom:84px;
+          display:grid;place-items:center;width:38px;height:38px;border-radius:999px;
+          background:rgba(20,18,16,.62);border:1px solid rgba(185,155,108,.45);color:#B99B6C;
+          text-decoration:none;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    .back svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8}
     @media(max-width:520px){ .bar{font-size:11.5px;padding:8px 10px} }
   </style>
 </head>
 <body>
-  <div class="bar">
-    <b>نسخة تجريبية</b>
-    <span>مش المتجر الحقيقي — مفيش طلبات ولا دفع ولا تسجيل دخول</span>
-    <a href="../index.html">المتجر الحقيقي ←</a>
-  </div>
+  <a class="back" href="../index.html" aria-label="المتجر الحقيقي" title="المتجر الحقيقي">
+    <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+  </a>
   <iframe src="../index.html?staging=1" title="نسخة تجريبية من المتجر" loading="eager"></iframe>
 </body>
 </html>
