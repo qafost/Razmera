@@ -804,3 +804,9 @@ body, button, input, select, textarea{ font-family:var(--font-body); }
 }
 #view-store > .view-head > .icon-btn:first-child{ display:none; }
 #view-store > .view-head h2{ font-family:var(--font-ar); font-size:var(--t6); font-weight:700; }
+
+/* الأرقام: Amiri بيرسم الأرقام لاتيني في السياق العربي → الأرقام تاخد خط البودي */
+.price, .pcard .price, .pcard .price s, .hero-meta, .hero-meta b, .head-count,
+.qty b, #pd-qty, .money, .sum b, .tot b, .total b, .sum-row b, .pd-price{
+  font-family:var(--font-body); font-variant-numeric:tabular-nums;
+}
