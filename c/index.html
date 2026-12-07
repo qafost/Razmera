@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="c.css?v=5">
+<link rel="stylesheet" href="c.css?v=6">
 </head>
 <body>
 <div id="head"></div>
@@ -49,13 +49,29 @@
     ['../index.html', 'الرئيسية', '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z"/>'],
     ['../index.html#store', 'المتجر', '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
     ['../favorites.html', 'المفضلة', '<path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/>'],
-    ['../cart.html', 'السلة', '<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
     ['../account.html', 'حسابي', '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/>']
   ];
   document.getElementById('head').innerHTML = R.header();
-  document.getElementById('nav').innerHTML = '<nav class="pnav" aria-label="التنقل">' + NAV.map(function (n, i) {
-    return '<a href="' + n[0] + '"' + (i === 0 ? ' class="on"' : '') + '><svg viewBox="0 0 24 24">' + n[2] + '</svg><span>' + n[1] + '</span></a>';
-  }).join('') + '</nav>';
+  document.getElementById('nav').innerHTML =
+    '<nav class="pnav-wrap" aria-label="التنقل"><div class="pnav">' + NAV.map(function (n, i) {
+      return '<a href="' + n[0] + '"' + (i === 0 ? ' class="on" aria-current="page"' : '') +
+        ' aria-label="' + n[1] + '"><svg viewBox="0 0 24 24">' + n[2] + '</svg><span>' + n[1] + '</span></a>';
+    }).join('') + '</div>' +
+    '<a class="pbag" href="../cart.html" aria-label="السلة"><svg viewBox="0 0 24 24">' +
+      '<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>' +
+      '<b class="cnt" id="cnt" hidden></b></a></nav>';
+
+  var cnt = document.getElementById('cnt');
+  function paint() {
+    var n = 0;
+    try { (JSON.parse(localStorage.getItem('rz_cart') || '[]') || []).forEach(function (r) { n += Number(r && r[1]) || 0; }); } catch (e) {}
+    if (n > 0) { cnt.textContent = n > 9 ? '9+' : String(n); cnt.hidden = false; } else { cnt.hidden = true; }
+  }
+  paint();
+  window.addEventListener('storage', paint);
+  window.addEventListener('focus', paint);
+  document.addEventListener('visibilitychange', paint);
+
   document.getElementById('kick').textContent = s.heroCaption || '';
   document.getElementById('h1').textContent = s.bannerTitle || '';
   document.getElementById('sub').textContent = s.bannerText || '';

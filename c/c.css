@@ -61,17 +61,29 @@ img{display:block;max-width:100%}
 .flinks a{color:var(--soft);text-decoration:none;font-size:12.5px}
 .wmark{margin-top:22px;font-family:Tajawal,sans-serif;font-weight:500;font-size:14px;letter-spacing:.32em;color:var(--gold);direction:ltr}
 
-/* شريط سفلي مقسوم — شبه اللي فوق */
-.pnav{position:fixed;z-index:40;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:62px;display:flex;
-  border-radius:999px;background:rgba(26,21,17,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border:1px solid var(--line);box-shadow:0 22px 44px -24px #000;overflow:hidden}
-.pnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  color:var(--soft);text-decoration:none;font-size:9px;position:relative}
-.pnav a+a{border-inline-start:1px solid var(--line)}
-.pnav a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.5;position:relative;z-index:1}
-.pnav a span{position:relative;z-index:1}
-.pnav a.on{color:var(--gold)}
-.pnav a.on:before{content:"";position:absolute;inset:5px;border-radius:999px;background:rgba(217,178,122,.10)}
+/* شريط سفلي عائم — كبسولة للموجود فيه، ودائرة منفصلة للسلة */
+.pnav-wrap{position:fixed;z-index:40;inset-inline:10px;bottom:calc(10px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:8px}
+.pnav{flex:1;min-width:0;height:62px;display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;
+  background:rgba(26,21,17,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);box-shadow:0 22px 44px -24px #000}
+.pnav a{flex:1;min-width:0;height:52px;display:flex;align-items:center;justify-content:center;gap:7px;
+  border-radius:999px;color:var(--soft);text-decoration:none;font-size:11.5px;font-weight:500;white-space:nowrap;
+  transition:background .22s,color .22s,box-shadow .22s}
+.pnav a svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.5}
+.pnav a span{display:none}
+.pnav a.on{flex:0 0 auto;padding:0 15px;color:var(--gold);background:rgba(217,178,122,.13);
+  box-shadow:inset 0 0 0 1px var(--line2)}
+.pnav a.on span{display:inline}
+
+.pbag{position:relative;flex:none;width:62px;height:62px;display:grid;place-items:center;border-radius:999px;
+  background:rgba(26,21,17,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border:1px solid var(--line);box-shadow:0 22px 44px -24px #000;color:var(--ink);text-decoration:none}
+.pbag svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.5}
+.cnt{position:absolute;top:-3px;inset-inline-start:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;
+  background:#E14B45;color:#fff;font-family:Tajawal,sans-serif;font-weight:700;font-size:10.5px;line-height:19px;
+  text-align:center;box-shadow:0 4px 10px -3px rgba(0,0,0,.7)}
+.cnt[hidden]{display:none}
 
 @media(min-width:900px){
   .hero{max-width:1240px;margin:96px auto 0;height:78vh;min-height:560px;border-radius:28px}
@@ -81,5 +93,5 @@ img{display:block;max-width:100%}
   .grid{grid-template-columns:repeat(4,1fr);gap:20px}
   .foot{max-width:1240px;margin:40px auto 0;padding-inline:40px}
   .phead{inset-inline:24px;max-width:1240px;margin:0 auto;top:14px;height:60px}
-  .pnav{inset-inline:auto;left:50%;transform:translateX(-50%);width:540px;bottom:16px}
+  .pnav-wrap{inset-inline:auto;left:50%;transform:translateX(-50%);width:600px;bottom:16px}
 }
