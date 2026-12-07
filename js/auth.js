@@ -26,7 +26,6 @@ window.RAZMERA_AUTH = (function () {
 
   /* تحميل Firebase من الـ CDN أول مرة بس */
   async function init() {
-    if (window.__STAGING__) return false;   /* النسخة التجريبية: مفيش دخول ولا كتابة على الحسابات */
     if (ready) return true;
     if (!configured()) return false;
     try {
@@ -218,7 +217,6 @@ window.RAZMERA_AUTH = (function () {
     return id;
   }
   async function flushCart() {
-    if (window.__STAGING__) return;         /* مفيش رفع سلة على Firestore من النسخة التجريبية */
     const items = readLS('rz_cart').map(c => ({ id: String(c[0]), qty: Math.max(1, Math.min(99, Number(c[1]) || 1)) })).slice(0, 50);
     const u = auth && auth.currentUser;
     const id = cartId();
