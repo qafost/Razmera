@@ -174,8 +174,8 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
    ========================================================================== */
 .promise{
   display:flex !important; flex-direction:row; flex-wrap:wrap;
-  align-items:center; justify-content:center; gap:12px;
-  min-height:0; padding:11px 14px; margin:0; border-radius:0; box-shadow:none;
+  align-items:center; justify-content:center; gap:8px;
+  min-height:0; padding:10px 12px; margin:0; border-radius:0; box-shadow:none;
   border:0; border-block:var(--hair) solid var(--line); background:var(--ink-2);
   grid-template-columns:none;
 }
@@ -185,11 +185,12 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
   box-shadow:none !important; padding:0 !important; min-height:0; flex:0 0 auto;
 }
 .promise .f svg{ width:13px; height:13px; stroke:var(--gold); fill:none; stroke-width:1.5; }
-.promise .f span{ font-size:10.5px; letter-spacing:normal; white-space:nowrap; }
+.promise .f span{ font-size:10px; letter-spacing:normal; white-space:nowrap; }
 .promise .sep{
   display:block !important; width:3px; height:3px; background:var(--gold);
   transform:rotate(45deg); border:0; border-radius:0; flex:0 0 auto;
 }
+@media(max-width:479px){ .promise .sep{ display:none !important; } .promise{ gap:14px; } }
 
 .chips{
   display:flex; gap:8px; overflow-x:auto; scrollbar-width:none;
@@ -258,7 +259,8 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 .duo .cat, .cat{
   background:linear-gradient(150deg, var(--ink-3), var(--ink-2)) !important;
   border:var(--hair) solid var(--line) !important;
-  box-shadow:none !important; min-height:112px; padding:16px !important;
+  box-shadow:none !important; min-height:0 !important; height:132px; padding:14px !important;
+  aspect-ratio:auto !important; display:flex !important; align-items:flex-end !important;
 }
 .cat .label{
   display:flex; flex-direction:column; gap:3px;
