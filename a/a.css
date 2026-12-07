@@ -31,6 +31,7 @@ img{display:block;max-width:100%}
 .foot p{font-family:Amiri,serif;font-size:15px;color:var(--soft);margin:0 0 16px}
 .flinks{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
 .flinks a{color:var(--soft);text-decoration:none;font-size:12.5px}
+.wmark{margin-top:22px;font-family:Tajawal,sans-serif;font-weight:300;font-size:14px;letter-spacing:.34em;color:var(--gold);direction:ltr}
 /* بار سفلي */
 .pnav{position:fixed;z-index:40;inset-inline:0;bottom:0;display:flex;justify-content:space-around;align-items:center;
   height:64px;padding-bottom:env(safe-area-inset-bottom);background:rgba(250,247,242,.92);backdrop-filter:blur(14px);
