@@ -847,3 +847,31 @@ body, button, input, select, textarea{ font-family:var(--font-body); }
 }
 .site-header .icon-btn:hover,
 .site-header .icon-btn.active{ color:var(--gold); }
+
+/* ==========================================================================
+   الهيدر العائم: ثابت فوق كل الصفحات والمحتوى بيمر تحته
+   ========================================================================== */
+.site-header{
+  position:fixed !important; top:8px; left:8px; right:8px; margin:0 !important;
+  height:54px; z-index:95; border-radius:16px !important;
+  background:rgba(18,16,14,.74) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(170%); backdrop-filter:blur(22px) saturate(170%);
+  border:var(--hair) solid var(--line) !important;
+  box-shadow:0 14px 36px -22px rgba(0,0,0,.95), inset 0 1px 0 rgba(246,242,234,.07);
+  padding-inline:8px;
+}
+@media(min-width:900px){
+  .site-header{
+    top:12px; left:24px; right:24px; height:60px; border-radius:18px !important;
+    max-width:1240px; margin-inline:auto !important;
+  }
+}
+/* مساحة تحت الهيدر العائم */
+.page-main{ padding-top:calc(54px + var(--s5)) !important; }
+@media(min-width:900px){ .page-main{ padding-top:calc(60px + var(--s6)) !important; } }
+[id]{ scroll-margin-top:88px; }
+
+/* الشاشات المنبثقة بتبدأ تحت الهيدر والبار */
+.view{ padding-top:66px; padding-bottom:84px; }
+.view .view-head{ top:66px; }
+.bottomnav{ z-index:96; }
