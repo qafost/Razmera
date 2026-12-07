@@ -553,6 +553,254 @@ async function handleShare(url) {
 }
 
 /* ---------- نقطة الدخول ---------- */
+
+/* ==========================================================================
+   إنشاء الطلب من المتجر — السعر والخصم والتوصيل بيتحسبوا هنا على السيرفر
+   العميلة بتبعت المنتجات والكميات بس. أي سعر جاي من المتصفح بيتشال.
+   ========================================================================== */
+const ORDER_CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const GOVERNORATES = [
+  'القاهرة', 'الجيزة', 'الإسكندرية', 'القليوبية', 'الدقهلية', 'الشرقية',
+  'الغربية', 'المنوفية', 'البحيرة', 'كفر الشيخ', 'دمياط', 'بورسعيد',
+  'الإسماعيلية', 'السويس', 'الفيوم', 'بني سويف', 'المنيا', 'أسيوط',
+  'سوهاج', 'قنا', 'الأقصر', 'أسوان', 'البحر الأحمر', 'الوادي الجديد',
+  'مطروح', 'شمال سيناء', 'جنوب سيناء'
+];
+
+function r2(n) { return Math.round(Number(n) * 100) / 100; }
+function newOrderCode() {
+  const b = new Uint8Array(5);
+  crypto.getRandomValues(b);
+  return 'RZ-' + Array.from(b).map(x => ORDER_CODE_CHARS[x % ORDER_CODE_CHARS.length]).join('');
+}
+
+function fsBase(env) {
+  const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT);
+  return 'https://firestore.googleapis.com/v1/projects/' + sa.project_id +
+    '/databases/(default)/documents/';
+}
+function fromVal(v) {
+  if (!v || typeof v !== 'object') return null;
+  if (v.stringValue !== undefined) return v.stringValue;
+  if (v.integerValue !== undefined) return Number(v.integerValue);
+  if (v.doubleValue !== undefined) return Number(v.doubleValue);
+  if (v.booleanValue !== undefined) return v.booleanValue;
+  if (v.nullValue !== undefined) return null;
+  if (v.arrayValue) return (v.arrayValue.values || []).map(fromVal);
+  if (v.mapValue) return fromFields(v.mapValue.fields || {});
+  return null;
+}
+function fromFields(f) {
+  const out = {};
+  for (const k of Object.keys(f)) out[k] = fromVal(f[k]);
+  return out;
+}
+function toVal(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === 'string') return { stringValue: v };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(toVal) } };
+  return { mapValue: { fields: toFields(v) } };
+}
+function toFields(obj) {
+  const f = {};
+  for (const k of Object.keys(obj)) f[k] = toVal(obj[k]);
+  return f;
+}
+async function fsRead(env, path) {
+  const token = await accessToken(env);
+  const res = await fetch(fsBase(env) + path, { headers: { Authorization: 'Bearer ' + token } });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('fs read ' + res.status);
+  const j = await res.json();
+  return fromFields(j.fields || {});
+}
+async function fsWriteDoc(env, path, obj) {
+  const token = await accessToken(env);
+  const res = await fetch(fsBase(env) + path, {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: toFields(obj) })
+  });
+  if (!res.ok) throw new Error('fs write ' + res.status);
+}
+
+/* نفس منطق js/data.js بالحرف: العروض من الباقة، والأعمق خصمًا بيفوز */
+function offerPctFor(p, offers, now) {
+  let best = 0;
+  (offers || []).forEach(o => {
+    if (!o || o.active === false || !(Number(o.pct) > 0)) return;
+    if (o.startsAt && now < o.startsAt) return;
+    if (o.endsAt && now > o.endsAt + 864e5) return;
+    if ((o.scope === 'product' && o.targetId === p.id) || (o.scope === 'category' && o.targetId === p.category)) {
+      best = Math.max(best, Math.min(90, Number(o.pct)));
+    }
+  });
+  return best;
+}
+function priceWithPct(price, pct) { return Math.round(Number(price) * (1 - pct / 100) * 100) / 100; }
+
+async function loadCatalog(env) {
+  const first = await fsRead(env, 'settings/catalog_0');
+  if (!first) return { products: [], offers: [] };
+  const docs = [first];
+  const parts = Number(first.parts || 1);
+  for (let i = 1; i < parts; i++) {
+    const d = await fsRead(env, 'settings/catalog_' + i);
+    if (!d) return { products: [], offers: [] };
+    docs.push(d);
+  }
+  try {
+    const out = JSON.parse(docs.map(d => d.d).join(''));
+    return {
+      products: Array.isArray(out.products) ? out.products : [],
+      offers: Array.isArray(out.offers) ? out.offers : []
+    };
+  } catch (e) { return { products: [], offers: [] }; }
+}
+
+function shopFees(d) {
+  const f = d && d.deliveryFees;
+  if (!f || typeof f !== 'object') return null;
+  const byGov = {};
+  Object.keys(f.byGov || {}).forEach(g => { if (typeof f.byGov[g] === 'number' && f.byGov[g] >= 0) byGov[g] = f.byGov[g]; });
+  return { def: (typeof f.default === 'number' && f.default >= 0) ? f.default : null, byGov };
+}
+function feeFor(gov, fees, base) {
+  if (fees) {
+    const v = gov && fees.byGov ? fees.byGov[gov] : undefined;
+    if (typeof v === 'number' && v >= 0) return v;
+    if (typeof fees.def === 'number' && fees.def >= 0) return fees.def;
+  }
+  return base;
+}
+function checkCoupon(c, sub) {
+  const now = Date.now();
+  if (!c || c.active === false) return { ok: false, msg: 'الكود ده مش موجود أو مش شغّال.' };
+  if (c.startsAt && now < c.startsAt) return { ok: false, msg: 'الكود ده لسه ما بدأش.' };
+  if (c.endsAt && now > c.endsAt + 864e5 - 1) return { ok: false, msg: 'الكود ده خلص.' };
+  if (c.maxUses && (Number(c.uses) || 0) >= c.maxUses) return { ok: false, msg: 'الكود ده خلّص عدد مرات الاستخدام.' };
+  if (c.minSubtotal && sub < c.minSubtotal) return { ok: false, msg: 'الكود ده بيشتغل على طلبات من ' + Number(c.minSubtotal) + ' ج.م فأكتر.' };
+  if (!(Number(c.value) > 0) || (c.kind !== 'pct' && c.kind !== 'amount')) return { ok: false, msg: 'الكود ده مش متظبّط.' };
+  return { ok: true, c: { code: c.id || c.code, kind: c.kind, value: Number(c.value) } };
+}
+function discountFor(sub, coupon) {
+  if (!coupon) return 0;
+  const d = coupon.kind === 'pct' ? Math.round(sub * coupon.value) / 100 : Math.min(coupon.value, sub);
+  return Math.max(0, Math.min(d, sub));
+}
+
+const BAD = (msg, status) => json({ error: 'invalid', message: msg }, status || 400);
+
+async function handleCreateOrder(env, request) {
+  const ip = clientIp(request);
+  const hits = await bumpLimit(env, windowKey('order', ip, 3600), 7200);
+  if (hits > 12) return json({ error: 'rate_limited', message: 'حاولي تاني بعد شوية.' }, 429);
+
+  const raw = await request.text();
+  if (!raw || raw.length > 12000) return BAD('الطلب كبير أوي.');
+  let body;
+  try { body = JSON.parse(raw); } catch (e) { return BAD('الطلب مش مظبوط.'); }
+
+  /* ---- بيانات العميلة ---- */
+  const name = String(body.name || '').trim();
+  const phone = String(body.phone || '').replace(/\s+/g, '');
+  const gov = String(body.gov || '').trim();
+  const address = String(body.address || '').trim();
+  const notes = String(body.notes || '').trim();
+  const payMethod = String(body.payMethod || 'cash').trim();
+  const couponCode = String(body.coupon || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+
+  if (name.length < 2 || name.length > 80) return BAD('الاسم ناقص.');
+  if (!/^01[0-9]{9}$/.test(phone)) return BAD('رقم الموبايل مش مظبوط.');
+  if (GOVERNORATES.indexOf(gov) === -1) return BAD('اختاري المحافظة.');
+  if (address.length < 10 || address.length > 300) return BAD('العنوان ناقص.');
+  if (notes.length > 300) return BAD('الملاحظات طويلة.');
+  if (!Array.isArray(body.items) || !body.items.length || body.items.length > 30) return BAD('السلة فاضية.');
+
+  const wanted = [];
+  for (const it of body.items) {
+    const id = String(it && it.id || '').trim();
+    const qty = Number(it && it.qty);
+    const variant = it && it.variant != null ? String(it.variant).trim().slice(0, 60) : '';
+    if (!id || id.length > 60) return BAD('صنف مش مظبوط.');
+    if (!Number.isInteger(qty) || qty < 1 || qty > 50) return BAD('كمية مش مظبوطة.');
+    wanted.push({ id, qty, variant });
+  }
+
+  /* ---- الكتالوج والإعدادات من السيرفر ---- */
+  const cat = await loadCatalog(env);
+  const byId = {};
+  cat.products.forEach(p => { if (p && p.id) byId[p.id] = p; });
+  const site = await fsRead(env, 'settings/site').catch(() => null);
+  const shop = await fsRead(env, 'settings/shop').catch(() => null);
+  const baseFee = site && Number(site.deliveryFee) >= 0 && site.deliveryFee !== '' && site.deliveryFee != null
+    ? Number(site.deliveryFee) : 100;
+  const fees = shopFees(shop);
+
+  const items = [];
+  const now = Date.now();
+  for (const w of wanted) {
+    const p = byId[w.id];
+    if (!p || p.hidden) return BAD('فيه صنف مش متاح دلوقتي، حدّثي السلة.');
+    const vars = Array.isArray(p.variants) ? p.variants.filter(v => v && (v.key != null || v.label)) : [];
+    if (vars.length) {
+      const v = vars.find(x => String(x.key != null ? x.key : x.label) === w.variant);
+      if (!v) return BAD('اختاري المقاس لـ «' + String(p.name || '') + '».');
+      if (typeof v.stock === 'number' && v.stock < w.qty) return BAD('المتاح من «' + String(p.name || '') + '» أقل من الكمية.');
+    } else if (typeof p.stock === 'number' && p.stock < w.qty) {
+      return BAD('المتاح من «' + String(p.name || '') + '» أقل من الكمية.');
+    }
+    const pct = offerPctFor({ id: p.id, category: p.category }, cat.offers, now);
+    const unit = pct ? priceWithPct(p.price, pct) : Number(p.price);
+    if (!(unit >= 0)) return BAD('سعر صنف مش مظبوط.');
+    items.push({ id: p.id, name: String(p.name || '').slice(0, 120), price: r2(unit), qty: w.qty, variant: w.variant || null });
+  }
+
+  const subtotal = r2(items.reduce((s, it) => s + it.price * it.qty, 0));
+  if (!(subtotal > 0)) return BAD('الإجمالي مش مظبوط.');
+
+  let coupon = null;
+  if (couponCode) {
+    const c = await fsRead(env, 'coupons/' + couponCode).catch(() => null);
+    const r = checkCoupon(c, subtotal);
+    if (!r.ok) return json({ error: 'coupon', message: r.msg }, 400);
+    coupon = r.c;
+  }
+  const discount = r2(discountFor(subtotal, coupon));
+  const delivery = r2(feeFor(gov, fees, baseFee));
+  const total = r2(subtotal - discount + delivery);
+
+  /* طريقة الدفع: كاش، أو طريقة مفعّلة في الإعدادات ولها حساب */
+  if (payMethod !== 'cash') {
+    const list = shop && Array.isArray(shop.payMethods) ? shop.payMethods : [];
+    const ok = list.some(m => m && m.id === payMethod && String(m.account || '').trim());
+    if (!ok) return BAD('طريقة الدفع مش متاحة.');
+  }
+
+  /* ---- الكتابة ---- */
+  const code = newOrderCode();
+  const createdAt = new Date().toISOString();
+  const order = {
+    code, createdAt, createdAtMs: now, status: 'new',
+    items: items.map(it => ({ id: it.id, name: it.name, price: it.price, qty: it.qty, variant: it.variant })),
+    subtotal, delivery, total,
+    coupon: coupon ? { code: coupon.code, discount } : null,
+    payMethod, name, phone, gov, address
+  };
+  if (notes) order.notes = notes;
+
+  await fsWriteDoc(env, 'orders/' + code, order);
+  await fsWriteDoc(env, 'orders_public/' + code, {
+    code, createdAt, status: 'new',
+    items: items.map(it => ({ name: it.name, price: it.price, qty: it.qty })),
+    subtotal, delivery, total
+  });
+
+  return json({ ok: true, code, subtotal, discount, delivery, total, items: items.length });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -576,6 +824,9 @@ export default {
       }
       if (url.pathname === '/claimWhatsAppLogin' && request.method === 'POST') {
         return await handleClaim(env, request);
+      }
+      if (url.pathname === '/createOrder' && request.method === 'POST') {
+        return await handleCreateOrder(env, request);
       }
       if (url.pathname === '/whatsappWebhook') {
         return await handleWebhook(env, request);
