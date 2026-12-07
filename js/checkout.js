@@ -37,10 +37,16 @@ function checkCoupon(c, sub) {
   if (c.maxUses && (Number(c.uses) || 0) >= c.maxUses) return { ok: false, msg: 'الكود ده خلّص عدد مرات الاستخدام.' };
   if (c.minSubtotal && sub < c.minSubtotal) return { ok: false, msg: 'الكود ده بيشتغل على طلبات من ' + formatPrice(c.minSubtotal) + ' فأكتر، وطلبك ' + formatPrice(sub) + '.' };
   if (!(Number(c.value) > 0) || (c.kind !== 'pct' && c.kind !== 'amount')) return { ok: false, msg: 'الكود ده مش متظبّط، كلمينا على واتساب.' };
-  return { ok: true, c: { code: String(c.code || c.id || '').toUpperCase(), kind: c.kind, value: Number(c.value) } };
+  /* الكود اللي بيتحفظ هو معرّف المستند نفسه بعد تنظيفه — ممنوع يبقى فيه
+     "/" أو أي حرف يكسر مسار Firestore وقت تأكيد الطلب. */
+  const safeCode = String(c.id || c.code || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (!safeCode) return { ok: false, msg: 'الكود ده مش متظبّط، كلمينا على واتساب.' };
+  return { ok: true, c: { code: safeCode, kind: c.kind, value: Number(c.value) } };
 }
 async function fetchCoupon(code, fsMod, db) {
-  const sn = await fsMod.getDoc(fsMod.doc(db, 'coupons', code));
+  const safe = String(code || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  if (!safe) return null;
+  const sn = await fsMod.getDoc(fsMod.doc(db, 'coupons', safe));
   return sn.exists() ? Object.assign({ id: sn.id }, sn.data()) : null;
 }
 async function getFs() {
