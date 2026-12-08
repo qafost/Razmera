@@ -20,19 +20,13 @@ window.RZ_SHOP = (function () {
   function ck(id, v) { return v ? id + '::' + v : id; }
   function ckParse(k) { const s = String(k), i = s.indexOf('::'); return i < 0 ? { id: s, v: '' } : { id: s.slice(0, i), v: s.slice(i + 2) }; }
 
-  function cartMap() { return new Map(readLS('rz_cart', [])); }
-  function cartCount() { let n = 0; cartMap().forEach(q => { n += Number(q) || 0; }); return n; }
-  function saveCart(m) { writeLS('rz_cart', [...m]); if (window.RZ_activityChanged) window.RZ_activityChanged(); badge(); }
-  function addToCart(id, variant, qty) {
-    const m = cartMap(), k = ck(id, variant);
-    m.set(k, Math.min(99, (Number(m.get(k)) || 0) + (qty || 1)));
-    saveCart(m);
-  }
-  function setQty(key, qty) {
-    const m = cartMap();
-    if (qty <= 0) m.delete(key); else m.set(key, Math.min(99, qty));
-    saveCart(m);
-  }
+  /* السلة بقت في js/v4/cart.js — نفس المصدر للدراور ولصفحة السلة وللرئيسية.
+     الأسماء دي باقية زي ما هي عشان الصفحات اللي بتنادي عليها. */
+  function cartMap() { return window.RZ.cart.map; }
+  function cartCount() { return window.RZ.cart.count(); }
+  function saveCart() { window.RZ.cart.save(); }
+  function addToCart(id, variant, qty) { window.RZ.cart.add(id, variant, qty || 1); }
+  function setQty(key, qty) { window.RZ.cart.setQty(key, qty); }
 
   function wishSet() { return new Set(readLS('rz_wishlist', [])); }
   function saveWish(s) { writeLS('rz_wishlist', [...s]); }
