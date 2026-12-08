@@ -47,17 +47,27 @@
     var add = t.closest('[data-add], #pd-add');
     if (add) {
       var before = cartCount();
-      setTimeout(function () { if (cartCount() > before) stamp(add); }, 90);
+      var addId = add.getAttribute('data-add');
+      setTimeout(function () {
+        if (cartCount() <= before) return;
+        var live = addId ? document.querySelectorAll('[data-add="' + addId + '"]') : [add];
+        for (var i = 0; i < live.length; i++) stamp(live[i]);
+      }, 90);
       return;
     }
     var wish = t.closest('[data-wish]');
     if (wish) {
+      var wishId = wish.getAttribute('data-wish');
       setTimeout(function () {
-        if (!wish.classList.contains('on')) return;
-        var now = Date.now();
-        if (wish.__rzBloomAt && now - wish.__rzBloomAt < 600) return;
-        wish.__rzBloomAt = now;
-        bloom(wish);
+        var live = wishId ? document.querySelectorAll('[data-wish="' + wishId + '"]') : [wish];
+        for (var i = 0; i < live.length; i++) {
+          var b = live[i];
+          if (!b.classList.contains('on')) continue;
+          var now = Date.now();
+          if (b.__rzBloomAt && now - b.__rzBloomAt < 600) continue;
+          b.__rzBloomAt = now;
+          bloom(b);
+        }
       }, 90);
     }
   }, true);
