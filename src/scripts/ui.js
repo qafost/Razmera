@@ -183,28 +183,9 @@ const cart = new Map(store.read('rz_cart', [])); // id -> qty
 function saveWishlist() { store.write('rz_wishlist', [...wishlist]); if (window.RZ_activityChanged) window.RZ_activityChanged(); }
 function saveCart() { store.write('rz_cart', [...cart]); if (window.RZ_activityChanged) window.RZ_activityChanged(); }
 
-/* ---------- بطاقة منتج ---------- */
-function productCard(p) {
-  const sold = pSoldOut(p);
-  const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
-  const img = p.image
-    ? `<img class="real" src="${esc(safeImg(p.image))}" alt="${esc(p.name)}" loading="lazy">`
-    : '';
-  return `
-    <div class="pcard reveal${sold ? ' sold' : ''}" data-open-product="${p.id}">
-      <div class="ph" style="background:${p.tone}">${img}</div>
-      <div class="info">
-        <b>${esc(p.name)}</b>
-        <div class="row">
-          ${sold ? '<span class="price out">نفد المخزون</span>'
-                 : `<span class="price">${formatPrice(p.price)}${oldPrice}</span>
-          <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${esc(p.name)} للسلة">
-            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          </button>`}
-        </div>
-      </div>
-    </div>`;
-}
+/* ---------- بطاقة منتج ----------
+   الشكل نفسه مكتوب في js/catalog.js عشان الرئيسية والمتجر يستخدموا نفس الكارت. */
+function productCard(p) { return window.RZ.productCard(p); }
 
 /* ---------- أقسام الرئيسية ---------- */
 async function renderRail(filter = 'new') {
@@ -683,6 +664,7 @@ function bindGlobal() {
 
     const openStore = t.closest('[data-open-store]');
     if (openStore) {
+      e.preventDefault();
       closeViews();
       renderStore(openStore.dataset.openStore).then(() => openView('view-store'));
       return;

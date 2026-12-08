@@ -217,8 +217,8 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 .site-header{ width:100%; }
 .site-header .brandmark{ height:30px; width:auto; filter:brightness(0) invert(1) opacity(.95); }
 .site-header .wordmark{ display:none; }
-.main-nav button{ font-size:12.5px; letter-spacing:.02em; color:var(--muted); background:none; border:0; padding:6px 10px; }
-.main-nav button:hover{ color:var(--gold); }
+.main-nav button,.main-nav a{ text-decoration:none; font-size:12.5px; letter-spacing:.02em; color:var(--muted); background:none; border:0; padding:6px 10px; }
+.main-nav button:hover,.main-nav a:hover{ color:var(--gold); }
 .icon-btn{
   width:38px; height:38px; border-radius:999px; border:var(--hair) solid var(--line);
   background:transparent; color:var(--ink); display:grid; place-items:center;
@@ -329,7 +329,7 @@ body, button, input, select, textarea{ font-family:var(--font-body); }
     top:12px; left:0; right:0; width:calc(100% - 48px); max-width:1240px;
     margin:0 auto !important; padding-inline:18px;
   }
-  .site-header .main-nav button{ font-size:12.5px; padding:7px 11px; }
+  .site-header .main-nav button,.main-nav a{ text-decoration:none; font-size:12.5px; padding:7px 11px; }
 }
 @media(max-width:899px){
   .site-header .main-nav{ display:none !important; }

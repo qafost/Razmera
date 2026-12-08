@@ -19,19 +19,19 @@
 <body>
 
   <link rel="stylesheet" href="css/tokens.css?v=143445e9">
-  <link rel="stylesheet" href="css/base.css?v=a43791b1">
+  <link rel="stylesheet" href="css/base.css?v=7dd2078a">
   <link rel="stylesheet" href="css/components.css?v=f2440af5">
-  <link rel="stylesheet" href="css/pages.css?v=793b7c08">
+  <link rel="stylesheet" href="css/pages.css?v=1c555cb6">
 </head>
 <body>
 
   <header class="site-header">
     <div class="hd-start">
       <nav class="main-nav" aria-label="الأقسام">
-        <button data-open-store="all">المتجر</button>
-        <button data-open-store="lingerie">لانجري</button>
-        <button data-open-store="homeware">هوم وير</button>
-        <button data-open-store="sale">العروض</button>
+        <a href="shop.html" data-open-store="all">المتجر</a>
+        <a href="shop.html?c=lingerie" data-open-store="lingerie">لانجري</a>
+        <a href="shop.html?c=homeware" data-open-store="homeware">هوم وير</a>
+        <a href="shop.html?c=sale" data-open-store="sale">العروض</a>
       </nav>
       <button class="icon-btn search-pill" aria-label="بحث" data-open-search>
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -242,7 +242,8 @@
 
   <script src="js/firebase.js?v=282d729e"></script>
   <script src="js/data.js?v=af3d5638"></script>
-  <script src="js/ui.js?v=2f1dbc8d"></script>
+  <script src="js/catalog.js?v=03faa976"></script>
+  <script src="js/ui.js?v=6bc17905"></script>
   <script src="js/hero.js?v=5a3182c8"></script>
 </body>
 </html>

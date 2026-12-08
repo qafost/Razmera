@@ -339,11 +339,11 @@
   .site-header{ padding:10px 20px; margin-top:var(--s2); }
   .site-header .brandmark{ height:54px; }
   .main-nav{ display:flex; align-items:center; gap:4px; }
-  .main-nav button{
+  .main-nav button,.main-nav a{
     white-space:nowrap; font-size:16.5px; font-weight:500; padding:10px 20px; border-radius:999px; color:var(--ink-soft);
     transition:background .2s, color .2s;
   }
-  .main-nav button:hover{ background:var(--well); color:var(--ink); }
+  .main-nav button:hover,.main-nav a:hover{ background:var(--well); color:var(--ink); }
   .hd-start{ gap:14px; }
   .search-pill{
     width:auto; height:46px; border-radius:999px; padding:0 20px 0 22px; gap:10px;
