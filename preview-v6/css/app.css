@@ -76,12 +76,13 @@ body{
 .coll img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .coll:only-child{
   flex:1 1 auto; max-width:none; aspect-ratio:auto; height:clamp(240px,28vh,330px);
-  display:grid; grid-template-columns:1fr 34%; background:var(--surface);
+  display:grid; grid-template-columns:1fr 34%; align-items:stretch; background:var(--surface);
 }
 .coll:only-child img{ position:static; order:2; height:100%; object-position:center 24%; }
 .coll:only-child .coll-label{
   position:static; inset:auto; background:transparent; border-radius:0;
-  padding:var(--s7) var(--s8); justify-content:center; align-items:flex-start; gap:var(--s3);
+  align-self:center; height:auto; padding:0 var(--s7);
+  justify-content:center; align-items:flex-start; gap:var(--s3);
 }
 .coll:only-child .coll-label b{ font-size:clamp(30px,3vw,42px); letter-spacing:-.02em; }
 .coll:only-child .coll-label span{ font-size:14px; }

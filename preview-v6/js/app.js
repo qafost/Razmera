@@ -41,6 +41,7 @@ function renderCollections(products) {
     const first = products.find(p => p.category === c.id);
     return first ? { c, img: first.image } : null;
   }).filter(Boolean);
+  if (items.length < 2) { const sec = rail.closest('section'); if (sec) sec.hidden = true; return; }
   rail.innerHTML = items.map(({ c, img }) => `
         <a class="coll" href="shop.html">
           <img src="${esc(img)}" alt="" loading="lazy">
