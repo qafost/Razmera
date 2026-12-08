@@ -52,9 +52,7 @@
       : '';
 
     root.innerHTML =
-      '<div class="pd2-photo melt">' +
-        '<div class="melt-bg" aria-hidden="true"><img id="pd-img-bg" src="' + S.esc(imgs[0]) + '" alt=""></div>' +
-        '<img class="melt-img" id="pd-img" src="' + S.esc(imgs[0]) + '" alt="' + S.esc(p.name) + '"></div>' +
+      '<div class="pd2-photo"><img id="pd-img" src="' + S.esc(imgs[0]) + '" alt="' + S.esc(p.name) + '"></div>' +
       '<section class="pd2-sheet">' +
         thumbsHtml +
         '<span class="pd2-eyebrow">' + S.esc(p.category === 'homeware' ? 'هوم وير' : 'لانجري') + '</span>' +
@@ -95,10 +93,7 @@
     var thumbs = document.getElementById('pd-thumbs');
     if (thumbs) thumbs.addEventListener('click', function (e) {
       var b = e.target.closest('[data-img]'); if (!b) return;
-      var src = b.getAttribute('data-img');
-      document.getElementById('pd-img').src = src;
-      var bg = document.getElementById('pd-img-bg');
-      if (bg) bg.src = src;
+      document.getElementById('pd-img').src = b.getAttribute('data-img');
       thumbs.querySelectorAll('.pd2-thumb').forEach(function (x) { x.classList.toggle('on', x === b); });
     });
 
