@@ -321,3 +321,12 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
    340px فيخنق المحتوى لعرض صفر (صفحة التأكيد والصفحات القانونية) */
 .co-wrap, .legal-wrap{ padding-inline:clamp(16px,4vw,32px) !important; }
 @media(min-width:900px){ .co-wrap{ max-width:1120px; } }
+
+/* --------- كارت قسم لسه مفيش له صورة في الكتالوج: يبقى مقصود مش ناقص ------- */
+.cat.cat--nophoto{
+  align-items:center !important; justify-content:center !important; text-align:center !important;
+  background:
+    radial-gradient(85% 130% at 50% 0%, rgba(217,178,122,.17), transparent 62%),
+    linear-gradient(150deg,#221A15,#16120F) !important;
+}
+.cat.cat--nophoto .label{ align-items:center !important; text-align:center !important; gap:5px !important; }

@@ -161,7 +161,7 @@ async function renderCatTiles() {
   wrap.innerHTML = cats.map((c, i) => {
     const pic = c.image || firstImg[c.id];
     return `
-    <button class="cat c${(i % 4) + 1} reveal" data-open-store="${esc(c.id)}">
+    <button class="cat c${(i % 4) + 1} reveal${pic ? '' : ' cat--nophoto'}" data-open-store="${esc(c.id)}">
       ${pic ? `<img class="cimg" src="${esc(safeImg(pic))}" alt="" loading="lazy">` : ''}
       <span class="label"><b>${esc(c.name)}</b><span>${esc(c.subtitle || '')}</span></span>
     </button>`;
