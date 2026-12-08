@@ -1111,7 +1111,7 @@ body.page-auth .auth-step.is-first .view-head{display:none}
   --melt-ground:#DED5CA;
   --melt-top:92px;
   --melt-bottom:132px;
-  --melt-x:36px;
+  --melt-x:40px;
   position:relative;background:var(--melt-ground);isolation:isolate;
 }
 .melt-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
@@ -1119,11 +1119,11 @@ body.page-auth .auth-step.is-first .view-head{display:none}
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%;
   filter:blur(26px) saturate(1.06);transform:scale(1.16);
   -webkit-mask-image:
-    linear-gradient(to bottom,transparent 0,#000 calc(var(--melt-top) + 36px),#000 calc(100% - var(--melt-bottom) - 36px),transparent 100%),
-    linear-gradient(to right,transparent 0,#000 calc(var(--melt-x) + 24px),#000 calc(100% - var(--melt-x) - 24px),transparent 100%);
+    linear-gradient(to bottom,transparent 0,#000 calc(var(--melt-top) + 72px),#000 calc(100% - var(--melt-bottom) - 72px),transparent 100%),
+    linear-gradient(to right,transparent 0,#000 calc(var(--melt-x) + 56px),#000 calc(100% - var(--melt-x) - 56px),transparent 100%);
   mask-image:
-    linear-gradient(to bottom,transparent 0,#000 calc(var(--melt-top) + 36px),#000 calc(100% - var(--melt-bottom) - 36px),transparent 100%),
-    linear-gradient(to right,transparent 0,#000 calc(var(--melt-x) + 24px),#000 calc(100% - var(--melt-x) - 24px),transparent 100%);
+    linear-gradient(to bottom,transparent 0,#000 calc(var(--melt-top) + 72px),#000 calc(100% - var(--melt-bottom) - 72px),transparent 100%),
+    linear-gradient(to right,transparent 0,#000 calc(var(--melt-x) + 56px),#000 calc(100% - var(--melt-x) - 56px),transparent 100%);
   -webkit-mask-composite:source-in;mask-composite:intersect;
 }
 .melt-img{
@@ -1150,7 +1150,7 @@ body.product,.pd2{background:var(--melt-ground,#DED5CA)}
 .pd2-row{align-items:center}
 .pd2-row .pd2-lbl{font-size:12px;letter-spacing:0;color:#8A7F76;font-weight:400}
 .pd2-step{
-  display:inline-flex;align-items:stretch;height:44px;width:136px;
+  display:inline-flex;align-items:stretch;height:44px;width:140px;
   border:1px solid rgba(14,13,12,.12);border-radius:999px;background:transparent;
   overflow:hidden;
 }
