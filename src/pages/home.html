@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<!--#partial head-->
+</head>
+<body>
+
+<!--#partial header-->
+
+  <main id="home">
+
+    <!-- الهيرو: سلايدر أوتوماتيك -->
+    <section class="hero" id="hero" aria-roledescription="carousel" aria-label="مجموعة رازميرا">
+      <div class="hero-track" id="hero-track">
+        <article class="hero-slide is-active" aria-roledescription="slide" aria-label="1 من 3">
+          <div class="hero-media">
+            <img id="hero-slide-1" src="assets/products/4485-01-blue.webp" alt="من المجموعة الجديدة">
+          </div>
+        </article>
+        <article class="hero-slide" aria-roledescription="slide" aria-label="2 من 3" aria-hidden="true">
+          <div class="hero-media">
+            <img id="hero-slide-2" src="assets/products/358-01-burgundy.webp" alt="من المجموعة الجديدة" loading="lazy">
+          </div>
+        </article>
+        <article class="hero-slide" aria-roledescription="slide" aria-label="3 من 3" aria-hidden="true">
+          <div class="hero-media">
+            <img id="hero-slide-3" src="assets/products/309-01-navy.webp" alt="من المجموعة الجديدة" loading="lazy">
+          </div>
+        </article>
+      </div>
+
+      <div class="hero-veil" aria-hidden="true"></div>
+      <img class="hero-ghost" src="assets/logo-mark-cream.svg" alt="" aria-hidden="true">
+
+      <div class="hero-content" id="hero-content">
+        <span class="hero-eyebrow"><img src="assets/sprig.png" alt="" aria-hidden="true">رازميرا</span>
+        <h1 class="hero-title" id="hero-cap-text">مجموعة الموسم الجديدة</h1>
+        <a href="#new" class="hero-cta" id="hero-cap-go">تسوّقي الآن</a>
+        <div class="hero-meta">
+          <span>المجموعة الحالية</span><i></i><b id="hero-count">—</b><span>موديل</span>
+        </div>
+      </div>
+
+      <div class="hero-dots" id="hero-dots" role="tablist" aria-label="صور المجموعة">
+        <button class="hero-dot is-active" role="tab" aria-selected="true" aria-label="الصورة 1"></button>
+        <button class="hero-dot" role="tab" aria-selected="false" aria-label="الصورة 2"></button>
+        <button class="hero-dot" role="tab" aria-selected="false" aria-label="الصورة 3"></button>
+      </div>
+
+      <div class="hero-progress" aria-hidden="true"><i id="hero-bar"></i></div>
+    </section>
+
+    <section class="promise reveal">
+      <div class="f">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span id="promise-1">تغليف سري</span>
+      </div>
+      <div class="sep"></div>
+      <div class="f">
+        <svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="1.5"/><path d="M16 10h3l2 3v4h-5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="17.5" cy="17.5" r="1.5"/></svg>
+        <span id="promise-2">توصيل لكل المحافظات</span>
+      </div>
+      <div class="sep"></div>
+      <div class="f">
+        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>
+        <span id="promise-3">الدفع عند الاستلام</span>
+      </div>
+    </section>
+
+    <!-- فلاتر الأقسام -->
+    <nav class="chips" aria-label="تصفية الأقسام" id="chips">
+      <button class="chip active" data-filter="all">الكل</button>
+      <button class="chip" data-filter="lingerie">لانجري</button>
+      <button class="chip" data-filter="homeware">هوم وير</button>
+      <button class="chip" data-filter="new">وصل حديثًا</button>
+      <button class="chip" data-filter="bestseller">الأكثر مبيعًا</button>
+      <button class="chip" data-filter="sale">العروض</button>
+    </nav>
+
+    <!-- وصل حديثًا -->
+    <section class="section" id="new">
+      <div class="sec-head reveal">
+        <span class="idx">01</span>
+        <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-new">وصل حديثًا</span></h2>
+        <button class="more" data-open-store="new">عرض الكل</button>
+      </div>
+      <div class="rail" id="rail"><!-- بتتبني من js/app.js --></div>
+    </section>
+
+    <!-- الأقسام -->
+    <section class="section">
+      <div class="sec-head reveal">
+        <span class="idx">02</span>
+        <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-cats">تسوّقي حسب القسم</span></h2>
+      </div>
+      <div class="duo" id="cat-duo">
+        <button class="cat c1 reveal" data-open-store="lingerie">
+          <span class="label"><b>لانجري</b><span>قطع ناعمة بتفاصيل فاخرة</span></span>
+        </button>
+        <button class="cat c2 reveal" data-open-store="homeware">
+          <span class="label"><b>هوم وير</b><span>لمسة دفء لبيتك</span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- بانر البراند -->
+    <section class="banner reveal">
+      <div class="bcontent">
+        <img class="sp" src="assets/sprig.png" alt="" aria-hidden="true">
+        <h3 id="banner-title">قطع تُقتنى</h3>
+        <p id="banner-text">خامات مختارة وتفاصيل مدروسة، من أول غرزة لآخر تغليف.</p>
+        <button class="story-link" id="banner-cta" data-open-info="story">اكتشفي قصة رازميرا</button>
+      </div>
+    </section>
+
+    <!-- الأكثر مبيعًا -->
+    <section class="section" id="bestsellers">
+      <div class="sec-head reveal">
+        <span class="idx">03</span>
+        <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-best">الأكثر مبيعًا</span></h2>
+        <button class="more" data-open-store="bestseller">عرض الكل</button>
+      </div>
+      <div class="grid2" id="grid"><!-- بتتبني من js/app.js --></div>
+    </section>
+
+    <div class="orn" aria-hidden="true">
+      <svg viewBox="0 0 160 30" fill="none">
+        <path d="M3 27C21 7 49 2 80 2s59 5 77 25" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+        <path d="M80 2v7" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>
+        <circle cx="80" cy="12" r="2" fill="currentColor"/>
+      </svg>
+    </div>
+  </main>
+
+<!--#partial footer-->
+
+<!--#partial bottombar-->
+
+<!--#partial cartdrawer-->
+
+  <script src="js/firebase.js?v={{h:src/scripts/firebase.js}}"></script>
+  <script src="js/data.js?v={{h:src/scripts/data.js}}"></script>
+  <script src="js/ui.js?v={{h:src/scripts/ui.js}}"></script>
+  <script src="js/hero.js?v={{h:src/scripts/hero.js}}"></script>
+</body>
+</html>

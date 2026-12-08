@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://qafost.github.io/Razmera/sitemap.xml

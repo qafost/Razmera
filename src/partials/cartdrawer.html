@@ -1,0 +1,26 @@
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="drawer" id="drawer-cart" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>سلة التسوق</h2>
+      <button class="icon-btn" data-close-drawer aria-label="إغلاق">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="cart-body"></div>
+    <div class="drawer-foot" id="cart-foot" hidden>
+      <div class="total-row">
+        <span>الإجمالي</span>
+        <b id="cart-total">0 ج.م</b>
+      </div>
+      <button class="cta wide" id="checkout-btn">إتمام الطلب</button>
+      <button class="share-btn" data-share-cart>ابعتي السلة على واتساب</button>
+      <p class="foot-note">الدفع عند الاستلام — التوصيل لكل المحافظات.</p>
+    </div>
+    <div class="empty-state" id="cart-empty">
+      <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+      <p>السلة فاضية.<br>ضيفي حاجة حلوة من المتجر.</p>
+      <button class="cta" data-open-store="all">تسوّقي دلوقتي</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" hidden></div>
