@@ -947,3 +947,6 @@ body.page-auth .auth-step.is-first .view-head{display:none}
   .pcard .addbtn.added::after,.cta.added::after{opacity:1;transform:none}
   .pcard .heart.bloom::before,.pcard .heart .p{display:none}
 }
+
+/* القلب المسجّل: تعبئة ذهبية واضحة فوق أي fill جوه الأيقونة */
+.pcard .heart.on svg, .pcard .heart.on svg *{fill:#B99B6C !important;stroke:#B99B6C !important}
