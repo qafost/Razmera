@@ -305,7 +305,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
 
 /* ============================ كروت الأقسام بصور ======================== */
 .cat{ position:relative; overflow:hidden; isolation:isolate; }
-.cat .cat-img{
+.cat .cat-img, .cat .cimg{
   position:absolute; inset:0; width:100%; height:100%;
   object-fit:cover; object-position:center 18%;
   z-index:-2; opacity:.62;
@@ -316,3 +316,8 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
   background:linear-gradient(to top, rgba(16,12,9,.94) 6%, rgba(16,12,9,.55) 46%, rgba(16,12,9,.18) 100%);
 }
 .cat .label{ position:relative; z-index:1; }
+
+/* حشو الصفحات اللي بتاخد --gutter الخام: على الشاشات الواسعة كان بيوصل
+   340px فيخنق المحتوى لعرض صفر (صفحة التأكيد والصفحات القانونية) */
+.co-wrap, .legal-wrap{ padding-inline:clamp(16px,4vw,32px) !important; }
+@media(min-width:900px){ .co-wrap{ max-width:1120px; } }

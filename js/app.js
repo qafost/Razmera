@@ -146,11 +146,26 @@ async function renderCatTiles() {
   const wrap = document.getElementById('cat-duo');
   if (!wrap) return;
   const cats = await DATA.getCategories();
-  wrap.innerHTML = cats.map((c, i) => `
+  /* لو القسم مش ليه صورة مرفوعة، بناخد صورة أول منتج ظاهر فيه من الكتالوج
+     نفسه — صور المتجر الحقيقية، مفيش صور من بره. */
+  let firstImg = {};
+  try {
+    const list = await DATA.getProducts('all');
+    (list || []).forEach(p => {
+      const c = p && p.category;
+      if (!c || firstImg[c]) return;
+      const im = (p.images && p.images[0]) || p.image;
+      if (im) firstImg[c] = im;
+    });
+  } catch (e) { firstImg = {}; }
+  wrap.innerHTML = cats.map((c, i) => {
+    const pic = c.image || firstImg[c.id];
+    return `
     <button class="cat c${(i % 4) + 1} reveal" data-open-store="${esc(c.id)}">
-      ${c.image ? `<img class="cimg" src="${esc(safeImg(c.image))}" alt="" loading="lazy">` : ''}
+      ${pic ? `<img class="cimg" src="${esc(safeImg(pic))}" alt="" loading="lazy">` : ''}
       <span class="label"><b>${esc(c.name)}</b><span>${esc(c.subtitle || '')}</span></span>
-    </button>`).join('');
+    </button>`;
+  }).join('');
 }
 
 /* ---------- الحالة المحلية ---------- */
