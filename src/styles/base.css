@@ -337,4 +337,4 @@ body, button, input, select, textarea{ font-family:var(--font-body); }
 }
 
 /* الشريط السفلي للموبايل بس: على الكمبيوتر بيتشال من الشاشة (كان بيشيله rznav قبل كده) */
-@media (min-width:900px){ .bottomnav{ display:none !important; } }
+@media (min-width:900px){ .bottomnav{ display:none !important; } .site-footer{ margin-bottom:0; } }

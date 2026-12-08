@@ -1535,3 +1535,5 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
     linear-gradient(150deg,#221A15,#16120F) !important;
 }
 .cat.cat--nophoto .label{ align-items:center !important; text-align:center !important; gap:5px !important; }
+
+@media (min-width:900px){ .site-footer{ margin-bottom:0; } }
