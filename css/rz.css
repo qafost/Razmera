@@ -1,15 +1,15 @@
 /* ============================================================================
    RAZMERA — ورقة المتجر الوحيدة
    كل سطح بيحدد لونه الأمامي بنفسه. مفيش custom properties، مفيش var().
-   الأرضي #E6DBD2 · الحبر #171310 · الحبر التاني #5C534C · العنابي #6E1F2A
-   الكريمي #F7F1EA · الغامق #14100D
+   الأرضي #E6DBD2 · الحبر #0E0D0C · الحبر التاني #5C534C · العنابي #7A5A2E
+   الكريمي #F6F3EC · الغامق #0E0D0C
    ========================================================================== */
 
 /* ---------- أساس ---------- */
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{
-  margin:0;background:#E6DBD2;color:#171310;
+  margin:0;background:#E6DBD2;color:#0E0D0C;
   font-family:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
   font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
   overflow-x:hidden;
@@ -19,14 +19,14 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 h1,h2,h3,h4,p{margin:0}
 ul,ol{margin:0;padding:0;list-style:none}
-:focus-visible{outline:2px solid #6E1F2A;outline-offset:3px}
+:focus-visible{outline:2px solid #7A5A2E;outline-offset:3px}
 [hidden]{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* حبيبات خفيفة فوق الأرضي — مش صورة، تدرّج واحد ثابت */
 body::before{
   content:'';position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.35;
-  background-image:radial-gradient(rgba(23,19,16,.055) .5px,transparent .5px);
+  background-image:radial-gradient(rgba(14,13,12,.055) .5px,transparent .5px);
   background-size:3px 3px;mix-blend-mode:multiply;
 }
 body > *{position:relative;z-index:2}
@@ -34,14 +34,14 @@ body > *{position:relative;z-index:2}
 /* ---------- مقاسات ---------- */
 .wrap{width:min(100% - 40px,1180px);margin-inline:auto}
 .wide{width:min(100% - 40px,1360px);margin-inline:auto}
-.rule{display:block;flex:1;height:1px;background:rgba(23,19,16,.14)}
+.rule{display:block;flex:1;height:1px;background:rgba(14,13,12,.14)}
 
 /* ---------- الهيدر ---------- */
 .site-header{
   position:sticky;top:0;z-index:50;
   display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
   gap:10px;padding:14px max(18px,4vw);
-  background:rgba(20,16,13,.92);color:#F7F1EA;
+  background:rgba(14,13,12,.92);color:#F6F3EC;
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
 }
 .site-header .brand{display:flex;justify-content:center;align-items:center}
@@ -58,17 +58,17 @@ body > *{position:relative;z-index:2}
 .bagdot{
   position:absolute;inset-block-start:2px;inset-inline-end:2px;
   min-width:16px;height:16px;padding:0 4px;display:inline-flex;align-items:center;justify-content:center;
-  background:#6E1F2A;color:#F7F1EA;font-size:9.5px;line-height:1;border-radius:999px;letter-spacing:0;
+  background:#7A5A2E;color:#F6F3EC;font-size:9.5px;line-height:1;border-radius:999px;letter-spacing:0;
 }
 .main-nav{display:none}
 body.home .main-nav{display:none!important}
 
 /* البحث في الهيدر: أيقونة على الموبايل، وسطر واحد مقصوص على الديسكتوب — ممنوع يلف */
 .search-pill{width:38px;padding:0;gap:0;overflow:hidden;flex:0 0 auto;max-width:100%}
-.search-pill .s-label{display:none;min-width:0;font-family:'Tajawal',sans-serif;font-size:12.5px;letter-spacing:.02em;color:rgba(247,241,234,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search-pill .s-label{display:none;min-width:0;font-family:'Tajawal',sans-serif;font-size:12.5px;letter-spacing:.02em;color:rgba(246,243,236,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:901px){
   .search-pill{width:auto;min-width:200px;max-width:260px;height:34px;padding:0 13px;gap:9px;justify-content:flex-start;
-    border:1px solid rgba(247,241,234,.20);border-radius:999px}
+    border:1px solid rgba(246,243,236,.20);border-radius:999px}
   .search-pill .s-label{display:block;flex:1 1 auto}
   .search-pill svg{flex:0 0 20px}
 }
@@ -77,17 +77,17 @@ body.home .main-nav{display:none!important}
 
 /* ---------- الفوتر ---------- */
 .site-footer{
-  background:#14100D;color:#F7F1EA;
+  background:#0E0D0C;color:#F6F3EC;
   padding:clamp(46px,7vw,86px) max(20px,4vw) clamp(38px,6vw,64px);
   text-align:center;margin-block-start:clamp(48px,7vw,96px);
 }
 .site-footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin-block-end:26px}
 .site-footer .links a,.site-footer .links button{
-  font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(247,241,234,.72);
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(246,243,236,.72);
   font-family:'Tajawal',sans-serif;background:none;border:0;
 }
-.site-footer .links a:hover{color:#F7F1EA}
-.site-footer small{display:block;font-size:10px;letter-spacing:.2em;color:rgba(247,241,234,.45);margin-block-end:clamp(20px,3vw,34px)}
+.site-footer .links a:hover{color:#F6F3EC}
+.site-footer small{display:block;font-size:10px;letter-spacing:.2em;color:rgba(246,243,236,.45);margin-block-end:clamp(20px,3vw,34px)}
 .foot-word img{margin-inline:auto;width:min(360px,62vw);height:auto;filter:brightness(0) invert(1);opacity:.9}
 
 /* ---------- الشريط السفلي: أربعة عناصر، الرابع المزيد ---------- */
@@ -95,7 +95,7 @@ body.home .main-nav{display:none!important}
   position:fixed;inset-inline:0;inset-block-end:0;z-index:60;
   display:none;grid-template-columns:repeat(4,1fr);
   background:rgba(230,219,210,.97);
-  border-top:1px solid rgba(23,19,16,.10);
+  border-top:1px solid rgba(14,13,12,.10);
   padding:9px 6px calc(9px + env(safe-area-inset-bottom,0px));
 }
 @media (max-width:760px){ .bottomnav{display:grid} }
@@ -105,15 +105,15 @@ body.home .main-nav{display:none!important}
   text-transform:uppercase;background:none;border:0;padding:4px 0;
 }
 .bottomnav .item svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.bottomnav .item.active{color:#6E1F2A}
-.bottomnav .item .bagdot{inset-block-start:0;inset-inline-start:calc(50% + 7px);inset-inline-end:auto;color:#F7F1EA}
+.bottomnav .item.active{color:#7A5A2E}
+.bottomnav .item .bagdot{inset-block-start:0;inset-inline-start:calc(50% + 7px);inset-inline-end:auto;color:#F6F3EC}
 .bottomnav .item > span:not(.bagdot){position:static;width:auto;height:auto;clip:auto;display:block;line-height:1;color:inherit}
 @media (min-width:761px){ body.home .bottomnav{display:none!important} }
 @media (max-width:760px){ .site-footer{padding-block-end:calc(96px + env(safe-area-inset-bottom,0px))} }
 
 /* ورقة المزيد */
 .moresheet{position:fixed;inset:0;z-index:90}
-.moresheet-bd{position:absolute;inset:0;background:rgba(20,16,13,.42);opacity:0;transition:opacity .2s}
+.moresheet-bd{position:absolute;inset:0;background:rgba(14,13,12,.42);opacity:0;transition:opacity .2s}
 .moresheet.on .moresheet-bd{opacity:1}
 .moresheet-panel{
   position:absolute;inset-inline:0;inset-block-end:0;background:#E6DBD2;
@@ -122,14 +122,14 @@ body.home .main-nav{display:none!important}
   transition:transform .24s cubic-bezier(.2,.7,.3,1);
 }
 .moresheet.on .moresheet-panel{transform:translateY(0)}
-.moresheet-panel b{font-family:'Bodoni Moda',serif;font-weight:400;font-size:22px;color:#171310;margin-block-end:14px}
-.moresheet-panel a{display:block;padding:14px 0;border-top:1px solid rgba(23,19,16,.12);color:#171310;font-size:15px}
-.moresheet-panel button{margin-block-start:18px;background:#171310;color:#E6DBD2;padding:14px 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.moresheet-panel b{font-family:'Bodoni Moda',serif;font-weight:400;font-size:22px;color:#0E0D0C;margin-block-end:14px}
+.moresheet-panel a{display:block;padding:14px 0;border-top:1px solid rgba(14,13,12,.12);color:#0E0D0C;font-size:15px}
+.moresheet-panel button{margin-block-start:18px;background:#0E0D0C;color:#E6DBD2;padding:14px 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
 
 /* ---------- الهيرو ---------- */
 .hero{
   position:relative;isolation:isolate;overflow:hidden;
-  min-height:clamp(460px,74vh,760px);background:#14100D;
+  min-height:clamp(460px,74vh,760px);background:#0E0D0C;
   display:block;
 }
 .hero-track{position:absolute;inset:0}
@@ -141,63 +141,63 @@ body.home .main-nav{display:none!important}
   transform:scale(1.06);transition:transform 9s linear;
 }
 .hero-slide.is-active .hero-media img{transform:scale(1)}
-.hero-veil{position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(20,16,13,.82) 4%,rgba(20,16,13,.30) 42%,rgba(20,16,13,.10) 70%)}
+.hero-veil{position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(14,13,12,.82) 4%,rgba(14,13,12,.30) 42%,rgba(14,13,12,.10) 70%)}
 .hero-content{
   position:relative;z-index:2;min-height:inherit;
   display:flex;flex-direction:column;justify-content:flex-end;gap:18px;
   padding:clamp(28px,5vw,64px) max(20px,5vw) clamp(72px,9vw,110px);
-  color:#F7F1EA;
+  color:#F6F3EC;
 }
-.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(247,241,234,.8)}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:rgba(246,243,236,.8)}
 .hero-eyebrow img{height:16px;width:auto;filter:brightness(0) invert(1);opacity:.85}
 .hero-title{
-  font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;
-  font-size:clamp(38px,6.4vw,86px);line-height:.98;letter-spacing:-.02em;color:#F7F1EA;
+  font-family:'Bodoni Moda','Amiri',serif;font-weight:400;
+  font-size:clamp(38px,6.4vw,86px);line-height:.98;letter-spacing:-.02em;color:#F6F3EC;
   max-width:16ch;text-wrap:balance;
 }
-.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(247,241,234,.75)}
-.hero-meta .n{font-family:'Bodoni Moda',serif;font-size:13px;letter-spacing:.06em;color:#F7F1EA}
+.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:rgba(246,243,236,.75)}
+.hero-meta .n{font-family:'Bodoni Moda',serif;font-size:13px;letter-spacing:.06em;color:#F6F3EC}
 .hero-cta{
   align-self:flex-start;margin-block-start:4px;
   display:inline-flex;align-items:center;justify-content:center;
-  height:50px;padding:0 30px;border:1px solid rgba(247,241,234,.7);
-  color:#F7F1EA;font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:none;
+  height:50px;padding:0 30px;border:1px solid rgba(246,243,236,.7);
+  color:#F6F3EC;font-size:11px;letter-spacing:.2em;text-transform:uppercase;background:none;
   transition:background .25s,color .25s;
 }
-.hero-cta:hover{background:#F7F1EA;color:#14100D}
+.hero-cta:hover{background:#F6F3EC;color:#0E0D0C}
 .hero-dots{position:absolute;z-index:3;inset-inline-end:max(20px,5vw);inset-block-end:clamp(30px,5vw,56px);display:flex;gap:10px}
-.hero-dots button{width:26px;height:2px;background:rgba(247,241,234,.34);transition:background .3s}
-.hero-dots button[aria-selected="true"]{background:#F7F1EA}
-.hero-progress{position:absolute;z-index:3;inset-inline:0;inset-block-end:0;height:2px;background:rgba(247,241,234,.14)}
-.hero-progress i{display:block;height:100%;width:0;background:#F7F1EA;transition:width .2s linear}
+.hero-dots button{width:26px;height:2px;background:rgba(246,243,236,.34);transition:background .3s}
+.hero-dots button[aria-selected="true"]{background:#F6F3EC}
+.hero-progress{position:absolute;z-index:3;inset-inline:0;inset-block-end:0;height:2px;background:rgba(246,243,236,.14)}
+.hero-progress i{display:block;height:100%;width:0;background:#F6F3EC;transition:width .2s linear}
 
 /* ---------- الوعد + الشرائح ---------- */
 .promise{
   display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,34px);
-  padding:18px max(20px,5vw);border-bottom:1px solid rgba(23,19,16,.10);background:#E6DBD2;
+  padding:18px max(20px,5vw);border-bottom:1px solid rgba(14,13,12,.10);background:#E6DBD2;
 }
 .promise .f{display:inline-flex;align-items:center;gap:8px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5C534C}
 .promise .f svg{width:15px;height:15px;fill:none;stroke:#5C534C;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.promise .sep{width:1px;height:14px;background:rgba(23,19,16,.16)}
+.promise .sep{width:1px;height:14px;background:rgba(14,13,12,.16)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:clamp(18px,3vw,30px) max(20px,5vw) 0;justify-content:center}
 .chip{
   padding:9px 16px;font-size:11px;letter-spacing:.1em;color:#5C534C;
-  border:1px solid rgba(23,19,16,.16);background:none;transition:background .2s,color .2s,border-color .2s;
+  border:1px solid rgba(14,13,12,.16);background:none;transition:background .2s,color .2s,border-color .2s;
 }
-.chip:hover{border-color:rgba(23,19,16,.4)}
-.chip.active{background:#171310;color:#E6DBD2;border-color:#171310}
+.chip:hover{border-color:rgba(14,13,12,.4)}
+.chip.active{background:#0E0D0C;color:#E6DBD2;border-color:#0E0D0C}
 
 /* ---------- الأقسام ---------- */
 .section{padding-block-start:clamp(44px,7vw,96px)}
 .sec-head{display:flex;align-items:flex-end;gap:16px;padding:0 max(20px,5vw);margin-block-end:clamp(20px,3vw,34px)}
 .sec-head .idx{
-  font-family:'Bodoni Moda',serif;font-size:clamp(30px,4.4vw,54px);line-height:.8;color:#6E1F2A;
+  font-family:'Bodoni Moda',serif;font-size:clamp(30px,4.4vw,54px);line-height:.8;color:#7A5A2E;
   letter-spacing:-.02em;flex:0 0 auto;opacity:.9;
 }
 .sec-head h2{
   display:inline-flex;align-items:center;gap:10px;
-  font-family:'Tajawal',sans-serif;font-weight:500;font-size:clamp(22px,3vw,34px);
-  letter-spacing:-.01em;color:#171310;line-height:1.1;
+  font-family:'Amiri',serif;font-weight:700;font-size:clamp(22px,3vw,34px);
+  letter-spacing:-.01em;color:#0E0D0C;line-height:1.1;
 }
 .sec-head h2 img{height:22px;width:auto;opacity:.55}
 .sec-head .more{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#5C534C;margin-inline-start:auto}
@@ -228,7 +228,7 @@ body.home .main-nav{display:none!important}
 .pcard:hover .ph img.real,.pcard.alt-on .ph img.real{opacity:0}
 .pcard:hover .ph img{transform:scale(1.03)}
 .pcard .info{display:flex;flex-direction:column;gap:6px;text-align:start}
-.pcard .info b{font-family:'Tajawal',sans-serif;font-weight:500;font-size:clamp(13px,1.15vw,15px);line-height:1.45;color:#171310}
+.pcard .info b{font-family:'Tajawal',sans-serif;font-weight:500;font-size:clamp(13px,1.15vw,15px);line-height:1.45;color:#0E0D0C}
 .pcard .info b a{color:inherit}
 .pcard .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .pcard .price{font-family:'Bodoni Moda',serif;font-size:clamp(12px,1.05vw,14px);letter-spacing:.01em;color:#5C534C}
@@ -236,18 +236,18 @@ body.home .main-nav{display:none!important}
 .pcard .price.out{font-family:'Tajawal',sans-serif;font-size:11px;letter-spacing:.08em;color:#5C534C;opacity:.7}
 .pcard .qadd{
   width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;
-  border:1px solid rgba(23,19,16,.16);color:#171310;background:none;transition:background .2s,color .2s,border-color .2s;
+  border:1px solid rgba(14,13,12,.16);color:#0E0D0C;background:none;transition:background .2s,color .2s,border-color .2s;
 }
 .pcard .qadd svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.pcard .qadd:hover{background:#171310;color:#E6DBD2;border-color:#171310}
+.pcard .qadd:hover{background:#0E0D0C;color:#E6DBD2;border-color:#0E0D0C}
 .pcard.sold .ph{opacity:.55}
 .pcard .tag{
   position:absolute;z-index:2;inset-block-start:10px;inset-inline-start:10px;
-  padding:5px 9px;background:#6E1F2A;color:#F7F1EA;font-size:9px;letter-spacing:.14em;text-transform:uppercase;
+  padding:5px 9px;background:#7A5A2E;color:#F6F3EC;font-size:9px;letter-spacing:.14em;text-transform:uppercase;
 }
-.pcard .heart{position:absolute;z-index:2;inset-block-start:6px;inset-inline-end:6px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:#171310}
+.pcard .heart{position:absolute;z-index:2;inset-block-start:6px;inset-inline-end:6px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;color:#0E0D0C}
 .pcard .heart svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5}
-.pcard .heart.on svg{fill:#6E1F2A;stroke:#6E1F2A}
+.pcard .heart.on svg{fill:#7A5A2E;stroke:#7A5A2E}
 .pcard .cat--nophoto{display:flex;align-items:center;justify-content:center;font-size:11px;letter-spacing:.1em;color:#5C534C;background:#DED3C9;width:100%;height:100%}
 
 /* لحظة طبقية: كارت بيخرج من الشبكة ويلمس القسم اللي فوقه */
@@ -257,17 +257,17 @@ body.home .main-nav{display:none!important}
 
 /* ---------- الشريط العنابي ---------- */
 .banner{
-  margin:clamp(56px,8vw,110px) 0 0;background:#6E1F2A;color:#F7F1EA;
+  margin:clamp(56px,8vw,110px) 0 0;background:#7A5A2E;color:#F6F3EC;
   padding:clamp(46px,7vw,92px) max(20px,5vw);
 }
 .bcontent{max-width:640px;display:flex;flex-direction:column;gap:14px}
 .bcontent .sp{height:22px;width:auto;filter:brightness(0) invert(1);opacity:.8;margin-block-end:4px}
-.bcontent h3{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:clamp(28px,4vw,52px);line-height:1.05;color:#F7F1EA}
-.bcontent p{font-size:clamp(13px,1.3vw,15px);line-height:1.8;color:rgba(247,241,234,.82);max-width:46ch}
+.bcontent h3{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:clamp(28px,4vw,52px);line-height:1.05;color:#F6F3EC}
+.bcontent p{font-size:clamp(13px,1.3vw,15px);line-height:1.8;color:rgba(246,243,236,.82);max-width:46ch}
 .story-link{
-  align-self:flex-start;margin-block-start:8px;color:#F7F1EA;
+  align-self:flex-start;margin-block-start:8px;color:#F6F3EC;
   font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
-  border-bottom:1px solid rgba(247,241,234,.4);padding-block-end:4px;
+  border-bottom:1px solid rgba(246,243,236,.4);padding-block-end:4px;
 }
 .orn{display:flex;justify-content:center;padding:clamp(34px,5vw,64px) 0 0}
 .orn img{height:26px;width:auto;opacity:.35}
@@ -275,20 +275,20 @@ body.home .main-nav{display:none!important}
 /* ---------- الشاشات المنبثقة ---------- */
 .view{
   position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;
-  background:#E6DBD2;color:#171310;
+  background:#E6DBD2;color:#0E0D0C;
   transform:translateX(-100%);transition:transform .32s cubic-bezier(.2,.7,.3,1);
   visibility:hidden;
 }
 .view.open{transform:translateX(0);visibility:visible}
 .view-head{
   display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;
-  padding:12px max(14px,4vw);border-bottom:1px solid rgba(23,19,16,.10);background:#E6DBD2;
+  padding:12px max(14px,4vw);border-bottom:1px solid rgba(14,13,12,.10);background:#E6DBD2;
 }
-.view-head h2{font-family:'Tajawal',sans-serif;font-weight:500;font-size:15px;letter-spacing:.04em;text-align:center;color:#171310}
+.view-head h2{font-family:'Tajawal',sans-serif;font-weight:500;font-size:15px;letter-spacing:.04em;text-align:center;color:#0E0D0C}
 /* صندوق البحث: خط رفيع بدل البوكس الأبيض، والأيقونة بحجمها */
-.search-box{display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(23,19,16,.24);padding:4px 2px;min-width:0}
+.search-box{display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(14,13,12,.24);padding:4px 2px;min-width:0}
 .search-box svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:#5C534C;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.search-box input{flex:1 1 auto;min-width:0;width:100%;border:0;background:none;box-shadow:none;font-family:'Tajawal',sans-serif;font-size:14px;color:#171310;padding:7px 0;outline:none;-webkit-appearance:none;appearance:none}
+.search-box input{flex:1 1 auto;min-width:0;width:100%;border:0;background:none;box-shadow:none;font-family:'Tajawal',sans-serif;font-size:14px;color:#0E0D0C;padding:7px 0;outline:none;-webkit-appearance:none;appearance:none}
 .search-box input::placeholder{color:#8A8078}
 .search-box input::-webkit-search-cancel-button,.search-box input::-webkit-search-decoration{-webkit-appearance:none}
 .empty-state svg,.page-empty svg{width:28px;height:28px;fill:none;stroke:#8A8078;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
@@ -300,28 +300,28 @@ body.home .main-nav{display:none!important}
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
   padding:clamp(48px,9vw,110px) 20px;text-align:center;color:#5C534C;
 }
-.empty-state b,.page-empty b{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:clamp(22px,3vw,30px);color:#171310}
+.empty-state b,.page-empty b{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:clamp(22px,3vw,30px);color:#0E0D0C}
 .empty-state p,.page-empty p{font-size:13px;color:#5C534C;max-width:34ch}
 .page-empty .cta{margin-block-start:10px}
 
 /* ---------- أزرار ---------- */
 .cta{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  height:52px;padding:0 30px;background:#171310;color:#E6DBD2;
+  height:52px;padding:0 30px;background:#0E0D0C;color:#E6DBD2;
   font-family:'Tajawal',sans-serif;font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
-  border:1px solid #171310;transition:background .22s,color .22s;
+  border:1px solid #0E0D0C;transition:background .22s,color .22s;
 }
-.cta:hover{background:transparent;color:#171310}
+.cta:hover{background:transparent;color:#0E0D0C}
 .cta.wide{width:100%}
 .cta[disabled],.cta[aria-disabled="true"]{opacity:.45;pointer-events:none}
 .btn-ghost{
   display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;
-  border:1px solid rgba(23,19,16,.22);color:#171310;background:none;
+  border:1px solid rgba(14,13,12,.22);color:#0E0D0C;background:none;
   font-size:11px;letter-spacing:.16em;text-transform:uppercase;
 }
-.btn-ghost:hover{border-color:#171310}
+.btn-ghost:hover{border-color:#0E0D0C}
 .btn-row{display:flex;gap:10px;flex-wrap:wrap}
-.link-box{display:flex;align-items:center;gap:10px;border:1px solid rgba(23,19,16,.16);padding:12px 14px;font-size:12px;color:#5C534C}
+.link-box{display:flex;align-items:center;gap:10px;border:1px solid rgba(14,13,12,.16);padding:12px 14px;font-size:12px;color:#5C534C}
 
 /* ---------- صفحة المنتج ---------- */
 .page-main{padding-block-start:clamp(26px,4vw,48px);min-height:60vh}
@@ -329,7 +329,7 @@ body.home .main-nav{display:none!important}
 body.no-footer{padding-block-end:calc(84px + env(safe-area-inset-bottom,0px))}
 /* خطوات الدخول: الخطوة الأولى محتوى عادي في الصفحة، واللي بعدها بتتفتح فوقها */
 .auth-step{display:none;flex-direction:column;min-height:0}
-.auth-step.open{position:fixed;inset:0;z-index:80;display:flex;background:#E6DBD2;color:#171310}
+.auth-step.open{position:fixed;inset:0;z-index:80;display:flex;background:#E6DBD2;color:#0E0D0C}
 .auth-step .view-body{overflow:visible;flex:none}
 .auth-step.open .view-body{overflow-y:auto;flex:1}
 .auth-step.is-first{position:static;inset:auto;z-index:auto;display:flex;background:none;color:inherit}
@@ -346,12 +346,12 @@ body.no-footer{padding-block-end:calc(84px + env(safe-area-inset-bottom,0px))}
 .pd-thumbs::-webkit-scrollbar{display:none}
 .pd-thumbs .pd-thumb{width:62px;height:78px;flex:0 0 auto;overflow:hidden;border:1px solid transparent;background:none}
 .pd-thumbs .pd-thumb img{width:100%;height:100%;object-fit:cover;opacity:.7}
-.pd-thumbs .pd-thumb.on{border-color:#171310}
+.pd-thumbs .pd-thumb.on{border-color:#0E0D0C}
 .pd-thumbs .pd-thumb.on img{opacity:1}
 .pd-info{display:flex;flex-direction:column;gap:14px;position:sticky;top:80px}
 @media (max-width:860px){ .pd-info{position:static} }
 .pd-cat{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#5C534C}
-.pd-name{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:clamp(26px,3.4vw,40px);line-height:1.1;color:#171310}
+.pd-name{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:clamp(26px,3.4vw,40px);line-height:1.1;color:#0E0D0C}
 .pd-price{font-family:'Bodoni Moda',serif;font-size:clamp(16px,1.7vw,20px);color:#5C534C}
 .pd-price s{opacity:.5;margin-inline-start:8px;font-size:.85em}
 .pd-desc{font-size:13.5px;line-height:1.9;color:#5C534C}
@@ -359,22 +359,22 @@ body.no-footer{padding-block-end:calc(84px + env(safe-area-inset-bottom,0px))}
 .pd-tags{display:flex;flex-wrap:wrap;gap:6px}
 .pd-vars{display:flex;flex-direction:column;gap:8px}
 .pd-vchips{display:flex;flex-wrap:wrap;gap:8px}
-.vchip{padding:8px 14px;border:1px solid rgba(23,19,16,.18);font-size:11.5px;color:#5C534C;background:none}
-.vchip.picked{background:#171310;color:#E6DBD2;border-color:#171310}
+.vchip{padding:8px 14px;border:1px solid rgba(14,13,12,.18);font-size:11.5px;color:#5C534C;background:none}
+.vchip.picked{background:#0E0D0C;color:#E6DBD2;border-color:#0E0D0C}
 .vchip.off{opacity:.4;text-decoration:line-through;pointer-events:none}
-.qty{display:inline-flex;align-items:center;border:1px solid rgba(23,19,16,.18)}
-.qty button{width:42px;height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;color:#171310}
+.qty{display:inline-flex;align-items:center;border:1px solid rgba(14,13,12,.18)}
+.qty button{width:42px;height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;color:#0E0D0C}
 .qty b{min-width:38px;text-align:center;font-family:'Bodoni Moda',serif;font-size:14px}
 .pd-actions{display:flex;gap:10px;align-items:stretch;margin-block-start:6px}
 .pd-actions .cta{flex:1}
-.pd-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid rgba(23,19,16,.12)}
-.pd-total{font-family:'Bodoni Moda',serif;font-size:16px;color:#171310}
-.pd-out{font-size:11.5px;letter-spacing:.1em;color:#6E1F2A}
+.pd-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid rgba(14,13,12,.12)}
+.pd-total{font-family:'Bodoni Moda',serif;font-size:16px;color:#0E0D0C}
+.pd-out{font-size:11.5px;letter-spacing:.1em;color:#7A5A2E}
 
 /* ---------- السلة ---------- */
 .cart-item{
   display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:clamp(12px,2vw,22px);
-  align-items:center;padding:18px 0;border-bottom:1px solid rgba(23,19,16,.10);
+  align-items:center;padding:18px 0;border-bottom:1px solid rgba(14,13,12,.10);
 }
 .cart-item > img,.cart-item .ci-noimg{
   width:92px;height:112px;object-fit:cover;object-position:50% 22%;background:#DED3C9;
@@ -382,86 +382,86 @@ body.no-footer{padding-block-end:calc(84px + env(safe-area-inset-bottom,0px))}
   mask-image:radial-gradient(ellipse 96% 96% at 50% 50%,#000 70%,transparent 100%);
 }
 .ci-info{display:flex;flex-direction:column;gap:6px;min-width:0}
-.ci-info b{font-weight:500;font-size:14px;line-height:1.5;color:#171310}
+.ci-info b{font-weight:500;font-size:14px;line-height:1.5;color:#0E0D0C}
 .ci-var{font-size:11.5px;letter-spacing:.06em;color:#5C534C}
 .ci-info .price{font-family:'Bodoni Moda',serif;font-size:13.5px;color:#5C534C}
-.ci-gone{font-size:11px;letter-spacing:.08em;color:#6E1F2A}
+.ci-gone{font-size:11px;letter-spacing:.08em;color:#7A5A2E}
 .ci-controls{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-.ci-qty{display:inline-flex;align-items:center;border:1px solid rgba(23,19,16,.18)}
-.ci-qty button{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:#171310}
+.ci-qty{display:inline-flex;align-items:center;border:1px solid rgba(14,13,12,.18)}
+.ci-qty button{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;color:#0E0D0C}
 .ci-qty b{min-width:28px;text-align:center;font-family:'Bodoni Moda',serif;font-size:13px}
 .ci-remove{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5C534C;border-bottom:1px solid rgba(92,83,76,.35);padding-block-end:2px}
-.ci-remove:hover{color:#6E1F2A;border-color:#6E1F2A}
+.ci-remove:hover{color:#7A5A2E;border-color:#7A5A2E}
 .cart-item.is-gone{opacity:.6}
 .cart-sum{margin-block-start:26px;display:flex;flex-direction:column;gap:14px;max-width:460px;margin-inline-start:auto}
-.cart-sum-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-block:14px;border-top:1px solid rgba(23,19,16,.16)}
+.cart-sum-row{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding-block:14px;border-top:1px solid rgba(14,13,12,.16)}
 .cart-sum-row span{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C534C}
-.cart-sum-row b{font-family:'Bodoni Moda',serif;font-size:20px;color:#171310}
+.cart-sum-row b{font-family:'Bodoni Moda',serif;font-size:20px;color:#0E0D0C}
 .cart-note{font-size:11.5px;line-height:1.8;color:#5C534C}
 .cart-back{text-align:center;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5C534C;padding-block:10px;border-bottom:1px solid rgba(92,83,76,.3);align-self:center}
 
 /* ---------- المفضلة وحسابي ---------- */
 .acct-card{
-  border:1px solid rgba(23,19,16,.12);padding:clamp(18px,3vw,28px);
+  border:1px solid rgba(14,13,12,.12);padding:clamp(18px,3vw,28px);
   display:flex;flex-direction:column;gap:10px;margin-block-end:18px;
 }
-.acct-card b{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:22px;color:#171310}
+.acct-card b{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:22px;color:#0E0D0C}
 .acct-card span{font-size:12.5px;color:#5C534C}
 .acct-list{display:flex;flex-direction:column}
 .row-item{
   display:flex;align-items:center;justify-content:space-between;gap:14px;
-  padding:16px 0;border-bottom:1px solid rgba(23,19,16,.10);
-  font-size:13.5px;color:#171310;
+  padding:16px 0;border-bottom:1px solid rgba(14,13,12,.10);
+  font-size:13.5px;color:#0E0D0C;
 }
-.row-item:hover{color:#6E1F2A}
+.row-item:hover{color:#7A5A2E}
 .row-item .b{font-size:11px;letter-spacing:.1em;color:#5C534C}
 .account-hero{padding:clamp(20px,3vw,30px) 0}
-.account-hero h3{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:clamp(24px,3vw,32px);color:#171310;margin-block-end:8px}
+.account-hero h3{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:clamp(24px,3vw,32px);color:#0E0D0C;margin-block-end:8px}
 .account-hero p{font-size:13px;color:#5C534C;line-height:1.8}
 .account-list{display:flex;flex-direction:column}
 
 /* ---------- تتبع الطلب ---------- */
 .co-wrap{display:flex;flex-direction:column;gap:16px;padding:0 max(20px,5vw)}
-.co-card{border:1px solid rgba(23,19,16,.12);padding:clamp(18px,3vw,26px);display:flex;flex-direction:column;gap:12px}
+.co-card{border:1px solid rgba(14,13,12,.12);padding:clamp(18px,3vw,26px);display:flex;flex-direction:column;gap:12px}
 .co-card-title{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#5C534C}
-.co-heading{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:clamp(24px,3.2vw,34px);color:#171310;line-height:1.15}
+.co-heading{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:clamp(24px,3.2vw,34px);color:#0E0D0C;line-height:1.15}
 .track-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px}
-.track-code{font-family:'Bodoni Moda',serif;font-size:14px;letter-spacing:.06em;color:#171310}
+.track-code{font-family:'Bodoni Moda',serif;font-size:14px;letter-spacing:.06em;color:#0E0D0C}
 .track-date{font-size:11.5px;color:#5C534C}
-.t-list-title{font-size:13.5px;font-weight:500;color:#171310}
+.t-list-title{font-size:13.5px;font-weight:500;color:#0E0D0C}
 .t-list-sub{font-size:11.5px;color:#5C534C}
 .stepper{display:flex;flex-direction:column;gap:0;margin-block-start:6px}
 .step{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px;padding-block:10px;position:relative}
-.step::before{content:'';position:absolute;inset-inline-start:8px;inset-block-start:26px;inset-block-end:-6px;width:1px;background:rgba(23,19,16,.16)}
+.step::before{content:'';position:absolute;inset-inline-start:8px;inset-block-start:26px;inset-block-end:-6px;width:1px;background:rgba(14,13,12,.16)}
 .step:last-child::before{display:none}
-.step .dot{width:17px;height:17px;border:1px solid rgba(23,19,16,.3);border-radius:50%;margin-block-start:2px;background:#E6DBD2}
-.step.done .dot{background:#171310;border-color:#171310}
-.step-label{font-size:12.5px;color:#171310}
+.step .dot{width:17px;height:17px;border:1px solid rgba(14,13,12,.3);border-radius:50%;margin-block-start:2px;background:#E6DBD2}
+.step.done .dot{background:#0E0D0C;border-color:#0E0D0C}
+.step-label{font-size:12.5px;color:#0E0D0C}
 .track-input{display:flex;gap:10px;align-items:center}
 .track-input .field{flex:1}
 .t-account{font-size:11.5px;color:#5C534C}
-.t-notfound{font-size:13px;color:#6E1F2A}
+.t-notfound{font-size:13px;color:#7A5A2E}
 
 /* ---------- الصفحات القانونية ---------- */
 .legal-wrap{max-width:760px;margin-inline:auto;padding:0 max(20px,5vw)}
 .legal-back{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5C534C;margin-block-end:18px}
-.legal-wrap h1{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:clamp(26px,3.6vw,40px);color:#171310;margin-block-end:8px}
+.legal-wrap h1{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:clamp(26px,3.6vw,40px);color:#0E0D0C;margin-block-end:8px}
 .legal-updated{font-size:11px;letter-spacing:.1em;color:#5C534C;margin-block-end:22px}
-.legal-wrap h2{font-size:15px;font-weight:500;color:#171310;margin-block:22px 8px}
+.legal-wrap h2{font-size:15px;font-weight:500;color:#0E0D0C;margin-block:22px 8px}
 .legal-wrap p,.legal-wrap li{font-size:13.5px;line-height:1.95;color:#5C534C}
 .legal-wrap ul{list-style:disc;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
 
 /* ---------- الحقول ---------- */
 .field{
-  width:100%;height:50px;padding:0 14px;background:none;color:#171310;
-  border:1px solid rgba(23,19,16,.2);border-radius:0;font-family:'Tajawal',sans-serif;font-size:14px;
+  width:100%;height:50px;padding:0 14px;background:none;color:#0E0D0C;
+  border:1px solid rgba(14,13,12,.2);border-radius:0;font-family:'Tajawal',sans-serif;font-size:14px;
 }
 .field::placeholder{color:rgba(92,83,76,.65)}
-.field:focus{outline:none;border-color:#171310}
+.field:focus{outline:none;border-color:#0E0D0C}
 textarea.field{height:auto;padding:12px 14px;min-height:88px;line-height:1.7}
 select.field{appearance:none;background-image:none}
 .field-label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5C534C;margin-block-end:6px;display:block}
-.err,.co-error{font-size:11.5px;color:#6E1F2A;line-height:1.7}
+.err,.co-error{font-size:11.5px;color:#7A5A2E;line-height:1.7}
 
 /* ---------- الدخول ---------- */
 .auth-wrap{max-width:440px;margin-inline:auto;padding:clamp(24px,5vw,48px) max(20px,5vw)}
@@ -469,54 +469,54 @@ select.field{appearance:none;background-image:none}
 .auth-brand img,.auth-brand .brandmark{height:44px;width:auto}
 .auth-form{display:flex;flex-direction:column;gap:14px}
 .auth-terms{font-size:11px;line-height:1.8;color:#5C534C;text-align:center}
-.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border:1px solid rgba(23,19,16,.2);background:none;color:#171310;font-size:13px}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border:1px solid rgba(14,13,12,.2);background:none;color:#0E0D0C;font-size:13px}
 .gbtn svg{width:18px;height:18px}
-.wa-btn{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;background:#171310;color:#E6DBD2;font-size:12px;letter-spacing:.1em}
-.wa-code{font-family:'Bodoni Moda',serif;font-size:26px;letter-spacing:.24em;color:#171310;text-align:center}
+.wa-btn{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;background:#0E0D0C;color:#E6DBD2;font-size:12px;letter-spacing:.1em}
+.wa-code{font-family:'Bodoni Moda',serif;font-size:26px;letter-spacing:.24em;color:#0E0D0C;text-align:center}
 .wa-status,.hint{font-size:11.5px;line-height:1.8;color:#5C534C;text-align:center}
 .wa-wait-wrap,.success-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding-block:14px}
-.wa-wait-icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(23,19,16,.2);border-radius:50%}
-.check-ring{width:44px;height:44px;border:1px solid #171310;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.wa-wait-icon{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(14,13,12,.2);border-radius:50%}
+.check-ring{width:44px;height:44px;border:1px solid #0E0D0C;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .divider{display:flex;align-items:center;gap:12px;color:#5C534C;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase}
-.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(23,19,16,.14)}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(14,13,12,.14)}
 .phone-wrap{display:flex;gap:0}
-.phone-prefix{display:flex;align-items:center;padding:0 12px;border:1px solid rgba(23,19,16,.2);border-inline-end:0;font-family:'Bodoni Moda',serif;font-size:13px;color:#5C534C}
+.phone-prefix{display:flex;align-items:center;padding:0 12px;border:1px solid rgba(14,13,12,.2);border-inline-end:0;font-family:'Bodoni Moda',serif;font-size:13px;color:#5C534C}
 .phone-wrap .field{border-start-start-radius:0}
 .user-chip{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:#5C534C}
 
 /* ---------- الدفع ---------- */
 .co-rows{display:flex;flex-direction:column}
-.co-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding-block:10px;font-size:13px;color:#5C534C;border-bottom:1px solid rgba(23,19,16,.08)}
-.co-row b{font-family:'Bodoni Moda',serif;font-size:13.5px;color:#171310}
-.co-item{display:flex;align-items:center;gap:12px;padding-block:10px;border-bottom:1px solid rgba(23,19,16,.08)}
+.co-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding-block:10px;font-size:13px;color:#5C534C;border-bottom:1px solid rgba(14,13,12,.08)}
+.co-row b{font-family:'Bodoni Moda',serif;font-size:13.5px;color:#0E0D0C}
+.co-item{display:flex;align-items:center;gap:12px;padding-block:10px;border-bottom:1px solid rgba(14,13,12,.08)}
 .co-item-info{flex:1;min-width:0}
-.co-item-price{font-family:'Bodoni Moda',serif;font-size:12.5px;color:#171310}
-.co-sum{border-top:1px solid rgba(23,19,16,.16);margin-block-start:10px;padding-block-start:12px}
+.co-item-price{font-family:'Bodoni Moda',serif;font-size:12.5px;color:#0E0D0C}
+.co-sum{border-top:1px solid rgba(14,13,12,.16);margin-block-start:10px;padding-block-start:12px}
 .co-coupon-row{display:flex;gap:10px}
-.co-coupon-btn{height:50px;padding:0 18px;border:1px solid #171310;background:none;color:#171310;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.co-coupon-btn{height:50px;padding:0 18px;border:1px solid #0E0D0C;background:none;color:#0E0D0C;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
 .co-coupon-msg{font-size:11.5px;color:#5C534C}
 .co-empty{font-size:13px;color:#5C534C}
 .co-success{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding-block:20px}
-.cod-card,.pay-opt,.opt{display:flex;align-items:center;gap:12px;border:1px solid rgba(23,19,16,.16);padding:14px}
+.cod-card,.pay-opt,.opt{display:flex;align-items:center;gap:12px;border:1px solid rgba(14,13,12,.16);padding:14px}
 .opt{cursor:pointer}
-.opt.on{border-color:#171310}
-.total{font-family:'Bodoni Moda',serif;font-size:20px;color:#171310}
+.opt.on{border-color:#0E0D0C}
+.total{font-family:'Bodoni Moda',serif;font-size:20px;color:#0E0D0C}
 .trust-line{font-size:11px;line-height:1.8;color:#5C534C;text-align:center}
 .ad-copy{font-size:11.5px;line-height:1.8;color:#5C534C}
-.check-badge{width:18px;height:18px;border-radius:50%;border:1px solid rgba(23,19,16,.3)}
+.check-badge{width:18px;height:18px;border-radius:50%;border:1px solid rgba(14,13,12,.3)}
 .sc-back,.sc-keep{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5C534C}
 
 /* ---------- توست + أفعال عائمة ---------- */
 .toast{
   position:fixed;z-index:120;inset-inline:auto;inset-block-end:calc(84px + env(safe-area-inset-bottom,0px));
   inset-inline-start:50%;transform:translateX(-50%);
-  background:#171310;color:#E6DBD2;padding:12px 20px;font-size:12px;letter-spacing:.04em;
+  background:#0E0D0C;color:#E6DBD2;padding:12px 20px;font-size:12px;letter-spacing:.04em;
   max-width:calc(100% - 40px);text-align:center;
 }
 .fab-group{position:fixed;z-index:70;inset-block-end:96px;inset-inline-end:16px;display:flex;flex-direction:column;gap:10px}
-.fab,.fab-back{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:#171310;color:#E6DBD2}
+.fab,.fab-back{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:#0E0D0C;color:#E6DBD2}
 .fab svg,.fab-back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6}
-.spinner{width:18px;height:18px;border:2px solid rgba(23,19,16,.2);border-top-color:#171310;border-radius:50%;animation:rzspin .8s linear infinite}
+.spinner{width:18px;height:18px;border:2px solid rgba(14,13,12,.2);border-top-color:#0E0D0C;border-radius:50%;animation:rzspin .8s linear infinite}
 @keyframes rzspin{to{transform:rotate(360deg)}}
 
 /* ---------- ظهور تدريجي ---------- */
@@ -535,31 +535,31 @@ select.field{appearance:none;background-image:none}
 }
 
 /* ---------- الدرج + الحجاب ---------- */
-.scrim{position:fixed;inset:0;z-index:85;background:rgba(20,16,13,.45);opacity:0;transition:opacity .25s}
+.scrim{position:fixed;inset:0;z-index:85;background:rgba(14,13,12,.45);opacity:0;transition:opacity .25s}
 .scrim.on,.scrim.show{opacity:1}
 .drawer{
   position:fixed;z-index:86;inset-block:0;inset-inline-end:0;width:min(420px,100%);
-  background:#E6DBD2;color:#171310;display:flex;flex-direction:column;
+  background:#E6DBD2;color:#0E0D0C;display:flex;flex-direction:column;
   transform:translateX(102%);transition:transform .3s cubic-bezier(.2,.7,.3,1);
 }
 .drawer.open{transform:translateX(0)!important}
-.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,4vw);border-bottom:1px solid rgba(23,19,16,.10)}
-.drawer-head h2,.drawer-head b{font-family:'Tajawal',sans-serif;font-weight:500;font-size:14px;letter-spacing:.06em;color:#171310}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,4vw);border-bottom:1px solid rgba(14,13,12,.10)}
+.drawer-head h2,.drawer-head b{font-family:'Tajawal',sans-serif;font-weight:500;font-size:14px;letter-spacing:.06em;color:#0E0D0C}
 .drawer-body{flex:1;overflow-y:auto;padding:0 max(16px,4vw)}
-.drawer-foot{border-top:1px solid rgba(23,19,16,.12);padding:14px max(16px,4vw) calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+.drawer-foot{border-top:1px solid rgba(14,13,12,.12);padding:14px max(16px,4vw) calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
 .drawer-foot .sum{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5C534C}
-.drawer-foot .sum b{font-family:'Bodoni Moda',serif;font-size:17px;letter-spacing:0;text-transform:none;color:#171310}
+.drawer-foot .sum b{font-family:'Bodoni Moda',serif;font-size:17px;letter-spacing:0;text-transform:none;color:#0E0D0C}
 
 /* ---------- صفحات المعلومات (الحكاية · تواصل) ---------- */
 .info-page{padding:clamp(20px,3vw,34px) max(20px,5vw);display:flex;flex-direction:column;gap:14px;max-width:720px}
 /* صفحة القصة: الزخرفة زخرفة، مش صورة رئيسية */
 .info-page .sp{width:min(104px,24vw);height:auto;align-self:center;opacity:.75;margin-block:0 clamp(6px,1.5vw,14px)}
-.info-page h3{font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(20px,2.4vw,28px);color:#171310;margin:clamp(10px,2vw,18px) 0 0}
+.info-page h3{font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(20px,2.4vw,28px);color:#0E0D0C;margin:clamp(10px,2vw,18px) 0 0}
 .info-page p{font-size:14px;line-height:1.9;color:#3B342E;margin:0}
-.info-page h3{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:clamp(24px,3.2vw,34px);color:#171310}
+.info-page h3{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:clamp(24px,3.2vw,34px);color:#0E0D0C}
 .info-page p{font-size:13.5px;line-height:1.95;color:#5C534C}
-#contact-wa{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:12px 20px;background:#171310;color:#E6DBD2;font-family:'Tajawal',sans-serif;font-size:13px;letter-spacing:.04em;text-transform:none;direction:ltr;text-decoration:none}
-#profile-name{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:20px;color:#171310}
+#contact-wa{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:12px 20px;background:#0E0D0C;color:#E6DBD2;font-family:'Tajawal',sans-serif;font-size:13px;letter-spacing:.04em;text-transform:none;direction:ltr;text-decoration:none}
+#profile-name{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:20px;color:#0E0D0C}
 
 /* الكارت اللي بيكسر خط الشبكة */
 /* مفيش كارت بيخرج من صف الشبكة: الشبكة مكان المقارنة، لازم تفضل مستوية */
@@ -608,7 +608,7 @@ body.home .duo .cat .label{
   display:flex;flex-direction:column;gap:6px;text-align:start;
   background:#E6DBD2;padding:clamp(20px,2.4vw,32px) clamp(22px,2.6vw,36px);max-width:min(300px,64vw);
 }
-body.home .duo .cat .label b{font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(22px,2.4vw,32px);line-height:1.15;color:#171310}
+body.home .duo .cat .label b{font-family:'Bodoni Moda',serif;font-weight:400;font-size:clamp(22px,2.4vw,32px);line-height:1.15;color:#0E0D0C}
 body.home .duo .cat .label span{font-size:11.5px;color:#5C534C}
 @media (max-width:760px){
   body.home .duo{justify-items:stretch}
@@ -628,15 +628,15 @@ body.home .duo .cat .label span{font-size:11.5px;color:#5C534C}
   position:absolute;z-index:1;inset-block-start:12%;inset-inline-start:6%;
   display:none;
 }
-.hero-dots .hero-dot{width:26px;height:2px;background:rgba(247,241,234,.34);border:0;padding:0}
-.hero-dots .hero-dot.is-active{background:#F7F1EA}
-.hero-meta i{display:inline-block;width:26px;height:1px;background:rgba(247,241,234,.4)}
-.hero-meta b{font-family:'Bodoni Moda',serif;font-weight:400;font-size:13px;letter-spacing:.06em;color:#F7F1EA}
+.hero-dots .hero-dot{width:26px;height:2px;background:rgba(246,243,236,.34);border:0;padding:0}
+.hero-dots .hero-dot.is-active{background:#F6F3EC}
+.hero-meta i{display:inline-block;width:26px;height:1px;background:rgba(246,243,236,.4)}
+.hero-meta b{font-family:'Bodoni Moda',serif;font-weight:400;font-size:13px;letter-spacing:.06em;color:#F6F3EC}
 .hero-eyebrow img{height:15px;width:auto;filter:brightness(0) invert(1);opacity:.85}
-.hero-progress i{display:block;height:100%;width:100%;background:#F7F1EA;transform:scaleX(0);transform-origin:right center}
+.hero-progress i{display:block;height:100%;width:100%;background:#F6F3EC;transform:scaleX(0);transform-origin:right center}
 
 /* الهيرو: تعميق الحجاب ناحية النص */
-.hero-veil{background:linear-gradient(to left,rgba(20,16,13,.86) 2%,rgba(20,16,13,.42) 46%,rgba(20,16,13,.08) 78%),linear-gradient(to top,rgba(20,16,13,.55),rgba(20,16,13,0) 46%)}
+.hero-veil{background:linear-gradient(to left,rgba(14,13,12,.86) 2%,rgba(14,13,12,.42) 46%,rgba(14,13,12,.08) 78%),linear-gradient(to top,rgba(14,13,12,.55),rgba(14,13,12,0) 46%)}
 .bcontent .sp{display:none}
 
 /* ============================================================================
@@ -645,38 +645,38 @@ body.home .duo .cat .label span{font-size:11.5px;color:#5C534C}
 .field{display:flex;flex-direction:column;gap:6px;height:auto;padding:0;border:0;background:none;margin-block-end:14px;width:100%}
 .field label{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#5C534C;display:block}
 .field input,.field select,.field textarea{
-  width:100%;height:50px;padding:0 14px;border:1px solid rgba(23,19,16,.2);background:none;
-  color:#171310;font-family:'Tajawal',sans-serif;font-size:14px;border-radius:0;
+  width:100%;height:50px;padding:0 14px;border:1px solid rgba(14,13,12,.2);background:none;
+  color:#0E0D0C;font-family:'Tajawal',sans-serif;font-size:14px;border-radius:0;
 }
 .field textarea{height:auto;min-height:88px;padding:12px 14px;line-height:1.7;resize:vertical}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#171310}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:#0E0D0C}
 .field .phone-wrap{display:flex;align-items:stretch}
 .field .phone-wrap input{border-start-start-radius:0}
-.field .err{font-size:11.5px;color:#6E1F2A;line-height:1.6}
+.field .err{font-size:11.5px;color:#7A5A2E;line-height:1.6}
 .opt{display:inline;font-size:11px;color:#5C534C;border:0;padding:0;margin:0}
 
 .co-wrap{padding:clamp(18px,4vw,36px) max(20px,5vw) clamp(40px,6vw,70px);display:flex;flex-direction:column;gap:16px}
 #co-form-view{display:flex;flex-direction:column;gap:16px}
 .co-card svg{width:22px;height:22px;fill:none;stroke:#5C534C;stroke-width:1.4;flex:0 0 auto}
 .co-item img{width:62px;height:76px;object-fit:cover;object-position:50% 20%;background:#DED3C9}
-.co-item-info b{font-weight:500;font-size:13px;color:#171310;display:block;line-height:1.5}
+.co-item-info b{font-weight:500;font-size:13px;color:#0E0D0C;display:block;line-height:1.5}
 .co-item-info span{font-size:11.5px;color:#5C534C}
-.co-row.total{border-top:1px solid rgba(23,19,16,.18);margin-block-start:6px;padding-block-start:12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.co-row.total{border-top:1px solid rgba(14,13,12,.18);margin-block-start:6px;padding-block-start:12px;font-size:12px;letter-spacing:.14em;text-transform:uppercase}
 .co-row.total b{font-family:'Bodoni Moda',serif;font-size:20px}
 .co-coupon{display:flex;flex-direction:column;gap:8px;margin-block-start:6px}
-.co-coupon input{flex:1;height:50px;padding:0 14px;border:1px solid rgba(23,19,16,.2);background:none;color:#171310;font-size:13px}
+.co-coupon input{flex:1;height:50px;padding:0 14px;border:1px solid rgba(14,13,12,.2);background:none;color:#0E0D0C;font-size:13px}
 .co-empty{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:clamp(40px,8vw,90px) 0}
 .co-empty svg{width:34px;height:34px;fill:none;stroke:#5C534C;stroke-width:1.4}
-.co-empty h1{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:clamp(24px,3vw,32px);color:#171310}
+.co-empty h1{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:clamp(24px,3vw,32px);color:#0E0D0C}
 .co-empty p{font-size:13px;color:#5C534C;max-width:34ch}
 .cod-card{align-items:flex-start}
-.cod-card b{display:block;font-size:13.5px;color:#171310;margin-block-end:4px}
+.cod-card b{display:block;font-size:13.5px;color:#0E0D0C;margin-block-end:4px}
 .cod-card p{font-size:12.5px;line-height:1.8;color:#5C534C}
 .link-box input{flex:1;height:44px;border:0;background:none;color:#5C534C;font-size:12px;font-family:'Bodoni Moda',serif}
-.link-box .ad-copy{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#171310;border-bottom:1px solid rgba(23,19,16,.3);padding-block-end:2px}
-.check-badge{width:44px;height:44px;border:1px solid #171310;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-inline:auto}
-.check-badge svg{width:20px;height:20px;fill:none;stroke:#171310;stroke-width:1.6}
-.co-success h1{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:clamp(24px,3vw,32px);color:#171310}
+.link-box .ad-copy{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#0E0D0C;border-bottom:1px solid rgba(14,13,12,.3);padding-block-end:2px}
+.check-badge{width:44px;height:44px;border:1px solid #0E0D0C;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-inline:auto}
+.check-badge svg{width:20px;height:20px;fill:none;stroke:#0E0D0C;stroke-width:1.6}
+.co-success h1{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:clamp(24px,3vw,32px);color:#0E0D0C}
 .co-success p{font-size:13px;line-height:1.9;color:#5C534C;max-width:46ch}
 .wa-code span{display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#5C534C}
 .track-input{display:flex;gap:10px;align-items:flex-start}
@@ -692,22 +692,22 @@ body:not(.home) main{padding-block-end:100px}
 .auth-brand{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .auth-brand .mono{width:54px;height:auto;margin-block-end:2px}
 .auth-brand .fest{font-size:8.5px;letter-spacing:.3em;text-transform:uppercase;color:#5C534C}
-.auth-brand h1{font-family:'Bodoni Moda','Tajawal',serif;font-weight:400;font-size:clamp(24px,3.4vw,32px);color:#171310;line-height:1.2}
+.auth-brand h1{font-family:'Bodoni Moda','Amiri',serif;font-weight:400;font-size:clamp(24px,3.4vw,32px);color:#0E0D0C;line-height:1.2}
 .auth-brand p{font-size:12.5px;line-height:1.8;color:#5C534C}
 .auth-form{display:flex;flex-direction:column;gap:12px}
 .wa-btn svg{width:20px;height:20px;fill:currentColor;stroke:none;flex:0 0 auto}
 .gbtn svg{width:18px;height:18px;flex:0 0 auto}
 .auth-terms{font-size:11px;line-height:1.8;color:#5C534C;text-align:center;margin-block-start:4px}
 .auth-terms a{border-bottom:1px solid rgba(92,83,76,.4)}
-.phone-field{display:flex;align-items:stretch;border:1px solid rgba(23,19,16,.2)}
-.phone-field input{flex:1;height:50px;border:0;background:none;padding:0 14px;font-size:15px;color:#171310;font-family:'Bodoni Moda',serif}
-.phone-field .cc{display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-inline-end:1px solid rgba(23,19,16,.16);font-family:'Bodoni Moda',serif;font-size:13px;color:#5C534C}
+.phone-field{display:flex;align-items:stretch;border:1px solid rgba(14,13,12,.2)}
+.phone-field input{flex:1;height:50px;border:0;background:none;padding:0 14px;font-size:15px;color:#0E0D0C;font-family:'Bodoni Moda',serif}
+.phone-field .cc{display:inline-flex;align-items:center;gap:7px;padding:0 12px;border-inline-end:1px solid rgba(14,13,12,.16);font-family:'Bodoni Moda',serif;font-size:13px;color:#5C534C}
 .phone-field .flag{display:inline-flex;flex-direction:column;width:16px;height:11px;overflow:hidden}
 .phone-field .flag i{display:block;flex:1}
-.phone-field .flag .r{background:#CE1126}.phone-field .flag .w{background:#fff}.phone-field .flag .b{background:#14100D}
+.phone-field .flag .r{background:#CE1126}.phone-field .flag .w{background:#fff}.phone-field .flag .b{background:#0E0D0C}
 .hint{display:flex;align-items:center;gap:7px;font-size:11px;color:#5C534C;line-height:1.7}
 .hint svg{width:14px;height:14px;fill:none;stroke:#5C534C;stroke-width:1.4;flex:0 0 auto}
-.wa-code b{display:block;font-family:'Bodoni Moda',serif;font-size:24px;letter-spacing:.18em;color:#171310;margin-block-start:4px}
+.wa-code b{display:block;font-family:'Bodoni Moda',serif;font-size:24px;letter-spacing:.18em;color:#0E0D0C;margin-block-start:4px}
 
 .acct-card img{width:58px;height:auto;margin-inline:auto;opacity:.85;margin-block-end:4px}
 .acct-card{align-items:center;text-align:center;gap:8px}
@@ -732,3 +732,129 @@ body:not(.home) main{padding-block-end:100px}
 .pd-price{font-size:clamp(15px,1.6vw,18px)!important}
 .pcard .price{font-size:12.5px!important}
 .ci-info .price{font-size:13px!important}
+
+/* ============================================================================
+   طبقة الهوية — ذهبي اللوجو #B99B6C · حبر اللوجو #0E0D0C · كريمي #F6F3EC
+   (الألوان مأخوذة من assets/logo-mark.svg و logo-wordmark.svg)
+   ========================================================================== */
+:root{
+  --ink:#0E0D0C; --gold:#B99B6C; --gold-2:#C7AB7B; --bronze:#7A5A2E;
+  --cream:#F6F3EC; --ground:#E6DBD2; --muted:#5C534C;
+  --r-xs:10px; --r-sm:14px; --r-md:18px; --r-lg:24px; --r-pill:999px;
+  --shadow-1:0 2px 6px -2px rgba(14,13,12,.16), 0 8px 20px -14px rgba(14,13,12,.35);
+  --shadow-2:0 10px 30px -12px rgba(14,13,12,.32), 0 2px 6px -3px rgba(14,13,12,.18);
+  --glass-bg:linear-gradient(180deg,rgba(246,243,236,.80),rgba(230,219,210,.58));
+  --glass-brd:1px solid rgba(255,255,255,.58);
+}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- الهيدر الزجاجي ---------- */
+.site-header{
+  position:sticky;top:calc(8px + env(safe-area-inset-top,0px));
+  margin:calc(8px + env(safe-area-inset-top,0px)) 10px 0;
+  padding:8px 10px;border-radius:var(--r-lg);
+  background:var(--glass-bg);color:var(--ink);
+  border:var(--glass-brd);
+  box-shadow:var(--shadow-2), 0 1px 0 rgba(255,255,255,.85) inset, 0 -1px 0 rgba(122,90,46,.10) inset;
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  overflow:visible;
+}
+.site-header::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(90% 70% at 6% 0%,rgba(255,255,255,.85),rgba(255,255,255,0) 58%),
+    radial-gradient(80% 65% at 100% 100%,rgba(199,171,123,.42),rgba(199,171,123,0) 62%),
+    linear-gradient(205deg,rgba(255,255,255,.42),rgba(255,255,255,0) 34%);
+  opacity:.95;
+}
+.site-header::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
+  background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 40%,rgba(122,90,46,.10) 100%);
+  mix-blend-mode:soft-light;
+}
+.site-header>*{position:relative;z-index:1}
+.site-header .brandmark{height:34px;width:auto;filter:none;opacity:1}
+.icon-btn{border-radius:var(--r-pill)}
+.icon-btn:hover{opacity:1;background:rgba(255,255,255,.45);box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
+.bagdot{background:var(--gold);color:var(--ink);border:1px solid rgba(255,255,255,.7);box-shadow:0 2px 5px -2px rgba(14,13,12,.45)}
+.search-pill{border-radius:var(--r-pill)}
+@media (min-width:901px){
+  .search-pill{border:1px solid rgba(14,13,12,.14);background:rgba(255,255,255,.42);box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
+  .search-pill .s-label{color:rgba(14,13,12,.62)}
+}
+
+/* ---------- الشريط السفلي الزجاجي ---------- */
+.bottomnav{
+  inset-inline:10px;inset-block-end:calc(8px + env(safe-area-inset-bottom,0px));
+  border-radius:var(--r-lg);border:var(--glass-brd);border-top:var(--glass-brd);
+  background:var(--glass-bg);
+  box-shadow:var(--shadow-2), 0 1px 0 rgba(255,255,255,.85) inset, 0 -1px 0 rgba(122,90,46,.10) inset;
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  padding:8px 6px;overflow:hidden;
+}
+.bottomnav::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:
+    radial-gradient(80% 90% at 4% 0%,rgba(255,255,255,.85),rgba(255,255,255,0) 60%),
+    radial-gradient(90% 80% at 100% 100%,rgba(199,171,123,.38),rgba(199,171,123,0) 62%);
+}
+.bottomnav .item{position:relative;z-index:1;border-radius:var(--r-sm);color:var(--muted)}
+.bottomnav .item.active{color:var(--bronze)}
+.bottomnav .item:active{background:rgba(255,255,255,.4)}
+.bottomnav .item svg{stroke-width:1.7}
+@media (max-width:760px){ .site-footer{padding-block-end:calc(104px + env(safe-area-inset-bottom,0px))} body.no-footer{padding-block-end:calc(96px + env(safe-area-inset-bottom,0px))} }
+
+/* ---------- زوايا وظلال وحدود على كل العناصر ---------- */
+.cta{border-radius:var(--r-pill);box-shadow:var(--shadow-1);background:var(--ink);border:1px solid var(--ink)}
+.cta:hover{background:transparent;color:var(--ink);box-shadow:none}
+.btn-ghost{border-radius:var(--r-pill);border-color:rgba(14,13,12,.22);box-shadow:var(--shadow-1)}
+.chip{border-radius:var(--r-pill);background:rgba(255,255,255,.42);border:1px solid rgba(14,13,12,.12);box-shadow:var(--shadow-1)}
+.chip.active{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.vchip{border-radius:var(--r-pill);background:rgba(255,255,255,.42);box-shadow:var(--shadow-1)}
+.vchip.picked{background:var(--ink);color:var(--cream)}
+.qadd{border-radius:var(--r-pill)}
+.qty,.ci-qty{border-radius:var(--r-pill);overflow:hidden;background:rgba(255,255,255,.42);box-shadow:var(--shadow-1)}
+.field{border-radius:var(--r-sm);background:rgba(255,255,255,.55);border:1px solid rgba(14,13,12,.14);box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
+.link-box{border-radius:var(--r-sm);background:rgba(255,255,255,.42);box-shadow:var(--shadow-1)}
+.acct-card,.co-card{border-radius:var(--r-md);background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.6);box-shadow:var(--shadow-1)}
+.moresheet-panel{border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:0 -20px 50px -20px rgba(14,13,12,.5)}
+.moresheet-panel button{border-radius:var(--r-pill);background:var(--ink);color:var(--cream)}
+.pcard{background:rgba(246,243,236,.55);border:1px solid rgba(255,255,255,.6);border-radius:var(--r-md);padding:10px 10px 14px;box-shadow:var(--shadow-1);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.pcard .qadd{box-shadow:var(--shadow-1)}
+.pcard .tag{background:var(--gold);color:var(--ink);border-radius:var(--r-pill);box-shadow:var(--shadow-1)}
+.pcard .heart{border-radius:var(--r-pill);background:rgba(255,255,255,.55);box-shadow:var(--shadow-1)}
+.pcard .heart.on svg{fill:var(--bronze);stroke:var(--bronze)}
+.pd-image{border-radius:var(--r-md)}
+.pd-thumbs .pd-thumb{border-radius:var(--r-xs);box-shadow:var(--shadow-1);overflow:hidden;background:rgba(255,255,255,.4)}
+.pd-thumbs .pd-thumb.on{border-color:var(--bronze)}
+.cart-item>img,.cart-item .ci-noimg{border-radius:var(--r-sm);box-shadow:var(--shadow-1)}
+.cart-sum-row{border-top:1px solid rgba(14,13,12,.14)}
+.co-coupon-btn{border-radius:var(--r-pill);box-shadow:var(--shadow-1)}
+.legal-wrap h1,.co-heading,.pd-name,.acct-card b,.moresheet-panel b,.account-hero h3,.bcontent h3,.empty-state b,.page-empty b,.hero-title{font-family:'Bodoni Moda','Amiri',serif}
+.banner{background:var(--gold);color:var(--ink)}
+.bcontent h3{color:var(--ink)}
+.bcontent p{color:rgba(14,13,12,.78)}
+.bcontent .sp,.story-link{filter:none;color:var(--ink);border-color:rgba(14,13,12,.35)}
+.banner .story-link{color:var(--ink);border-bottom:1px solid rgba(14,13,12,.35)}
+.hero-cta{border-radius:var(--r-pill);box-shadow:var(--shadow-1)}
+.hero-dots button{border-radius:var(--r-pill)}
+.view-head{background:rgba(246,243,236,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.6);box-shadow:0 8px 20px -18px rgba(14,13,12,.5)}
+.search-box{border-radius:var(--r-pill);border:1px solid rgba(14,13,12,.14);background:rgba(255,255,255,.55);padding:2px 14px}
+.cart-back{border-radius:var(--r-pill);border:1px solid rgba(14,13,12,.16);background:rgba(255,255,255,.4);padding:10px 18px;box-shadow:var(--shadow-1)}
+.row-item{border-bottom:1px solid rgba(14,13,12,.10)}
+.site-footer{border-radius:var(--r-lg) var(--r-lg) 0 0}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .site-header,.bottomnav{background:rgba(246,243,236,.96)}
+}
+
+/* أزرار الدخول + صورة الكارت */
+.wa-btn,.gbtn{border-radius:var(--r-pill);box-shadow:var(--shadow-1)}
+.wa-btn{background:var(--ink);color:var(--cream);border:1px solid var(--ink)}
+.gbtn{border-radius:var(--r-pill);border:1px solid rgba(14,13,12,.18);background:rgba(255,255,255,.55);box-shadow:var(--shadow-1)}
+.pcard .ph{border-radius:var(--r-sm)}
+.pd-thumbs .pd-thumb.on{border-color:var(--bronze)}
+.wa-wait-icon,.av{border-radius:var(--r-pill);box-shadow:var(--shadow-1)}
+
+.drawer{box-shadow:-24px 0 60px -34px rgba(14,13,12,.55)}
+.drawer-head{border-bottom:1px solid rgba(14,13,12,.10)}

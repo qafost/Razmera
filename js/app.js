@@ -209,7 +209,7 @@ function productCard(p) {
           ${sold ? '<span class="price out">نفد المخزون</span>'
                  : `<span class="price">${formatPrice(p.price)}${oldPrice}</span>
           <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${esc(p.name)} للسلة">
-            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg>
           </button>`}
         </div>
       </div>

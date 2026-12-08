@@ -61,8 +61,8 @@ window.RZ_SHOP = (function () {
   async function catalog() { try { return await D().getProducts('all'); } catch (e) { return []; } }
   function pic(p) { return (p.images && p.images[0]) ? p.images[0] : p.image; }
 
-  const HEART = '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>';
-  const PLUS = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+  const HEART = '<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-heart"/></svg>';
+  const PLUS = '<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg>';
 
   function card(p) {
     return `<article class="pcard">
@@ -81,7 +81,7 @@ window.RZ_SHOP = (function () {
     return `<header class="site-header">
       <div class="hd-start">
         <button class="icon-btn" data-back aria-label="رجوع">
-          <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+          <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-back"/></svg>
         </button>
       </div>
       <a class="brand" href="index.html" aria-label="RAZMERA — الرئيسية">
@@ -89,7 +89,7 @@ window.RZ_SHOP = (function () {
       </a>
       <div class="header-icons">
         <a class="icon-btn bagwrap${active === 'cart' ? ' active' : ''}" href="cart.html" aria-label="السلة">
-          <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+          <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg>
           <span class="bagdot" data-cart-count hidden>0</span>
         </a>
       </div>
@@ -118,7 +118,7 @@ window.RZ_SHOP = (function () {
       ['#more', 'more', 'المزيد', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']
     ];
     return `<nav class="bottomnav" aria-label="التنقل الرئيسي">` + items.map(([href, key, label, path]) => {
-      const inner = `<svg viewBox="0 0 24 24">${path}</svg><span>${label}</span>` +
+      const inner = `<svg class="ic" aria-hidden="true">${path}</svg><span>${label}</span>` +
         (key === 'cart' ? '<span class="bagdot" data-cart-count hidden>0</span>' : '');
       const cls = 'item' + (key === active ? ' active' : '');
       return key === 'more'
