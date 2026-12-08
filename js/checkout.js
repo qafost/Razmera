@@ -537,6 +537,8 @@ function showSuccess(order) {
     document.getElementById('co-form-view').hidden = true;
     return;
   }
+  /* الفورم مستخبي في الـHTML لحد ما السلة تتحمّل — مفيش فورم بشرطات */
+  document.getElementById('co-form-view').hidden = false;
   fillGovernorates();
   renderPayment();
   renderSummary();
