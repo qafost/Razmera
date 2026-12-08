@@ -1076,11 +1076,7 @@ body.page-auth .auth-step.is-first .view-head{display:none}
 .pd2-rule{height:1px;background:rgba(14,13,12,.10)}
 .pd2-lbl{font-size:10.5px;letter-spacing:.1em;color:#8A7F76;font-weight:500}
 .pd2-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pd2-step{display:inline-flex;align-items:center;height:36px;border-radius:999px;
-  border:1px solid rgba(14,13,12,.14);background:rgba(255,255,255,.55)}
-.pd2-step button{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;
-  font-size:15px;line-height:1;color:#0E0D0C;background:none;border:0}
-.pd2-step b{min-width:24px;text-align:center;font-family:'Tajawal',sans-serif;font-weight:500;font-size:13px;color:#0E0D0C}
+
 .pd2-add{width:100%;height:54px;border:0;border-radius:999px;background:#0E0D0C;color:#F6F3EC;
   font-family:'Tajawal',sans-serif;font-weight:500;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:6px;
   box-shadow:0 14px 30px -20px rgba(14,13,12,.75);transition:transform .16s ease,background .2s}
@@ -1149,3 +1145,28 @@ body.product,.pd2{background:var(--melt-ground,#DED5CA)}
   .pd2-photo{border-radius:0}
   .pd2-sheet{background:transparent;border-radius:0;box-shadow:none}
 }
+
+/* ---------- الكمية: بيل واحد، تلات خانات، فاصل شعري ---------- */
+.pd2-row{align-items:center}
+.pd2-row .pd2-lbl{font-size:12px;letter-spacing:0;color:#8A7F76;font-weight:400}
+.pd2-step{
+  display:inline-flex;align-items:stretch;height:44px;width:136px;
+  border:1px solid rgba(14,13,12,.12);border-radius:999px;background:transparent;
+  overflow:hidden;
+}
+.pd2-step button{
+  flex:1 1 0;min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
+  border:0;background:none;color:#0E0D0C;padding:0;
+  transition:background .15s ease,transform .12s ease,opacity .15s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.pd2-step button svg{display:block}
+.pd2-step button:active{background:rgba(14,13,12,.06);transform:scale(.94)}
+.pd2-step button:disabled{opacity:.3;transform:none;background:none}
+.pd2-step b{
+  flex:0 0 48px;display:inline-flex;align-items:center;justify-content:center;
+  border-inline-start:1px solid rgba(14,13,12,.12);border-inline-end:1px solid rgba(14,13,12,.12);
+  font-family:'Tajawal',sans-serif;font-weight:600;font-size:15px;color:#0E0D0C;
+  font-variant-numeric:tabular-nums;letter-spacing:0;
+}
+.pd2-step b span{display:inline-block;width:28px;text-align:center}
