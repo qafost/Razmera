@@ -114,10 +114,9 @@ body.v5 .hero-meta b{
 }
 body.v5 .hero-meta i{ background:var(--accent); }
 body.v5 .hero-dots{
-  left:auto !important; right:auto !important; top:auto !important;
-  inset-inline-start:auto !important; inset-inline-end:auto !important;
-  right:var(--s4) !important; bottom:var(--s4) !important; gap:6px;
-  background:none !important; backdrop-filter:none !important;
+  left:var(--s4) !important; right:auto !important; top:auto !important; bottom:var(--s4) !important;
+  inset-inline-start:auto !important; inset-inline-end:auto !important; gap:6px;
+  background:rgba(255,255,255,.55) !important; padding:6px 9px; border-radius:var(--r-pill);
 }
 body.v5 .hero-dot{ background:rgba(22,19,15,.24); }
 body.v5 .hero-dot.is-active{ background:var(--text); width:20px; }
