@@ -276,6 +276,26 @@ body.v5 .bottomnav{
 }
 body.v5 .bottomnav .item{ color:var(--text-dim); }
 body.v5 .bottomnav .item.active{ background:var(--accent); color:var(--accent-ink); }
+body.v5 .bottomnav{ display:grid; grid-template-columns:repeat(4,1fr); }
+/* لوحة المزيد */
+body.v5 #view-more{ background:var(--ground); }
+body.v5 .view-head h2{ font-family:var(--font-display); font-weight:700; color:var(--text); }
+body.v5 .more-list{
+  display:flex; flex-direction:column; margin-top:var(--s2);
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--r-tile); overflow:hidden;
+}
+body.v5 .more-list a{
+  display:flex; align-items:center; justify-content:space-between; gap:var(--s3);
+  padding:18px var(--s4); color:var(--text); font-size:var(--t-body);
+  border-bottom:1px solid var(--border);
+}
+body.v5 .more-list a:last-child{ border-bottom:0; }
+body.v5 .more-list a:active{ background:var(--surface-raised); }
+body.v5 .more-list a svg{
+  width:16px; height:16px; stroke:var(--text-dim); fill:none;
+  stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;
+}
 
 /* ---------- ١١) الموبايل ---------- */
 @media(max-width:899px){

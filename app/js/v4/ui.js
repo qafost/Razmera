@@ -535,7 +535,8 @@ function syncNav(state) {
     'home': 'home',
     'view-store': 'store',
     'view-wishlist': 'wishlist',
-    'view-account': 'account'
+    'view-account': 'account',
+    'view-more': 'more'
   };
   const active = map[state] || 'home';
   document.querySelectorAll('.bottomnav .item').forEach(i => {
@@ -621,6 +622,9 @@ function bindGlobal() {
 
     const navInner = t.closest('[data-nav-inner]');
     if (navInner) { closeViews(); handleNav(navInner.dataset.navInner); return; }
+
+    const openMore = t.closest('[data-open-more]');
+    if (openMore) { openView('view-more'); return; }
 
     const openStore = t.closest('[data-open-store]');
     if (openStore) {

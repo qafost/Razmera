@@ -83,7 +83,7 @@
   <script src="js/v4/layout.js?v=522155b6"></script>
 
   <nav class="bottomnav" aria-label="التنقل الرئيسي">
-    <a class="item active" href="index.html" aria-label="الرئيسية" aria-current="page">
+    <a class="item active" href="index.html" data-nav="home" aria-label="الرئيسية" aria-current="page">
       <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z"/></svg>
       <span>الرئيسية</span>
     </a>
@@ -91,21 +91,46 @@
       <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
       <span>المتجر</span>
     </button>
-    <a class="item" href="favorites.html" aria-label="المفضلة">
-      <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
-      <span>المفضلة</span>
-    </a>
-    <a class="item" href="cart.html" aria-label="السلة">
+    <a class="item" href="cart.html" data-nav="cart" aria-label="السلة">
       <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
       <span>السلة</span>
     </a>
-    <a class="item" href="account.html" aria-label="حسابي">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
-      <span>حسابي</span>
-    </a>
+    <button class="item" data-nav="more" data-open-more aria-label="المزيد">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      <span>المزيد</span>
+    </button>
   </nav>
 
   <!-- ================= الشاشات المنبثقة ================= -->
+
+  <section class="view" id="view-more" aria-hidden="true">
+    <div class="view-head">
+      <h2>المزيد</h2>
+      <button class="icon-btn" data-close-view aria-label="إغلاق">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="view-body">
+      <nav class="more-list" aria-label="روابط إضافية">
+        <a href="favorites.html">
+          <span>المفضلة</span>
+          <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
+        </a>
+        <a href="account.html">
+          <span>حسابي</span>
+          <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
+        </a>
+        <a href="story.html">
+          <span>قصة رازميرا</span>
+          <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
+        </a>
+        <a href="contact.html">
+          <span>تواصلي معنا</span>
+          <svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg>
+        </a>
+      </nav>
+    </div>
+  </section>
 
   <div class="scrim" id="scrim" hidden></div>
   <aside class="drawer" id="drawer-cart" aria-hidden="true">
