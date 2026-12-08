@@ -68,7 +68,7 @@
 
   <script src="js/firebase-config.js?v=10"></script>
   <script src="js/data.js?v=15"></script>
-  <script src="js/shop.js?v=2"></script>
+  <script src="js/shop.js?v=4"></script>
   <script>
   (async function () {
     'use strict';
@@ -160,7 +160,6 @@
     document.getElementById('pd-add').addEventListener('click', function () {
       if (vs.length > 1 && !picked) { S.toast('اختاري المقاس الأول'); return; }
       S.addToCart(p.id, picked, qty);
-      S.toast('اتضافت للسلة');
     });
   })();
   </script>

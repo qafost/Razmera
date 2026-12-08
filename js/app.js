@@ -290,7 +290,7 @@ function addToCart(id, variant, btn, qty) {
     btn.classList.add('added');
     setTimeout(() => btn.classList.remove('added'), 900);
   }
-  toast('اتضافت للسلة ✓');
+  if (!btn) toast('اتضافت للسلة ✓'); /* الزرار نفسه بيقولها، فمفيش توست مكرر */
   renderCart();
 }
 

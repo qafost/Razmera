@@ -188,7 +188,6 @@ window.RZ_SHOP = (function () {
       const a = e.target.closest('[data-add]');
       if (a) {
         addToCart(a.getAttribute('data-add'), '', 1);
-        toast('اتضافت للسلة');
       }
     });
   }
