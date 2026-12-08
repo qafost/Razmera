@@ -12,10 +12,25 @@ const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 const APP = join(ROOT, 'app');
 const SITE = 'https://qafost.github.io/Razmera';
 
-/* كل صفحة في الموقع: من قالب إيه، وتطلع فين، وعنوانها في خريطة الموقع */
-const ROUTES = [
-  { tpl: 'home.html', out: 'index.html', loc: '/' },
-];
+/* كل صفحة في src/pages بتبقى صفحة في الموقع لوحدها — مفيش سجل تصلحه كل مرة.
+   src/pages/home.html            -> index.html            (/)
+   src/pages/cart.html            -> cart.html
+   src/pages/shop/category.html   -> shop/category.html
+   عايز لينك مختلف لصفحة معيّنة؟ اكتبها في CUSTOM وخلاص. */
+const CUSTOM = { 'home.html': { out: 'index.html' } };
+
+function discoverPages(dir = '') {
+  const found = [];
+  for (const e of readdirSync(join(ROOT, 'src/pages', dir), { withFileTypes: true })) {
+    const rel = dir ? dir + '/' + e.name : e.name;
+    if (e.isDirectory()) { found.push(...discoverPages(rel)); continue; }
+    if (!e.name.endsWith('.html')) continue;
+    const out = (CUSTOM[rel] && CUSTOM[rel].out) || rel;
+    found.push({ tpl: rel, out, loc: '/' + out.replace(/(^|\/)index\.html$/, '$1') });
+  }
+  return found.sort((a, b) => a.out.localeCompare(b.out));
+}
+const ROUTES = discoverPages();
 
 const hash = (buf) => createHash('sha1').update(buf).digest('hex').slice(0, 8);
 

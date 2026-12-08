@@ -1,7 +1,7 @@
 name: site
 
-# بيبني مجلد app/ من src/ وينشره: البناء التلقائي بدل ما نعمل الملفات بإيدنا.
-# بيشتغل على أي تعديل في src/ على main، أو يدويًا من تبويب Actions.
+# البناء التلقائي: كل تعديل في src/ على main بيتبني لوحده وبيتكتب في app/،
+# والنشر بيمشي زي ما هو على جيت هب بيدجز. مفيش ملفات مبنية بتتكتب بإيد.
 on:
   push:
     branches: [main]
@@ -21,13 +21,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Clone
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --depth=1 --branch main \
+            "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" work
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
       - name: Build
+        working-directory: work
         run: node src/build.mjs
       - name: Commit built site
+        working-directory: work
         run: |
           git config user.name "razmera-bot"
           git config user.email "actions@users.noreply.github.com"
@@ -37,4 +44,4 @@ jobs:
             exit 0
           fi
           git commit -m "بناء تلقائي: app/"
-          git push
+          git push origin HEAD:main
