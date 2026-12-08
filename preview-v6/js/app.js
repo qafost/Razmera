@@ -104,6 +104,7 @@ async function main() {
         if (!b) return;
         if (main) main.src = b.dataset.src;
         thumbs.querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b));
+        if (thumbs.scrollWidth > thumbs.clientWidth + 4) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
       });
     }
     const set = (el, v) => { const n = document.getElementById(el); if (n) n.textContent = v; };
@@ -121,6 +122,23 @@ async function main() {
     const others = products.filter(x => x.id !== p.id && x.category === p.category).slice(0, 4);
     const moreBlock = document.getElementById('pdp-more-block');
     if (others.length && moreBlock) { moreBlock.hidden = false; renderGrid(others, 'pdp-more'); }
+  }
+
+  if (page === 'search') {
+    const q = (new URLSearchParams(location.search).get('q') || '').trim();
+    const input = document.getElementById('q');
+    if (input) input.value = q;
+    const norm = t => String(t).replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/[\u064B-\u0652]/g, '').toLowerCase();
+    const list = q ? products.filter(p => norm(p.name).includes(norm(q))) : products;
+    renderGrid(list);
+    const c = document.getElementById('search-count');
+    if (c) c.textContent = q ? `${num(list.length)} نتيجة لـ «${q}»` : `${num(products.length)} موديل متاح للطلب`;
+    const form = document.getElementById('search-form');
+    if (form && input) form.addEventListener('submit', e => {
+      e.preventDefault();
+      const v = input.value.trim();
+      location.search = v ? '?q=' + encodeURIComponent(v) : '';
+    });
   }
 
   if (page === 'shop') {
