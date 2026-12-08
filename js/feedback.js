@@ -52,9 +52,12 @@
     }
     var wish = t.closest('[data-wish]');
     if (wish) {
-      var was = wish.classList.contains('on');
       setTimeout(function () {
-        if (!was && wish.classList.contains('on')) bloom(wish);
+        if (!wish.classList.contains('on')) return;
+        var now = Date.now();
+        if (wish.__rzBloomAt && now - wish.__rzBloomAt < 600) return;
+        wish.__rzBloomAt = now;
+        bloom(wish);
       }, 90);
     }
   }, true);
