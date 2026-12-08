@@ -912,3 +912,38 @@ body.page-auth .auth-step.is-first .view-head{display:none}
   main.co-wrap, main.legal-wrap{padding-block-start:96px}
   body.page-auth .auth-wrap{padding-block-start:96px}
 }
+
+/* ---------- حركة الإضافة: البيل والقلب ---------- */
+.pcard .addbtn{position:relative;overflow:hidden;will-change:transform}
+.pcard .addbtn.added{background:#0E0D0C;color:transparent;transform:scale(.97)}
+.pcard .addbtn::after{content:"اتضافت للسلة ✓";position:absolute;inset:0;display:grid;place-items:center;
+  background:#0E0D0C;color:#F6F3EC;font-size:12px;font-weight:500;opacity:0;transform:scale(.9);pointer-events:none}
+.pcard .addbtn.added::after{opacity:1;transform:scale(1);animation:rzStamp .34s cubic-bezier(.2,.9,.25,1)}
+@keyframes rzStamp{0%{opacity:0;transform:scale(.85)}55%{opacity:1;transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+
+.cta{position:relative;overflow:hidden}
+.cta.added{box-shadow:0 0 0 3px rgba(185,155,108,.45),0 14px 30px -18px rgba(14,13,12,.6)}
+.cta.added::after{content:"اتضافت للسلة ✓";position:absolute;inset:0;display:grid;place-items:center;
+  background:#B99B6C;color:#14110F;opacity:1;animation:rzStamp .34s cubic-bezier(.2,.9,.25,1)}
+
+.pcard .heart{overflow:visible}
+.pcard .heart svg{transition:fill .18s,stroke .18s}
+.pcard .heart.bloom{animation:rzHeartBtn .5s cubic-bezier(.2,1.3,.3,1)}
+.pcard .heart.bloom svg{animation:rzHeartPop .52s cubic-bezier(.2,1.4,.3,1)}
+@keyframes rzHeartBtn{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes rzHeartPop{0%{transform:scale(1)}30%{transform:scale(1.5)}55%{transform:scale(.9)}78%{transform:scale(1.12)}100%{transform:scale(1)}}
+.pcard .heart::before{content:"";position:absolute;inset:-3px;border-radius:999px;border:1.5px solid #B99B6C;opacity:0;pointer-events:none}
+.pcard .heart.bloom::before{animation:rzRing .62s ease-out forwards}
+@keyframes rzRing{0%{opacity:.85;transform:scale(.7)}70%{opacity:.25}100%{opacity:0;transform:scale(1.55)}}
+.pcard .heart .p{position:absolute;inset-block-start:50%;inset-inline-start:50%;width:5px;height:5px;background:#B99B6C;
+  border-radius:999px 2px 999px 2px;opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
+.pcard .heart.bloom .p{animation:rzPetal .66s ease-out forwards;animation-delay:calc(var(--i,0)*18ms)}
+@keyframes rzPetal{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}20%{opacity:1}
+ 100%{opacity:0;transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px))) scale(.55) rotate(140deg)}}
+@media (prefers-reduced-motion: reduce){
+  .pcard .addbtn,.pcard .heart,.pcard .heart svg{transition:none}
+  .pcard .addbtn.added,.pcard .addbtn.added::after,.cta.added::after,
+  .pcard .heart.bloom,.pcard .heart.bloom svg,.pcard .heart.bloom::before{animation:none}
+  .pcard .addbtn.added::after,.cta.added::after{opacity:1;transform:none}
+  .pcard .heart.bloom::before,.pcard .heart .p{display:none}
+}
