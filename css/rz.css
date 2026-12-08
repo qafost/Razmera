@@ -960,15 +960,15 @@ body.page-auth .auth-step.is-first .view-head{display:none}
 .pcard .heart.on svg{animation:rzHeartPop .52s cubic-bezier(.2,1.4,.3,1)}
 .pcard .heart.on::before{content:"";position:absolute;inset:-3px;border-radius:999px;border:1.8px solid #B22B34;
   opacity:0;pointer-events:none;animation:rzRing .62s ease-out}
-.pcard .heart.on::after{content:"";position:absolute;inset-block-start:50%;inset-inline-start:50%;width:6px;height:6px;
+.pcard .heart.on::after{content:"";position:absolute;inset-block-start:50%;inset-inline-start:50%;width:8px;height:8px;
   border-radius:999px 2px 999px 2px;background:#B22B34;opacity:0;pointer-events:none;
   animation:rzPetals .66s ease-out}
 @keyframes rzPetals{
-  0%{opacity:0;transform:translate(-50%,-50%) scale(.4);
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35);
      box-shadow:0 0 #B22B34,0 0 #B22B34,0 0 #B22B34,0 0 #B22B34,0 0 #B22B34,0 0 #B22B34,0 0 #B22B34}
-  22%{opacity:1;transform:translate(-50%,-50%) scale(1)}
-  100%{opacity:0;transform:translate(-50%,-50%) scale(.5);
-     box-shadow:0 -18px #B22B34,14px -11px #B22B34,18px 4px #B22B34,8px 16px #B22B34,-8px 16px #B22B34,-18px 4px #B22B34,-14px -11px #B22B34}
+  14%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(.65);
+     box-shadow:0 -24px #B22B34,18px -15px #B22B34,24px 6px #B22B34,11px 22px #B22B34,-11px 22px #B22B34,-24px 6px #B22B34,-18px -15px #B22B34}
 }
 @media (prefers-reduced-motion: reduce){
   .pcard .heart.on svg,.pcard .heart.on::before,.pcard .heart.on::after{animation:none}
