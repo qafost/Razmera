@@ -1344,7 +1344,7 @@ body{ padding-bottom:96px; }
 .banner .story-link{ border-bottom-color:var(--gold); }
 /* --------------------------------------------------------- الفوتر */
 .site-footer{ padding-bottom:calc(104px + env(safe-area-inset-bottom,0px)); }
-.site-footer .links button{ color:var(--muted); }
+.site-footer .links button, .site-footer .links a{ color:var(--muted); }
 /* ============================== الشريط السفلي: كبسولة + دائرة سلة ====== */
 .pnav-wrap{
   position:fixed; z-index:38; inset-inline:10px;
@@ -1471,7 +1471,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
 .ci-remove{ min-height:36px; padding:6px 12px; border-radius:10px; }
 .pcard .qadd{ width:34px; height:34px; position:relative; }
 .pcard .qadd::after{ content:''; position:absolute; inset:-6px; border-radius:999px; }
-.site-footer .links button, .site-footer .links a{ min-height:36px; display:inline-flex; align-items:center; }
+.site-footer .links button, .site-footer .links a, .site-footer .links a{ min-height:36px; display:inline-flex; align-items:center; }
 .legal-wrap a, .page-auth a.link{ padding-block:6px; }
 /* ٢) الكيبورد على الديسكتوب: إطار ذهبي واضح لكل عنصر عليه تركيز */
 :focus-visible{ outline:2px solid var(--gold); outline-offset:2px; border-radius:8px; }

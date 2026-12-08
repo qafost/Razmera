@@ -1,0 +1,340 @@
+/* اساسيات: تصفير، تايبوغرافي، الهيدر، الفوتر، الشريط السفلي. */
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:smooth; font-size:16px; -webkit-text-size-adjust:100%; }
+html, body{ overflow-x:clip; }
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:17px;
+  line-height:1.7;
+}
+img{ display:block; max-width:100%; }
+a{ color:inherit; text-decoration:none; }
+button{ font-family:inherit; font-size:inherit; background:none; border:0; cursor:pointer; color:inherit; text-align:inherit; }
+:focus-visible{ outline:2px solid var(--gold-deep); outline-offset:3px; border-radius:12px; }
+html[data-theme="ramadan"]{
+  --chrome-bg:rgba(40,46,68,.68);
+  --chrome-edge:rgba(240,235,221,.20);
+  --chrome-hi:inset 0 1px 0 rgba(255,255,255,.08);
+}
+/* ---------- الهيدر ---------- */
+.site-header{
+  position:sticky; top:var(--s2); z-index:50;
+  margin:var(--s2) var(--gutter) 0;
+  background:var(--header-bg);
+  -webkit-backdrop-filter:blur(16px) saturate(1.2); backdrop-filter:blur(16px) saturate(1.2);
+  border-radius:999px;
+  box-shadow:var(--shadow);
+  padding:8px 12px;
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px;
+}
+.site-header > :last-child{ justify-self:end; }
+.hd-start{ display:flex; align-items:center; gap:6px; justify-self:start; }
+/* اللوجو: مركز هندسي حقيقي (عمود أوسط auto بين عمودين 1fr)،
+   والمقاسات من الـ viewBox فقط — العرض auto عشان النسبة ما تتغيرش */
+.brand{ display:flex; align-items:center; justify-content:center; padding:2px 6px; }
+.site-header .brandmark{
+  height:46px; width:auto; aspect-ratio:343/332; display:block;
+  /* مركز بصري: كتلة الحروف أوطى من مركز الصندوق (التاج فوق)، فبنرفعه شوية */
+  transform:translateY(-5%);
+}
+.site-header .wordmark{ width:150px; }
+.icon-btn{
+  width:46px; height:46px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  transition:background .2s, transform .15s;
+}
+.icon-btn:hover{ background:var(--well); }
+.icon-btn:active{ transform:scale(.94); }
+.icon-btn svg{ width:25px; height:25px; stroke:var(--ink); fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.header-icons{ display:flex; align-items:center; gap:4px; }
+.bagwrap{ position:relative; }
+.bagdot{
+  position:absolute; top:4px; left:2px;
+  min-width:19px; height:19px; border-radius:999px;
+  background:var(--ink); color:var(--surface);
+  font-size:11px; font-weight:500;
+  display:flex; align-items:center; justify-content:center; padding:0 5px;
+}
+.main-nav{ display:none; }
+.search-pill .s-label{ display:none; }
+/* ---------- الفوتر ---------- */
+.site-footer{
+  margin:var(--s5) var(--gutter) calc(108px + env(safe-area-inset-bottom,0px)); background:#141210; color:rgba(246,243,236,.75);
+  border-radius:var(--r-lg);
+  padding:44px 24px 36px; text-align:center;
+}
+.site-footer .mono-f{ width:56px; margin:0 auto 4px; }
+.site-footer .fest{ font-family:var(--font-latin); font-size:11px; letter-spacing:.5em; color:rgba(185,155,108,.8); margin:12px 0 24px; }
+.site-footer .links{ display:flex; justify-content:center; gap:10px; margin-bottom:24px; flex-wrap:wrap; }
+.site-footer .links button, .site-footer .links a{
+  text-decoration:none; color:rgba(246,243,236,.9); font-size:15px; padding:9px 20px; border-radius:999px;
+  background:rgba(246,243,236,.08); transition:background .2s;
+}
+.site-footer .links button, .site-footer .links a:hover{ background:rgba(246,243,236,.16); }
+.site-footer small{ font-size:13px; color:rgba(246,243,236,.5); letter-spacing:.04em; }
+/* ---------- شريط التنقل السفلي ---------- */
+.bottomnav{
+  position:fixed; bottom:calc(14px + env(safe-area-inset-bottom, 0px)); right:var(--gutter); left:var(--gutter); z-index:60;
+  height:72px; padding:8px;
+  background:var(--nav-bg);
+  -webkit-backdrop-filter:blur(18px) saturate(1.2); backdrop-filter:blur(18px) saturate(1.2);
+  border-radius:999px;
+  box-shadow:0 1px 2px rgba(22,20,18,.06), 0 18px 40px -12px rgba(22,20,18,.35);
+  display:flex; align-items:center; justify-content:space-between; gap:4px;
+  max-width:520px; margin-inline:auto;
+}
+.bottomnav .item{
+  flex:1; height:100%; border-radius:999px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  color:var(--ink-soft); position:relative;
+  transition:background .25s;
+}
+.bottomnav .item svg{ width:25px; height:25px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.bottomnav .item span{ font-size:12px; font-weight:500; line-height:1.2; }
+.bottomnav .item.active{ background:var(--ink); color:var(--surface); }
+.foot-note{ font-size:14px; color:var(--muted); text-align:center; margin-top:12px; }
+/* وضع المعاينة للسكرين شوت */
+body.static-nav .bottomnav{ position:static; margin:var(--s3) auto; }
+body.static-nav .site-footer{ margin-bottom:var(--s4); }
+body.static-nav .scrim{ display:none; }
+body.static-nav .toast{ display:none; }
+/* ============================================
+   مودات المواسم والأعياد
+   --------------------------------------------
+   بتتفعّل من لوحة التحكم (قسم «المودات») وتتخزن
+   في Firestore. المتجر بيطبق المود النشط على
+   كل الصفحات من خلال html[data-theme].
+   ============================================ */
+
+/* الشتاء */
+html[data-theme="winter"]{
+  --cream:#E8EDF3; --surface:#F2F5F9; --ink:#101826; --ink-soft:#3E4A5E;
+  --gold:#8AA6C6; --gold-deep:#5B7CA3; --line:#D3DCE6;
+  --header-bg:rgba(232,237,243,.94); --nav-bg:rgba(242,245,249,.97);
+  --view-head-bg:rgba(232,237,243,.95); --heart-bg:rgba(242,245,249,.9);
+  --hero-grad:linear-gradient(165deg,#D9E2EC 0%,#A9BED4 50%,#7E9AB8 100%);
+}
+/* الصيف */
+html[data-theme="summer"]{
+  --cream:#F6EDDD; --surface:#FBF4E8; --ink:#1D150C; --ink-soft:#5C4B38;
+  --gold:#D59A5B; --gold-deep:#B07A3E; --line:#E8DAC2;
+  --header-bg:rgba(246,237,221,.94); --nav-bg:rgba(251,244,232,.97);
+  --view-head-bg:rgba(246,237,221,.95); --heart-bg:rgba(251,244,232,.9);
+  --hero-grad:linear-gradient(165deg,#F3DFC4 0%,#E0B988 50%,#C49058 100%);
+}
+/* الخريف */
+html[data-theme="autumn"]{
+  --cream:#EFE7DB; --surface:#F7F1E7; --ink:#211408; --ink-soft:#5F4630;
+  --gold:#B8723B; --gold-deep:#93542A; --line:#E2D4C0;
+  --header-bg:rgba(239,231,219,.94); --nav-bg:rgba(247,241,231,.97);
+  --view-head-bg:rgba(239,231,219,.95); --heart-bg:rgba(247,241,231,.9);
+  --hero-grad:linear-gradient(165deg,#EAD3BC 0%,#C99463 50%,#A06A3C 100%);
+}
+/* الربيع */
+html[data-theme="spring"]{
+  --cream:#EBF1E7; --surface:#F4F8F1; --ink:#121C10; --ink-soft:#43543E;
+  --gold:#8CA96F; --gold-deep:#68854C; --line:#D6E0CD;
+  --header-bg:rgba(235,241,231,.94); --nav-bg:rgba(244,248,241,.97);
+  --view-head-bg:rgba(235,241,231,.95); --heart-bg:rgba(244,248,241,.9);
+  --hero-grad:linear-gradient(165deg,#DCE8CF 0%,#AEC794 50%,#87A268 100%);
+}
+/* رمضان — ليلي */
+html[data-theme="ramadan"]{
+  --cream:#151824; --surface:#1E2231; --ink:#F0EBDD; --ink-soft:#A9A38F;
+  --gold:#C9A96A; --gold-deep:#D9BC82; --line:#333A50;
+  --header-bg:rgba(21,24,36,.94); --nav-bg:rgba(30,34,49,.97);
+  --view-head-bg:rgba(21,24,36,.95); --heart-bg:rgba(30,34,49,.9);
+  --hero-grad:linear-gradient(165deg,#232941 0%,#171B29 60%,#10131E 100%);
+}
+html[data-theme="ramadan"] .chip.active{ background:var(--gold); color:#151824; border-color:var(--gold); }
+/* العيد الصغير */
+html[data-theme="eid_fitr"]{
+  --cream:#EAF3EC; --surface:#F3F9F4; --ink:#0F2016; --ink-soft:#3D5547;
+  --gold:#C2A354; --gold-deep:#2E7D52; --line:#D5E5D8;
+  --header-bg:rgba(234,243,236,.94); --nav-bg:rgba(243,249,244,.97);
+  --view-head-bg:rgba(234,243,236,.95); --heart-bg:rgba(243,249,244,.9);
+  --hero-grad:linear-gradient(165deg,#DCEFDD 0%,#A9D3AF 50%,#6FA87C 100%);
+}
+/* عيد الأضحى */
+html[data-theme="eid_adha"]{
+  --cream:#F2E9E4; --surface:#F9F1EB; --ink:#22100F; --ink-soft:#5C3A37;
+  --gold:#C08A4E; --gold-deep:#8C3A2B; --line:#E6D3C8;
+  --header-bg:rgba(242,233,228,.94); --nav-bg:rgba(249,241,235,.97);
+  --view-head-bg:rgba(242,233,228,.95); --heart-bg:rgba(249,241,235,.9);
+  --hero-grad:linear-gradient(165deg,#EFD9CC 0%,#D3A184 50%,#A86451 100%);
+}
+html[data-theme="ramadan"] .wordmark,
+html[data-theme="ramadan"] .brandmark{ filter:brightness(0) invert(1) opacity(.92); }
+/* معاينة السكرين شوت: الهيرو يظهر فورًا من غير حركة دخول */
+body.static-nav .hero.anim .hero-content > *{ opacity:1 !important; transform:none !important; transition:none !important; }
+/* ---------- اللوجو (SVG) ----------
+   كل اللوجوهات SVG بـ viewBox: بنحدد بُعد واحد (الارتفاع) والتاني auto،
+   فالنسبة ما بتتشوهش على أي مقاس. */
+.brandmark, .mono, .mono-f, .bwm, .account-hero img, .auth-brand .mono{ height:auto; }
+/* ---------- الشريطين: خلفية خاصة + حد + بلور ---------- */
+.site-header, .bottomnav{
+  background:var(--chrome-bg);
+  -webkit-backdrop-filter:blur(22px) saturate(1.5); backdrop-filter:blur(22px) saturate(1.5);
+  border:1px solid var(--chrome-edge);
+  box-shadow:var(--chrome-hi), 0 14px 34px -14px rgba(22,20,18,.38);
+}
+html[data-theme="ramadan"] .site-header,
+html[data-theme="ramadan"] .bottomnav{ box-shadow:var(--chrome-hi), 0 14px 34px -14px rgba(0,0,0,.7); }
+html[data-theme="ramadan"] .view-head{ box-shadow:var(--chrome-hi), 0 14px 34px -14px rgba(0,0,0,.7); }
+/* رمضان: الكروت والآبار من لون الثيم نفسه مش خلطة بالأبيض */
+html[data-theme="ramadan"]{
+  --card:#1E2231;
+  --well:#2A3047;
+  --muted:#8F8A78;
+}
+html[data-theme="ramadan"] .bottomnav .item{ color:#C9C3B0; }
+html[data-theme="ramadan"] .bottomnav .item.active{ background:var(--gold); color:#151824; }
+html[data-theme="ramadan"] .chip.active{ border-color:var(--gold); }
+/* التنقل السفلي: أيقونات، والنشط دايرة غامقة */
+.bottomnav{ height:66px; padding:7px; max-width:420px; }
+.bottomnav .item{ flex:1; height:100%; background:none; }
+.bottomnav .item span{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.bottomnav .item svg{ width:24px; height:24px; }
+.bottomnav .item.active{ flex:none; width:52px; height:52px; margin:0 6px; border-radius:50%; align-self:center; background:var(--ink); color:var(--surface); }
+.bottomnav{ justify-content:space-around; }
+html[data-theme="ramadan"] .tag{ background:var(--well); color:var(--ink); }
+html[data-theme="ramadan"] .pd-bar .cta{ background:var(--gold); color:#151824; }
+body{ background:var(--cream); color:var(--ink); }
+h1,h2,h3,h4{ font-family:var(--font-ar); }
+/* ==========================================================================
+   ٢) الهيدر
+   ========================================================================== */
+.site-header{
+  position:sticky !important; top:0; z-index:40;
+  margin:0 !important; border-radius:0 !important; inset:auto;
+  background:var(--header-bg);
+  -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%);
+  border-bottom:var(--hair) solid var(--line);
+  box-shadow:none;
+}
+.site-header{ width:100%; }
+.site-header .brandmark{ height:30px; width:auto; filter:brightness(0) invert(1) opacity(.95); }
+.site-header .wordmark{ display:none; }
+.main-nav button,.main-nav a{ text-decoration:none; font-size:12.5px; letter-spacing:.02em; color:var(--muted); background:none; border:0; padding:6px 10px; }
+.main-nav button:hover,.main-nav a:hover{ color:var(--gold); }
+.icon-btn{
+  width:38px; height:38px; border-radius:999px; border:var(--hair) solid var(--line);
+  background:transparent; color:var(--ink); display:grid; place-items:center;
+}
+.icon-btn svg{ width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.6; }
+.icon-btn:hover{ border-color:var(--gold); color:var(--gold); }
+.search-pill{
+  border:var(--hair) solid var(--line); border-radius:999px; background:transparent;
+  height:38px; padding:0 14px; gap:8px; color:var(--muted);
+}
+.search-pill .s-label{ font-size:12.5px; color:var(--muted); }
+.search-pill:hover{ border-color:var(--gold); }
+.bagdot{ background:var(--gold); color:#1A1409; font-size:10.5px; font-weight:700; font-variant-numeric:tabular-nums; }
+.site-footer{
+  margin:0; padding:var(--s6) var(--gut) calc(96px + env(safe-area-inset-bottom,0px));
+  border-top:var(--hair) solid var(--line); background:var(--ink-2);
+  text-align:start; display:block;
+}
+.site-footer .mono-f{ height:30px; width:auto; margin:0 0 12px; filter:brightness(0) invert(1) opacity(.95); }
+.site-footer .fest{ font-size:10.5px; letter-spacing:.22em; color:var(--gold); margin-bottom:16px; }
+.site-footer .links{ display:flex; flex-wrap:wrap; gap:var(--s2) var(--s5); margin:0 0 var(--s5); }
+.site-footer .links button, .site-footer .links a{
+  background:none; border:0; padding:0; font-size:12.5px; color:var(--muted); letter-spacing:normal;
+}
+.site-footer .links button, .site-footer .links a:hover{ color:var(--gold); }
+.site-footer small{
+  display:block; padding-top:var(--s4); border-top:var(--hair) solid var(--line);
+  font-size:10.5px; color:var(--muted); letter-spacing:.06em;
+}
+.site-footer .foot-word{ margin-top:var(--s5); padding-top:var(--s4); border-top:var(--hair) solid var(--line); }
+.site-footer .foot-word img{ height:20px; width:auto; opacity:1; filter:brightness(0) invert(1); }
+.bottomnav{
+  position:fixed; z-index:35; inset-inline:0; bottom:0;
+  background:var(--nav-bg);
+  -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%);
+  border-top:var(--hair) solid var(--line); box-shadow:none;
+  border-radius:0; padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));
+  display:flex; justify-content:space-around;
+}
+.bottomnav .item{
+  display:flex; flex-direction:column; align-items:center; gap:3px;
+  background:none; border:0; border-radius:12px; padding:6px 10px;
+  color:var(--muted); font-size:9.5px; letter-spacing:normal;
+}
+.bottomnav .item svg{ width:19px; height:19px; stroke:currentColor; fill:none; stroke-width:1.6; }
+.bottomnav .item.active{ color:var(--gold); }
+.bottomnav .item.active svg{ stroke:var(--gold); }
+.foot-note{ color:var(--muted); }
+@media(prefers-reduced-motion:reduce){
+  .hero-slide{ transition:none; }
+  *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
+/* الفوتر */
+.site-footer{ padding-top:var(--s6); padding-bottom:var(--s6); }
+.site-footer .links{ gap:var(--s2) var(--s5); margin-bottom:var(--s4); }
+.site-footer .links button, .site-footer .links a{ font-size:var(--t3); }
+.site-footer small{ font-size:var(--t2); padding-top:var(--s3); }
+.site-footer .foot-word{ margin-top:var(--s4); padding-top:var(--s4); }
+/* التذييل السفلي على الموبايل */
+.bottomnav{ padding:var(--s2) var(--s2) calc(var(--s2) + env(safe-area-inset-bottom,0px)); }
+.bottomnav .item{ font-size:var(--t1); gap:2px; }
+/* الخط: رجوع لعائلة المتجر القديمة */
+body, button, input, select, textarea{ font-family:var(--font-body); }
+/* الهيدر بنفس لغة الشريط السفلي */
+.site-header{ background:var(--nav-bg); }
+.site-header .icon-btn{
+  width:38px; height:38px; border:0 !important; background:transparent;
+  color:var(--muted); border-radius:999px;
+}
+.site-header .icon-btn svg{
+  width:19px; height:19px; stroke:currentColor; fill:none;
+  stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round;
+}
+.site-header .icon-btn:hover,
+.site-header .icon-btn.active{ color:var(--gold); }
+/* ==========================================================================
+   الهيدر العائم: ثابت فوق كل الصفحات والمحتوى بيمر تحته
+   ========================================================================== */
+.site-header{
+  position:fixed !important; top:8px; left:8px; right:8px; margin:0 !important;
+  height:54px; z-index:95; border-radius:16px !important;
+  background:rgba(18,16,14,.74) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(170%); backdrop-filter:blur(22px) saturate(170%);
+  border:var(--hair) solid var(--line) !important;
+  box-shadow:0 14px 36px -22px rgba(0,0,0,.95), inset 0 1px 0 rgba(246,242,234,.07);
+  padding-inline:8px;
+}
+.bottomnav{ z-index:96; }
+/* الهيدر العائم: صف واحد مرتّب */
+.site-header{
+  display:flex !important; align-items:center; justify-content:space-between;
+  gap:10px; padding-inline:12px;
+}
+.site-header .brand{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  display:flex; align-items:center; justify-content:center;
+}
+.site-header .hd-start{ display:flex; align-items:center; gap:6px; min-width:0; }
+.site-header .main-nav{ display:flex; align-items:center; gap:2px; }
+.site-header .main-nav button{ font-size:12px; padding:6px 9px; }
+.site-header .header-icons{ display:flex; align-items:center; gap:2px; }
+.site-header .search-pill{
+  width:38px; height:38px; padding:0; border:0; background:transparent; justify-content:center;
+}
+.site-header .search-pill .s-label{ display:none; }
+@media(min-width:900px){
+  .site-header{
+    top:12px; left:0; right:0; width:calc(100% - 48px); max-width:1240px;
+    margin:0 auto !important; padding-inline:18px;
+  }
+  .site-header .main-nav button,.main-nav a{ text-decoration:none; font-size:12.5px; padding:7px 11px; }
+}
+@media(max-width:899px){
+  .site-header .main-nav{ display:none !important; }
+  .site-header{ padding-inline:8px; }
+}
+
+/* الشريط السفلي للموبايل بس: على الكمبيوتر بيتشال من الشاشة (كان بيشيله rznav قبل كده) */
+@media (min-width:900px){ .bottomnav{ display:none !important; } }

@@ -9,7 +9,11 @@ import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
-const APP = join(ROOT, 'app');
+/* المخرجات بتروح على جذر الموقع نفسه: الصفحات جنب الصفحات القديمة،
+   والتنسيقات والسكربتات الجديدة في css/v4 و js/v4 عشان مفيش تعارض مع القديم. */
+const APP = ROOT;
+const CSS_OUT = join(ROOT, 'css/v4');
+const JS_OUT = join(ROOT, 'js/v4');
 const SITE = 'https://qafost.github.io/Razmera';
 
 /* كل صفحة في src/pages بتبقى صفحة في الموقع لوحدها — مفيش سجل تصلحه كل مرة.
@@ -58,9 +62,10 @@ function copyDir(from, to) {
   return n;
 }
 
-/* نظّف المخرجات القديمة قبل كل بناء */
-if (existsSync(APP)) rmSync(APP, { recursive: true, force: true });
-mkdirSync(APP, { recursive: true });
+/* نظّف المخرجات المولّدة قبل كل بناء (المجلدات بتاعتنا بس) */
+for (const d of [CSS_OUT, JS_OUT]) if (existsSync(d)) rmSync(d, { recursive: true, force: true });
+mkdirSync(CSS_OUT, { recursive: true });
+mkdirSync(JS_OUT, { recursive: true });
 
 /* ١) الصفحات */
 const built = [];
@@ -74,17 +79,14 @@ for (const r of ROUTES) {
 }
 
 /* ٢) التنسيقات والسكربتات */
-const cssCount = copyDir(join(ROOT, 'src/styles'), join(APP, 'css'));
-const jsCount = copyDir(join(ROOT, 'src/scripts'), join(APP, 'js'));
+const cssCount = copyDir(join(ROOT, 'src/styles'), CSS_OUT);
+const jsCount = copyDir(join(ROOT, 'src/scripts'), JS_OUT);
 
 /* ٣) الأصول: بتتنقل زي ما هي، ومش متكررة في git */
-const assetCount = copyDir(join(ROOT, 'assets'), join(APP, 'assets'));
+const assetCount = 0; /* الأصول عندها في مكانها في جذر الموقع */
 
-/* ٤) خريطة الموقع */
-const urls = built.map(b => `  <url><loc>${SITE}${b.loc}</loc></url>`).join('\n');
-writeFileSync(join(APP, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
-writeFileSync(join(APP, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+/* ٤) خريطة الموقع و robots: بتتعمل في مرحلة التنظيف (٧) لما يبقى لكل منتج لينك ثابت.
+   دلوقتي مش بنكتبهم عشان ما ننشرش خريطة ناقصة. */
 
 console.log('صفحات:', built.map(b => `${b.out} (${b.bytes} بايت)`).join(', '));
 console.log('ملفات تنسيق:', cssCount, '| سكربتات:', jsCount, '| أصول:', assetCount);

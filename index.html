@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
+<meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <style>html{background:#14100D;color-scheme:dark}body{margin:0;background:#14100D;color:#F4E9DC}</style>
@@ -13,22 +13,25 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Marcellus&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/store.css?v=6">
-  <link rel="stylesheet" href="css/store-v3.css?v=27">
-  <link rel="stylesheet" href="css/store-c.css?v=15">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 </head>
 <body>
 
-  <!-- الهيدر -->
+  <link rel="stylesheet" href="css/v4/tokens.css?v=143445e9">
+  <link rel="stylesheet" href="css/v4/base.css?v=1de48443">
+  <link rel="stylesheet" href="css/v4/components.css?v=f2440af5">
+  <link rel="stylesheet" href="css/v4/pages.css?v=88eb5078">
+</head>
+<body>
+
   <header class="site-header">
     <div class="hd-start">
       <nav class="main-nav" aria-label="الأقسام">
-        <button data-open-store="all">المتجر</button>
-        <button data-open-store="lingerie">لانجري</button>
-        <button data-open-store="homeware">هوم وير</button>
-        <button data-open-store="sale">العروض</button>
+        <a href="shop.html" data-open-store="all">المتجر</a>
+        <a href="shop.html?c=lingerie" data-open-store="lingerie">لانجري</a>
+        <a href="shop.html?c=homeware" data-open-store="homeware">هوم وير</a>
+        <a href="shop.html?c=sale" data-open-store="sale">العروض</a>
       </nav>
       <button class="icon-btn search-pill" aria-label="بحث" data-open-search>
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -174,19 +177,20 @@
     </div>
   </main>
 
-  <!-- الفوتر -->
   <footer class="site-footer">
     <nav class="links" aria-label="روابط">
-      <button data-open-store="all">المتجر</button>
-      <button data-open-info="story">قصتنا</button>
-      <button data-open-info="privacy">سياسة الخصوصية</button>
-      <button data-open-info="contact">تواصلي معنا</button>
+      <a href="shop.html">المتجر</a>
+      <a href="favorites.html">المفضلة</a>
+      <a href="account.html">حسابي</a>
+      <a href="track.html">تتبع الطلب</a>
+      <a href="privacy.html">سياسة الخصوصية</a>
+      <a href="index.html">قصتنا</a>
+      <a href="index.html">تواصلي معنا</a>
     </nav>
     <small>RAZMERA © <span id="year">2026</span></small>
     <div class="foot-word"><img src="assets/logo-wordmark.svg" alt="RAZMERA" width="1158" height="221"></div>
   </footer>
 
-  <!-- شريط تنقل سفلي -->
   <nav class="bottomnav" aria-label="التنقل الرئيسي">
     <a class="item active" href="index.html" aria-label="الرئيسية" aria-current="page">
       <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z"/></svg>
@@ -212,160 +216,6 @@
 
   <!-- ================= الشاشات المنبثقة ================= -->
 
-  <!-- المتجر -->
-  <section class="view" id="view-store" aria-hidden="true">
-    <div class="view-head">
-      <button class="icon-btn" data-close-view aria-label="رجوع">
-        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-      <h2>المتجر</h2>
-      <button class="icon-btn" data-open-search aria-label="بحث">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      </button>
-    </div>
-    <nav class="chips" id="store-chips" aria-label="تصفية المتجر">
-      <button class="chip active" data-filter="all">الكل</button>
-      <button class="chip" data-filter="lingerie">لانجري</button>
-      <button class="chip" data-filter="homeware">هوم وير</button>
-      <button class="chip" data-filter="new">وصل حديثًا</button>
-      <button class="chip" data-filter="bestseller">الأكثر مبيعًا</button>
-      <button class="chip" data-filter="sale">العروض</button>
-    </nav>
-    <div class="view-body">
-      <div class="grid2" id="store-grid"></div>
-      <p class="empty" id="store-empty" hidden>مفيش منتجات هنا لسه.</p>
-    </div>
-  </section>
-
-  <!-- المفضلة -->
-  <section class="view" id="view-wishlist" aria-hidden="true">
-    <div class="view-head">
-      <button class="icon-btn" data-close-view aria-label="رجوع">
-        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-      <h2>المفضلة</h2>
-      <span class="head-count" data-wish-count></span>
-    </div>
-    <div class="view-body">
-      <div class="grid2" id="wishlist-grid"></div>
-      <div class="empty-state" id="wishlist-empty" hidden>
-        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
-        <p>مفيش حاجة في المفضلة لسه.<br>دوسي على القلب في أي منتج يعجبك.</p>
-        <button class="cta" data-open-store="all">تصفّحي المتجر</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- تفاصيل منتج -->
-  <section class="view" id="view-product" aria-hidden="true">
-    <div class="view-head">
-      <button class="icon-btn" data-close-view aria-label="رجوع">
-        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-      <h2 id="pd-title">المنتج</h2>
-      <button class="icon-btn" data-open-cart aria-label="السلة">
-        <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-      </button>
-    </div>
-    <div class="view-body" id="pd-body"></div>
-  </section>
-
-  <!-- حسابي -->
-  <section class="view" id="view-account" aria-hidden="true">
-    <div class="view-head">
-      <button class="icon-btn" data-close-view aria-label="رجوع">
-        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-      <h2>حسابي</h2>
-      <span></span>
-    </div>
-    <div class="view-body">
-      <!-- زائر: لسه مش مسجل -->
-      <div id="account-guest">
-        <div class="account-hero">
-          <img src="assets/logo-mark.svg" alt="RM">
-          <h3>أهلًا بيكِ في رازميرا</h3>
-          <p>سجّلي دخولك عشان تحفظي المفضلة والطلبات على أي جهاز.</p>
-        </div>
-        <button class="cta wide" data-auth-open>تسجيل الدخول</button>
-        <div class="account-list" style="margin-top:18px;">
-          <button class="row-item" data-open-info="contact">
-            <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
-            <span>تواصلي معنا</span><i>‹</i>
-          </button>
-          <button class="row-item" data-open-info="privacy">
-            <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/></svg>
-            <span>سياسة الخصوصية</span><i>‹</i>
-          </button>
-        </div>
-      </div>
-      <!-- مسجل دخول: صفحة البروفايل -->
-      <div id="account-signed" hidden>
-        <div class="profile-card">
-          <div class="profile-photo" id="profile-photo">
-            <svg viewBox="0 0 24 24" class="fallback"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
-          </div>
-          <h3 id="profile-name">—</h3>
-          <p id="account-id" dir="ltr">—</p>
-          <span class="profile-method" id="profile-method">—</span>
-        </div>
-        <div class="account-list">
-          <button class="row-item" data-open-info="orders">
-            <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-            <span>طلباتي</span><i>‹</i>
-          </button>
-          <button class="row-item" data-nav-inner="wishlist">
-            <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
-            <span>المفضلة</span><i>‹</i>
-          </button>
-          <button class="row-item" data-open-info="contact">
-            <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/></svg>
-            <span>تواصلي معنا</span><i>‹</i>
-          </button>
-        </div>
-        <button class="signout-btn" id="signout-btn">
-          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>
-          تسجيل الخروج
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- صفحات معلومات (قصتنا / الخصوصية / التواصل / الطلبات) -->
-  <section class="view" id="view-info" aria-hidden="true">
-    <div class="view-head">
-      <button class="icon-btn" data-close-view aria-label="رجوع">
-        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-      <h2 id="info-title">—</h2>
-      <span></span>
-    </div>
-    <div class="view-body" id="info-body"></div>
-  </section>
-
-  <!-- البحث -->
-  <section class="view" id="view-search" aria-hidden="true">
-    <div class="view-head">
-      <button class="icon-btn" data-close-view aria-label="رجوع">
-        <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-      </button>
-      <div class="search-box">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="search-input" placeholder="دوّري على منتج…" autocomplete="off">
-      </div>
-      <span></span>
-    </div>
-    <div class="view-body">
-      <div class="grid2" id="search-grid"></div>
-      <div class="empty-state" id="search-empty">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <p>اكتبي اسم منتج أو قسم،<br>مثلًا: ساتان، روب، لانجري.</p>
-      </div>
-      <p class="empty" id="search-none" hidden>مفيش نتايج مطابقة — جرّبي كلمة تانية.</p>
-    </div>
-  </section>
-
-  <!-- درج السلة -->
   <div class="scrim" id="scrim" hidden></div>
   <aside class="drawer" id="drawer-cart" aria-hidden="true">
     <div class="drawer-head">
@@ -391,15 +241,12 @@
     </div>
   </aside>
 
-  <!-- تنبيه صغير -->
   <div class="toast" id="toast" hidden></div>
 
-  <script src="js/firebase-config.js?v=10"></script>
-  <script src="js/themes.js?v=10"></script>
-  <script src="js/data.js?v=15"></script>
-  <script src="js/app.js?v=27"></script>
-  <script src="js/hero.js?v=13"></script>
-  <script src="js/auth.js?v=100"></script>
-  <script src="js/rznav.js?v=2"></script>
+  <script src="js/v4/firebase.js?v=282d729e"></script>
+  <script src="js/v4/data.js?v=af3d5638"></script>
+  <script src="js/v4/catalog.js?v=03faa976"></script>
+  <script src="js/v4/ui.js?v=74f35da8"></script>
+  <script src="js/v4/hero.js?v=5a3182c8"></script>
 </body>
 </html>

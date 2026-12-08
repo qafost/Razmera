@@ -469,6 +469,10 @@ async function openSharedLinks() {
   } else if (pid) {
     const p = await DATA.getProductById(pid);
     if (p) { await renderProduct(pid); openView('view-product'); }
+  } else {
+    /* روابط الفوتر: index.html#story / #contact بتفتح نفس الصفحات هنا */
+    const info = (location.hash || '').replace('#', '');
+    if (info && INFO_PAGES[info]) { openInfo(info); openView('view-info'); }
   }
 }
 
@@ -535,6 +539,7 @@ function openInfo(key) {
 /* ---------- فتح وقفل الشاشات ---------- */
 function openView(id) {
   const v = document.getElementById(id);
+  if (!v) return; /* الصفحة دي مش فيها اللوحة دي (بقى ليها صفحة حقيقية) */
   v.classList.add('open');
   v.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
@@ -664,6 +669,8 @@ function bindGlobal() {
 
     const openStore = t.closest('[data-open-store]');
     if (openStore) {
+      /* لو الرابط <a> بيسيب المتصفح يروح للصفحة الحقيقية (المتجر) */
+      if (openStore.tagName === 'A' && openStore.getAttribute('href')) return;
       e.preventDefault();
       closeViews();
       renderStore(openStore.dataset.openStore).then(() => openView('view-store'));
@@ -681,8 +688,10 @@ function bindGlobal() {
     if (t.closest('[data-close-drawer]') || t.id === 'scrim') { closeDrawer(); return; }
 
     if (t.closest('[data-open-search]')) {
+      const sv = document.getElementById('view-search');
+      if (!sv) { location.href = 'shop.html'; return; }
       openView('view-search');
-      setTimeout(() => document.getElementById('search-input').focus(), 350);
+      setTimeout(() => { const si = document.getElementById('search-input'); if (si) si.focus(); }, 350);
       return;
     }
 

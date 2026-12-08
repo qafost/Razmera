@@ -68,11 +68,11 @@ html[data-theme="ramadan"]{
 .site-footer .mono-f{ width:56px; margin:0 auto 4px; }
 .site-footer .fest{ font-family:var(--font-latin); font-size:11px; letter-spacing:.5em; color:rgba(185,155,108,.8); margin:12px 0 24px; }
 .site-footer .links{ display:flex; justify-content:center; gap:10px; margin-bottom:24px; flex-wrap:wrap; }
-.site-footer .links button{
-  color:rgba(246,243,236,.9); font-size:15px; padding:9px 20px; border-radius:999px;
+.site-footer .links button, .site-footer .links a{
+  text-decoration:none; color:rgba(246,243,236,.9); font-size:15px; padding:9px 20px; border-radius:999px;
   background:rgba(246,243,236,.08); transition:background .2s;
 }
-.site-footer .links button:hover{ background:rgba(246,243,236,.16); }
+.site-footer .links button, .site-footer .links a:hover{ background:rgba(246,243,236,.16); }
 .site-footer small{ font-size:13px; color:rgba(246,243,236,.5); letter-spacing:.04em; }
 /* ---------- شريط التنقل السفلي ---------- */
 .bottomnav{
@@ -240,10 +240,10 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 .site-footer .mono-f{ height:30px; width:auto; margin:0 0 12px; filter:brightness(0) invert(1) opacity(.95); }
 .site-footer .fest{ font-size:10.5px; letter-spacing:.22em; color:var(--gold); margin-bottom:16px; }
 .site-footer .links{ display:flex; flex-wrap:wrap; gap:var(--s2) var(--s5); margin:0 0 var(--s5); }
-.site-footer .links button{
+.site-footer .links button, .site-footer .links a{
   background:none; border:0; padding:0; font-size:12.5px; color:var(--muted); letter-spacing:normal;
 }
-.site-footer .links button:hover{ color:var(--gold); }
+.site-footer .links button, .site-footer .links a:hover{ color:var(--gold); }
 .site-footer small{
   display:block; padding-top:var(--s4); border-top:var(--hair) solid var(--line);
   font-size:10.5px; color:var(--muted); letter-spacing:.06em;
@@ -274,7 +274,7 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 /* الفوتر */
 .site-footer{ padding-top:var(--s6); padding-bottom:var(--s6); }
 .site-footer .links{ gap:var(--s2) var(--s5); margin-bottom:var(--s4); }
-.site-footer .links button{ font-size:var(--t3); }
+.site-footer .links button, .site-footer .links a{ font-size:var(--t3); }
 .site-footer small{ font-size:var(--t2); padding-top:var(--s3); }
 .site-footer .foot-word{ margin-top:var(--s4); padding-top:var(--s4); }
 /* التذييل السفلي على الموبايل */
