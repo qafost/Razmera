@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/rz.css?v=32">
+  <link rel="stylesheet" href="css/rz.css?v=33">
   <script src="js/nav-glide.js" defer></script>
   <script src="js/feedback.js?v=10" defer></script>
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
@@ -32,9 +32,7 @@
       <a class="icon-btn" href="favorites.html" aria-label="المفضلة"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-heart"/></svg></a>
     </div>
   </header>
-  <main class="page-main">
-    <div class="wrap" id="pd-root"><p class="page-load">بنجهّز المنتج…</p></div>
-  </main>
+  <main class="pd2" id="pd-root"><p class="page-load">بنجهّز المنتج…</p></main>
   <footer class="site-footer">
     <nav class="links" aria-label="روابط">
       <button data-open-store="all">المتجر</button>
@@ -64,7 +62,7 @@
 
   <script src="js/firebase-config.js?v=10"></script>
   <script src="js/data.js?v=15"></script>
-  <script src="js/shop.js?v=5"></script>
+  <script src="js/shop.js?v=6"></script>
   <script>
   (async function () {
     'use strict';
@@ -85,41 +83,47 @@
     var vs = Array.isArray(p.variants) ? p.variants.filter(Boolean) : [];
     var picked = vs.length === 1 ? (vs[0].label || vs[0].name || String(vs[0])) : '';
     var qty = 1;
+    var priceTxt = S.money(p.price);
 
     function vLabel(v) { return v.label || v.name || v.size || String(v); }
     function vStock(v) { return (typeof v === 'object' && v.stock != null) ? Number(v.stock) : 99; }
 
     var varsHtml = vs.length
-      ? '<div class="pd-vars"><b>اختاري ' + (vs.length > 1 ? 'المقاس / اللون' : 'المقاس') + '</b><div class="pd-vchips">' +
+      ? '<div class="pd-vars"><b class="pd2-lbl">اختاري ' + (vs.length > 1 ? 'المقاس / اللون' : 'المقاس') + '</b><div class="pd-vchips">' +
         vs.map(function (v) {
           var k = vLabel(v), off = vStock(v) <= 0;
           return '<button type="button" class="vchip' + (off ? ' off' : '') + (picked === k ? ' on' : '') + '" data-var="' + S.esc(k) + '"' + (off ? ' disabled' : '') + '>' + S.esc(k) + '</button>';
         }).join('') + '</div></div>'
       : '';
 
-    root.innerHTML =
-      '<div class="pd-wrap">' +
-        '<div class="pd-image">' +
-          '<img id="pd-img" src="' + S.esc(imgs[0]) + '" alt="' + S.esc(p.name) + '">' +
-          (imgs.length > 1 ? '<div class="pd-thumbs" id="pd-thumbs">' + imgs.slice(0, 6).map(function (s, i) {
-            return '<button class="pd-thumb' + (i === 0 ? ' on' : '') + '" data-img="' + S.esc(s) + '"><img src="' + S.esc(s) + '" alt=""></button>';
-          }).join('') + '</div>' : '') +
-        '</div>' +
-        '<div class="pd-info">' +
-          '<span class="pd-cat">' + S.esc(p.category === 'homeware' ? 'هوم وير' : 'لانجري') + '</span>' +
-          '<h1 class="pd-name">' + S.esc(p.name) + '</h1>' +
-          '<div class="pd-price">' + S.money(p.price) + '</div>' +
-          varsHtml +
-          '<div class="pd-actions">' +
-            '<div class="qty" id="pd-qty-box"><button data-q="-1" aria-label="تقليل">−</button><b id="pd-qty">1</b><button data-q="1" aria-label="زيادة">+</button></div>' +
-            '<button class="cta" id="pd-add">أضيفي للسلة</button>' +
-          '</div>' +
-          '<div class="pd-facts"><span>تغليف سري</span><span>توصيل لكل المحافظات</span><span>الدفع عند الاستلام</span></div>' +
-          (p.description ? '<p class="pd-desc">' + S.esc(p.description) + '</p>' : '') +
-        '</div>' +
-      '</div>';
+    var thumbsHtml = imgs.length > 1
+      ? '<div class="pd2-thumbs" id="pd-thumbs">' + imgs.slice(0, 8).map(function (s, i) {
+          return '<button class="pd2-thumb' + (i === 0 ? ' on' : '') + '" data-img="' + S.esc(s) + '" aria-label="صورة ' + (i + 1) + '"><img src="' + S.esc(s) + '" alt=""></button>';
+        }).join('') + '</div>'
+      : '';
 
-    /* قسم "من نفس المجموعة" — منتجات حقيقية من نفس الكاتالوج */
+    root.innerHTML =
+      '<div class="pd2-photo"><img id="pd-img" src="' + S.esc(imgs[0]) + '" alt="' + S.esc(p.name) + '"></div>' +
+      '<section class="pd2-sheet">' +
+        thumbsHtml +
+        '<span class="pd2-eyebrow">' + S.esc(p.category === 'homeware' ? 'هوم وير' : 'لانجري') + '</span>' +
+        '<h1 class="pd2-name">' + S.esc(p.name) + '</h1>' +
+        '<div class="pd2-price">' + priceTxt + '</div>' +
+        '<div class="pd2-rule"></div>' +
+        varsHtml +
+        '<div class="pd2-row">' +
+          '<span class="pd2-lbl">الكمية</span>' +
+          '<div class="pd2-step" id="pd-qty-box"><button data-q="-1" aria-label="تقليل">−</button><b id="pd-qty">1</b><button data-q="1" aria-label="زيادة">+</button></div>' +
+        '</div>' +
+        '<button class="pd2-add" id="pd-add">أضيفي للسلة · <b>' + priceTxt + '</b></button>' +
+        '<div class="pd2-facts">' +
+          '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg>تغليف سري</span>' +
+          '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-truck"/></svg>توصيل لكل المحافظات</span>' +
+          '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cash"/></svg>الدفع عند الاستلام</span>' +
+        '</div>' +
+        (p.description ? '<p class="pd2-desc">' + S.esc(p.description) + '</p>' : '') +
+      '</section>';
+
     var rel = list.filter(function (x) { return x.id !== p.id && x.category === p.category; });
     if (rel.length < 2) rel = list.filter(function (x) { return x.id !== p.id; });
     rel = rel.slice(0, 4);
@@ -137,7 +141,7 @@
     if (thumbs) thumbs.addEventListener('click', function (e) {
       var b = e.target.closest('[data-img]'); if (!b) return;
       document.getElementById('pd-img').src = b.getAttribute('data-img');
-      thumbs.querySelectorAll('.pd-thumb').forEach(function (x) { x.classList.toggle('on', x === b); });
+      thumbs.querySelectorAll('.pd2-thumb').forEach(function (x) { x.classList.toggle('on', x === b); });
     });
 
     var vbox = root.querySelector('.pd-vars');
