@@ -200,18 +200,20 @@ function productCard(p) {
   const altImg = second
     ? `<img class="alt" src="${esc(safeImg(second))}" alt="" aria-hidden="true" loading="lazy">`
     : '';
+  const cat = p.category ? `<span class="tag">${esc(p.category)}</span>` : '';
+  const on = wishlist.has(p.id) ? ' on' : '';
   return `
     <div class="pcard reveal${sold ? ' sold' : ''}" data-open-product="${p.id}">
       <div class="ph" style="background:${p.tone}">${img}${altImg}</div>
+      ${cat}
+      <button class="heart${on}" type="button" data-wish="${p.id}" aria-label="أضيفي ${esc(p.name)} للمفضلة">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-heart"/></svg></button>
+      <div class="pscrim"></div>
       <div class="info">
         <b>${esc(p.name)}</b>
-        <div class="row">
-          ${sold ? '<span class="price out">نفد المخزون</span>'
-                 : `<span class="price">${formatPrice(p.price)}${oldPrice}</span>
-          <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${esc(p.name)} للسلة">
-            <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg>
-          </button>`}
-        </div>
+        ${sold ? '<span class="price out">نفد المخزون</span>'
+               : `<span class="price">${formatPrice(p.price)}${oldPrice}</span>
+        <button class="addbtn" type="button" data-add="${p.id}" aria-label="أضيفي ${esc(p.name)} للسلة">إضافة للسلة</button>`}
       </div>
     </div>`;
 }

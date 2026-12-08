@@ -65,14 +65,19 @@ window.RZ_SHOP = (function () {
   const PLUS = '<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg>';
 
   function card(p) {
+    const href = 'product.html?id=' + encodeURIComponent(p.id);
+    const cat = p.category ? `<span class="tag">${esc(p.category)}</span>` : '';
+    const on = wishSet().has(p.id) ? ' on' : '';
     return `<article class="pcard">
-      <a class="ph" href="product.html?id=${encodeURIComponent(p.id)}"><img class="real" src="${esc(pic(p))}" alt="${esc(p.name)}" loading="lazy">${(p.images && p.images[1]) ? `<img class="alt" src="${esc(p.images[1])}" alt="" aria-hidden="true" loading="lazy">` : ''}</a>
+      <div class="ph"><img class="real" src="${esc(pic(p))}" alt="${esc(p.name)}" loading="lazy">${(p.images && p.images[1]) ? `<img class="alt" src="${esc(p.images[1])}" alt="" aria-hidden="true" loading="lazy">` : ''}</div>
+      <a class="cardlink" href="${href}" aria-label="${esc(p.name)}"></a>
+      ${cat}
+      <button class="heart${on}" type="button" data-wish="${esc(p.id)}" aria-label="أضيفي ${esc(p.name)} للمفضلة">${HEART}</button>
+      <div class="pscrim"></div>
       <div class="info">
-        <b><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></b>
-        <div class="row">
-          <span class="price">${money(p.price)}</span>
-          <button class="qadd" data-add="${esc(p.id)}" aria-label="أضيفي ${esc(p.name)} للسلة">${PLUS}</button>
-        </div>
+        <b>${esc(p.name)}</b>
+        <span class="price">${money(p.price)}</span>
+        <button class="addbtn" type="button" data-add="${esc(p.id)}" aria-label="أضيفي ${esc(p.name)} للسلة">إضافة للسلة</button>
       </div>
     </article>`;
   }
