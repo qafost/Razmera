@@ -112,19 +112,20 @@ window.RZ_SHOP = (function () {
 
   function nav(active) {
     const items = [
-      ['index.html', 'home', 'الرئيسية', '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z"/>'],
-      ['index.html', 'store', 'المتجر', '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
-      ['cart.html', 'cart', 'السلة', '<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
-      ['#more', 'more', 'المزيد', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']
+      ['home', 'index.html', 'الرئيسية', 'i-home', false],
+      ['store', 'shop.html', 'المتجر', 'i-grid', false],
+      ['cart', 'cart.html', 'السلة', 'i-cart', true],
+      ['more', null, 'المزيد', 'i-more', false]
     ];
-    return `<nav class="bottomnav" aria-label="التنقل الرئيسي">` + items.map(([href, key, label, path]) => {
-      const inner = `<svg class="ic" aria-hidden="true">${path}</svg><span>${label}</span>` +
-        (key === 'cart' ? '<span class="bagdot" data-cart-count hidden>0</span>' : '');
-      const cls = 'item' + (key === active ? ' active' : '');
-      return key === 'more'
-        ? `<button class="${cls}" type="button" data-more-open aria-label="المزيد">${inner}</button>`
-        : `<a class="${cls}" href="${href}"${key === active ? ' aria-current="page"' : ''}>${inner}</a>`;
-    }).join('') + `</nav>`;
+    return '<nav class="bottomnav" aria-label="التنقل الرئيسي">' + items.map(([key, href, label, icon, badge]) => {
+      const inner = '<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#' + icon + '"/></svg>' +
+        (badge ? '<span class="bagdot" data-cart-count hidden>0</span>' : '');
+      const on = key === active;
+      if (key === 'more') {
+        return '<button class="item' + (on ? ' active' : '') + '" data-nav="more" type="button" data-more-open aria-label="' + label + '">' + inner + '</button>';
+      }
+      return '<a class="item' + (on ? ' active" aria-current="page' : '') + '" data-nav="' + key + '" href="' + href + '" aria-label="' + label + '">' + inner + '</a>';
+    }).join('') + '</nav>';
   }
 
   function sheet() {

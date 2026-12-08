@@ -27,14 +27,10 @@ function header(mode) {
 function bottombar(active) {
   let b = partials.bottombar;
   if (!active) return b;
-  b = b.replace(new RegExp('<a class="item" href="([^"]+)"'), (m, href) => m); /* noop */
-  b = b.replace(/(<a[^>]*class="item)([^"]*)("[^>]*>)(<svg[^>]*>[\s\S]*?<\/svg><span>([^<]+)<\/span>)/g,
-    (all, a, cls, c, inner, label) => {
-      const map = { 'الرئيسية': 'home', 'المتجر': 'store', 'السلة': 'cart' };
-      return map[label] === active ? a + cls + ' active' + c.replace('>', ' aria-current="page">') + inner : all;
-    });
-  b = b.replace(/(<button[^>]*class="item)([^"]*)("[^>]*data-more-open)/g,
-    (all, a, cls, c) => (active === 'more' ? a + cls + ' active' + c : all));
+  b = b.replace(new RegExp('(<a class="item")([^>]*data-nav="' + active + '")'),
+    (all, a, rest) => '<a class="item active" aria-current="page"' + rest);
+  b = b.replace(new RegExp('(<button class="item")([^>]*data-nav="' + active + '")'),
+    (all, a, rest) => '<button class="item active"' + rest);
   return b;
 }
 

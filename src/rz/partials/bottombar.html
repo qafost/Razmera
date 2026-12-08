@@ -1,19 +1,15 @@
 <nav class="bottomnav" aria-label="التنقل الرئيسي">
-    <a class="item" href="index.html" aria-label="الرئيسية">
-      <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-home"/></svg>
-      <span>الرئيسية</span>
-    </a>
-    <a class="item" href="shop.html" aria-label="المتجر">
-      <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-grid"/></svg>
-      <span>المتجر</span>
-    </a>
-    <a class="item" href="cart.html" aria-label="السلة">
-      <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg>
-      <span>السلة</span>
-      <span class="bagdot" data-cart-count hidden>0</span>
-    </a>
-    <button class="item" type="button" data-more-open aria-label="المزيد">
-      <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-more"/></svg>
-      <span>المزيد</span>
-    </button>
+    <a class="item" data-nav="home" href="index.html" aria-label="الرئيسية">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-home"/></svg>
+      </a>
+    <a class="item" data-nav="store" href="shop.html" aria-label="المتجر">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-grid"/></svg>
+      </a>
+    <a class="item" data-nav="cart" href="cart.html" aria-label="السلة">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg>
+        <span class="bagdot" data-cart-count hidden>0</span>
+      </a>
+    <button class="item" data-nav="more" type="button" data-more-open aria-label="المزيد">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-more"/></svg>
+      </button>
   </nav>

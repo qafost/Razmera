@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/rz.css?v=6">
+  <link rel="stylesheet" href="css/rz.css?v=7">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 
@@ -46,23 +46,19 @@
   </div>
 </main>
   <nav class="bottomnav" aria-label="التنقل الرئيسي">
-    <a class="item" href="index.html" aria-label="الرئيسية">
-      <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-home"/></svg>
-      <span>الرئيسية</span>
-    </a>
-    <a class="item" href="shop.html" aria-label="المتجر">
-      <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-grid"/></svg>
-      <span>المتجر</span>
-    </a>
-    <a class="item" href="cart.html" aria-label="السلة">
-      <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg>
-      <span>السلة</span>
-      <span class="bagdot" data-cart-count hidden>0</span>
-    </a>
-    <button class="item" type="button" data-more-open aria-label="المزيد">
-      <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-more"/></svg>
-      <span>المزيد</span>
-    </button>
+    <a class="item" data-nav="home" href="index.html" aria-label="الرئيسية">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-home"/></svg>
+      </a>
+    <a class="item active" aria-current="page" data-nav="store" href="shop.html" aria-label="المتجر">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-grid"/></svg>
+      </a>
+    <a class="item" data-nav="cart" href="cart.html" aria-label="السلة">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg>
+        <span class="bagdot" data-cart-count hidden>0</span>
+      </a>
+    <button class="item" data-nav="more" type="button" data-more-open aria-label="المزيد">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-more"/></svg>
+      </button>
   </nav>
 <footer class="site-footer">
     <nav class="links" aria-label="روابط">
