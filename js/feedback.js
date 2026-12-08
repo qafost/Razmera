@@ -60,15 +60,17 @@
     } catch (e) { return 0; }
   }
 
-  document.addEventListener('click', function (e) {
+  /* الزهر بيبدأ لحظة اللمس، قبل ما صفحة المتجر تقلب الحالة */
+  document.addEventListener('pointerdown', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
     var wish = t.closest('[data-wish]');
-    if (wish) {
-      /* بنقرأ الحالة قبل ما الصفحة تقلبها: لو كان مش مسجّل، الدوسة دي بتسجّله */
-      if (!wish.classList.contains('on')) bloom(wish);
-      return;
-    }
+    if (wish && !wish.classList.contains('on')) bloom(wish);
+  }, true);
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
     var add = t.closest('[data-add], #pd-add');
     if (!add) return;
     var before = cartCount();
