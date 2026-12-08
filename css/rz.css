@@ -932,10 +932,10 @@ body.page-auth .auth-step.is-first .view-head{display:none}
 .pcard .heart.bloom svg{animation:rzHeartPop .52s cubic-bezier(.2,1.4,.3,1)}
 @keyframes rzHeartBtn{0%{transform:scale(1)}35%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes rzHeartPop{0%{transform:scale(1)}30%{transform:scale(1.5)}55%{transform:scale(.9)}78%{transform:scale(1.12)}100%{transform:scale(1)}}
-.pcard .heart::before{content:"";position:absolute;inset:-3px;border-radius:999px;border:1.5px solid #B99B6C;opacity:0;pointer-events:none}
+.pcard .heart::before{content:"";position:absolute;inset:-3px;border-radius:999px;border:1.8px solid #B99B6C;opacity:0;pointer-events:none}
 .pcard .heart.bloom::before{animation:rzRing .62s ease-out forwards}
 @keyframes rzRing{0%{opacity:.85;transform:scale(.7)}70%{opacity:.25}100%{opacity:0;transform:scale(1.55)}}
-.pcard .heart .p{position:absolute;inset-block-start:50%;inset-inline-start:50%;width:5px;height:5px;background:#B99B6C;
+.pcard .heart .p{position:absolute;inset-block-start:50%;inset-inline-start:50%;width:6px;height:6px;background:#B99B6C;
   border-radius:999px 2px 999px 2px;opacity:0;pointer-events:none;transform:translate(-50%,-50%)}
 .pcard .heart.bloom .p{animation:rzPetal .66s ease-out forwards;animation-delay:calc(var(--i,0)*18ms)}
 @keyframes rzPetal{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0)}20%{opacity:1}

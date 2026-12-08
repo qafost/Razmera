@@ -26,7 +26,7 @@
         p.className = 'p';
         p.setAttribute('aria-hidden', 'true');
         var a = (Math.PI * 2 / 7) * i - Math.PI / 2;
-        var d = 12 + (i % 2) * 4;
+        var d = 16 + (i % 2) * 5;
         p.style.setProperty('--dx', Math.round(Math.cos(a) * d) + 'px');
         p.style.setProperty('--dy', Math.round(Math.sin(a) * d) + 'px');
         p.style.setProperty('--i', i);
