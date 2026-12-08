@@ -29,12 +29,22 @@ function discoverPages(dir = '') {
     const rel = dir ? dir + '/' + e.name : e.name;
     if (e.isDirectory()) { found.push(...discoverPages(rel)); continue; }
     if (!e.name.endsWith('.html')) continue;
+    if (e.name === 'category.html') continue; /* ده قالب الأقسام، مش صفحة */
     const out = (CUSTOM[rel] && CUSTOM[rel].out) || rel;
     found.push({ tpl: rel, out, loc: '/' + out.replace(/(^|\/)index\.html$/, '$1') });
   }
   return found.sort((a, b) => a.out.localeCompare(b.out));
 }
 const ROUTES = discoverPages();
+
+/* صفحات الأقسام: قالب واحد بيتكرر لكل قسم. عايز قسم جديد؟ سطر واحد هنا. */
+const CATEGORIES = [
+  { slug: 'lingerie',    filter: 'lingerie',  title: 'لانجري',        idx: '02' },
+  { slug: 'homeware',    filter: 'homeware',  title: 'هوم وير',       idx: '03' },
+  { slug: 'new',         filter: 'new',       title: 'وصل حديثًا',    idx: '04' },
+  { slug: 'bestsellers', filter: 'bestseller',title: 'الأكثر مبيعًا', idx: '05' },
+  { slug: 'offers',      filter: 'sale',      title: 'العروض',        idx: '06' },
+];
 
 const hash = (buf) => createHash('sha1').update(buf).digest('hex').slice(0, 8);
 
@@ -69,11 +79,19 @@ mkdirSync(JS_OUT, { recursive: true });
 
 /* ١) الصفحات */
 const built = [];
+/* صفحات الأقسام من القالب */
+if (existsSync(join(ROOT, 'src/pages/category.html'))) {
+  const tpl = readFileSync(join(ROOT, 'src/pages/category.html'), 'utf8');
+  for (const c of CATEGORIES) {
+    ROUTES.push({ tpl: '__cat__', out: c.slug + '.html', cat: c });
+  }
+}
 for (const r of ROUTES) {
-  const tpl = readFileSync(join(ROOT, 'src/pages', r.tpl), 'utf8');
+  const tpl = readFileSync(join(ROOT, 'src/pages', r.cat ? 'category.html' : r.tpl), 'utf8');
   const outPath = join(APP, r.out);
   mkdirSync(dirname(outPath), { recursive: true });
-  const html = expand(tpl);
+  let html = expand(tpl);
+  if (r.cat) html = html.replace(/\{\{c\.(slug|filter|title|idx)\}\}/g, (_, k) => r.cat[k]);
   writeFileSync(outPath, html);
   built.push({ out: r.out, loc: r.loc, bytes: Buffer.byteLength(html) });
 }

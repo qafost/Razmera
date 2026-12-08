@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<!--#partial head-->
+</head>
+<body data-cat="{{c.filter}}">
+
+<!--#partial header-->
+
+  <main class="page-main" id="shop">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="idx">{{c.idx}}</span><h2><span>{{c.title}}</span></h2>
+      </div>
+<!--#partial chips-->
+      <div class="grid2" id="shop-grid" data-filter="{{c.filter}}"></div>
+      <p class="empty" id="shop-empty" hidden>مفيش منتجات هنا لسه.</p>
+    </div>
+  </main>
+
+<!--#partial footer-->
+
+<!--#partial bottombar-->
+
+<!--#partial cartdrawer-->
+
+  <script src="js/v4/firebase.js?v={{h:src/scripts/firebase.js}}"></script>
+  <script src="js/v4/data.js?v={{h:src/scripts/data.js}}"></script>
+  <script src="js/v4/catalog.js?v={{h:src/scripts/catalog.js}}"></script>
+  <script src="js/v4/cart.js?v={{h:src/scripts/cart.js}}"></script>
+  <script src="js/v4/shop-page.js?v={{h:src/scripts/shop-page.js}}"></script>
+</body>
+</html>
