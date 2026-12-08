@@ -1110,6 +1110,7 @@ body.page-auth .auth-step.is-first .view-head{display:none}
 body.product,.pd2{background:var(--melt-ground,#DED5CA)}
 .pd2-photo{background:transparent;border-radius:0;overflow:visible;max-width:1120px;margin-inline:auto}
 .pd2-sheet{background:transparent;border-radius:0;box-shadow:none;margin-block-start:0}
+.pd2-sheet{background:transparent;border-radius:0;box-shadow:none;margin-block-start:0}
 @media (min-width:861px){
   .pd2-photo{border-radius:0}
   .pd2-sheet{background:transparent;border-radius:0;box-shadow:none}
@@ -1299,6 +1300,7 @@ body.product,.pd2{background:var(--melt-ground,#DED5CA)}
 /* أرضية صفحة المنتج: تدرّج بيتبع تظليل خلفية الصورة (أفتح في النص، أغمق عند الحواف) */
 .pd2,body.product{background:#DED5CA}
 .pd2-photo{background:transparent;border-radius:0;overflow:visible;max-width:1120px;margin-inline:auto}
+.pd2-sheet{background:transparent;border-radius:0;box-shadow:none;margin-block-start:0}
 .melt{
   --melt-grad:linear-gradient(180deg,
     #DED5CA 0%,#DCD3C8 6%,#DED5C9 14%,#E0D7CC 30%,#E1D8CD 44%,
