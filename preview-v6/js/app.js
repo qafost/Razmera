@@ -52,6 +52,13 @@ async function main() {
   document.querySelectorAll('[data-bag-count]').forEach(el => { el.textContent = '0'; });
 
   const page = document.body.dataset.page || 'home';
+
+  /* التاب النشط بيتبع الصفحة، مش مثبّت على الرئيسية */
+  const TAB_OF = { home: 'index.html', shop: 'shop.html', category: 'shop.html', product: 'shop.html', search: 'shop.html', cart: 'cart.html' };
+  const onTab = TAB_OF[page];
+  document.querySelectorAll('.tabbar a').forEach(a => {
+    a.classList.toggle('is-on', !!onTab && a.getAttribute('href') === onTab);
+  });
   let cat;
   try { cat = await getCatalogue(); }
   catch (err) { console.error('الكتالوج مش راجع:', err.message); return; }
