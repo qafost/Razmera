@@ -279,7 +279,16 @@ body.v5 .bottomnav .item.active{ background:var(--accent); color:var(--accent-in
 body.v5 .bottomnav{ display:grid; grid-template-columns:repeat(4,1fr); }
 /* لوحة المزيد */
 body.v5 #view-more{ background:var(--ground); }
-body.v5 .view-head h2{ font-family:var(--font-display); font-weight:700; color:var(--text); }
+body.v5 .view-head{
+  background:var(--surface) !important; border:1px solid var(--border) !important;
+  box-shadow:none !important;
+}
+body.v5 .view-head h2{ font-family:var(--font-display); font-weight:700; color:var(--text) !important; }
+body.v5 .view-head .icon-btn{
+  color:var(--text) !important; background:var(--surface-raised) !important;
+  border:1px solid var(--border) !important;
+}
+body.v5 .view-head .icon-btn svg{ stroke:currentColor !important; }
 body.v5 .more-list{
   display:flex; flex-direction:column; margin-top:var(--s2);
   background:var(--surface); border:1px solid var(--border);
