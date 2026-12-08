@@ -11,9 +11,9 @@ import { join, dirname } from 'node:path';
 const ROOT = new URL('..', import.meta.url).pathname.replace(/\/$/, '');
 /* المخرجات بتروح على جذر الموقع نفسه: الصفحات جنب الصفحات القديمة،
    والتنسيقات والسكربتات الجديدة في css/v4 و js/v4 عشان مفيش تعارض مع القديم. */
-const APP = ROOT;
-const CSS_OUT = join(ROOT, 'css/v4');
-const JS_OUT = join(ROOT, 'js/v4');
+const APP = join(ROOT, 'app');
+const CSS_OUT = join(APP, 'css/v4');
+const JS_OUT = join(APP, 'js/v4');
 const SITE = 'https://qafost.github.io/Razmera';
 
 /* كل صفحة في src/pages بتبقى صفحة في الموقع لوحدها — مفيش سجل تصلحه كل مرة.

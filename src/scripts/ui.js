@@ -145,7 +145,7 @@ async function renderChips() {
   if (store) store.innerHTML = html;
 }
 
-/* بلاطات الأقسام في الرئيسية */
+/* بلاطات الأقسام في الرئيسية:ريل أفقي ببلاطات طويلة، المنتج مفصول جوّا بقعجة لون ناعمة */
 async function renderCatTiles() {
   const wrap = document.getElementById('cat-duo');
   if (!wrap) return;
@@ -162,14 +162,37 @@ async function renderCatTiles() {
       if (im) firstImg[c] = im;
     });
   } catch (e) { firstImg = {}; }
-  wrap.innerHTML = cats.map((c, i) => {
+  wrap.innerHTML = cats.map(c => {
     const pic = c.image || firstImg[c.id];
     return `
-    <button class="cat c${(i % 4) + 1} reveal${pic ? '' : ' cat--nophoto'}" data-open-store="${esc(c.id)}">
+    <button class="catx reveal${pic ? '' : ' catx--nophoto'}" data-open-store="${esc(c.id)}">
+      <span class="blob" aria-hidden="true"></span>
       ${pic ? `<img class="cimg" src="${esc(safeImg(pic))}" alt="" loading="lazy">` : ''}
-      <span class="label"><b>${esc(c.name)}</b><span>${esc(c.subtitle || '')}</span></span>
+      <span class="clabel"><b>${esc(c.name)}</b><span>${esc(c.subtitle || '')}</span></span>
     </button>`;
   }).join('');
+}
+
+/* أرقام المتجر: بتتحسب من الكتالوج والإعدادات وقت العرض.
+   أي رقم مش موجود في الداتا مبيظهرش — مفيش إحصائيات مخترعة. */
+async function renderStats() {
+  const wrap = document.getElementById('stats');
+  if (!wrap) return;
+  const cells = [];
+  try {
+    const all = await DATA.getProducts('all');
+    if (all && all.length) cells.push([all.length.toLocaleString('en-EG'), 'موديل في الكتالوج']);
+    const cats = await DATA.getCategories();
+    if (cats && cats.length) cells.push([cats.length.toLocaleString('en-EG'), 'أقسام']);
+    const site = await DATA.getSiteSettings();
+    const fee = Number(site && site.deliveryFee);
+    if (fee > 0) cells.push([fee.toLocaleString('en-EG') + ' ج.م', 'توصيل لكل المحافظات']);
+  } catch (e) { /* لو الداتا مش راجعة، الشريط مبيظهرش */ }
+  if (cells.length < 2) { wrap.hidden = true; return; }
+  wrap.innerHTML = cells.map(([n, l]) =>
+    `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
+  wrap.hidden = false;
+  observeReveals(wrap);
 }
 
 /* ---------- الحالة المحلية ---------- */
@@ -193,12 +216,24 @@ function saveCart() { window.RZ.cart.save(); }
 function productCard(p) { return window.RZ.productCard(p); }
 
 /* ---------- أقسام الرئيسية ---------- */
+const RAIL_TITLES = { all: 'كل المنتجات', new: 'وصل حديثًا', bestseller: 'الأكثر مبيعًا', sale: 'العروض' };
+
 async function renderRail(filter = 'new') {
   const wrap = document.getElementById('rail');
   if (!wrap) return;
   const products = filter === 'new'
     ? await DATA.getNewArrivals()
     : await DATA.getProducts(filter);
+  /* العنوان وزرار "عرض الكل" بيتبعوا نفس الفلتر، عشان السكشن ميقولش حاجة
+     والشبكة بتعرض حاجة تانية. */
+  const title = document.getElementById('sec-title-new');
+  if (title) {
+    let label = RAIL_TITLES[filter];
+    if (!label) { try { label = await DATA.categoryName(filter); } catch (e) { label = ''; } }
+    title.textContent = label || 'وصل حديثًا';
+  }
+  const more = document.getElementById('rail-more');
+  if (more) more.dataset.openStore = filter;
   wrap.innerHTML = products.map(productCard).join('');
   observeReveals(wrap);
 }
@@ -805,6 +840,7 @@ async function init() {
   bindChips('chips', renderRail);
   bindChips('store-chips', renderStore);
   renderCatTiles();
+  renderStats();
   await Promise.all([renderRail('new'), renderGrid()]);
   initReveal();
   previewMode();

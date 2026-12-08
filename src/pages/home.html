@@ -68,23 +68,21 @@
       </div>
     </section>
 
-    <!-- فلاتر الأقسام -->
-    <nav class="chips" aria-label="تصفية الأقسام" id="chips">
-      <button class="chip active" data-filter="all">الكل</button>
-      <button class="chip" data-filter="lingerie">لانجري</button>
-      <button class="chip" data-filter="homeware">هوم وير</button>
-      <button class="chip" data-filter="new">وصل حديثًا</button>
-      <button class="chip" data-filter="bestseller">الأكثر مبيعًا</button>
-      <button class="chip" data-filter="sale">العروض</button>
-    </nav>
-
-    <!-- وصل حديثًا -->
+    <!-- وصل حديثًا: السيجمنت فوق نفس الشبكة اللي بيفلترها، مفيش صف فلتر تاني -->
     <section class="section" id="new">
       <div class="sec-head reveal">
         <span class="idx">01</span>
         <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-new">وصل حديثًا</span></h2>
-        <button class="more" data-open-store="new">عرض الكل</button>
+        <button class="more" data-open-store="new" id="rail-more">عرض الكل</button>
       </div>
+      <nav class="chips seg" aria-label="تصفية الأقسام" id="chips">
+        <button class="chip active" data-filter="all">الكل</button>
+        <button class="chip" data-filter="lingerie">لانجري</button>
+        <button class="chip" data-filter="homeware">هوم وير</button>
+        <button class="chip" data-filter="new">وصل حديثًا</button>
+        <button class="chip" data-filter="bestseller">الأكثر مبيعًا</button>
+        <button class="chip" data-filter="sale">العروض</button>
+      </nav>
       <div class="rail" id="rail"><!-- بتتبني من js/app.js --></div>
     </section>
 
@@ -94,15 +92,11 @@
         <span class="idx">02</span>
         <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-cats">تسوّقي حسب القسم</span></h2>
       </div>
-      <div class="duo" id="cat-duo">
-        <button class="cat c1 reveal" data-open-store="lingerie">
-          <span class="label"><b>لانجري</b><span>قطع ناعمة بتفاصيل فاخرة</span></span>
-        </button>
-        <button class="cat c2 reveal" data-open-store="homeware">
-          <span class="label"><b>هوم وير</b><span>لمسة دفء لبيتك</span></span>
-        </button>
-      </div>
+      <div class="catrail" id="cat-duo"><!-- بتتبني من js/app.js --></div>
     </section>
+
+    <!-- أرقام المتجر: أرقام حقيقية من الكتالوج والإعدادات، مش إحصائيات مخترعة -->
+    <section class="stats reveal" id="stats" aria-label="المتجر بالأرقام" hidden></section>
 
     <!-- بانر البراند -->
     <section class="banner reveal">
