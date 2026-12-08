@@ -1,0 +1,40 @@
+name: site
+
+# بيبني مجلد app/ من src/ وينشره: البناء التلقائي بدل ما نعمل الملفات بإيدنا.
+# بيشتغل على أي تعديل في src/ على main، أو يدويًا من تبويب Actions.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build
+        run: node src/build.mjs
+      - name: Commit built site
+        run: |
+          git config user.name "razmera-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A app
+          if git diff --cached --quiet; then
+            echo "مفيش تغيير في app/"
+            exit 0
+          fi
+          git commit -m "بناء تلقائي: app/"
+          git push
