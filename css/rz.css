@@ -1016,3 +1016,7 @@ body.page-auth .auth-step.is-first .view-head{display:none}
   .pd-wrap>*{margin-block-start:0}
   .pd-info{margin-block-start:-24px}
 }
+@media (max-width:860px){
+  .pd-wrap{position:relative}
+  .pd-info{margin-block-start:-80px}
+}
