@@ -13,12 +13,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/rz.css?v=1">
+  <link rel="stylesheet" href="css/rz.css?v=3">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
 
 </head>
-<body class="page-auth">
+<body class="page-auth no-footer">
 <!-- هيدر بسيط: رجوع للمتجر -->
   <header class="site-header">
     <div class="hd-start"><a class="icon-btn" href="index.html" aria-label="رجوع">
@@ -39,7 +39,7 @@
   </header>
 
   <!-- تسجيل الدخول -->
-  <section class="view" id="view-auth" aria-hidden="true">
+  <section class="auth-step is-first" id="view-auth" aria-hidden="true">
     <div class="view-head">
       <button class="icon-btn" data-close-view aria-label="رجوع">
         <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
@@ -70,7 +70,7 @@
   </section>
 
   <!-- رقم الموبايل: خطوة إجبارية بعد الدخول بالإيميل -->
-  <section class="view" id="view-phone" aria-hidden="true">
+  <section class="auth-step" id="view-phone" aria-hidden="true">
     <div class="view-head">
       <span class="icon-btn" style="visibility:hidden" aria-hidden="true"></span>
       <h2>رقم موبايلك</h2>
@@ -102,7 +102,7 @@
   </section>
 
   <!-- استنى رسالة الواتساب -->
-  <section class="view" id="view-wa-wait" aria-hidden="true">
+  <section class="auth-step" id="view-wa-wait" aria-hidden="true">
     <div class="view-head">
       <button class="icon-btn" data-close-view aria-label="رجوع">
         <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
@@ -125,7 +125,7 @@
   </section>
 
   <!-- الترحيب بعد التسجيل -->
-  <section class="view" id="view-welcome" aria-hidden="true">
+  <section class="auth-step" id="view-welcome" aria-hidden="true">
     <div class="view-body success-wrap">
       <div class="check-ring">
         <svg viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 7"/></svg>
@@ -162,16 +162,7 @@
       <span>المزيد</span>
     </button>
   </nav>
-<footer class="site-footer">
-    <nav class="links" aria-label="روابط">
-      <button data-open-store="all">المتجر</button>
-      <button data-open-info="story">قصتنا</button>
-      <button data-open-info="privacy">سياسة الخصوصية</button>
-      <button data-open-info="contact">تواصلي معنا</button>
-    </nav>
-    <small>RAZMERA © <span id="year">2026</span></small>
-    <div class="foot-word"><img src="assets/logo-wordmark.svg" alt="RAZMERA" width="1158" height="221"></div>
-  </footer>
+
 <script src="js/firebase-config.js?v=10"></script>
   <script>
     /* صفحة دخول مستقلة — بدائل بسيطة لدوال المتجر */

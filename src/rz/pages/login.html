@@ -1,9 +1,9 @@
-<!--#page {"title": "تسجيل الدخول — RAZMERA", "desc": "تسجيل الدخول لحسابك في رازميرا — بالواتساب أو بحساب Google.", "out": "login.html", "body": "page-auth", "bar": "store"} -->
+<!--#page {"title": "تسجيل الدخول — RAZMERA", "desc": "تسجيل الدخول لحسابك في رازميرا — بالواتساب أو بحساب Google.", "out": "login.html", "body": "page-auth", "bar": "store", "footer": false} -->
 <!-- هيدر بسيط: رجوع للمتجر -->
   <!--#header-->
 
   <!-- تسجيل الدخول -->
-  <section class="view" id="view-auth" aria-hidden="true">
+  <section class="auth-step is-first" id="view-auth" aria-hidden="true">
     <div class="view-head">
       <button class="icon-btn" data-close-view aria-label="رجوع">
         <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
@@ -34,7 +34,7 @@
   </section>
 
   <!-- رقم الموبايل: خطوة إجبارية بعد الدخول بالإيميل -->
-  <section class="view" id="view-phone" aria-hidden="true">
+  <section class="auth-step" id="view-phone" aria-hidden="true">
     <div class="view-head">
       <span class="icon-btn" style="visibility:hidden" aria-hidden="true"></span>
       <h2>رقم موبايلك</h2>
@@ -66,7 +66,7 @@
   </section>
 
   <!-- استنى رسالة الواتساب -->
-  <section class="view" id="view-wa-wait" aria-hidden="true">
+  <section class="auth-step" id="view-wa-wait" aria-hidden="true">
     <div class="view-head">
       <button class="icon-btn" data-close-view aria-label="رجوع">
         <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
@@ -89,7 +89,7 @@
   </section>
 
   <!-- الترحيب بعد التسجيل -->
-  <section class="view" id="view-welcome" aria-hidden="true">
+  <section class="auth-step" id="view-welcome" aria-hidden="true">
     <div class="view-body success-wrap">
       <div class="check-ring">
         <svg viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 7"/></svg>

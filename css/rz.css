@@ -326,6 +326,15 @@ body.home .site-footer{padding-block-end:clamp(38px,6vw,64px)}
 
 /* ---------- صفحة المنتج ---------- */
 .page-main{padding-block-start:clamp(26px,4vw,48px);min-height:60vh}
+/* صفحة من غير فوتر: مسافة تحت آخر محتوى عشان الشريط الثابت ما يغطيهوش */
+body.no-footer{padding-block-end:calc(84px + env(safe-area-inset-bottom,0px))}
+/* خطوات الدخول: الخطوة الأولى محتوى عادي في الصفحة، واللي بعدها بتتفتح فوقها */
+.auth-step{display:none;flex-direction:column;min-height:0}
+.auth-step.open{position:fixed;inset:0;z-index:80;display:flex;background:#E6DBD2;color:#171310}
+.auth-step .view-body{overflow:visible;flex:none}
+.auth-step.open .view-body{overflow-y:auto;flex:1}
+.auth-step.is-first{position:static;inset:auto;z-index:auto;display:flex;background:none;color:inherit}
+.auth-step.is-first .view-body{overflow:visible;flex:none}
 .pd-wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);padding:0 max(20px,5vw);align-items:start}
 @media (max-width:860px){ .pd-wrap{grid-template-columns:1fr;gap:22px} }
 .pd-image{

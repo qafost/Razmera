@@ -48,18 +48,19 @@ for (const f of files) {
   let body = src.slice(m[0].length);
   body = body
     .replace('<!--#header-->', header(meta.header))
-    .replace('<!--#footer-->', partials.footer)
+    .replace('<!--#footer-->', meta.footer === false ? '' : partials.footer)
     .replace('<!--#bottombar-->', bottombar(meta.bar));
   const head = partials.head
     .replace('{{TITLE}}', meta.title || 'RAZMERA')
     .replace('{{DESC}}', meta.desc || 'رازميرا — لانجري وهوم وير بخامات مختارة وتفاصيل فاخرة.')
     .replace('{{EXTRA}}', (meta.extra || []).map(l => '  ' + l).join('\n'));
+  const bodyClass = [meta.body, meta.footer === false ? 'no-footer' : ''].filter(Boolean).join(' ');
   const out = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 ${head}
 </head>
-<body${meta.body ? ` class="${meta.body}"` : ''}>
+<body${bodyClass ? ` class="${bodyClass}"` : ''}>
 ${body.trimEnd()}
 </body>
 </html>
