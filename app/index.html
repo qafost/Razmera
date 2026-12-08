@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="css/v4/base.css?v=784d4ea9">
   <link rel="stylesheet" href="css/v4/components.css?v=a70c280b">
   <link rel="stylesheet" href="css/v4/pages.css?v=62100557">
-  <link rel="stylesheet" href="css/v4/system.css?v=db40209a">
+  <link rel="stylesheet" href="css/v4/system.css?v=f1f7025b">
 </head>
 <body class="v5">
 
@@ -113,23 +113,21 @@
       </div>
     </section>
 
-    <!-- فلاتر الأقسام -->
-    <nav class="chips" aria-label="تصفية الأقسام" id="chips">
-      <button class="chip active" data-filter="all">الكل</button>
-      <button class="chip" data-filter="lingerie">لانجري</button>
-      <button class="chip" data-filter="homeware">هوم وير</button>
-      <button class="chip" data-filter="new">وصل حديثًا</button>
-      <button class="chip" data-filter="bestseller">الأكثر مبيعًا</button>
-      <button class="chip" data-filter="sale">العروض</button>
-    </nav>
-
-    <!-- وصل حديثًا -->
+    <!-- وصل حديثًا: السيجمنت فوق نفس الشبكة اللي بيفلترها، مفيش صف فلتر تاني -->
     <section class="section" id="new">
       <div class="sec-head reveal">
         <span class="idx">01</span>
         <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-new">وصل حديثًا</span></h2>
-        <button class="more" data-open-store="new">عرض الكل</button>
+        <button class="more" data-open-store="new" id="rail-more">عرض الكل</button>
       </div>
+      <nav class="chips seg" aria-label="تصفية الأقسام" id="chips">
+        <button class="chip active" data-filter="all">الكل</button>
+        <button class="chip" data-filter="lingerie">لانجري</button>
+        <button class="chip" data-filter="homeware">هوم وير</button>
+        <button class="chip" data-filter="new">وصل حديثًا</button>
+        <button class="chip" data-filter="bestseller">الأكثر مبيعًا</button>
+        <button class="chip" data-filter="sale">العروض</button>
+      </nav>
       <div class="rail" id="rail"><!-- بتتبني من js/app.js --></div>
     </section>
 
@@ -139,15 +137,11 @@
         <span class="idx">02</span>
         <h2><img src="assets/sprig.png" alt="" aria-hidden="true"><span id="sec-title-cats">تسوّقي حسب القسم</span></h2>
       </div>
-      <div class="duo" id="cat-duo">
-        <button class="cat c1 reveal" data-open-store="lingerie">
-          <span class="label"><b>لانجري</b><span>قطع ناعمة بتفاصيل فاخرة</span></span>
-        </button>
-        <button class="cat c2 reveal" data-open-store="homeware">
-          <span class="label"><b>هوم وير</b><span>لمسة دفء لبيتك</span></span>
-        </button>
-      </div>
+      <div class="catrail" id="cat-duo"><!-- بتتبني من js/app.js --></div>
     </section>
+
+    <!-- أرقام المتجر: أرقام حقيقية من الكتالوج والإعدادات، مش إحصائيات مخترعة -->
+    <section class="stats reveal" id="stats" aria-label="المتجر بالأرقام" hidden></section>
 
     <!-- بانر البراند -->
     <section class="banner reveal">
@@ -244,6 +238,11 @@
     </div>
   </section>
 
+  <button class="dock-cart" data-open-cart aria-label="سلة التسوق">
+    <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+    <span class="dockcount" data-cart-count hidden>0</span>
+  </button>
+
   <div class="scrim" id="scrim" hidden></div>
   <aside class="drawer" id="drawer-cart" aria-hidden="true">
     <div class="drawer-head">
@@ -277,9 +276,9 @@
 
   <script src="js/v4/firebase.js?v=282d729e"></script>
   <script src="js/v4/data.js?v=af3d5638"></script>
-  <script src="js/v4/catalog.js?v=03faa976"></script>
+  <script src="js/v4/catalog.js?v=e17d14f8"></script>
   <script src="js/v4/cart.js?v=fd071c2b"></script>
-  <script src="js/v4/ui.js?v=3f1ce7b5"></script>
+  <script src="js/v4/ui.js?v=e70332e8"></script>
   <script src="js/v4/hero.js?v=5a3182c8"></script>
 </body>
 </html>

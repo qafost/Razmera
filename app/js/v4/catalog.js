@@ -34,18 +34,19 @@
     const img = p.image
       ? `<img class="real" src="${esc(safeImg(p.image))}" alt="${esc(p.name)}" loading="lazy">`
       : '';
+    /* السعر: الرقم كبير وأرقامه متساوية العرض، والعملة شيب صغيرة على خط الأساس. */
+    const priceHtml = sold
+      ? '<span class="price out">نفد المخزون</span>'
+      : `<span class="price"><span class="pn">${p.price.toLocaleString('en-EG')}</span><span class="cur">ج.م</span>${oldPrice}</span>
+          <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${esc(p.name)} للسلة">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>أضيفي</span>
+          </button>`;
     return `
     <div class="pcard reveal${sold ? ' sold' : ''}" data-open-product="${p.id}">
       <div class="ph" style="background:${p.tone}">${img}</div>
       <div class="info">
         <b>${esc(p.name)}</b>
-        <div class="row">
-          ${sold ? '<span class="price out">نفد المخزون</span>'
-                 : `<span class="price">${formatPrice(p.price)}${oldPrice}</span>
-          <button class="qadd" data-add="${p.id}" aria-label="أضيفي ${esc(p.name)} للسلة">
-            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          </button>`}
-        </div>
+        <div class="row">${priceHtml}</div>
       </div>
     </div>`;
   }
