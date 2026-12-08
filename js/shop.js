@@ -172,7 +172,7 @@ window.RZ_SHOP = (function () {
       if (w) {
         const on = toggleWish(w.getAttribute('data-wish'));
         w.classList.toggle('on', on);
-        toast(on ? 'اتضافت للمفضلة' : 'اتشالت من المفضلة');
+        if (!on) toast('اتشالت من المفضلة');
         return;
       }
       if (e.target.closest('[data-more-open]')) {

@@ -252,8 +252,7 @@ function toggleWish(id, btn) {
     wishlist.delete(id);
     toast('اتشالت من المفضلة');
   } else {
-    wishlist.add(id);
-    toast('اتضافت للمفضلة ♥');
+    wishlist.add(id); /* القلب بيزهر، فمفيش توست مكرر */
   }
   saveWishlist();
   document.querySelectorAll(`[data-wish="${id}"]`).forEach(b =>
