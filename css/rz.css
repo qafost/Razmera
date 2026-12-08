@@ -1140,29 +1140,68 @@ body.page-auth .auth-step.is-first .view-head{display:none}
 }
 .pd2-step b span{display:inline-block;width:28px;text-align:center}
 
-/* ---------- صفحة المنتج: صورة بحواف مدوّرة + كارت معلومات ---------- */
+/* ---------- صفحة المنتج: كارت واحد بإطار رفيع ---------- */
 body.product{background:var(--cream)}
 .pd2{background:var(--cream);padding-inline:18px}
-.pd2-photo{max-width:none;margin:0;border-radius:20px;overflow:hidden;background:#EDE7DF;box-shadow:none}
-.pd2-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 16%}
-.pd2-sheet{
-  margin-block-start:16px;background:#FBFAF6;
-  border:1px solid rgba(14,13,12,.06);border-radius:20px;
-  box-shadow:0 18px 44px -36px rgba(14,13,12,.4);
-  padding:16px 16px calc(26px + env(safe-area-inset-bottom,0px));
-  display:flex;flex-direction:column;gap:14px;
+.pd-card{
+  position:relative;border-radius:26px;overflow:hidden;background:#FCFAF6;
+  border:1px solid rgba(20,16,14,.08);
+  box-shadow:0 30px 70px -40px rgba(40,28,18,.35), inset 0 1px 0 #FFFFFF;
+  animation:pdRise .48s cubic-bezier(.22,.61,.36,1) both;
 }
-.pd2-sheet>.pd2-thumbs{padding-inline:0}
+@keyframes pdRise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pd-card{animation:none}}
+.pd2-photo{background:#EDE7DF}
+.pd2-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 16%}
+.pd2-info{padding:20px;display:flex;flex-direction:column;gap:14px}
+.pd2-thumbs{display:flex;gap:10px;overflow-x:auto;padding-block-end:2px;scrollbar-width:none}
+.pd2-thumbs::-webkit-scrollbar{display:none}
+.pd2-thumb{flex:1 0 72px;max-width:96px;aspect-ratio:1/1;border-radius:12px;overflow:hidden;padding:0;
+  border:1px solid rgba(20,16,14,.14);background:#fff;transition:border-color .18s,box-shadow .18s}
+.pd2-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pd2-thumb.on{border-color:#0E0D0C;box-shadow:0 0 0 1px #0E0D0C}
+.pd2-eyebrow{font-size:11px;letter-spacing:.2em;color:#8A7F76;margin-block-start:2px}
+.pd2-name{font-family:'Tajawal',sans-serif;font-weight:700;font-size:22px;line-height:1.35;color:#0E0D0C;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pd2-rule{height:1px;background:rgba(20,16,14,.09)}
+.pd2-lbl{font-size:12px;letter-spacing:0;color:#8A7F76;font-weight:400}
+.pd2-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pd2-step{display:inline-flex;align-items:stretch;height:44px;width:140px;
+  border:1px solid rgba(14,13,12,.12);border-radius:999px;background:transparent;overflow:hidden}
+.pd2-step button{flex:1 1 0;min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
+  border:0;background:none;color:#0E0D0C;padding:0;transition:background .15s ease,transform .12s ease,opacity .15s ease;
+  -webkit-tap-highlight-color:transparent}
+.pd2-step button svg{display:block}
+.pd2-step button:active{background:rgba(14,13,12,.06);transform:scale(.94)}
+.pd2-step button:disabled{opacity:.3;transform:none;background:none}
+.pd2-step b{flex:0 0 48px;display:inline-flex;align-items:center;justify-content:center;
+  border-inline-start:1px solid rgba(14,13,12,.12);border-inline-end:1px solid rgba(14,13,12,.12);
+  font-family:'Tajawal',sans-serif;font-weight:600;font-size:15px;color:#0E0D0C;font-variant-numeric:tabular-nums}
+.pd2-step b span{display:inline-block;width:28px;text-align:center}
+.pd2-action{display:flex;align-items:center;gap:10px}
+.pd2-price{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 18px;
+  border-radius:999px;background:rgba(20,16,14,.06);color:#0E0D0C;
+  font-family:'Tajawal',sans-serif;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:0}
+.pd2-add{flex:1 1 auto;height:52px;border:0;border-radius:999px;background:#0E0D0C;color:#FFFFFF;
+  font-family:'Tajawal',sans-serif;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;
+  transition:transform .12s ease,background .2s ease;box-shadow:0 12px 26px -18px rgba(14,13,12,.8)}
+.pd2-add:active{transform:scale(.985);background:#1A1715}
+.pd2-facts{display:flex;align-items:stretch;justify-content:space-between;padding-block-start:2px}
+.pd2-facts span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;position:relative;
+  font-size:11px;line-height:1.4;color:#8A7F76;text-align:center;padding-inline:4px}
+.pd2-facts span + span::before{content:'';position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);
+  width:1px;height:14px;background:rgba(20,16,14,.10)}
+.pd2-facts .ic{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:#8A7F76;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.pd2-desc{font-size:12.5px;line-height:1.9;color:#5C534C}
+.pd-vars{display:flex;flex-direction:column;gap:8px}
+.pd-vchips{display:flex;flex-wrap:wrap;gap:8px}
 @media (min-width:861px){
   .pd2{padding-inline:0}
-  .pd2-photo{max-width:640px;margin-inline:auto;border-radius:24px}
-  .pd2-photo img{aspect-ratio:4/5;object-position:50% 16%}
-  .pd2-sheet{max-width:640px;margin-inline:auto;margin-block-start:16px;border-radius:24px;padding:24px 0 34px}
-  .pd2-sheet>*{max-width:592px;margin-inline:auto;width:100%}
-  .pd2-sheet>.pd2-thumbs{padding-inline:0;justify-content:center}
+  .pd-card{max-width:640px;margin-inline:auto}
+  .pd2-info{padding:24px 26px}
+  .pd2-name{font-size:24px}
 }
 /* المسافة فوق قسم "من نفس المجموعة" */
-.pd2-sheet{padding-block-end:14px}
 .pd-rel{padding-block-start:34px}
 /* عنوان وسعر الكارت أوضح */
 .pcard .info .price{font-size:13px;font-weight:600;color:#FFFDF8;

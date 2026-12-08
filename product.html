@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/rz.css?v=43">
+  <link rel="stylesheet" href="css/rz.css?v=44">
   <script src="js/nav-glide.js" defer></script>
   <script src="js/feedback.js?v=10" defer></script>
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
@@ -75,64 +75,35 @@
     var p = list.filter(function (x) { return x.id === id; })[0] || null;
 
     if (!p) {
-      root.innerHTML = '<div class="page-empty"><b>المنتج مش موجود</b><p>يمكن اتشال من المتجر.</p>' +
-        '<a class="cta" href="index.html">رجوع للمتجر</a></div>';
-      return;
-    }
-
-    var imgs = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
-    var vs = Array.isArray(p.variants) ? p.variants.filter(Boolean) : [];
-    var picked = vs.length === 1 ? (vs[0].label || vs[0].name || String(vs[0])) : '';
-    var qty = 1;
-    var priceTxt = S.money(p.price);
-    var maxQty = p.stock != null ? Math.max(1, Math.min(99, Number(p.stock) || 1)) : 99;
-    var ICO = {
-      minus: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
-      plus: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>'
-    };
-
-    function vLabel(v) { return v.label || v.name || v.size || String(v); }
-    function vStock(v) { return (typeof v === 'object' && v.stock != null) ? Number(v.stock) : 99; }
-
-    var varsHtml = vs.length
-      ? '<div class="pd-vars"><b class="pd2-lbl">اختاري ' + (vs.length > 1 ? 'المقاس / اللون' : 'المقاس') + '</b><div class="pd-vchips">' +
-        vs.map(function (v) {
-          var k = vLabel(v), off = vStock(v) <= 0;
-          return '<button type="button" class="vchip' + (off ? ' off' : '') + (picked === k ? ' on' : '') + '" data-var="' + S.esc(k) + '"' + (off ? ' disabled' : '') + '>' + S.esc(k) + '</button>';
-        }).join('') + '</div></div>'
-      : '';
-
-    var thumbsHtml = imgs.length > 1
-      ? '<div class="pd2-thumbs" id="pd-thumbs">' + imgs.slice(0, 8).map(function (s, i) {
-          return '<button class="pd2-thumb' + (i === 0 ? ' on' : '') + '" data-img="' + S.esc(s) + '" aria-label="صورة ' + (i + 1) + '"><img src="' + S.esc(s) + '" alt=""></button>';
-        }).join('') + '</div>'
-      : '';
-
-    root.innerHTML =
-      '<div class="pd2-photo"><img id="pd-img" src="' + S.esc(imgs[0]) + '" alt="' + S.esc(p.name) + '"></div>' +
-      '<section class="pd2-sheet">' +
-        thumbsHtml +
-        '<span class="pd2-eyebrow">' + S.esc(p.category === 'homeware' ? 'هوم وير' : 'لانجري') + '</span>' +
-        '<h1 class="pd2-name">' + S.esc(p.name) + '</h1>' +
-        '<div class="pd2-price">' + priceTxt + '</div>' +
-        '<div class="pd2-rule"></div>' +
-        varsHtml +
-        '<div class="pd2-row">' +
-          '<span class="pd2-lbl">الكمية</span>' +
-          '<div class="pd2-step" id="pd-qty-box">' +
-            '<button type="button" data-q="-1" aria-label="تقليل" disabled>' + ICO.minus + '</button>' +
-            '<b><span id="pd-qty">1</span></b>' +
-            '<button type="button" data-q="1" aria-label="زيادة">' + ICO.plus + '</button>' +
+      root.innerHTML =
+      '<article class="pd-card">' +
+        '<div class="pd2-photo"><img id="pd-img" src="' + S.esc(imgs[0]) + '" alt="' + S.esc(p.name) + '"></div>' +
+        '<div class="pd2-info">' +
+          thumbsHtml +
+          '<span class="pd2-eyebrow">' + S.esc(p.category === 'homeware' ? 'هوم وير' : 'لانجري') + '</span>' +
+          '<h1 class="pd2-name">' + S.esc(p.name) + '</h1>' +
+          '<div class="pd2-rule"></div>' +
+          varsHtml +
+          '<div class="pd2-row">' +
+            '<span class="pd2-lbl">الكمية</span>' +
+            '<div class="pd2-step" id="pd-qty-box">' +
+              '<button type="button" data-q="1" aria-label="زيادة">' + ICO.plus + '</button>' +
+              '<b><span id="pd-qty">1</span></b>' +
+              '<button type="button" data-q="-1" aria-label="تقليل" disabled>' + ICO.minus + '</button>' +
+            '</div>' +
           '</div>' +
+          '<div class="pd2-action">' +
+            '<div class="pd2-price">' + priceTxt + '</div>' +
+            '<button class="pd2-add" id="pd-add">أضيفي للسلة</button>' +
+          '</div>' +
+          '<div class="pd2-facts">' +
+            '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg>تغليف سري</span>' +
+            '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-truck"/></svg>توصيل لكل المحافظات</span>' +
+            '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cash"/></svg>الدفع عند الاستلام</span>' +
+          '</div>' +
+          (p.description ? '<p class="pd2-desc">' + S.esc(p.description) + '</p>' : '') +
         '</div>' +
-        '<button class="pd2-add" id="pd-add">أضيفي للسلة · <b>' + priceTxt + '</b></button>' +
-        '<div class="pd2-facts">' +
-          '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg>تغليف سري</span>' +
-          '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-truck"/></svg>توصيل لكل المحافظات</span>' +
-          '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cash"/></svg>الدفع عند الاستلام</span>' +
-        '</div>' +
-        (p.description ? '<p class="pd2-desc">' + S.esc(p.description) + '</p>' : '') +
-      '</section>';
+      '</article>';
 
     var rel = list.filter(function (x) { return x.id !== p.id && x.category === p.category; });
     if (rel.length < 2) rel = list.filter(function (x) { return x.id !== p.id; });
