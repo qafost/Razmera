@@ -158,7 +158,14 @@ async function renderCatTiles() {
       if (im) firstImg[c] = im;
     });
   } catch (e) { firstImg = {}; }
-  wrap.innerHTML = cats.map((c, i) => {
+  /* قسم من غير ولا منتج ملهوش بلاطة في الرئيسية */
+  const perCat = {};
+  try {
+    const all = await DATA.getProducts('all');
+    (all || []).forEach(p => { const c = p && p.category; if (c) perCat[c] = (perCat[c] || 0) + 1; });
+  } catch (e) { /* لو الكتالوج ما قراش، منخبيش حاجة */ }
+  const shown = cats.filter(c => perCat[c.id] > 0);
+  wrap.innerHTML = shown.map((c, i) => {
     const pic = c.image || firstImg[c.id];
     return `
     <button class="cat c${(i % 4) + 1} reveal${pic ? '' : ' cat--nophoto'}" data-open-store="${esc(c.id)}">
