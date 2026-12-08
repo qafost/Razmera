@@ -18,7 +18,40 @@
     var p = list.filter(function (x) { return x.id === id; })[0] || null;
 
     if (!p) {
-      root.innerHTML =
+      root.innerHTML = '<div class="page-empty"><b>المنتج مش موجود</b><p>يمكن اتشال من المتجر.</p>' +
+        '<a class="cta" href="index.html">رجوع للمتجر</a></div>';
+      return;
+    }
+
+    var imgs = (p.images && p.images.length ? p.images : [p.image]).filter(Boolean);
+    var vs = Array.isArray(p.variants) ? p.variants.filter(Boolean) : [];
+    var picked = vs.length === 1 ? (vs[0].label || vs[0].name || String(vs[0])) : '';
+    var qty = 1;
+    var priceTxt = S.money(p.price);
+    var maxQty = p.stock != null ? Math.max(1, Math.min(99, Number(p.stock) || 1)) : 99;
+    var ICO = {
+      minus: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
+      plus: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>'
+    };
+
+    function vLabel(v) { return v.label || v.name || v.size || String(v); }
+    function vStock(v) { return (typeof v === 'object' && v.stock != null) ? Number(v.stock) : 99; }
+
+    var varsHtml = vs.length
+      ? '<div class="pd-vars"><b class="pd2-lbl">اختاري ' + (vs.length > 1 ? 'المقاس / اللون' : 'المقاس') + '</b><div class="pd-vchips">' +
+        vs.map(function (v) {
+          var k = vLabel(v), off = vStock(v) <= 0;
+          return '<button type="button" class="vchip' + (off ? ' off' : '') + (picked === k ? ' on' : '') + '" data-var="' + S.esc(k) + '"' + (off ? ' disabled' : '') + '>' + S.esc(k) + '</button>';
+        }).join('') + '</div></div>'
+      : '';
+
+    var thumbsHtml = imgs.length > 1
+      ? '<div class="pd2-thumbs" id="pd-thumbs">' + imgs.slice(0, 8).map(function (s, i) {
+          return '<button class="pd2-thumb' + (i === 0 ? ' on' : '') + '" data-img="' + S.esc(s) + '" aria-label="صورة ' + (i + 1) + '"><img src="' + S.esc(s) + '" alt=""></button>';
+        }).join('') + '</div>'
+      : '';
+
+    root.innerHTML =
       '<article class="pd-card">' +
         '<div class="pd2-photo"><img id="pd-img" src="' + S.esc(imgs[0]) + '" alt="' + S.esc(p.name) + '"></div>' +
         '<div class="pd2-info">' +
