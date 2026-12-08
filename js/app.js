@@ -190,9 +190,14 @@ function productCard(p) {
   const img = p.image
     ? `<img class="real" src="${esc(safeImg(p.image))}" alt="${esc(p.name)}" loading="lazy">`
     : '';
+  /* الصورة التانية بتظهر على الهوفر وعلى اللمس — أول صورة بس هي اللي في الكارت */
+  const second = (p.images && p.images[1]) ? p.images[1] : '';
+  const altImg = second
+    ? `<img class="alt" src="${esc(safeImg(second))}" alt="" aria-hidden="true" loading="lazy">`
+    : '';
   return `
     <div class="pcard reveal${sold ? ' sold' : ''}" data-open-product="${p.id}">
-      <div class="ph" style="background:${p.tone}">${img}</div>
+      <div class="ph" style="background:${p.tone}">${img}${altImg}</div>
       <div class="info">
         <b>${esc(p.name)}</b>
         <div class="row">

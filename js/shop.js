@@ -66,7 +66,7 @@ window.RZ_SHOP = (function () {
 
   function card(p) {
     return `<article class="pcard">
-      <a class="ph" href="product.html?id=${encodeURIComponent(p.id)}"><img src="${esc(pic(p))}" alt="${esc(p.name)}" loading="lazy"></a>
+      <a class="ph" href="product.html?id=${encodeURIComponent(p.id)}"><img class="real" src="${esc(pic(p))}" alt="${esc(p.name)}" loading="lazy">${(p.images && p.images[1]) ? `<img class="alt" src="${esc(p.images[1])}" alt="" aria-hidden="true" loading="lazy">` : ''}</a>
       <div class="info">
         <b><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></b>
         <div class="row">
@@ -113,15 +113,32 @@ window.RZ_SHOP = (function () {
   function nav(active) {
     const items = [
       ['index.html', 'home', 'الرئيسية', '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z"/>'],
-      ['index.html#store', 'store', 'المتجر', '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
-      ['favorites.html', 'wishlist', 'المفضلة', '<path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/>'],
+      ['index.html', 'store', 'المتجر', '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'],
       ['cart.html', 'cart', 'السلة', '<path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
-      ['account.html', 'account', 'حسابي', '<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/>']
+      ['#more', 'more', 'المزيد', '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>']
     ];
-    return `<nav class="bottomnav" aria-label="التنقل الرئيسي">` + items.map(([href, key, label, path]) =>
-      `<a class="item${key === active ? ' active' : ''}" href="${href}">
-        <svg viewBox="0 0 24 24">${path}</svg><span>${label}</span>
-      </a>`).join('') + `</nav>`;
+    return `<nav class="bottomnav" aria-label="التنقل الرئيسي">` + items.map(([href, key, label, path]) => {
+      const inner = `<svg viewBox="0 0 24 24">${path}</svg><span>${label}</span>` +
+        (key === 'cart' ? '<span class="bagdot" data-cart-count hidden>0</span>' : '');
+      const cls = 'item' + (key === active ? ' active' : '');
+      return key === 'more'
+        ? `<button class="${cls}" type="button" data-more-open aria-label="المزيد">${inner}</button>`
+        : `<a class="${cls}" href="${href}"${key === active ? ' aria-current="page"' : ''}>${inner}</a>`;
+    }).join('') + `</nav>`;
+  }
+
+  function sheet() {
+    return `<div class="moresheet" id="more-sheet" hidden>
+      <div class="moresheet-bd" data-more-close></div>
+      <div class="moresheet-panel" role="dialog" aria-label="المزيد">
+        <b>المزيد</b>
+        <a href="favorites.html">المفضلة</a>
+        <a href="account.html">حسابي</a>
+        <a href="track.html">تتبع الطلب</a>
+        <a href="index.html">المتجر</a>
+        <button type="button" data-more-close>إغلاق</button>
+      </div>
+    </div>`;
   }
 
   function mount(active) {
@@ -131,6 +148,11 @@ window.RZ_SHOP = (function () {
     if (f) f.outerHTML = footer();
     const n = document.getElementById('rz-nav');
     if (n) n.outerHTML = nav(active);
+    if (!document.getElementById('more-sheet')) {
+      const w = document.createElement('div');
+      w.innerHTML = sheet();
+      document.body.appendChild(w.firstElementChild);
+    }
     badge();
 
     document.addEventListener('click', e => {
@@ -145,6 +167,16 @@ window.RZ_SHOP = (function () {
         const on = toggleWish(w.getAttribute('data-wish'));
         w.classList.toggle('on', on);
         toast(on ? 'اتضافت للمفضلة' : 'اتشالت من المفضلة');
+        return;
+      }
+      if (e.target.closest('[data-more-open]')) {
+        const sh = document.getElementById('more-sheet');
+        if (sh) { sh.hidden = false; requestAnimationFrame(() => sh.classList.add('on')); }
+        return;
+      }
+      if (e.target.closest('[data-more-close]')) {
+        const sh = document.getElementById('more-sheet');
+        if (sh) { sh.classList.remove('on'); setTimeout(() => { sh.hidden = true; }, 200); }
         return;
       }
       const a = e.target.closest('[data-add]');
