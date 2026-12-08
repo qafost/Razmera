@@ -65,8 +65,8 @@
     if (!t || !t.closest) return;
     var wish = t.closest('[data-wish]');
     if (wish) {
-      var wid = wish.getAttribute('data-wish');
-      watch('[data-wish="' + wid + '"]', function (el) { return el.classList.contains('on'); }, bloom);
+      /* بنقرأ الحالة قبل ما الصفحة تقلبها: لو كان مش مسجّل، الدوسة دي بتسجّله */
+      if (!wish.classList.contains('on')) bloom(wish);
       return;
     }
     var add = t.closest('[data-add], #pd-add');

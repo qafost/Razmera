@@ -950,3 +950,8 @@ body.page-auth .auth-step.is-first .view-head{display:none}
 
 /* القلب المسجّل: تعبئة ذهبية واضحة فوق أي fill جوه الأيقونة */
 .pcard .heart.on svg, .pcard .heart.on svg *{fill:#B99B6C !important;stroke:#B99B6C !important}
+
+/* القلب المسجّل: أحمر واحد، واضح على الكريمي وعلى الصور الغامقة */
+.pcard .heart.on svg, .pcard .heart.on svg *{fill:#B22B34 !important;stroke:#B22B34 !important}
+.pcard .heart::before{border-color:#B22B34}
+.pcard .heart .p{background:#B22B34}
