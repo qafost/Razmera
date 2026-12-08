@@ -1051,3 +1051,4 @@ body.page-auth .auth-step.is-first .view-head{display:none}
   .qty button{height:52px}
   .pd-rel{padding-inline:max(24px,calc((100vw - 1120px)/2))}
 }
+@media (min-width:861px){ .pd-info{margin-block-start:-80px} }
