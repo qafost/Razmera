@@ -1007,3 +1007,12 @@ body.page-auth .auth-step.is-first .view-head{display:none}
   .pd-rel{margin-block-start:26px}
   .pd-rel .grid2{padding-inline:0}
 }
+
+/* صفحة المنتج: الصورة بتاخد عرض الشاشة بالكامل والشيت بيدخل عليها */
+@media (max-width:860px){
+  .pd-wrap{width:100%;padding:0}
+  .pd-image{width:100vw;margin-inline:calc(50% - 50vw);margin-block:0;border-radius:0}
+  .pd-info{margin-block-start:-24px}
+  .pd-wrap>*{margin-block-start:0}
+  .pd-info{margin-block-start:-24px}
+}
