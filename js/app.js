@@ -125,20 +125,12 @@ async function applySite() {
 
 /* فلاتر الأقسام: بتتبني من الأقسام المتسجلة في لوحة التحكم */
 async function renderChips() {
-  const cats = await DATA.getCategories();
-  const all = [
-    ['all', 'الكل'],
-    ...cats.map(c => [c.id, c.name]),
-    ['new', 'وصل حديثًا'],
-    ['bestseller', 'الأكثر مبيعًا'],
-    ['sale', 'العروض']
-  ];
-  const html = all.map(([f, l], i) =>
-    `<button class="chip${i === 0 ? ' active' : ''}" data-filter="${esc(f)}">${esc(l)}</button>`).join('');
-  const home = document.getElementById('chips');
-  const store = document.getElementById('store-chips');
-  if (home) home.innerHTML = html;
-  if (store) store.innerHTML = html;
+  const el = document.getElementById('chips');
+  if (!el || !window.RZ_CHIPS) return;
+  await window.RZ_CHIPS.render(el, {
+    active: 'all',
+    onPick: key => { location.href = 'shop.html' + (key && key !== 'all' ? '?cat=' + encodeURIComponent(key) : ''); }
+  });
 }
 
 /* بلاطات الأقسام في الرئيسية */
@@ -416,7 +408,8 @@ function bindGlobal() {
     const openStore = t.closest('[data-open-store]');
     if (openStore) {
       const key = openStore.dataset.openStore;
-      location.href = 'shop.html' + (key && key !== 'all' ? '?cat=' + encodeURIComponent(key) : '');
+      const cats = ['lingerie', 'homeware'];
+      location.href = 'shop.html' + (key && key !== 'all' && cats.indexOf(key) > -1 ? '?cat=' + encodeURIComponent(key) : '');
       return;
     }
 
@@ -492,7 +485,6 @@ async function init() {
   updateWishCount();
   await applySite();
   await renderChips();
-  bindChips('chips', filter => { location.href = 'shop.html' + (filter && filter !== 'all' ? '?cat=' + encodeURIComponent(filter) : ''); });
   renderCatTiles();
   await Promise.all([renderRail('new'), renderGrid()]);
   initReveal();
