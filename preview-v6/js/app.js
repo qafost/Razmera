@@ -69,6 +69,18 @@ async function main() {
     renderGrid(products);
   }
 
+  if (page === 'category') {
+    const id = new URLSearchParams(location.search).get('cat') || '';
+    const c = CATEGORIES.find(x => x.id === id);
+    const list = c ? products.filter(p => p.category === c.id) : products;
+    const h1 = document.getElementById('cat-name');
+    if (h1) h1.textContent = c ? c.name : 'المتجر';
+    if (c) document.title = `${c.name} — RAZMERA`;
+    const count = document.getElementById('shop-count');
+    if (count) count.textContent = `${num(list.length)} موديل متاح للطلب`;
+    renderGrid(list);
+  }
+
   if (page === 'shop') {
     renderGrid(products);
     const count = document.getElementById('shop-count');
