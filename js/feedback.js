@@ -71,6 +71,11 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    var wish = t.closest('[data-wish]');
+    if (wish) {
+      if (wish.classList.contains('on') && !wish.classList.contains('bloom')) bloom(wish);
+      return;
+    }
     var add = t.closest('[data-add], #pd-add');
     if (!add) return;
     var before = cartCount();
