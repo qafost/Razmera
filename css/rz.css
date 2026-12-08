@@ -789,8 +789,8 @@ body:not(.home) main{padding-block-end:100px}
   left:0;right:0;margin-inline:auto;width:max-content;
   inset-block-end:calc(10px + env(safe-area-inset-bottom,0px));
   display:none;grid-template-columns:repeat(4,auto);gap:4px;
-  padding:6px;border-radius:999px;border:0;background:#0E0D0C;
-  box-shadow:0 14px 34px -12px rgba(14,13,12,.55), 0 1px 0 rgba(255,255,255,.14) inset, 0 0 0 1px rgba(255,255,255,.06) inset;
+  padding:6px;border-radius:999px;border:1px solid rgba(246,243,236,.17);background:#121110;
+  box-shadow:0 18px 40px -14px rgba(14,13,12,.62), 0 2px 10px rgba(0,0,0,.26), 0 1px 0 rgba(255,255,255,.16) inset;
   -webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;
 }
 @media (max-width:760px){ .bottomnav{display:grid} }
@@ -806,7 +806,7 @@ body:not(.home) main{padding-block-end:100px}
 .bottomnav .item:active{transform:scale(.96)}
 .bottomnav .item .bagdot{inset-block-start:6px;inset-inline-start:6px;inset-inline-end:auto;min-width:14px;height:14px;font-size:8.5px;padding:0 3px;background:var(--gold);color:#0E0D0C;border:0;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .bottomnav .item.active .bagdot{box-shadow:0 0 0 1.5px #F6F3EC, 0 1px 3px rgba(0,0,0,.3)}
-@media (max-width:760px){ .site-footer{padding-block-end:calc(104px + env(safe-area-inset-bottom,0px))} body.no-footer{padding-block-end:calc(96px + env(safe-area-inset-bottom,0px))} }
+@media (max-width:760px){ .site-footer{padding-block-end:calc(134px + env(safe-area-inset-bottom,0px))} body.no-footer{padding-block-end:calc(96px + env(safe-area-inset-bottom,0px))} }
 
 /* ---------- زوايا وظلال وحدود على كل العناصر ---------- */
 .cta{border-radius:var(--r-pill);box-shadow:var(--shadow-1);background:var(--ink);border:1px solid var(--ink)}
