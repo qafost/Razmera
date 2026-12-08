@@ -28,8 +28,16 @@ async function getDoc(path) {
 }
 
 /* منتج واحد بشكل ثابت: الحقول اللي أي واجهة محتاجاها، وبس */
+/* المسارات في الكتالوج جذرية (assets/...) والبناء ده ساكن في مجلد تحته، فبنرفعها خطوة */
+const asset = u => (typeof u === 'string' && u.startsWith('assets/')) ? '../' + u : u;
+
+export const CATEGORIES = [
+  { id: 'lingerie', name: 'لانجري', subtitle: 'قطع ناعمة بتفاصيل فاخرة' },
+  { id: 'homeware', name: 'هوم وير', subtitle: 'لمسة دفء لبيتك' }
+];
+
 export function normaliseProduct(p) {
-  const images = (Array.isArray(p.images) && p.images.length ? p.images : [p.image]).filter(Boolean);
+  const images = (Array.isArray(p.images) && p.images.length ? p.images : [p.image]).filter(Boolean).map(asset);
   return {
     id: String(p.id || ''),
     code: p.code || '',

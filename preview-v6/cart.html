@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RAZMERA</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css?v=c5c048da">
+  <link rel="stylesheet" href="css/base.css?v=696fecf5">
+  <link rel="stylesheet" href="css/app.css?v=1e46e19b">
+
+</head>
+<body data-page="cart">
+
+<header class="topbar">
+    <a class="topbar-brand" href="index.html" aria-label="رازميرا">RM</a>
+    <nav class="topbar-nav" aria-label="المتجر">
+      <a href="shop.html">المتجر</a>
+      <a href="shop.html">لانجري</a>
+      <a href="shop.html">هوم وير</a>
+    </nav>
+    <a class="topbar-bag" href="cart.html">السلة <span data-bag-count>0</span></a>
+  </header>
+
+
+  <main id="page">
+    <section class="block" style="margin-top:var(--s6)">
+      <div class="block-head"><h2>السلة</h2></div>
+      <p>السلة لسه فاضية.</p>
+      <p><a class="btn" href="shop.html">تسوّقي دلوقتي</a></p>
+    </section>
+  </main>
+
+<footer class="page-foot">
+    <nav aria-label="روابط">
+      <a href="index.html">الرئيسية</a>
+      <a href="shop.html">المتجر</a>
+      <a href="cart.html">السلة</a>
+    </nav>
+    <p class="page-foot-copy">RAZMERA © <span data-year></span></p>
+    <p class="page-foot-word">RAZMERA</p>
+  </footer>
+
+<nav class="tabbar" aria-label="التنقل">
+    <a href="index.html" class="is-on">الرئيسية</a>
+    <a href="shop.html">المتجر</a>
+    <a href="cart.html">السلة</a>
+    <button type="button" data-more>المزيد</button>
+  </nav>
+
+<aside class="basket" id="basket" hidden aria-label="سلة التسوق">
+    <header class="basket-head">
+      <h2>السلة</h2>
+      <button type="button" data-basket-close>إغلاق</button>
+    </header>
+    <div class="basket-body" id="basket-body"></div>
+  </aside>
+
+
+  <script type="module" src="js/app.js?v=eab33b92"></script>
+</body>
+</html>
