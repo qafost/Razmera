@@ -267,6 +267,10 @@ h1,h2,h3,h4{ font-family:var(--font-ar); }
 .bottomnav .item.active{ color:var(--gold); }
 .bottomnav .item.active svg{ stroke:var(--gold); }
 .foot-note{ color:var(--muted); }
+@media(prefers-reduced-motion:reduce){
+  .hero-slide{ transition:none; }
+  *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
 /* الفوتر */
 .site-footer{ padding-top:var(--s6); padding-bottom:var(--s6); }
 .site-footer .links{ gap:var(--s2) var(--s5); margin-bottom:var(--s4); }
@@ -302,12 +306,6 @@ body, button, input, select, textarea{ font-family:var(--font-body); }
   box-shadow:0 14px 36px -22px rgba(0,0,0,.95), inset 0 1px 0 rgba(246,242,234,.07);
   padding-inline:8px;
 }
-@media(min-width:900px){
-  .site-header{
-    top:12px; left:24px; right:24px; height:60px; border-radius:18px !important;
-    max-width:1240px; margin-inline:auto !important;
-  }
-}
 .bottomnav{ z-index:96; }
 /* الهيدر العائم: صف واحد مرتّب */
 .site-header{
@@ -337,3 +335,6 @@ body, button, input, select, textarea{ font-family:var(--font-body); }
   .site-header .main-nav{ display:none !important; }
   .site-header{ padding-inline:8px; }
 }
+
+/* الشريط السفلي للموبايل بس: على الكمبيوتر بيتشال من الشاشة (كان بيشيله rznav قبل كده) */
+@media (min-width:900px){ .bottomnav{ display:none !important; } }

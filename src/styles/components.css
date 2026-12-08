@@ -238,7 +238,6 @@
 }
 .pcard .ph img{ width:100%; height:100%; object-fit:cover; transition:transform .45s cubic-bezier(.2,0,0,1); }
 .pcard .ph::after{ box-shadow:inset 0 0 0 var(--hair) rgba(246,242,234,.06); border-radius:inherit; }
-@media(hover:hover){ .pcard:hover .ph img{ transform:scale(1.04); } }
 .pcard .info{ padding:0; gap:6px; }
 .pcard .info b{
   display:block; overflow:visible; -webkit-line-clamp:none; text-overflow:clip;
@@ -297,14 +296,6 @@
 .share-btn svg{ color:var(--gold); }
 .scrim{ background:rgba(0,0,0,.6); }
 .toast{ background:var(--cream); color:var(--ink); border:var(--hair) solid var(--line); font-size:13.5px; }
-/* ==========================================================================
-   ٩) الريسبونسيف
-   ========================================================================== */
-@media(min-width:600px){
-  .grid2{ grid-template-columns:repeat(3,1fr); }
-  .duo{ grid-template-columns:1fr 1fr; }
-  .rail{ grid-auto-columns:38%; margin:0; padding-inline:0; }
-}
 /* ---------- عنصر السلة: عمود الاسم ما يتضغطش ---------- */
 .drawer .cart-item{
   display:grid !important;
@@ -328,7 +319,6 @@
 /* الشرائح: مسافة قبلها وبعدها من نفس السلّم */
 .chips{ padding-top:var(--s4); padding-bottom:var(--s3); gap:var(--s2); }
 .chip{ height:34px; padding:0 var(--s4); font-size:var(--t3); }
-@media(min-width:960px){ .chips{ padding-top:var(--s5); padding-bottom:var(--s4); } }
 /* كروت المنتجات: نفس الفراغ جوه الكارت وبينه وبين اللي جنبه */
 .grid2{ gap:var(--s6) var(--s3); }
 .pcard{ gap:var(--s2); }
@@ -336,7 +326,6 @@
 .pcard .row{ margin-top:var(--s1); padding-top:var(--s2); }
 .pcard .price{ font-size:var(--t4); }
 .pcard .qadd{ width:28px; height:28px; }
-@media(min-width:960px){ .grid2{ gap:var(--s7) var(--s4); } }
 .cat{ height:128px; padding:var(--s4); }
 .cat .label b{ font-size:var(--t7); }
 .cat .label span{ font-size:var(--t3); }

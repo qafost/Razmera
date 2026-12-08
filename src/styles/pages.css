@@ -313,6 +313,48 @@
   .reveal{ opacity:1; transform:none; transition:none; }
   .hero-media img{ transition:none; }
 }
+/* ---------- شاشات أكبر ---------- */
+@media (min-width:640px){
+  :root{ --gutter:28px; }
+  .rail .pcard{ flex-basis:280px; }
+  .promise{ grid-template-columns:repeat(3,1fr); }
+  .promise .f{ flex-direction:column; text-align:center; padding:30px 20px; gap:14px; }
+  .banner .bcontent{ padding:48px 52px; }
+}
+@media (min-width:960px){
+  :root{ --gutter:max(32px, calc((100vw - var(--wrap)) / 2)); }
+  .grid2{ grid-template-columns:repeat(4,1fr); gap:22px; }
+  .rail{ gap:22px; }
+  .rail .pcard{ flex-basis:calc((min(100vw, var(--wrap)) - 64px - 66px) / 4); }
+  .duo{ grid-template-columns:1fr 1fr; gap:22px; }
+  .duo .cat{ aspect-ratio:16/9; }
+  .bottomnav{ display:none; }
+  .site-footer{ margin-bottom:var(--s4); }
+  .banner{ min-height:320px; }
+  .banner .bcontent{ padding:60px 72px; }
+  .section{ padding-top:var(--s6); }
+  .toast{ bottom:36px; }
+
+  /* هيدر الديسكتوب: تنقل + بحث | لوجو في النص | أدوات */
+  .site-header{ padding:10px 20px; margin-top:var(--s2); }
+  .site-header .brandmark{ height:54px; }
+  .main-nav{ display:flex; align-items:center; gap:4px; }
+  .main-nav button{
+    white-space:nowrap; font-size:16.5px; font-weight:500; padding:10px 20px; border-radius:999px; color:var(--ink-soft);
+    transition:background .2s, color .2s;
+  }
+  .main-nav button:hover{ background:var(--well); color:var(--ink); }
+  .hd-start{ gap:14px; }
+  .search-pill{
+    width:auto; height:46px; border-radius:999px; padding:0 20px 0 22px; gap:10px;
+    background:var(--well); min-width:220px; justify-content:flex-start;
+  }
+  .search-pill .s-label{ display:inline; font-size:16px; color:var(--muted); }
+  .view-head, .view .chips, .view-body{ padding-inline:var(--gutter); }
+  .view-head{ margin-inline:var(--gutter); padding-inline:18px; }
+  .view-body{ padding-top:var(--s4); }
+  .view-body.auth-wrap, .view-body.wa-wait-wrap, .view-body.success-wrap{ padding-inline:max(var(--gutter), calc((100vw - 520px)/2)); }
+}
 /* ============================================
    تسجيل الدخول
    ============================================ */
@@ -879,6 +921,7 @@
   box-shadow:none !important; min-height:0 !important; height:132px; padding:14px !important;
   aspect-ratio:auto !important; display:flex !important; align-items:flex-end !important;
 }
+@media(hover:hover){ .pcard:hover .ph img{ transform:scale(1.04); } }
 /* ==========================================================================
    ٧) البانر والقوس والفوتر والتنقل
    ========================================================================== */
@@ -944,6 +987,14 @@
 .row-item svg{ background:var(--well); stroke:var(--gold); }
 .row-item i{ color:var(--muted); }
 .signout-btn{ border:var(--hair) solid var(--line); color:var(--muted); background:none; }
+/* ==========================================================================
+   ٩) الريسبونسيف
+   ========================================================================== */
+@media(min-width:600px){
+  .grid2{ grid-template-columns:repeat(3,1fr); }
+  .duo{ grid-template-columns:1fr 1fr; }
+  .rail{ grid-auto-columns:38%; margin:0; padding-inline:0; }
+}
 @media(min-width:820px){
   .section{ padding-inline:32px; }
   .chips{ padding-inline:32px; }
@@ -980,10 +1031,8 @@
   .site-footer{ padding-inline:clamp(36px,5vw,88px); }
   .main-nav{ display:flex; }
 }
-@media(prefers-reduced-motion:reduce){
-  .hero-slide{ transition:none; }
-  *{ animation-duration:.01ms !important; transition-duration:.01ms !important; }
-}
+@media(min-width:820px){ :root{ --gut:24px; } }
+@media(min-width:960px){ :root{ --gut:32px; } }
 /* حاوية واحدة: كل بلوك بيقف على نفس الحدين */
 .section, .chips, .site-footer, .hero-content{
   width:100%; max-width:calc(var(--maxw) + var(--gut) * 2);
@@ -1001,6 +1050,7 @@
 .sec-head h2{ font-size:var(--t8); }
 .sec-head .idx{ font-size:var(--t1); padding:2px var(--s2); }
 .sec-head .more{ font-size:var(--t3); }
+@media(min-width:960px){ .chips{ padding-top:var(--s5); padding-bottom:var(--s4); } }
 /* شريط الوعود */
 .promise{ padding:var(--s3) var(--gut); gap:var(--s4); }
 .promise .f span{ font-size:var(--t2); }
@@ -1018,6 +1068,7 @@
   .hero-meta{ margin-top:var(--s6); }
 }
 .rail{ gap:var(--s3); }
+@media(min-width:960px){ .grid2{ gap:var(--s7) var(--s4); } }
 /* الأقسام والبانر */
 .duo{ gap:var(--s3); }
 .banner h3{ font-size:var(--t8); }
@@ -1166,6 +1217,12 @@
 .price, .pcard .price, .pcard .price s, .hero-meta, .hero-meta b, .head-count,
 .qty b, #pd-qty, .money, .sum b, .tot b, .total b, .sum-row b, .pd-price{
   font-family:var(--font-body); font-variant-numeric:tabular-nums;
+}
+@media(min-width:900px){
+  .site-header{
+    top:12px; left:24px; right:24px; height:60px; border-radius:18px !important;
+    max-width:1240px; margin-inline:auto !important;
+  }
 }
 /* مساحة تحت الهيدر العائم */
 .page-main{ padding-top:calc(54px + var(--s5)) !important; }
