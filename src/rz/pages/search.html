@@ -1,0 +1,48 @@
+<!--#page {"title": "البحث — RAZMERA", "desc": "ابحثي في كتالوج رازميرا.", "out": "search.html", "bar": "store"} -->
+<!--#header-->
+
+<main class="page-main">
+  <div class="wrap">
+    <div class="sec-head"><h2>البحث</h2><span class="rule"></span></div>
+    <div class="search-box search-box--page">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="search-input" placeholder="دوّري على منتج…" autocomplete="off">
+    </div>
+    <div class="grid2" id="search-grid"></div>
+    <div class="empty-state" id="search-empty">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <p>اكتبي اسم منتج أو قسم،<br>مثلًا: ساتان، روب، لانجري.</p>
+    </div>
+    <p class="empty" id="search-none" hidden>مفيش نتايج مطابقة — جرّبي كلمة تانية.</p>
+  </div>
+</main>
+  <!--#bottombar-->
+<!--#footer-->
+  <script src="js/firebase-config.js?v=10"></script>
+  <script src="js/data.js?v=15"></script>
+  <script src="js/shop.js?v=3"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var S = window.RZ_SHOP;
+    S.mount('store');
+    var input = document.getElementById('search-input');
+    var grid = document.getElementById('search-grid');
+    var empty = document.getElementById('search-empty');
+    var none = document.getElementById('search-none');
+    var list = await S.catalog();
+    function draw() {
+      var q = input.value.trim();
+      if (!q) { grid.innerHTML = ''; empty.style.display = 'flex'; none.hidden = true; return; }
+      empty.style.display = 'none';
+      var out = list.filter(function (p) {
+        return (p.name || '').indexOf(q) > -1 || (p.category || '') === q;
+      });
+      grid.innerHTML = out.map(S.card).join('');
+      none.hidden = out.length > 0;
+    }
+    input.addEventListener('input', draw);
+    input.focus();
+    draw();
+  })();
+  </script>

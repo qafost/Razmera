@@ -1,0 +1,49 @@
+<!--#page {"title": "المتجر — RAZMERA", "desc": "كل قطع رازميرا: لانجري وهوم وير بخامات مختارة.", "out": "shop.html", "bar": "store"} -->
+<!--#header-->
+
+<main class="page-main">
+  <div class="wrap">
+    <div class="sec-head"><h2>المتجر</h2><span class="rule"></span></div>
+    <nav class="chips" id="shop-chips" aria-label="تصفية الأقسام">
+      <button class="chip active" data-cat="all">الكل</button>
+      <button class="chip" data-cat="lingerie">لانجري</button>
+      <button class="chip" data-cat="homeware">هوم وير</button>
+    </nav>
+    <div class="grid2" id="shop-grid"></div>
+    <div class="page-empty" id="shop-empty" hidden><b>مفيش منتجات في القسم ده</b><p>جرّبي قسم تاني.</p></div>
+  </div>
+</main>
+  <!--#bottombar-->
+<!--#footer-->
+  <script src="js/firebase-config.js?v=10"></script>
+  <script src="js/data.js?v=15"></script>
+  <script src="js/shop.js?v=3"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var S = window.RZ_SHOP;
+    S.mount('store');
+    var grid = document.getElementById('shop-grid');
+    var empty = document.getElementById('shop-empty');
+    var chips = document.getElementById('shop-chips');
+    var cat = new URLSearchParams(location.search).get('cat') || 'all';
+    function mark() {
+      Array.prototype.forEach.call(chips.querySelectorAll('.chip'), function (c) {
+        c.classList.toggle('active', c.getAttribute('data-cat') === cat);
+      });
+    }
+    async function draw() {
+      var list = await S.catalog();
+      var out = list.filter(function (p) { return cat === 'all' || p.category === cat; });
+      grid.innerHTML = out.map(S.card).join('');
+      empty.hidden = out.length > 0;
+    }
+    chips.addEventListener('click', function (e) {
+      var c = e.target.closest('.chip'); if (!c) return;
+      cat = c.getAttribute('data-cat');
+      history.replaceState(null, '', 'shop.html' + (cat === 'all' ? '' : '?cat=' + encodeURIComponent(cat)));
+      mark(); draw();
+    });
+    mark(); draw();
+  })();
+  </script>

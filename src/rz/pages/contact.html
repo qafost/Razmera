@@ -1,0 +1,29 @@
+<!--#page {"title": "تواصلي معنا — RAZMERA", "desc": "كلمينا على واتساب أو إيميل.", "out": "contact.html", "bar": "store"} -->
+<!--#header-->
+
+<main class="page-main">
+  <div class="wrap">
+<div class="info-page">
+        <h3>خدمة العملاء</h3>
+        <p>لأي استفسار كلمينا واتساب على <a id="contact-wa" href="https://wa.me/201550218946" target="_blank" rel="noopener" dir="ltr" style="color:#6E1F2A;text-decoration:underline;">+20 15 50218946</a></p>
+        <h3>مواعيد العمل</h3>
+        <p>من السبت للخميس، من ١٠ صباحًا لـ ١٠ مساءً.</p>
+      </div>
+  </div>
+</main>
+  <!--#bottombar-->
+<!--#footer-->
+  <script src="js/firebase-config.js?v=10"></script>
+  <script src="js/data.js?v=15"></script>
+  <script src="js/shop.js?v=3"></script>
+  <script>
+  (async function () {
+    'use strict';
+    window.RZ_SHOP.mount('store');
+    try {
+      var s = await window.RAZMERA_DATA.getSiteSettings();
+      var wa = document.getElementById('contact-wa');
+      if (wa && s && s.whatsapp) { wa.href = 'https://wa.me/' + s.whatsapp; wa.textContent = '+' + s.whatsapp; }
+    } catch (e) {}
+  })();
+  </script>
