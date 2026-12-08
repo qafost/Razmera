@@ -34,23 +34,23 @@
     }, 820);
   }
 
-  function start() {
-    new MutationObserver(function (muts) {
-      for (var i = 0; i < muts.length; i++) {
-        var m = muts[i], el = m.target;
-        if (!el || !el.classList) continue;
-        var had = ' ' + (m.oldValue || '') + ' ';
-        if (el.hasAttribute('data-wish')) {
-          if (el.classList.contains('on') && had.indexOf(' on ') < 0) bloom(el);
-        } else if (el.hasAttribute('data-add')) {
-          if (el.classList.contains('added') && had.indexOf(' added ') < 0) stamp(el);
-        }
+  /* بنستنى الحالة تتغيّر ونراقب الزر الحي نفسه، من غير أي افتراض عن توقيت الصفحة */
+  function watch(sel, test, fire) {
+    var tries = 0;
+    (function tick() {
+      tries++;
+      var els = document.querySelectorAll(sel);
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (!test(el)) continue;
+        if (el.__rzDone) continue;
+        el.__rzDone = 1;
+        fire(el);
+        setTimeout(function () { el.__rzDone = 0; }, 900);
       }
-    }).observe(document.documentElement, {
-      subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true
-    });
+      if (tries < 14) setTimeout(tick, 45);
+    })();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 
   /* البيل في المتجر مش بيدّي كلاس من نفسه، فبنشوف هل السلة زادت فعلًا بعد الدوسة */
   function cartCount() {
@@ -63,6 +63,12 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
+    var wish = t.closest('[data-wish]');
+    if (wish) {
+      var wid = wish.getAttribute('data-wish');
+      watch('[data-wish="' + wid + '"]', function (el) { return el.classList.contains('on'); }, bloom);
+      return;
+    }
     var add = t.closest('[data-add], #pd-add');
     if (!add) return;
     var before = cartCount();
