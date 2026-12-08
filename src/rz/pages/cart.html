@@ -1,0 +1,81 @@
+<!--#page {"title": "السلة — RAZMERA", "desc": "", "out": "cart.html", "bar": "cart", "extra": ["<meta name=\"theme-color\" content=\"#0E0D0C\">"]} -->
+<!--#header-->
+  <main class="page-main">
+    <div class="wrap">
+      <div class="sec-head"><h2>سلة التسوق</h2><span class="rule"></span></div>
+      <div id="cart-list"></div>
+    </div>
+  </main>
+  <!--#bottombar-->
+
+  <!--#footer-->
+<script src="js/firebase-config.js?v=10"></script>
+  <script src="js/data.js?v=15"></script>
+  <script src="js/shop.js?v=2"></script>
+  <script>
+  (async function () {
+    'use strict';
+    var S = window.RZ_SHOP;
+    S.mount('cart');
+    var listEl = document.getElementById('cart-list');
+
+    function lineRow(key, qty, p) {
+      var v = S.ckParse(key).v;
+      /* منتج اتشال من الكتالوج أو اتنشر مخفي: بنعرضه «غير متاح» بصورة
+         بديلة واسم واضح، ومن غير أي أزرار كمية — الطريق الوحيد إنها تتشال. */
+      var gone = !p;
+      var name = gone ? 'منتج مش متاح' : p.name;
+      var img = gone ? '' : S.pic(p);
+      var unit = gone ? 0 : Number(p.price);
+      return '<div class="cart-item' + (gone ? ' is-gone' : '') + '" data-key="' + S.esc(key) + '">' +
+        (img ? '<img src="' + S.esc(img) + '" alt="">' : '<span class="ci-noimg"></span>') +
+        '<div class="ci-info">' +
+          '<b>' + S.esc(name) + '</b>' +
+          (!gone && v ? '<span class="ci-var">' + S.esc(v) + '</span>' : '') +
+          (gone ? '<span class="ci-gone">اتشال من المتجر</span>'
+                : '<span class="price">' + S.money(unit * qty) + '</span>') +
+        '</div>' +
+        '<div class="ci-controls">' +
+          (gone ? '' : '<div class="ci-qty"><button data-step="-1" aria-label="تقليل">−</button><b>' + qty + '</b><button data-step="1" aria-label="زيادة">+</button></div>') +
+          '<button class="ci-remove" data-rm="1">إزالة</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    async function draw() {
+      var list = await S.catalog();
+      var byId = {}; list.forEach(function (p) { byId[p.id] = p; });
+      var m = S.cartMap();
+      if (!m.size) {
+        listEl.innerHTML = '<div class="page-empty"><b>السلة فاضية</b><p>ضيفي حاجة حلوة من المتجر.</p>' +
+          '<a class="cta" href="index.html">تسوّقي دلوقتي</a></div>';
+        return;
+      }
+      var rows = '', sum = 0;
+      m.forEach(function (qty, key) {
+        var p = byId[S.ckParse(key).id] || null;
+        if (p) sum += Number(p.price) * qty;
+        rows += lineRow(key, qty, p);
+      });
+      listEl.innerHTML = rows +
+        '<div class="cart-sum">' +
+          '<div class="cart-sum-row"><span>الإجمالي</span><b>' + S.money(sum) + '</b></div>' +
+          '<p class="cart-note">التوصيل وكود الخصم بيتحسبوا في صفحة الدفع.</p>' +
+          '<a class="cta wide" href="checkout.html">إتمام الطلب</a>' +
+          '<a class="cart-back" href="index.html">كمّلي تسوق</a>' +
+        '</div>';
+    }
+
+    listEl.addEventListener('click', function (e) {
+      var item = e.target.closest('.cart-item'); if (!item) return;
+      var key = item.getAttribute('data-key');
+      var m = S.cartMap();
+      var qty = Number(m.get(key)) || 0;
+      var step = e.target.closest('[data-step]');
+      if (step) { S.setQty(key, qty + Number(step.getAttribute('data-step'))); draw(); return; }
+      if (e.target.closest('[data-rm]')) { S.setQty(key, 0); draw(); }
+    });
+
+    draw();
+  })();
+  </script>
