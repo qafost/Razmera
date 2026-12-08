@@ -17,8 +17,8 @@ const cardHtml = p => `
         </div>
       </article>`;
 
-function renderGrid(products) {
-  const grid = document.getElementById('grid');
+function renderGrid(products, id) {
+  const grid = document.getElementById(id || 'grid');
   if (grid) grid.innerHTML = products.map(cardHtml).join('');
 }
 
@@ -86,6 +86,41 @@ async function main() {
     const count = document.getElementById('shop-count');
     if (count) count.textContent = `${num(list.length)} موديل متاح للطلب`;
     renderGrid(list);
+  }
+
+  if (page === 'product') {
+    const id = new URLSearchParams(location.search).get('id') || '';
+    const p = products.find(x => x.id === id);
+    if (!p) { location.replace('shop.html'); return; }
+    const cat = CATEGORIES.find(c => c.id === p.category);
+    document.title = `${p.name} — RAZMERA`;
+    const main = document.getElementById('pdp-img');
+    const thumbs = document.getElementById('pdp-thumbs');
+    if (main) { main.src = p.images[0] || ''; main.alt = p.name; }
+    if (thumbs) {
+      thumbs.innerHTML = p.images.map((src, i) => `<button type="button" class="${i === 0 ? 'is-on' : ''}" data-src="${esc(src)}"><img src="${esc(src)}" alt="" loading="lazy"></button>`).join('');
+      thumbs.addEventListener('click', e => {
+        const b = e.target.closest('button[data-src]');
+        if (!b) return;
+        if (main) main.src = b.dataset.src;
+        thumbs.querySelectorAll('button').forEach(x => x.classList.toggle('is-on', x === b));
+      });
+    }
+    const set = (el, v) => { const n = document.getElementById(el); if (n) n.textContent = v; };
+    set('pdp-cat', cat ? cat.name : '');
+    set('pdp-name', p.name);
+    const price = document.getElementById('pdp-price');
+    if (price) price.innerHTML = `${num(p.price)} <i>ج.م</i>`;
+    let fee = 0;
+    try { fee = Number((await getSite()).deliveryFee) || 0; } catch (e) {}
+    const facts = document.getElementById('pdp-facts');
+    if (facts) facts.innerHTML = [
+      fee > 0 ? `<li>توصيل لكل المحافظات — ${num(fee)} ج.م</li>` : '',
+      '<li>الدفع عند الاستلام</li>'
+    ].filter(Boolean).join('');
+    const others = products.filter(x => x.id !== p.id && x.category === p.category).slice(0, 4);
+    const moreBlock = document.getElementById('pdp-more-block');
+    if (others.length && moreBlock) { moreBlock.hidden = false; renderGrid(others, 'pdp-more'); }
   }
 
   if (page === 'shop') {
