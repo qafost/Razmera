@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-surface="light">
 <head>
 <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,8 +22,9 @@
   <link rel="stylesheet" href="css/v4/base.css?v=784d4ea9">
   <link rel="stylesheet" href="css/v4/components.css?v=a70c280b">
   <link rel="stylesheet" href="css/v4/pages.css?v=62100557">
+  <link rel="stylesheet" href="css/v4/system.css?v=ad183e80">
 </head>
-<body data-cat="sale">
+<body class="v5" data-cat="sale">
 
   <header class="site-header">
     <div class="hd-start">
@@ -53,11 +54,12 @@
   </header>
 
   <main class="page-main" id="shop">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="idx">06</span><h2><span>العروض</span></h2>
-      </div>
-  <nav class="chips" id="shop-chips" aria-label="تصفية المتجر">
+    <header class="page-head">
+      <span class="idx">06</span>
+      <h1 class="page-title">العروض</h1>
+      <span class="page-count" id="shop-count"></span>
+    </header>
+  <nav class="chips seg" id="shop-chips" aria-label="تصفية المتجر">
     <a class="chip" href="shop.html" data-c="all">الكل</a>
     <a class="chip" href="lingerie.html" data-c="lingerie">لانجري</a>
     <a class="chip" href="homeware.html" data-c="homeware">هوم وير</a>
@@ -65,9 +67,8 @@
     <a class="chip" href="bestsellers.html" data-c="bestseller">الأكثر مبيعًا</a>
     <a class="chip" href="offers.html" data-c="sale">العروض</a>
   </nav>
-      <div class="grid2" id="shop-grid" data-filter="sale"></div>
-      <p class="empty" id="shop-empty" hidden>مفيش منتجات هنا لسه.</p>
-    </div>
+    <div class="grid2" id="shop-grid" data-filter="sale"></div>
+    <p class="empty" id="shop-empty" hidden>مفيش منتجات هنا لسه.</p>
   </main>
 
   <footer class="site-footer">
@@ -176,6 +177,6 @@
   <script src="js/v4/data.js?v=af3d5638"></script>
   <script src="js/v4/catalog.js?v=e17d14f8"></script>
   <script src="js/v4/cart.js?v=fd071c2b"></script>
-  <script src="js/v4/shop-page.js?v=1e0c6a43"></script>
+  <script src="js/v4/shop-page.js?v=2c67400d"></script>
 </body>
 </html>

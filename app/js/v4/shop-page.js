@@ -26,7 +26,17 @@
     const products = await DATA.getProducts(filter);
     grid.innerHTML = products.map(RZ.productCard).join('');
     empty.hidden = products.length > 0;
+    const count = document.getElementById('shop-count');
+    if (count) count.textContent = products.length ? products.length.toLocaleString('en-EG') + ' موديل' : '';
     RZ.reveal(grid);
+    /* أي قسم نتيجته صفر مبيتعرضش في السيجمنت — إلا لو هو القسم المفتوح دلوقتي */
+    document.querySelectorAll('#shop-chips .chip').forEach(async ch => {
+      if (ch.classList.contains('active')) return;
+      try {
+        const list = await DATA.getProducts(ch.dataset.c || 'all');
+        if (!list.length) ch.hidden = true;
+      } catch (e) {}
+    });
   } catch (err) {
     empty.hidden = false;
   }

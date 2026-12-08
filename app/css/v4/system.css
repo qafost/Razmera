@@ -533,3 +533,33 @@ body.v5 .dock-cart .dockcount[hidden]{ display:none; }
   body.v5 .pcard .qadd span{ display:none; }
   body.v5 .pcard .qadd svg{ width:14px; height:14px; }
 }
+
+/* ---------- ١٩) الصفحات الداخلية (المتجر والأقسام) ---------- */
+body.v5 .page-main{ padding:calc(78px + var(--s4)) 0 0; }
+body.v5 .page-main .wrap{ display:block; }
+body.v5 .page-head{
+  display:flex; align-items:baseline; gap:var(--s3);
+  padding:var(--s4) var(--s5) var(--s4);
+}
+body.v5 .page-head .idx{ font-size:var(--t-micro); color:var(--text-dim); letter-spacing:.14em; }
+body.v5 .page-head .page-title{
+  font-family:var(--font-display); font-weight:700;
+  font-size:clamp(26px,3vw,36px); line-height:var(--lh-title); letter-spacing:-.01em;
+  color:var(--text); margin:0;
+}
+body.v5 .page-head .page-count{
+  margin-inline-start:auto; font-size:var(--t-micro); color:var(--text-dim);
+  font-variant-numeric:tabular-nums;
+}
+body.v5 .page-main .chips.seg{ margin:0 auto var(--s4) var(--s5); width:auto; max-width:680px; }
+body.v5 .page-main .grid2{ padding:0 var(--s5); }
+body.v5 .page-main .empty{
+  padding:var(--s7) var(--s5); text-align:center;
+  color:var(--text-dim); font-size:var(--t-body);
+}
+@media(max-width:899px){
+  body.v5 .page-main{ padding:calc(66px + var(--s3)) 0 0; }
+  body.v5 .page-head{ padding:var(--s3) var(--s4); }
+  body.v5 .page-main .chips.seg{ margin:0 var(--s4) var(--s3); }
+  body.v5 .page-main .grid2{ padding:0 var(--s4); }
+}
