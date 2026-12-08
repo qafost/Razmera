@@ -1252,7 +1252,9 @@
   --shadow:0 22px 44px -24px rgba(0,0,0,.9);
 }
 html,body{ background:var(--cream); color:var(--ink); }
-body{ padding-bottom:96px; }
+body{ padding-bottom:96px; } /* مساحة للشريط السفلي العايم */
+/* على الكمبيوتر مفيش شريط عايم، فالمساحة دي بتبقى فراغ تحت الفوتر */
+@media(min-width:900px){ body{ padding-bottom:0; } }
 ::selection{ background:var(--gold); color:#1A1208; }
 /* ---------------------------------------------------------------- الهيدر */
 .site-header{
