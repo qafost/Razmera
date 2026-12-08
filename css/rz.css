@@ -1155,10 +1155,10 @@ body.product{background:var(--cream)}
 .pd2-sheet>.pd2-thumbs{padding-inline:0}
 @media (min-width:861px){
   .pd2{padding-inline:0}
-  .pd2-photo{max-width:1120px;margin-inline:auto;border-radius:24px}
-  .pd2-photo img{aspect-ratio:16/10;object-position:50% 0%}
-  .pd2-sheet{max-width:1120px;margin-inline:auto;margin-block-start:16px;border-radius:24px;padding:24px 0 34px}
-  .pd2-sheet>*{max-width:720px;margin-inline:auto;width:100%}
+  .pd2-photo{max-width:640px;margin-inline:auto;border-radius:24px}
+  .pd2-photo img{aspect-ratio:4/5;object-position:50% 16%}
+  .pd2-sheet{max-width:640px;margin-inline:auto;margin-block-start:16px;border-radius:24px;padding:24px 0 34px}
+  .pd2-sheet>*{max-width:592px;margin-inline:auto;width:100%}
   .pd2-sheet>.pd2-thumbs{padding-inline:0;justify-content:center}
 }
 /* المسافة فوق قسم "من نفس المجموعة" */
