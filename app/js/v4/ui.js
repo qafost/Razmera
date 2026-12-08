@@ -564,6 +564,9 @@ function handleNav(key) {
     case 'account':
       openView('view-account');
       break;
+    case 'more':
+      openView('view-more');
+      break;
   }
 }
 
