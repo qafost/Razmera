@@ -966,7 +966,9 @@ body.page-auth .auth-step.is-first .view-head{display:none}
 @keyframes rzPetals{
   0%{opacity:0;transform:translate(-50%,-50%) scale(.35);
      box-shadow:0 0 #B22B34,0 0 #B22B34,0 0 #B22B34,0 0 #B22B34,0 0 #B22B34,0 0 #B22B34,0 0 #B22B34}
-  14%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+  12%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+  45%{opacity:.95;transform:translate(-50%,-50%) scale(.95);
+     box-shadow:0 -22px #B22B34,17px -14px #B22B34,22px 6px #B22B34,10px 20px #B22B34,-10px 20px #B22B34,-22px 6px #B22B34,-17px -14px #B22B34}
   100%{opacity:0;transform:translate(-50%,-50%) scale(.65);
      box-shadow:0 -24px #B22B34,18px -15px #B22B34,24px 6px #B22B34,11px 22px #B22B34,-11px 22px #B22B34,-24px 6px #B22B34,-18px -15px #B22B34}
 }
