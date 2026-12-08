@@ -8,6 +8,8 @@
   var SKIP = ['checkout.html', 'login.html', 'privacy.html', 'terms.html', 'data-deletion.html'];
   var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (SKIP.indexOf(page) > -1) return;
+  /* الصفحة الرئيسية عندها شريطها السفلي في الـHTML — مفيش حقن وقت التشغيل */
+  if (page === 'index.html' || page === '') return;
 
   var ICON = {
     home: '<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-9z"/>',

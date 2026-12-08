@@ -197,18 +197,15 @@
       <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
       <span>المتجر</span>
     </button>
-    <a class="item" href="favorites.html" aria-label="المفضلة">
-      <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.6-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.4-9 9-9 9z"/></svg>
-      <span>المفضلة</span>
-    </a>
     <a class="item" href="cart.html" aria-label="السلة">
       <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
       <span>السلة</span>
+      <span class="bagdot" data-cart-count hidden>0</span>
     </a>
-    <a class="item" href="account.html" aria-label="حسابي">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"/></svg>
-      <span>حسابي</span>
-    </a>
+    <button class="item" type="button" data-more-open aria-label="المزيد">
+      <svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+      <span>المزيد</span>
+    </button>
   </nav>
 
   <!-- ================= الشاشات المنبثقة ================= -->
@@ -402,5 +399,18 @@
   <script src="js/hero.js?v=13"></script>
   <script src="js/auth.js?v=100"></script>
   <script src="js/rznav.js?v=2"></script>
+
+  <!-- ورقة المزيد -->
+  <div class="moresheet" id="more-sheet" hidden>
+    <div class="moresheet-bd" data-more-close></div>
+    <div class="moresheet-panel" role="dialog" aria-label="المزيد">
+      <b>المزيد</b>
+      <a href="favorites.html">المفضلة</a>
+      <a href="account.html">حسابي</a>
+      <a href="cart.html">السلة</a>
+      <button type="button" data-more-close>إغلاق</button>
+    </div>
+  </div>
+  <script src="js/homenav.js?v=1"></script>
 </body>
 </html>
