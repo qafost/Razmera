@@ -1025,3 +1025,29 @@ body.page-auth .auth-step.is-first .view-head{display:none}
   .pd-info{width:100vw;margin-inline:calc(50% - 50vw);padding-inline:20px;border-radius:24px 24px 0 0}
   html,body{overflow-x:hidden}
 }
+
+/* صفحة المنتج على الديسكتوب: نفس اللغة — صورة كبيرة من فوق وشيت تحتها */
+@media (min-width:861px){
+  body.product .page-main{padding-block-start:0}
+  .pd-wrap{display:block;width:100%;padding:0}
+  .pd-image{width:100vw;margin-inline:calc(50% - 50vw);margin-block:0;border-radius:0;
+    height:min(78vh,760px);aspect-ratio:auto;overflow:hidden}
+  .pd-image img{object-position:50% 18%}
+  .pd-thumbs{position:absolute;inset-inline-end:max(24px,calc((100vw - 1120px)/2));inset-block-end:24px;
+    inset-inline-start:auto;margin:0;padding:0;gap:10px}
+  .pd-thumbs .pd-thumb{width:58px;height:74px;border-radius:14px;border:1px solid rgba(255,255,255,.55);
+    background:rgba(246,243,236,.3);-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
+  .pd-thumbs .pd-thumb.on{border-color:rgba(255,255,255,.95)}
+  .pd-info{position:relative;width:100vw;margin-inline:calc(50% - 50vw);margin-block-start:-32px;
+    background:var(--cream);border-radius:32px 32px 0 0;padding:34px max(24px,calc((100vw - 760px)/2)) 40px;
+    box-shadow:0 -24px 50px -36px rgba(14,13,12,.5)}
+  .pd-cat{align-self:flex-start;font-size:10.5px;letter-spacing:.16em;color:#5C534C;text-transform:lowercase;
+    background:rgba(255,255,255,.62);border:1px solid rgba(14,13,12,.08);border-radius:999px;padding:6px 14px}
+  .pd-name{font-family:'Tajawal',sans-serif;font-weight:700;font-size:clamp(22px,2.2vw,30px);line-height:1.35}
+  .pd-price{font-family:'Tajawal',sans-serif;font-weight:500;font-size:18px;color:#0E0D0C}
+  .pd-actions{max-width:520px;gap:12px}
+  .pd-actions .cta{height:52px;border-radius:999px}
+  .qty{border-radius:999px;background:rgba(255,255,255,.6)}
+  .qty button{height:52px}
+  .pd-rel{padding-inline:max(24px,calc((100vw - 1120px)/2))}
+}
