@@ -93,6 +93,7 @@ window.RZ_SHOP = (function () {
         <img class="brandmark" src="assets/logo-mark.svg" alt="RAZMERA" width="343" height="332">
       </a>
       <div class="header-icons">
+        <a class="icon-btn hd-cart" href="cart.html" aria-label="السلة"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg><span class="bagdot" data-cart-count hidden>0</span></a>
       </div>
     </header>`;
   }

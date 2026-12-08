@@ -1102,3 +1102,10 @@ body.page-auth .auth-step.is-first .view-head{display:none}
   .pd2-photo img{object-position:50% 0%}
   .pd2-name{font-size:26px}
 }
+
+/* سلة الهيدر: ديسكتوب بس، لأن الشريط السفلي مش موجود فوق 760 */
+.hd-cart{display:none;position:relative}
+@media (min-width:761px){
+  .hd-cart{display:inline-flex;align-items:center;justify-content:center}
+  .hd-cart .bagdot{inset-block-start:3px;inset-inline-start:3px;inset-inline-end:auto;min-width:15px;height:15px;font-size:9px;padding:0 3px;background:var(--gold);color:#0E0D0C;border:1px solid rgba(255,255,255,.85)}
+}
