@@ -63,6 +63,18 @@ body > *{position:relative;z-index:2}
 .main-nav{display:none}
 body.home .main-nav{display:none!important}
 
+/* البحث في الهيدر: أيقونة على الموبايل، وسطر واحد مقصوص على الديسكتوب — ممنوع يلف */
+.search-pill{width:38px;padding:0;gap:0;overflow:hidden;flex:0 0 auto;max-width:100%}
+.search-pill .s-label{display:none;min-width:0;font-family:'Tajawal',sans-serif;font-size:12.5px;letter-spacing:.02em;color:rgba(247,241,234,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (min-width:901px){
+  .search-pill{width:auto;min-width:200px;max-width:260px;height:34px;padding:0 13px;gap:9px;justify-content:flex-start;
+    border:1px solid rgba(247,241,234,.20);border-radius:999px}
+  .search-pill .s-label{display:block;flex:1 1 auto}
+  .search-pill svg{flex:0 0 20px}
+}
+.site-header{overflow:visible}
+.site-header>*{min-width:0}
+
 /* ---------- الفوتر ---------- */
 .site-footer{
   background:#14100D;color:#F7F1EA;
