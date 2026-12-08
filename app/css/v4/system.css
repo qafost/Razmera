@@ -1,0 +1,214 @@
+/* ============================================
+   RAZMERA — طبقة النظام (v5)
+   التوكنز هنا هي المصدر الوحيد للون والشكل.
+   تغيير الأرضية = تغيير data-surface على html، ومفيش أي حاجة تانية.
+   ============================================ */
+
+/* ---------- ١) التوكنز ---------- */
+:root{
+  /* المسافات: مضاعفات ٤ */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  /* الانحناءات */
+  --r-card:24px; --r-tile:20px; --r-pill:999px; --r-input:16px;
+  /* الخطوط */
+  --t-display:40px; --t-title:30px; --t-body:15px; --t-label:13px; --t-micro:11px;
+  --lh-display:1.1; --lh-title:1.15; --lh-body:1.7;
+  /* الأسطح: دي اللي بتتغير */
+  --ground:#F6F2EA;
+  --surface:#FFFFFF;
+  --surface-raised:#FBF8F2;
+  --tile:#ECE7DF;
+  --border:rgba(22,19,15,.10);
+  --text:#16130F;
+  --text-dim:rgba(22,19,15,.55);
+  /* الأكسنت: مكان واحد للنغمة */
+  --accent:#6E1F2A;
+  --accent-soft:rgba(110,31,42,.10);
+  --accent-ink:#F7F2EA;
+}
+
+/* الأرضية الغامقة جاهزة كـswap، مش مستخدمة دلوقتي */
+html[data-surface="dark"]{
+  --ground:#0C0B0A; --surface:#16130F; --surface-raised:#1D1915; --tile:#221D18;
+  --border:rgba(244,237,227,.12); --text:#F4EDE3; --text-dim:rgba(244,237,227,.60);
+  --accent:#C2A26B; --accent-soft:rgba(194,162,107,.14); --accent-ink:#16130F;
+}
+
+/* ---------- ٢) الأساس ---------- */
+body.v5{
+  background:var(--ground); color:var(--text);
+  font-family:'Tajawal',system-ui,sans-serif; font-size:var(--t-body); line-height:var(--lh-body);
+  -webkit-font-smoothing:antialiased;
+}
+body.v5 .site-header{
+  background:color-mix(in srgb, var(--ground) 88%, transparent);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(14px) saturate(1.1);
+}
+body.v5 .site-header .main-nav a,
+body.v5 .site-header .icon-btn{ color:var(--text); }
+body.v5 .site-header .brandmark{ filter:none; }
+body.v5 .bagdot{ background:var(--accent); color:var(--accent-ink); }
+
+/* ---------- ٣) الهيرو ---------- */
+body.v5 .hero{
+  margin:var(--s4) var(--s4) 0; border-radius:var(--r-card); overflow:hidden;
+  height:min(76vh,660px); min-height:460px;
+}
+body.v5 .hero-media img{ object-fit:cover; }
+body.v5 .hero-veil{
+  background:linear-gradient(to top, rgba(12,10,8,.72) 0%, rgba(12,10,8,.28) 38%, rgba(12,10,8,0) 62%);
+}
+body.v5 .hero-ghost{ display:none; }
+body.v5 .hero-content{ inset-inline:var(--s6) var(--s6); bottom:var(--s6); gap:var(--s3); }
+body.v5 .hero-eyebrow{
+  color:rgba(247,242,234,.72); font-size:var(--t-micro); letter-spacing:.16em;
+  display:inline-flex; align-items:center; gap:var(--s2);
+}
+body.v5 .hero-eyebrow img{ display:none; }
+body.v5 .hero-title{
+  font-family:'Tajawal',sans-serif; font-weight:700;
+  font-size:clamp(28px,4.2vw,var(--t-display)); line-height:var(--lh-display);
+  color:#F7F2EA; letter-spacing:0;
+}
+body.v5 .hero-cta{
+  background:var(--accent); color:var(--accent-ink);
+  border-radius:var(--r-pill); padding:14px 28px;
+  font-size:var(--t-label); font-weight:700; letter-spacing:.02em;
+  width:max-content; box-shadow:none;
+}
+body.v5 .hero-meta{
+  color:rgba(247,242,234,.66); font-size:var(--t-micro); letter-spacing:.06em; gap:var(--s2);
+}
+body.v5 .hero-meta b{ color:#F7F2EA; font-size:var(--t-label); font-variant-numeric:tabular-nums; }
+body.v5 .hero-dots{ inset-inline-start:var(--s6); bottom:var(--s6); gap:6px; }
+body.v5 .hero-dot{ background:rgba(247,242,234,.34); }
+body.v5 .hero-dot.is-active{ background:#F7F2EA; }
+body.v5 .hero-progress{ display:none; }
+
+/* ---------- ٤) شريط الوعود ---------- */
+body.v5 .promise{
+  margin:var(--s4) var(--s4) 0; padding:var(--s4) var(--s5);
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--r-tile);
+  display:flex; justify-content:space-between; gap:var(--s3);
+}
+body.v5 .promise .f{ display:flex; align-items:center; gap:var(--s2); color:var(--text-dim); font-size:var(--t-label); }
+body.v5 .promise .f svg{ width:18px; height:18px; stroke:var(--text); fill:none; stroke-width:1.5; }
+body.v5 .promise .sep{ background:var(--border); }
+
+/* ---------- ٥) شرائح الفلتر ---------- */
+body.v5 .chips{
+  padding:var(--s5) var(--s5) 0; gap:var(--s2);
+  overflow-x:auto; scrollbar-width:none;
+}
+body.v5 .chips::-webkit-scrollbar{ display:none; }
+body.v5 .chip{
+  background:var(--surface); border:1px solid var(--border); color:var(--text-dim);
+  border-radius:var(--r-pill); padding:9px 18px; font-size:var(--t-label); white-space:nowrap;
+}
+body.v5 .chip.active{ background:var(--text); border-color:var(--text); color:var(--ground); }
+
+/* ---------- ٦) الأقسام ---------- */
+body.v5 .section{ padding:var(--s6) var(--s5) 0; }
+body.v5 .sec-head{ display:flex; align-items:baseline; gap:var(--s3); margin-bottom:var(--s4); }
+body.v5 .sec-head .idx{ font-size:var(--t-micro); color:var(--text-dim); letter-spacing:.14em; }
+body.v5 .sec-head h2{ font-size:var(--t-title); font-weight:700; line-height:var(--lh-title); color:var(--text); }
+body.v5 .sec-head h2 img{ display:none; }
+body.v5 .sec-head .more{
+  margin-inline-start:auto; font-size:var(--t-label); color:var(--text-dim);
+  border-bottom:1px solid var(--border); padding-bottom:2px;
+}
+
+/* ---------- ٧) كارت المنتج: الصورة هي الحكاية ---------- */
+body.v5 .pcard{
+  background:transparent; border:0; border-radius:0; padding:0; box-shadow:none;
+  display:flex; flex-direction:column; gap:var(--s3);
+}
+body.v5 .pcard .ph{
+  border-radius:var(--r-tile); overflow:hidden; position:relative;
+  background:var(--tile) !important; aspect-ratio:3/4;
+}
+/* الصورة بتتقص على نفس درجة خلفية الاستوديو، والـmultiply بيدوّب الحافة */
+body.v5 .pcard .ph img{
+  width:100%; height:100%; object-fit:cover; display:block;
+  mix-blend-mode:multiply; transform:scale(1.02);
+}
+html[data-surface="dark"] body.v5 .pcard .ph img{ mix-blend-mode:normal; }
+body.v5 .pcard .info{ display:flex; flex-direction:column; gap:6px; padding:0 2px; }
+body.v5 .pcard .info b{
+  font-size:var(--t-label); font-weight:400; color:var(--text-dim); line-height:1.5;
+  display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+body.v5 .pcard .row{ display:flex; align-items:center; justify-content:space-between; gap:var(--s2); }
+body.v5 .pcard .price{
+  font-size:17px; font-weight:700; color:var(--text); font-variant-numeric:tabular-nums;
+}
+body.v5 .pcard .price s{ font-size:var(--t-micro); color:var(--text-dim); margin-inline-start:6px; }
+body.v5 .pcard .price.out{ font-size:var(--t-label); color:var(--text-dim); font-weight:400; }
+body.v5 .pcard .qadd{
+  width:32px; height:32px; border-radius:var(--r-pill);
+  border:1px solid var(--border); background:var(--surface); color:var(--text);
+  display:grid; place-items:center; flex:0 0 auto;
+}
+body.v5 .pcard .qadd svg{ width:15px; height:15px; stroke:currentColor; fill:none; stroke-width:1.6; }
+body.v5 .pcard.sold .ph{ opacity:.55; }
+
+/* شبكة وصل حديثًا: كروت أكبر */
+body.v5 .rail{ display:grid; grid-template-columns:repeat(4,1fr); gap:var(--s4); }
+body.v5 .grid2{ display:grid; grid-template-columns:repeat(4,1fr); gap:var(--s4); }
+
+/* ---------- ٨) كروت الأقسام ---------- */
+body.v5 .duo{ display:grid; grid-template-columns:1fr 1fr; gap:var(--s3); }
+body.v5 .cat{
+  border-radius:var(--r-card); overflow:hidden; min-height:220px;
+  background:var(--tile); position:relative; border:0;
+  display:flex; align-items:flex-end; padding:var(--s4);
+}
+body.v5 .cat .cimg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; mix-blend-mode:multiply; }
+body.v5 .cat .label{ position:relative; display:flex; flex-direction:column; gap:2px; text-align:start; }
+body.v5 .cat .label b{ font-size:20px; font-weight:700; color:var(--text); }
+body.v5 .cat .label span{ font-size:var(--t-label); color:var(--text-dim); }
+
+/* ---------- ٩) البانر ---------- */
+body.v5 .banner{
+  margin:var(--s6) var(--s4) 0; border-radius:var(--r-card);
+  background:var(--surface-raised); border:1px solid var(--border);
+  padding:var(--s6) var(--s5);
+}
+body.v5 .banner .sp{ display:none; }
+body.v5 .banner h3{ font-size:var(--t-title); font-weight:700; line-height:var(--lh-title); }
+body.v5 .banner p{ margin-top:var(--s2); color:var(--text-dim); font-size:var(--t-body); max-width:46ch; }
+body.v5 .story-link{
+  margin-top:var(--s4); font-size:var(--t-label); color:var(--text);
+  border-bottom:1px solid var(--text-dim); padding-bottom:2px; display:inline-block;
+}
+body.v5 .orn{ display:none; }
+
+/* ---------- ١٠) الفوتر والشريط ---------- */
+body.v5 .site-footer{
+  background:#141210; color:rgba(247,242,234,.72);
+  border-radius:var(--r-card); margin:var(--s6) var(--s4) var(--s5);
+}
+body.v5 .site-footer .links a, body.v5 .site-footer .links button{
+  background:rgba(247,242,234,.08); color:rgba(247,242,234,.9);
+}
+body.v5 .bottomnav{
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  border:1px solid var(--border); box-shadow:0 12px 30px -18px rgba(22,19,15,.45);
+}
+body.v5 .bottomnav .item{ color:var(--text-dim); }
+body.v5 .bottomnav .item.active{ background:var(--accent); color:var(--accent-ink); }
+
+/* ---------- ١١) الموبايل ---------- */
+@media(max-width:899px){
+  body.v5 .hero{ margin:var(--s3) var(--s3) 0; height:min(64vh,540px); min-height:380px; border-radius:var(--r-tile); }
+  body.v5 .hero-content{ inset-inline:var(--s5) var(--s5); bottom:var(--s5); }
+  body.v5 .promise{ margin:var(--s3) var(--s3) 0; padding:var(--s3) var(--s4); flex-wrap:wrap; gap:var(--s2) var(--s3); }
+  body.v5 .promise .sep{ display:none; }
+  body.v5 .chips{ padding:var(--s4) var(--s4) 0; }
+  body.v5 .section{ padding:var(--s5) var(--s4) 0; }
+  body.v5 .rail{ grid-template-columns:1fr 1fr; gap:var(--s3); }
+  body.v5 .grid2{ grid-template-columns:1fr 1fr; gap:var(--s3); }
+  body.v5 .banner{ margin:var(--s5) var(--s3) 0; padding:var(--s5) var(--s4); }
+  body.v5 .site-footer{ margin:var(--s5) var(--s3) var(--s5); }
+}
