@@ -748,40 +748,34 @@ body:not(.home) main{padding-block-end:100px}
 }
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
-/* ---------- الهيدر الزجاجي ---------- */
+/* ---------- الهيدر: نفس حبة الشريط السفلي ---------- */
 .site-header{
-  position:sticky;top:calc(8px + env(safe-area-inset-top,0px));
-  margin:calc(8px + env(safe-area-inset-top,0px)) 10px 0;
-  padding:8px 10px;border-radius:var(--r-lg);
-  background:var(--glass-bg);color:var(--ink);
-  border:var(--glass-brd);
-  box-shadow:var(--shadow-2), 0 1px 0 rgba(255,255,255,.85) inset, 0 -1px 0 rgba(122,90,46,.10) inset;
-  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
-  overflow:visible;
+  position:sticky;top:calc(10px + env(safe-area-inset-top,0px));
+  margin:calc(10px + env(safe-area-inset-top,0px)) 10px 0;
+  padding:6px 8px;border-radius:999px;max-width:1120px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;
+  background:#121110;color:#F6F3EC;
+  border:1px solid rgba(246,243,236,.17);
+  box-shadow:0 18px 40px -14px rgba(14,13,12,.62), 0 2px 10px rgba(0,0,0,.26), 0 1px 0 rgba(255,255,255,.16) inset;
+  -webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible;
 }
-.site-header::before{
-  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
-  background:
-    radial-gradient(90% 70% at 6% 0%,rgba(255,255,255,.85),rgba(255,255,255,0) 58%),
-    radial-gradient(80% 65% at 100% 100%,rgba(199,171,123,.42),rgba(199,171,123,0) 62%),
-    linear-gradient(205deg,rgba(255,255,255,.42),rgba(255,255,255,0) 34%);
-  opacity:.95;
-}
-.site-header::after{
-  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
-  background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 40%,rgba(122,90,46,.10) 100%);
-  mix-blend-mode:soft-light;
-}
+@media (min-width:761px){ .site-header{margin-inline:auto;width:calc(100% - 20px)} }
+.site-header::before,.site-header::after{display:none}
 .site-header>*{position:relative;z-index:1}
-.site-header .brandmark{height:34px;width:auto;filter:none;opacity:1}
-.icon-btn{border-radius:var(--r-pill)}
-.icon-btn:hover{opacity:1;background:rgba(255,255,255,.45);box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
-.bagdot{background:var(--gold);color:var(--ink);border:1px solid rgba(255,255,255,.7);box-shadow:0 2px 5px -2px rgba(14,13,12,.45)}
-.search-pill{border-radius:var(--r-pill)}
+.site-header .brand{display:flex;align-items:center;justify-content:center;justify-self:center;
+  width:44px;height:44px;border-radius:999px;background:#F6F3EC;box-shadow:0 2px 8px -2px rgba(0,0,0,.45)}
+.site-header .brandmark{height:24px;width:auto;filter:none;opacity:1}
+.hd-start{display:flex;align-items:center;gap:4px;justify-self:start}
+.header-icons{display:flex;align-items:center;gap:4px;justify-self:end}
+.icon-btn{width:40px;height:40px;border-radius:999px;color:rgba(246,243,236,.82)}
+.icon-btn svg{width:21px;height:21px;stroke-width:1.5}
+.icon-btn:hover{opacity:1;color:#F6F3EC;background:rgba(246,243,236,.12);box-shadow:none}
+.bagdot{background:var(--gold);color:#0E0D0C;border:1px solid #121110;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.search-pill{border-radius:999px;border:1px solid rgba(246,243,236,.18);background:rgba(246,243,236,.10);color:#F6F3EC;white-space:nowrap}
+.search-pill .s-label{color:rgba(246,243,236,.72)}
 @media (min-width:901px){
-  .search-pill{border:1px solid rgba(14,13,12,.14);background:rgba(255,255,255,.42);box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
-  .search-pill .s-label{color:rgba(14,13,12,.62)}
+  .search-pill{border:1px solid rgba(246,243,236,.20);background:rgba(246,243,236,.10);box-shadow:none}
+  .search-pill .s-label{color:rgba(246,243,236,.72)}
 }
 
 /* ---------- الشريط السفلي: حبة داكنة عائمة، أيقونات بس ---------- */
@@ -852,7 +846,7 @@ body:not(.home) main{padding-block-end:100px}
 .row-item{border-bottom:1px solid rgba(14,13,12,.10)}
 .site-footer{border-radius:var(--r-lg) var(--r-lg) 0 0}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .site-header,.bottomnav{background:rgba(246,243,236,.96)}
+  .bottomnav{background:#121110}
 }
 
 /* أزرار الدخول + صورة الكارت */
