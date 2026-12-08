@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RAZMERA</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css?v=d283dd29">
+  <link rel="stylesheet" href="css/base.css?v=696fecf5">
+
+</head>
+<body>
+
+<header class="topbar">
+    <a class="topbar-brand" href="index.html">RAZMERA</a>
+    <nav class="topbar-nav" aria-label="المتجر">
+      <a href="shop.html">المتجر</a>
+      <a href="cart.html">السلة</a>
+    </nav>
+  </header>
+
+
+  <main id="page">
+    <h1>رازميرا</h1>
+    <p>سكيليتون v6: الصفحة دي بتتحمّل من الكتالوج وخلاص. مفيش تصميم فيها لسه.</p>
+    <p id="catalogue-count"></p>
+    <ul id="catalogue"></ul>
+  </main>
+
+<footer class="page-foot">
+    <nav aria-label="روابط">
+      <a href="index.html">الرئيسية</a>
+      <a href="shop.html">المتجر</a>
+      <a href="cart.html">السلة</a>
+    </nav>
+    <p class="page-foot-copy">RAZMERA © <span data-year></span></p>
+  </footer>
+
+<nav class="tabbar" aria-label="التنقل">
+    <a href="index.html">الرئيسية</a>
+    <a href="shop.html">المتجر</a>
+    <a href="cart.html">السلة</a>
+    <button type="button" data-more>المزيد</button>
+  </nav>
+
+<aside class="basket" id="basket" hidden aria-label="سلة التسوق">
+    <header class="basket-head">
+      <h2>السلة</h2>
+      <button type="button" data-basket-close>إغلاق</button>
+    </header>
+    <div class="basket-body" id="basket-body"></div>
+  </aside>
+
+
+  <script type="module" src="js/data.js?v=b3f40ff1"></script>
+  <script type="module" src="js/app.js?v=50de9e23"></script>
+</body>
+</html>
