@@ -1058,7 +1058,7 @@ body.page-auth .auth-step.is-first .view-head{display:none}
 /* ---------- صفحة المنتج: صورة تحت الهيدر + شيت واحد ---------- */
 .pd2{padding-block-start:calc(84px + env(safe-area-inset-top,0px));min-height:60vh}
 .pd2-photo{width:100%;background:#EDE7DF;overflow:hidden}
-.pd2-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 16%}
+.pd2-photo .melt-img{aspect-ratio:4/5;object-position:50% 16%}
 .pd2-sheet{position:relative;margin-block-start:-16px;background:#F6F3EC;border-radius:24px;
   padding:16px 18px calc(34px + env(safe-area-inset-bottom,0px));
   display:flex;flex-direction:column;gap:14px;
@@ -1095,11 +1095,11 @@ body.page-auth .auth-step.is-first .view-head{display:none}
 .pd-vchips{display:flex;flex-wrap:wrap;gap:8px}
 @media (min-width:861px){
   .pd2-photo{max-width:1120px;margin-inline:auto;border-radius:0 0 22px 22px}
-  .pd2-photo img{aspect-ratio:16/10}
+  .pd2-photo .melt-img{aspect-ratio:16/10}
   .pd2-sheet{max-width:1120px;margin-inline:auto;border-radius:26px;padding:22px 0 44px}
   .pd2-sheet>*{max-width:720px;margin-inline:auto;width:100%}
   .pd2-sheet>.pd2-thumbs{padding-inline:26px;justify-content:center}
-  .pd2-photo img{object-position:50% 0%}
+  .pd2-photo .melt-img{object-position:50% 0%}
   .pd2-name{font-size:26px}
 }
 
@@ -1108,4 +1108,44 @@ body.page-auth .auth-step.is-first .view-head{display:none}
 @media (min-width:761px){
   .hd-cart{display:inline-flex;align-items:center;justify-content:center}
   .hd-cart .bagdot{inset-block-start:3px;inset-inline-start:3px;inset-inline-end:auto;min-width:15px;height:15px;font-size:9px;padding:0 3px;background:var(--gold);color:#0E0D0C;border:1px solid rgba(255,255,255,.85)}
+}
+
+/* ---------- melt: حواف الصورة تذوب في أرضية بلون خلفية الاستوديو ---------- */
+.melt{
+  --melt-ground:#DED5CA;
+  --melt-top:92px;
+  --melt-bottom:132px;
+  --melt-x:36px;
+  position:relative;background:var(--melt-ground);isolation:isolate;
+}
+.melt-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.melt-bg img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%;
+  filter:blur(26px) saturate(1.06);transform:scale(1.16);
+  -webkit-mask-image:
+    linear-gradient(to bottom,transparent 0,#000 calc(var(--melt-top) + 36px),#000 calc(100% - var(--melt-bottom) - 36px),transparent 100%),
+    linear-gradient(to right,transparent 0,#000 calc(var(--melt-x) + 24px),#000 calc(100% - var(--melt-x) - 24px),transparent 100%);
+  mask-image:
+    linear-gradient(to bottom,transparent 0,#000 calc(var(--melt-top) + 36px),#000 calc(100% - var(--melt-bottom) - 36px),transparent 100%),
+    linear-gradient(to right,transparent 0,#000 calc(var(--melt-x) + 24px),#000 calc(100% - var(--melt-x) - 24px),transparent 100%);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+}
+.melt-img{
+  position:relative;z-index:1;display:block;width:100%;height:auto;object-fit:cover;
+  -webkit-mask-image:
+    linear-gradient(to bottom,transparent 0,#000 var(--melt-top),#000 calc(100% - var(--melt-bottom)),transparent 100%),
+    linear-gradient(to right,transparent 0,#000 var(--melt-x),#000 calc(100% - var(--melt-x)),transparent 100%);
+  mask-image:
+    linear-gradient(to bottom,transparent 0,#000 var(--melt-top),#000 calc(100% - var(--melt-bottom)),transparent 100%),
+    linear-gradient(to right,transparent 0,#000 var(--melt-x),#000 calc(100% - var(--melt-x)),transparent 100%);
+  -webkit-mask-composite:source-in;mask-composite:intersect;
+}
+@media (prefers-reduced-motion:reduce){ .melt-bg img{filter:blur(20px) saturate(1.04)} }
+/* صفحة المنتج: أرضية واحدة بلون خلفية الصورة، مفيش قطع ولا كارت */
+body.product,.pd2{background:var(--melt-ground,#DED5CA)}
+.pd2-photo{background:transparent;border-radius:0;overflow:visible;max-width:1120px;margin-inline:auto}
+.pd2-sheet{background:transparent;border-radius:0;box-shadow:none;margin-block-start:0}
+@media (min-width:861px){
+  .pd2-photo{border-radius:0}
+  .pd2-sheet{background:transparent;border-radius:0;box-shadow:none}
 }
