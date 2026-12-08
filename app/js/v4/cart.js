@@ -147,7 +147,10 @@
     render(el, entry.opts);
     return entry;
   }
-  function renderAll() { containers.forEach(c => { render(c.el, c.opts); }); }
+  function renderAll() {
+    containers.forEach(c => { render(c.el, c.opts); });
+    if (window.RZ_fitFooter) setTimeout(window.RZ_fitFooter, 0);
+  }
 
   /* ---------- الأزرار: مكان واحد بيسمع لكل السلات ---------- */
   document.addEventListener('click', e => {
