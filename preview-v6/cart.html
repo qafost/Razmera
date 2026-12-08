@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css?v=c5c048da">
-  <link rel="stylesheet" href="css/base.css?v=696fecf5">
-  <link rel="stylesheet" href="css/app.css?v=cf0ac5ab">
+  <link rel="stylesheet" href="css/base.css?v=c93247b4">
+  <link rel="stylesheet" href="css/app.css?v=910c1aae">
 
 </head>
 <body data-page="cart">
@@ -27,10 +27,55 @@
 
 
   <main id="page">
-    <section class="block" style="margin-top:var(--s6)">
-      <div class="block-head"><h2>السلة</h2></div>
-      <p>السلة لسه فاضية.</p>
-      <p><a class="btn" href="shop.html">تسوّقي دلوقتي</a></p>
+    <section class="block">
+      <div class="page-head">
+        <h1>السلة</h1>
+        <p id="cart-count"></p>
+      </div>
+    </section>
+
+    <section class="block" id="cart-empty" hidden>
+      <div class="empty">
+        <b>السلة فاضية</b>
+        <p>ضيفي حاجة حلوة من المتجر.</p>
+        <a class="btn" href="shop.html">تسوّقي دلوقتي</a>
+      </div>
+    </section>
+
+    <section class="block" id="cart-filled" hidden>
+      <div class="lines" id="cart-lines"></div>
+      <div class="sum">
+        <div class="sum-row"><span>الإجمالي</span><b id="cart-total"></b></div>
+        <p class="sum-note">التوصيل وكود الخصم بيتحسبوا في صفحة الدفع.</p>
+        <a class="btn wide" href="../checkout.html">إتمام الطلب</a>
+        <a class="sum-back" href="shop.html">كمّلي تسوق</a>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>المفضلة</h2>
+        <span class="count" id="wish-count"></span>
+      </div>
+      <div class="grid" id="wish-grid" hidden></div>
+      <div class="empty" id="wish-empty" hidden>
+        <b>مفيش حاجة في المفضلة</b>
+        <p>دوسي على القلب في أي منتج يعجبك.</p>
+        <a class="btn" href="shop.html">تصفّحي المتجر</a>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head"><h2>حسابي</h2></div>
+      <div class="acct">
+        <b>أهلًا بيكِ في رازميرا</b>
+        <p>سجّلي دخولك عشان تحفظي المفضلة والطلبات على أي جهاز.</p>
+        <a class="btn btn-solid" href="../login.html">تسجيل الدخول</a>
+      </div>
+      <ul class="acct-rows">
+        <li><a href="../track.html"><span>طلباتي وتتبع الشحنة</span><i>‹</i></a></li>
+        <li><a href="../privacy.html"><span>سياسة الخصوصية</span><i>‹</i></a></li>
+      </ul>
     </section>
   </main>
 
@@ -60,6 +105,7 @@
   </aside>
 
 
-  <script type="module" src="js/app.js?v=d9740efe"></script>
+  <script type="module" src="js/data.js?v=2ca8ca57"></script>
+  <script type="module" src="js/app.js?v=81a4f845"></script>
 </body>
 </html>
