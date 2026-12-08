@@ -903,3 +903,12 @@ body.rz-fadein{animation:rzFadeIn .26s ease-out both}
 
 .phone-wrap .phone-prefix{border-start-start-radius:var(--r-sm);border-end-start-radius:var(--r-sm);background:rgba(255,255,255,.62);border-color:rgba(14,13,12,.14)}
 .co-coupon input{border-radius:var(--r-sm);background:rgba(255,255,255,.62);border:1px solid rgba(14,13,12,.14)}
+
+/* الهيدر ثابت فوق المحتوى: مساحة أعلى الصفحات اللي مش بتستخدم .page-main */
+main.co-wrap, main.legal-wrap{padding-block-start:calc(86px + env(safe-area-inset-top,0px))}
+body.page-auth .auth-wrap{padding-block-start:calc(86px + env(safe-area-inset-top,0px))}
+body.page-auth .auth-step.is-first .view-head{display:none}
+@media (min-width:761px){
+  main.co-wrap, main.legal-wrap{padding-block-start:96px}
+  body.page-auth .auth-wrap{padding-block-start:96px}
+}
