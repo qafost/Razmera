@@ -815,7 +815,11 @@ body:not(.home) main{padding-block-end:100px}
 .vchip.picked{background:var(--ink);color:var(--cream)}
 .qadd{border-radius:var(--r-pill)}
 .qty,.ci-qty{border-radius:var(--r-pill);overflow:hidden;background:rgba(255,255,255,.42);box-shadow:var(--shadow-1)}
-.field{border-radius:var(--r-sm);background:rgba(255,255,255,.55);border:1px solid rgba(14,13,12,.14);box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
+.field{border:0;background:none;box-shadow:none;border-radius:0}
+.field input,.field select,.field textarea{border-radius:var(--r-sm);background:rgba(255,255,255,.62);border:1px solid rgba(14,13,12,.14);box-shadow:0 1px 0 rgba(255,255,255,.75) inset}
+.field .phone-wrap input{border-start-start-radius:0;border-end-start-radius:0}
+.field .phone-wrap span,.field .phone-wrap b{border-start-end-radius:var(--r-sm);border-end-end-radius:var(--r-sm)}
+.co-coupon-row input{border-radius:var(--r-sm);background:rgba(255,255,255,.62);border:1px solid rgba(14,13,12,.14)}
 .link-box{border-radius:var(--r-sm);background:rgba(255,255,255,.42);box-shadow:var(--shadow-1)}
 .acct-card,.co-card{border-radius:var(--r-md);background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.6);box-shadow:var(--shadow-1)}
 .moresheet-panel{border-radius:var(--r-lg) var(--r-lg) 0 0;box-shadow:0 -20px 50px -20px rgba(14,13,12,.5)}
