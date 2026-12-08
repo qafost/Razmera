@@ -117,7 +117,7 @@ window.RZ_SHOP = (function () {
       ['cart', 'cart.html', 'السلة', 'i-cart', true],
       ['more', null, 'المزيد', 'i-more', false]
     ];
-    return '<nav class="bottomnav" aria-label="التنقل الرئيسي">' + items.map(([key, href, label, icon, badge]) => {
+    return '<nav class="bottomnav" aria-label="التنقل الرئيسي"><span class="nav-dot" aria-hidden="true"></span>' + items.map(([key, href, label, icon, badge]) => {
       const inner = '<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#' + icon + '"/></svg>' +
         (badge ? '<span class="bagdot" data-cart-count hidden>0</span>' : '');
       const on = key === active;
