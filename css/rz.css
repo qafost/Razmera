@@ -193,7 +193,7 @@ body.home .site-footer{padding-block-end:clamp(38px,6vw,64px)}
 .sec-head .rule{display:none}
 
 /* ---------- كروت المنتجات: الحيط المصوّر ---------- */
-.rail{display:flex;gap:clamp(14px,2vw,26px);overflow-x:auto;padding:0 max(20px,5vw) 8px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.rail{display:flex;gap:clamp(14px,2vw,26px);overflow-x:auto;padding:0 max(20px,5vw) 8px;scroll-snap-type:x proximity;scroll-padding-inline:max(20px,5vw);scrollbar-width:none}
 .rail::-webkit-scrollbar{display:none}
 .rail .pcard{flex:0 0 clamp(210px,26vw,290px);scroll-snap-align:start}
 .grid2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.6vw,34px);padding:0 max(20px,5vw)}
@@ -507,7 +507,7 @@ select.field{appearance:none;background-image:none}
 
 /* ---------- الدرج + الحجاب ---------- */
 .scrim{position:fixed;inset:0;z-index:85;background:rgba(20,16,13,.45);opacity:0;transition:opacity .25s}
-.scrim.on{opacity:1}
+.scrim.on,.scrim.show{opacity:1}
 .drawer{
   position:fixed;z-index:86;inset-block:0;inset-inline-end:0;width:min(420px,100%);
   background:#E6DBD2;color:#171310;display:flex;flex-direction:column;
@@ -561,6 +561,10 @@ body.home .duo .cat{
   padding:0;text-align:start;
 }
 body.home .duo .cat.c2,body.home .duo .cat.c3,body.home .duo .cat.c4{display:none}
+/* single visible category: one deliberate full-width band, never a one-card grid */
+body.home .duo{grid-template-columns:1fr!important}
+body.home .duo .cat.c1{width:100%}
+body.home .duo .cat.c1 .cimg{aspect-ratio:16/7}
 body.home .duo .cat .cimg{
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;
   -webkit-mask-image:radial-gradient(ellipse 96% 96% at 50% 50%,#000 70%,rgba(0,0,0,.6) 88%,transparent 100%);
