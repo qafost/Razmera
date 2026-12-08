@@ -137,7 +137,19 @@ async function renderChips() {
     ['bestseller', 'الأكثر مبيعًا'],
     ['sale', 'العروض']
   ];
-  const html = all.map(([f, l], i) =>
+  /* السيجمنت بيعرض اختيارات بتوصل لحاجة بس: أي فلتر نتيجته صفر بيتشال،
+     وبيرجع لوحده أول ما تتحط منتجات. */
+  const live = [];
+  for (const [f, l] of all) {
+    let n = 0;
+    try {
+      const list = f === 'new' ? await DATA.getNewArrivals() : await DATA.getProducts(f);
+      n = (list || []).length;
+    } catch (e) { n = 0; }
+    if (n > 0) live.push([f, l]);
+  }
+  if (!live.length) live.push(['all', 'الكل']);
+  const html = live.map(([f, l], i) =>
     `<button class="chip${i === 0 ? ' active' : ''}" data-filter="${esc(f)}">${esc(l)}</button>`).join('');
   const home = document.getElementById('chips');
   const store = document.getElementById('store-chips');
@@ -162,12 +174,15 @@ async function renderCatTiles() {
       if (im) firstImg[c] = im;
     });
   } catch (e) { firstImg = {}; }
-  wrap.innerHTML = cats.map(c => {
+  /* قسم من غير صورة مبيتعرضش: بلاطة صورة حقيقية أحسن من بلاطة فاضية */
+  const shown = cats.filter(c => c.image || firstImg[c.id]);
+  const section = wrap.closest('.section');
+  if (!shown.length) { if (section) section.hidden = true; wrap.innerHTML = ''; return; }
+  wrap.innerHTML = shown.map(c => {
     const pic = c.image || firstImg[c.id];
     return `
-    <button class="catx reveal${pic ? '' : ' catx--nophoto'}" data-open-store="${esc(c.id)}">
-      <span class="blob" aria-hidden="true"></span>
-      ${pic ? `<img class="cimg" src="${esc(safeImg(pic))}" alt="" loading="lazy">` : ''}
+    <button class="catx reveal" data-open-store="${esc(c.id)}">
+      <img class="cimg" src="${esc(safeImg(pic))}" alt="" loading="lazy">
       <span class="clabel"><b>${esc(c.name)}</b><span>${esc(c.subtitle || '')}</span></span>
     </button>`;
   }).join('');

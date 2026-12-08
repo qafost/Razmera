@@ -417,18 +417,22 @@ body.v5 .catx{
   background:var(--tile); border:1px solid var(--border);
   border-radius:var(--r-card); cursor:pointer;
 }
-body.v5 .catx .blob{
-  position:absolute; inset:7% 7% 24%; border-radius:50%;
-  background:color-mix(in srgb, var(--accent) 14%, var(--tile));
+/* البلاطة صورة كاملة لحدودها، ومفيش بقعة لون تحت الصورة:
+   مستطيل الاستوديو فوق بقعة = تلات مستطيلات جوّا بعض. */
+body.v5 .catx .blob{ display:none !important; }
+/* قسم واحد بس متاح؟ البلاطة تاخد عرض الريل كلها كبانر مجموعة، مش كارت تايه */
+body.v5 .catx:only-child{
+  flex:1 1 auto; max-width:none; aspect-ratio:auto;
+  height:clamp(300px,34vh,440px);
 }
-body.v5 .catx:nth-child(2n) .blob{ background:color-mix(in srgb, var(--accent) 9%, var(--tile)); }
-body.v5 .catx:nth-child(3n) .blob{ background:color-mix(in srgb, var(--text) 7%, var(--tile)); }
+body.v5 .catx:only-child .cimg{ object-position:center 34%; }
+body.v5 .catx:only-child .clabel{ inset-inline-start:var(--s4); inset-inline-end:auto; bottom:var(--s4); min-width:220px; }
+
 body.v5 .catx .cimg{
-  position:absolute; inset:7% 7% 24%; width:auto; height:auto;
-  border-radius:50%; object-fit:cover; object-position:center 26%;
-  mix-blend-mode:multiply;
+  position:absolute; inset:0; width:100%; height:100%;
+  border-radius:0; object-fit:cover; object-position:center 20%;
+  mix-blend-mode:normal;
 }
-html[data-surface="dark"] body.v5 .catx .cimg{ mix-blend-mode:normal; }
 body.v5 .catx .clabel{
   position:absolute; inset-inline:var(--s3); bottom:var(--s3); z-index:2;
   display:flex; flex-direction:column; gap:1px; text-align:start;
@@ -437,17 +441,8 @@ body.v5 .catx .clabel{
 }
 body.v5 .catx .clabel b{ font-family:var(--font-display); font-size:17px; font-weight:700; color:var(--text); }
 body.v5 .catx .clabel span{ font-size:var(--t-micro); color:var(--text-dim); }
-/* قسم من غير صورة: بلاطة مقصودة بعلامة صغيرة، مش فراغ */
-body.v5 .catx.catx--nophoto .blob{
-  background:radial-gradient(58% 54% at 50% 52%,
-    color-mix(in srgb, var(--accent) 22%, var(--tile)) 0%,
-    color-mix(in srgb, var(--accent) 10%, var(--tile)) 56%, transparent 76%);
-}
-body.v5 .catx.catx--nophoto::before{
-  content:''; position:absolute; inset:7% 7% 24%;
-  background:url(../../assets/sprig.png) center 50% / 44px no-repeat; opacity:.9;
-}
-body.v5 .catx.catx--nophoto .clabel{ align-items:center; text-align:center; }
+/* قسم من غير صورة مبيتعرضش خلاص — بلاطة واحدة حقيقية أحسن من بلاطة فاضية */
+body.v5 .catx.catx--nophoto{ display:none !important; }
 
 /* ---------- ١٦) كارت المنتج: أطول، صورة أولًا، سعر رقم + عملة شيب + بيل إضافة ---------- */
 body.v5 .pcard .ph{ aspect-ratio:2/3; }
@@ -479,11 +474,11 @@ body.v5 .pcard .qadd.added{ background:var(--accent); color:var(--accent-ink); }
 /* ---------- ١٧) السلة المرساة على الديسكتوب ---------- */
 body.v5 .dock-cart{
   display:none; position:fixed; z-index:87; top:50%;
-  left:0 !important; right:auto !important; transform:translateY(-50%);
-  align-items:center; gap:8px; padding:12px 12px 12px 9px;
+  left:var(--s4) !important; right:auto !important; transform:translateY(-50%);
+  align-items:center; gap:8px; padding:12px 10px;
   background:var(--surface); color:var(--text);
-  border:1px solid var(--border); border-left:0;
-  border-radius:0 var(--r-pill) var(--r-pill) 0;
+  border:1px solid var(--border);
+  border-radius:var(--r-pill);
   box-shadow:0 20px 40px -28px rgba(22,19,15,.55); cursor:pointer;
 }
 body.v5 .dock-cart svg{
