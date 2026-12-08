@@ -99,6 +99,18 @@ body{
 .coll-label b{ font-family:var(--font-display); font-size:18px; font-weight:700; }
 .coll-label span{ font-size:var(--t-micro); color:var(--ink-dim); }
 
+/* رأس صفحة داخلي */
+.page-head{
+  background:var(--accent); color:var(--accent-ink);
+  border-radius:var(--r-block); padding:var(--s8) var(--s7);
+  display:flex; flex-direction:column; gap:var(--s3);
+}
+.page-head h1{
+  font-family:var(--font-display); font-weight:700;
+  font-size:clamp(34px,5vw,68px); line-height:1; letter-spacing:-.025em; margin:0;
+}
+.page-head p{ margin:0; font-size:var(--t-body); color:rgba(255,255,255,.82); }
+
 /* بانر أكسنت */
 .promo{
   background:var(--accent); color:var(--accent-ink);
@@ -178,6 +190,7 @@ body{
   .rail{ gap:var(--s3); }
   .coll{ flex-basis:76%; }
   .promo{ padding:var(--s7) var(--s5); border-radius:var(--r-card); }
+  .page-head{ padding:var(--s6) var(--s5); border-radius:var(--r-card); }
   .grid{ grid-template-columns:1fr 1fr; gap:var(--s3); }
   .card{ border-radius:var(--r-sm); padding:var(--s2); }
   .card-price{ font-size:19px; }

@@ -25,10 +25,8 @@ function renderGrid(products) {
 function renderStats(products, fee) {
   const wrap = document.getElementById('stats');
   if (!wrap) return;
-  const cats = CATEGORIES.filter(c => products.some(p => p.category === c.id)).length;
   const cells = [
     [num(products.length), 'موديل في الكتالوج'],
-    [num(cats), cats === 1 ? 'قسم' : 'أقسام'],
     fee > 0 ? [num(fee) + ' ج.م', 'توصيل لكل المحافظات'] : null
   ].filter(Boolean);
   wrap.innerHTML = cells.map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
@@ -74,7 +72,7 @@ async function main() {
   if (page === 'shop') {
     renderGrid(products);
     const count = document.getElementById('shop-count');
-    if (count) count.textContent = `${num(products.length)} موديل`;
+    if (count) count.textContent = `${num(products.length)} موديل متاح للطلب`;
   }
 }
 
