@@ -1545,3 +1545,17 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
 .search-bar .icon-btn{ width:48px; height:48px; flex:0 0 auto; border-radius:999px; background:var(--ink); color:var(--surface); }
 
 @media (min-width:900px){ .info-page{ max-width:820px; margin:0 auto; padding:44px 40px; } }
+
+/* ---------- صفحة السلة ---------- */
+.cart-page{ display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:26px; align-items:start; }
+.cart-page-list{ display:flex; flex-direction:column; gap:14px; min-width:0; }
+.cart-page-list:empty{ display:none; }
+.cart-page-sum{ background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px; position:sticky; top:96px; display:flex; flex-direction:column; gap:16px; }
+.cart-page-sum .cta{ width:100%; justify-content:center; }
+.cart-page-back{ font-size:13px; color:var(--muted); text-align:center; text-decoration:none; }
+.cart-page-back:hover{ color:var(--ink); }
+.cart-page .empty-state{ grid-column:1/-1; }
+@media(max-width:899px){
+  .cart-page{ grid-template-columns:1fr; gap:18px; }
+  .cart-page-sum{ position:static; }
+}

@@ -5,6 +5,8 @@
    لحد ما يتربط حساب المستخدم مع Firebase.
    ============================================ */
 'use strict';
+/* علامة إن ui.js محمّل، عشان cart.js ميعملش نفس الشغل مرتين */
+document.documentElement.dataset.rzui = '1';
 
 const DATA = window.RAZMERA_DATA;
 
@@ -33,6 +35,7 @@ function esc(s) {
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+(window.RZ = window.RZ || {});
 let toastTimer = null;
 function toast(msg) {
   const el = document.getElementById('toast');
@@ -45,6 +48,7 @@ function toast(msg) {
     setTimeout(() => { el.hidden = true; }, 300);
   }, 1800);
 }
+window.RZ.toast = toast;
 
 /* ---------- محتوى الموقع الديناميكي ---------- */
 let SITE = null;
@@ -178,10 +182,11 @@ const store = {
 };
 
 const wishlist = new Set(store.read('rz_wishlist', []));
-const cart = new Map(store.read('rz_cart', [])); // id -> qty
+/* السلة بقت في js/v4/cart.js — ده نفس الـ Map اللي هناك، مش نسخة تانية. */
+const cart = window.RZ.cart.map;
 
 function saveWishlist() { store.write('rz_wishlist', [...wishlist]); if (window.RZ_activityChanged) window.RZ_activityChanged(); }
-function saveCart() { store.write('rz_cart', [...cart]); if (window.RZ_activityChanged) window.RZ_activityChanged(); }
+function saveCart() { window.RZ.cart.save(); }
 
 /* ---------- بطاقة منتج ----------
    الشكل نفسه مكتوب في js/catalog.js عشان الرئيسية والمتجر يستخدموا نفس الكارت. */
@@ -262,25 +267,12 @@ function updateWishCount() {
 }
 
 /* ---------- السلة ---------- */
-function cartCount() {
-  let n = 0;
-  for (const q of cart.values()) n += q;
-  return n;
-}
+function cartCount() { return window.RZ.cart.count(); }
 
-function updateCartBadge() {
-  const n = cartCount();
-  document.querySelectorAll('[data-cart-count]').forEach(el => {
-    el.textContent = n.toLocaleString('en-US');
-    el.hidden = n === 0;
-  });
-}
+function updateCartBadge() { window.RZ.cart.badge(); }
 
 function addToCart(id, variant, btn, qty) {
-  const k = ck(id, variant);
-  cart.set(k, (cart.get(k) || 0) + (qty || 1));
-  saveCart();
-  updateCartBadge();
+  window.RZ.cart.add(id, variant, qty || 1);
   if (btn) {
     btn.classList.add('added');
     setTimeout(() => btn.classList.remove('added'), 900);
@@ -290,45 +282,8 @@ function addToCart(id, variant, btn, qty) {
 }
 
 async function renderCart() {
-  const body = document.getElementById('cart-body');
-  const foot = document.getElementById('cart-foot');
-  const empty = document.getElementById('cart-empty');
-  if (cart.size === 0) {
-    body.innerHTML = '';
-    foot.hidden = true;
-    empty.style.display = 'flex';
-    return;
-  }
-  empty.style.display = 'none';
-  let total = 0;
-  let html = '';
-  for (const [key, qty] of cart) {
-    const parsed = ckParse(key);
-    const p = await DATA.getProductById(parsed.id);
-    if (!p) continue;
-    total += p.price * qty;
-    const vLab = parsed.v ? vLabelOf(p, parsed.v) : '';
-    html += `
-      <div class="cart-item">
-        <img src="${esc(safeImg(p.image))}" alt="${esc(p.name)}">
-        <div class="ci-info">
-          <b>${esc(p.name)}</b>
-          ${vLab ? `<span class="ci-var">${esc(vLab)}</span>` : ''}
-          <span class="price">${formatPrice(p.price)}</span>
-        </div>
-        <div class="ci-controls">
-          <div class="ci-qty">
-            <button data-qty-plus="${esc(key)}" aria-label="زيادة">+</button>
-            <b>${qty.toLocaleString('en-US')}</b>
-            <button data-qty-minus="${esc(key)}" aria-label="تقليل">−</button>
-          </div>
-          <button class="ci-remove" data-remove="${esc(key)}">إزالة</button>
-        </div>
-      </div>`;
-  }
-  body.innerHTML = html;
-  document.getElementById('cart-total').textContent = formatPrice(total);
-  foot.hidden = false;
+  await window.RZ.cart.render(document.getElementById('cart-body'),
+    { total: 'cart-total', foot: 'cart-foot', empty: 'cart-empty' });
 }
 
 /* ---------- تفاصيل منتج ---------- */
@@ -699,17 +654,7 @@ function bindGlobal() {
 
     if (t.closest('[data-home]')) { e.preventDefault(); closeViews(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
 
-    const qp = t.closest('[data-qty-plus]');
-    if (qp) { const id = qp.dataset.qtyPlus; cart.set(id, cart.get(id) + 1); saveCart(); updateCartBadge(); renderCart(); return; }
-    const qm = t.closest('[data-qty-minus]');
-    if (qm) {
-      const id = qm.dataset.qtyMinus;
-      const q = cart.get(id) - 1;
-      if (q <= 0) cart.delete(id); else cart.set(id, q);
-      saveCart(); updateCartBadge(); renderCart(); return;
-    }
-    const rm = t.closest('[data-remove]');
-    if (rm) { cart.delete(rm.dataset.remove); saveCart(); updateCartBadge(); renderCart(); toast('اتشالت من السلة'); return; }
+    /* أزرار الكمية والإزالة بقت في js/v4/cart.js — مكان واحد لكل السلات */
 
     if (t.closest('[data-pd-plus]')) {
       pdQty++;
@@ -752,7 +697,7 @@ function bindGlobal() {
 
     if (t.id === 'checkout-btn') {
       if (cart.size === 0) { toast('السلة فاضية'); return; }
-      location.href = 'checkout.html';
+      location.href = window.RZ.cart.checkoutHref();
       return;
     }
   });
