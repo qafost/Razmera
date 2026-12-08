@@ -312,7 +312,7 @@ input:focus, textarea:focus, select:focus{ border-color:var(--gold); outline:non
   transform:scale(1.02);
 }
 .cat::after{
-  content:''; position:absolute; inset:0; z-index:-1;
+  content:''; position:absolute; inset:0; width:auto; z-index:-1;
   background:linear-gradient(to top, rgba(16,12,9,.97) 0%, rgba(16,12,9,.88) 40%, rgba(16,12,9,.46) 70%, rgba(16,12,9,.16) 100%);
 }
 .cat .label{ position:relative; z-index:1; }
