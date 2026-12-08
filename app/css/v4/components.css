@@ -390,3 +390,15 @@
 .pcard .qadd{ width:30px; height:30px; flex:0 0 30px; border-radius:999px; }
 .pcard .price.out{ color:var(--muted); font-size:var(--t3); font-weight:600; }
 .pcard.sold .info b{ color:var(--muted); }
+
+/* ---------- تنبيه الشيك أوت الحقيقي ----------
+   ظاهر دايمًا، مش بيتقفل، ومش نافذة منبثقة. */
+.real-order-note{
+  border:1px solid var(--gold);
+  border-radius:14px;
+  padding:12px 14px;
+  background:color-mix(in srgb, var(--gold) 14%, transparent);
+  display:flex; flex-direction:column; gap:4px; text-align:start;
+}
+.real-order-note b{ color:var(--gold); font-size:13.5px; line-height:1.6; }
+.real-order-note span{ color:var(--ink); font-size:13px; line-height:1.7; }
