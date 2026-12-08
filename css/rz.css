@@ -862,3 +862,6 @@ body:not(.home) main{padding-block-end:100px}
 
 .drawer{box-shadow:-24px 0 60px -34px rgba(14,13,12,.55)}
 .drawer-head{border-bottom:1px solid rgba(14,13,12,.10)}
+
+.phone-wrap .phone-prefix{border-start-start-radius:var(--r-sm);border-end-start-radius:var(--r-sm);background:rgba(255,255,255,.62);border-color:rgba(14,13,12,.14)}
+.co-coupon input{border-radius:var(--r-sm);background:rgba(255,255,255,.62);border:1px solid rgba(14,13,12,.14)}
