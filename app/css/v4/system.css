@@ -69,7 +69,7 @@ body.v5 .hero-slide .hero-media{
   width:52%; height:100%; background:var(--tile);
 }
 body.v5 .hero-slide .hero-media::after{ display:none !important; }
-body.v5 .hero-slide .hero-media img{ object-position:center 20%; filter:none; }
+body.v5 .hero-slide .hero-media img{ object-position:center 14%; filter:none; }
 body.v5 .hero-veil{ display:none !important; }
 body.v5 .hero-ghost{ display:none; }
 body.v5 .hero-content{
@@ -90,6 +90,7 @@ body.v5 .hero-title{
   font-size:clamp(30px,3.6vw,46px); line-height:1.15;
   color:var(--text); letter-spacing:0; text-shadow:none; max-width:12ch;
 }
+body.v5 .hero-title em{ font-style:normal; color:var(--text); }
 body.v5 .hero-cta{
   background:var(--accent); color:var(--accent-ink);
   border:0; border-radius:var(--r-pill); height:auto; padding:14px 28px;
@@ -108,9 +109,9 @@ body.v5 .hero-meta b{
 }
 body.v5 .hero-meta i{ background:var(--accent); }
 body.v5 .hero-dots{
-  inset-inline-start:var(--s4) !important; inset-inline-end:auto !important;
-  left:auto !important; right:auto !important;
-  inset-block-end:var(--s4) !important; gap:6px;
+  left:auto !important; right:auto !important; top:auto !important;
+  inset-inline-start:auto !important; inset-inline-end:auto !important;
+  right:var(--s4) !important; bottom:var(--s4) !important; gap:6px;
   background:none !important; backdrop-filter:none !important;
 }
 body.v5 .hero-dot{ background:rgba(22,19,15,.24); }
@@ -278,7 +279,7 @@ body.v5 .bottomnav .item.active{ background:var(--accent); color:var(--accent-in
   body.v5 .promise .f svg{ width:16px !important; height:16px !important; }
   body.v5 .hero-title{ font-size:clamp(26px,7.6vw,34px); max-width:100%; }
   body.v5 .hero-meta{ margin-top:var(--s3); padding-top:var(--s2); }
-  body.v5 .hero-dots{ inset-inline-start:auto; inset-inline-end:var(--s4); inset-block-end:calc(48% + var(--s3)); }
+  body.v5 .hero-dots{ left:auto !important; right:var(--s4) !important; top:auto !important; bottom:calc(48% + 14px) !important; }
   body.v5 .promise{ margin:var(--s3) var(--s3) 0; padding:var(--s3) var(--s4); flex-wrap:wrap; gap:var(--s2) var(--s3); justify-content:center; }
   body.v5 .promise .f svg{ width:16px; height:16px; }
   body.v5 .promise .f span{ font-size:var(--t-micro); }
