@@ -1,3 +1,16 @@
+/* خطوط مستضافة عندنا — نسخ مقطوعة من نفس عائلات جوجل، نفس الحروف بالظبط */
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/amiri-400-ar.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+061C}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/amiri-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/amiri-700-ar.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+061C}
+@font-face{font-family:'Amiri';font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/amiri-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/bodoni-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0100-017F,U+0180-024F,U+2000-206F,U+20AC,U+2122,U+1E00-1EFF}
+@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/bodoni-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+0100-017F,U+0180-024F,U+2000-206F,U+20AC,U+2122,U+1E00-1EFF}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/tajawal-400-ar.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+061C}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(../assets/fonts/tajawal-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:500;font-display:swap;src:url(../assets/fonts/tajawal-500-ar.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+061C}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:500;font-display:swap;src:url(../assets/fonts/tajawal-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/tajawal-700-ar.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+200C-200F,U+061C}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(../assets/fonts/tajawal-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
 /* ============================================================================
    RAZMERA — ورقة المتجر الوحيدة
    كل سطح بيحدد لونه الأمامي بنفسه. مفيش custom properties، مفيش var().
