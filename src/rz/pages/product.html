@@ -52,6 +52,7 @@
       : '';
 
     root.innerHTML =
+      '<div class="pd-frame">' +
       '<article class="pd-card">' +
         '<div class="pd2-photo"><img id="pd-img" src="' + S.esc(imgs[0]) + '" alt="' + S.esc(p.name) + '"></div>' +
         '<div class="pd2-info">' +
@@ -73,13 +74,14 @@
             '<button class="pd2-add" id="pd-add">أضيفي للسلة</button>' +
           '</div>' +
           '<div class="pd2-facts">' +
-            '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg>تغليف سري</span>' +
-            '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-truck"/></svg>توصيل لكل المحافظات</span>' +
-            '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cash"/></svg>الدفع عند الاستلام</span>' +
+            '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg><b>تغليف سري</b></span>' +
+            '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-truck"/></svg><b>توصيل لكل المحافظات</b></span>' +
+            '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cash"/></svg><b>الدفع عند الاستلام</b></span>' +
           '</div>' +
           (p.description ? '<p class="pd2-desc">' + S.esc(p.description) + '</p>' : '') +
         '</div>' +
-      '</article>';
+      '</article>' +
+      '</div>';
 
     var rel = list.filter(function (x) { return x.id !== p.id && x.category === p.category; });
     if (rel.length < 2) rel = list.filter(function (x) { return x.id !== p.id; });
