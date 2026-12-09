@@ -1541,3 +1541,4 @@ textarea.field{border-radius:var(--r-card);height:auto;padding:14px 18px}
   /* الفوتر يعدّي البار السفلي لما الصفحة تخلص من الآخر */
   .site-footer{margin-block-end:82px}
 }
+.search-box--page{margin-block-end:14px}
