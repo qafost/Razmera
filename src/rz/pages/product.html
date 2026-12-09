@@ -87,10 +87,10 @@
     if (rel.length) {
       var sec = document.createElement('section');
       sec.className = 'section pd-rel';
-      sec.innerHTML = '<div class="sec-head">' +
+      sec.innerHTML = '<div class="sec-head container">' +
           '<span class="idx">02</span><h2><span>من نفس المجموعة</span></h2>' +
           '<a class="more" href="index.html#store">عرض الكل</a></div>' +
-        '<div class="grid2">' + rel.map(S.card).join('') + '</div>';
+        '<div class="grid12 container">' + rel.map(S.card).join('') + '</div>';
       root.appendChild(sec);
     }
 
