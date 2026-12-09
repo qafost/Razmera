@@ -100,6 +100,12 @@
       document.getElementById('pd-img').src = b.getAttribute('data-img');
       thumbs.querySelectorAll('.pd2-thumb').forEach(function (x) { x.classList.toggle('on', x === b); });
     });
+    var thumbFit = function () {
+      if (!thumbs) return;
+      thumbs.classList.toggle('is-scroll', thumbs.scrollWidth > thumbs.clientWidth + 1);
+    };
+    thumbFit();
+    window.addEventListener('resize', thumbFit);
 
     var vbox = root.querySelector('.pd-vars');
     if (vbox) vbox.addEventListener('click', function (e) {

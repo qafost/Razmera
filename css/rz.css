@@ -1158,9 +1158,12 @@ body.product{background:var(--cream)}
 .pd2-photo{background:#EDE7DF}
 .pd2-photo img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 16%}
 .pd2-info{padding:20px;display:flex;flex-direction:column;gap:14px}
-.pd2-thumbs{display:flex;gap:10px;overflow-x:auto;padding-block-end:2px;scrollbar-width:none}
+.pd2-thumbs{--tw:min(96px,calc((100% - 30px)/4));display:flex;gap:10px;overflow-x:auto;padding-block-end:2px;
+  scrollbar-width:none;scroll-snap-type:x mandatory}
 .pd2-thumbs::-webkit-scrollbar{display:none}
-.pd2-thumb{flex:1 0 72px;max-width:96px;aspect-ratio:1/1;border-radius:12px;overflow:hidden;padding:0;
+.pd2-thumbs.is-scroll{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 18px),transparent);
+  mask-image:linear-gradient(to left,#000 calc(100% - 18px),transparent)}
+.pd2-thumb{flex:0 0 var(--tw);aspect-ratio:1/1;border-radius:12px;overflow:hidden;padding:0;scroll-snap-align:start;
   border:1px solid rgba(20,16,14,.14);background:#fff;transition:border-color .18s,box-shadow .18s}
 .pd2-thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .pd2-thumb.on{border-color:#0E0D0C;box-shadow:0 0 0 1px #0E0D0C}
