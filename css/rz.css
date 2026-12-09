@@ -1249,3 +1249,14 @@ body.product{background:var(--cream)}
   .pd2-info{padding:28px 30px}
   .pd2-name{font-size:24px}
 }
+
+/* ===== كل صفحة على نفس الحاوية: مفيش عرض أو حشو محلي ===== */
+.wrap,.wide{width:min(var(--page-max),calc(100% - var(--page-gutter) * 2));margin-inline:auto}
+.grid2{padding-inline:0;width:min(var(--page-max),calc(100% - var(--page-gutter) * 2));margin-inline:auto;gap:var(--grid-gap)}
+.sec-head{padding-inline:max(var(--page-gutter),calc((100% - var(--page-max)) / 2))}
+.rail{padding-inline:max(var(--page-gutter),calc((100% - var(--page-max)) / 2));
+  scroll-padding-inline:max(var(--page-gutter),calc((100% - var(--page-max)) / 2))}
+.banner,.promise{padding-inline:max(var(--page-gutter),calc((100% - var(--page-max)) / 2))}
+.legal-wrap,.info-page{width:min(var(--page-max),calc(100% - var(--page-gutter) * 2));margin-inline:auto;padding-inline:0;max-width:none}
+.legal-wrap>*,.info-page>*{max-width:720px}
+.co-wrap{width:min(var(--page-max),calc(100% - var(--page-gutter) * 2));margin-inline:auto}
