@@ -1529,3 +1529,15 @@ textarea.field{border-radius:var(--r-card);height:auto;padding:14px 18px}
 @media (min-width:861px){
   .wrap .info-page{width:min(760px,calc(100% - var(--page-gutter) * 2));margin-inline:auto}
 }
+
+/* صفحة البحث: حقل بارتفاع حقيقي، مش شريط رفيع */
+.search-box--page{height:52px;padding:0 18px;gap:12px}
+.search-box--page input{height:100%;padding:0;font-size:14px}
+
+@media (max-width:760px){
+  /* صفحات المعلومات: مفيش فراغ كبير قبل الفوتر */
+  .page-main:has(.info-page){padding-block-end:0}
+  .wrap .info-page{padding-block-end:0}
+  /* الفوتر يعدّي البار السفلي لما الصفحة تخلص من الآخر */
+  .site-footer{margin-block-end:82px}
+}
