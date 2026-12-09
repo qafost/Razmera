@@ -1170,7 +1170,7 @@ body.product{background:var(--cream)}
 .pd2-rule{height:1px;background:rgba(20,16,14,.09)}
 .pd2-lbl{font-size:12px;letter-spacing:0;color:#8A7F76;font-weight:400}
 .pd2-actions{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"lbl step" "price add";gap:12px 10px;align-items:center}
-.pd2-lbl{grid-area:lbl;justify-self:end}
+.pd2-lbl{grid-area:lbl;justify-self:start}
 .pd2-step{grid-area:step;display:inline-flex;align-items:stretch;width:100%;height:52px;
   border:1px solid rgba(14,13,12,.14);border-radius:999px;background:transparent;overflow:hidden}
 .pd2-step button{flex:1 1 0;min-width:44px;height:52px;display:inline-flex;align-items:center;justify-content:center;
