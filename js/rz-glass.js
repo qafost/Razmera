@@ -4,7 +4,7 @@
 import { createGlass, engine } from './vendor/liquid-glass.js';
 
 if (engine === 'blink' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const OPT = { mode: 'backdrop', fit: true, refraction: 9, bezel: 0.55, curvature: 4, mapScale: 1,
+  const OPT = { mode: 'backdrop', fit: true, refraction: 18, bezel: 0.6, curvature: 4, mapScale: 1,
     chroma: 0, blur: 2, specular: 0.3, specularWidth: 1.5, fallback: 'blur(2px) saturate(170%)' };
   const attach = (el) => {
     if (!el || el.hasAttribute('data-glass')) return;
