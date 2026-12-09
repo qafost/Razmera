@@ -11,9 +11,9 @@ addEventListener('error', (e) => ERRORS.push(String(e.message || e)));
 addEventListener('unhandledrejection', (e) => ERRORS.push('promise: ' + String(e.reason)));
 
 const BARS = [
-  { sel: '.site-header', bleed: 8, tint: 'rgb(20 17 14 / .42)',
+  { sel: '.site-header', bleed: 8, tint: 'rgb(255 255 255 / .60)',
     optics: { refraction: 26, bezel: 0.95, curvature: 3, chroma: 0.1, blur: 0, specular: 0.7, specularWidth: 1.5 } },
-  { sel: '.bottomnav', bleed: 5, tint: 'rgb(20 17 14 / .46)',
+  { sel: '.bottomnav', bleed: 5, tint: 'rgb(255 255 255 / .62)',
     optics: { refraction: 30, bezel: 0.85, curvature: 4, chroma: 0.1, blur: 0, specular: 0.65, specularWidth: 2 } },
 ];
 
