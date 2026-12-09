@@ -1319,3 +1319,91 @@ body.product{background:var(--cream)}
 @media (prefers-reduced-motion:reduce){
   .ft-col a::after{transition:none}
 }
+
+/* ============================================================================
+   لغة السطح الواحدة — كل بلوك على الموقع بنفس الزاوية والخط والظل والسطح
+   المصدر: كارت المنتج (24px)، البار العلوي والشريط السفلي (سطح زجاجي كريمي،
+   خط أبيض رفيع، ظل ناعم)، والحشو الداخلي من البار (6/8) والأزرار (14/18).
+   مفيش بلوك بيخترع زاوية أو ظل خاص بيه.
+   ========================================================================== */
+:root{
+  --r-card:24px;                 /* = --r-lg، زاوية كارت المنتج */
+  --r-ctl:999px;                 /* = --r-pill، زاوية أزرار البار والشريط */
+  --surface:rgba(246,243,236,.72);        /* نفس زجاج البار العلوي */
+  --surface-strong:rgba(246,243,236,.88); /* نفس الزجاج على بلوك كبير */
+  --line:1px solid rgba(255,255,255,.62); /* نفس خط البار */
+  --hair:1px solid rgba(14,13,12,.10);    /* الفاصل الداخلي جوه أي بلوك */
+  --shadow-surface:0 18px 40px -18px rgba(14,13,12,.34), 0 2px 10px rgba(14,13,12,.10);
+  --pad:clamp(14px,1.8vw,20px);
+  --pad-lg:clamp(18px,2.6vw,26px);
+}
+
+/* ---------- البلوكات: سطح واحد ---------- */
+.sec-head,.chips,.promise,.page-empty,.empty-state,.co-empty,.acct-card,.acct-list,
+#cart-list,.co-card,.cod-card,.pay-opt,.link-box,.banner,.pd-card,.moresheet-panel,.drawer,
+.legal-wrap,.info-page{
+  background:var(--surface);
+  border:var(--line);
+  border-radius:var(--r-card);
+  box-shadow:var(--shadow-surface);
+}
+
+/* ---------- الأزرار والعناصر اللي بتتلمس: زاوية واحدة ---------- */
+.cta,.cart-back,.chip,.vchip,.qty,.icon-btn,.search-box,.search-pill,.hero-cta,.more,
+.wa-btn,.gbtn,.co-coupon-btn,.pd2-add,.addbtn,.ad-copy,.track-input .cta{
+  border-radius:var(--r-ctl);
+}
+.cta,.cart-back,.chip,.vchip,.qty,.icon-btn,.search-box,.more,.co-coupon-btn{
+  box-shadow:var(--shadow-surface);
+}
+.chip,.vchip,.qty,.cart-back,.more,.co-coupon-btn,.icon-btn,.search-box{
+  border:var(--line);
+  background:rgba(255,255,255,.55);
+}
+
+/* ---------- الحقول: نفس السطح ونفس الزاوية ---------- */
+.field{
+  border:var(--line);border-radius:var(--r-ctl);
+  background:rgba(255,255,255,.55);box-shadow:var(--shadow-surface);
+  height:52px;padding:0 18px;
+}
+textarea.field{border-radius:var(--r-card);height:auto;padding:14px 18px}
+.link-box input{box-shadow:none;border:0;background:none}
+
+/* ---------- الحشو الداخلي: إيقاع واحد ---------- */
+.sec-head{padding:var(--pad) var(--pad-lg);margin-block-end:var(--pad);align-items:center;gap:14px}
+.chips{padding:10px;gap:8px;margin-block-end:var(--pad)}
+.promise{padding:var(--pad) var(--pad-lg);border-bottom:0}
+.page-empty,.empty-state,.co-empty{padding:var(--pad-lg)}
+.acct-card{padding:var(--pad-lg)}
+.acct-list{padding:0 var(--pad-lg)}
+#cart-list{padding:var(--pad) var(--pad-lg)}
+.co-card,.cod-card,.pay-opt{padding:var(--pad-lg)}
+.legal-wrap,.info-page{padding:var(--pad-lg);width:min(760px,calc(100% - var(--page-gutter) * 2));margin-inline:auto}
+.legal-wrap>*,.info-page>*{max-width:none}
+.banner{width:min(var(--page-max),calc(100% - var(--page-gutter) * 2));margin-inline:auto;padding:var(--pad-lg)}
+.pd-card{border-radius:var(--r-card);background:var(--surface-strong)}
+
+/* ---------- الفواصل الداخلية: خط واحد ---------- */
+.row-item,.cart-item,.co-row,.co-item,.cart-sum-row,.pd-bar,.drawer-head,.bcontent .story-link{border-color:rgba(14,13,12,.10)}
+.acct-list .row-item:last-child,#cart-list .cart-item:last-child,.co-rows .co-row:last-child,.co-card .co-item:last-child{border-bottom:0}
+
+/* ---------- الفوتر: بقى سطح زي الكارت، والزوايا بتقص شريط الحبر ---------- */
+.site-footer{
+  width:min(var(--page-max),calc(100% - var(--page-gutter) * 2));
+  margin-inline:auto;margin-block-end:var(--page-gutter);
+  border:var(--line);border-radius:var(--r-card);
+  box-shadow:var(--shadow-surface);overflow:hidden;
+}
+.site-footer .container{width:auto;margin-inline:0;padding-inline:var(--pad-lg)}
+.site-footer{padding-block:var(--pad-lg) 0}
+.ft-ink{margin-block-start:var(--pad-lg)}
+@media (min-width:761px){ .site-footer{padding-block:clamp(24px,3vw,34px) 0} }
+
+/* ---------- تصحيحات لغة السطح: البلوكات اللي برّه الحاوية تفضل على نفس الحدود ---------- */
+.sec-head,.chips,.promise{margin-inline:max(var(--page-gutter),calc((100% - var(--page-max)) / 2))}
+.wrap .sec-head,.wrap .chips,.wrap .promise,.view-body .chips,.pd-rel .sec-head,
+.search-box .sec-head,.search-box .chips{margin-inline:0}
+/* البانر أرضيته دهبي (مش سطح كريمي) — بس بنفس الزاوية والخط والظل */
+.banner{background:var(--gold);color:var(--ink);border-radius:var(--r-card);
+  border:var(--line);box-shadow:var(--shadow-surface)}
