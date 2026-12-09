@@ -1604,12 +1604,10 @@ body.home .duo .cat .label b{font-size:clamp(20px,2.2vw,28px)}
 .site-header,.bottomnav{
   background:none;border:0;box-shadow:none;
   -webkit-backdrop-filter:none;backdrop-filter:none;
-  isolation:isolate;
-  --lg-fallback:blur(2px) saturate(180%);
-  --lg-tint:var(--lg-tint-strong); /* درجة المكتبة الفاتحة: نص أبيض، لأن اللوجو والأيقونات غامقة */
 }
 .site-header::before,.site-header::after,.bottomnav::before{content:none}
-.site-header>:not(.lg-surface){position:relative;z-index:1}
-.bottomnav>:not(.lg-surface):not(.nav-dot){position:relative;z-index:1}
+.site-header>*{position:relative;z-index:1}
+.bottomnav>*:not(.nav-dot){position:relative;z-index:1}
 .bottomnav .nav-dot{z-index:1;position:absolute}
 .bottomnav .item{z-index:2}
+
