@@ -1592,3 +1592,4 @@ body.home .duo .cat .label b{font-size:clamp(20px,2.2vw,28px)}
 .cart-back{align-self:stretch;display:flex;align-items:center;justify-content:center;height:48px;padding:0 18px;
   font-size:13px;letter-spacing:0;text-transform:none;color:#0E0D0C;border:1px solid rgba(14,13,12,.2);background:transparent;box-shadow:none}
 .cart-item+.cart-item{border-top:1px solid rgba(14,13,12,.08)}
+#cart-list .cart-item:last-of-type{border-bottom:0}
