@@ -200,7 +200,7 @@ function productCard(p) {
   const altImg = second
     ? `<img class="alt" src="${esc(safeImg(second))}" alt="" aria-hidden="true" loading="lazy">`
     : '';
-  const cat = p.category ? `<span class="tag">${esc(p.category)}</span>` : '';
+  const cat = p.category ? `<span class="tag">${esc(({lingerie:'لانجري',homeware:'هوم وير'}[p.category]||p.category))}</span>` : '';
   const on = wishlist.has(p.id) ? ' on' : '';
   return `
     <div class="pcard reveal${sold ? ' sold' : ''}" data-open-product="${p.id}">

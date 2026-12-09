@@ -66,7 +66,7 @@ window.RZ_SHOP = (function () {
 
   function card(p) {
     const href = 'product.html?id=' + encodeURIComponent(p.id);
-    const cat = p.category ? `<span class="tag">${esc(p.category)}</span>` : '';
+    const cat = p.category ? `<span class="tag">${esc(({lingerie:'لانجري',homeware:'هوم وير'}[p.category]||p.category))}</span>` : '';
     const on = wishSet().has(p.id) ? ' on' : '';
     return `<article class="pcard">
       <div class="ph"><img class="real" src="${esc(pic(p))}" alt="${esc(p.name)}" loading="lazy">${(p.images && p.images[1]) ? `<img class="alt" src="${esc(p.images[1])}" alt="" aria-hidden="true" loading="lazy">` : ''}</div>
