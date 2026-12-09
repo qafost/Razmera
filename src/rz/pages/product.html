@@ -94,10 +94,28 @@
       root.appendChild(sec);
     }
 
+    var photoBox = root.querySelector('.pd2-photo');
+    var mainImg = document.getElementById('pd-img');
+    function sampleGround() {
+      if (!photoBox || !mainImg || !mainImg.naturalWidth) return;
+      try {
+        var cv = document.createElement('canvas'); cv.width = 24; cv.height = 30;
+        var cx = cv.getContext('2d'); cx.drawImage(mainImg, 0, 0, 24, 30);
+        var d = cx.getImageData(0, 0, 24, 30).data;
+        var pts = [[0, 0], [23, 0], [0, 29], [23, 29], [0, 14], [23, 14]];
+        var r = 0, g = 0, b = 0;
+        for (var i = 0; i < pts.length; i++) { var k = (pts[i][1] * 24 + pts[i][0]) * 4; r += d[k]; g += d[k + 1]; b += d[k + 2]; }
+        var n = pts.length;
+        photoBox.style.setProperty('--photo-ground', 'rgb(' + Math.round(r / n) + ',' + Math.round(g / n) + ',' + Math.round(b / n) + ')');
+      } catch (err) {}
+    }
+    if (mainImg) { if (mainImg.complete) sampleGround(); else mainImg.addEventListener('load', sampleGround); }
+
     var thumbs = document.getElementById('pd-thumbs');
     if (thumbs) thumbs.addEventListener('click', function (e) {
       var b = e.target.closest('[data-img]'); if (!b) return;
-      document.getElementById('pd-img').src = b.getAttribute('data-img');
+      mainImg.src = b.getAttribute('data-img');
+      if (mainImg.complete) sampleGround(); else mainImg.addEventListener('load', sampleGround, { once: true });
       thumbs.querySelectorAll('.pd2-thumb').forEach(function (x) { x.classList.toggle('on', x === b); });
     });
     var thumbFit = function () {

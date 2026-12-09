@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/rz.css?v=55">
+  <link rel="stylesheet" href="css/rz.css?v=56">
   <script src="js/nav-glide.js" defer></script>
   <script src="js/feedback.js?v=10" defer></script>
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
@@ -151,10 +151,28 @@
       root.appendChild(sec);
     }
 
+    var photoBox = root.querySelector('.pd2-photo');
+    var mainImg = document.getElementById('pd-img');
+    function sampleGround() {
+      if (!photoBox || !mainImg || !mainImg.naturalWidth) return;
+      try {
+        var cv = document.createElement('canvas'); cv.width = 24; cv.height = 30;
+        var cx = cv.getContext('2d'); cx.drawImage(mainImg, 0, 0, 24, 30);
+        var d = cx.getImageData(0, 0, 24, 30).data;
+        var pts = [[0, 0], [23, 0], [0, 29], [23, 29], [0, 14], [23, 14]];
+        var r = 0, g = 0, b = 0;
+        for (var i = 0; i < pts.length; i++) { var k = (pts[i][1] * 24 + pts[i][0]) * 4; r += d[k]; g += d[k + 1]; b += d[k + 2]; }
+        var n = pts.length;
+        photoBox.style.setProperty('--photo-ground', 'rgb(' + Math.round(r / n) + ',' + Math.round(g / n) + ',' + Math.round(b / n) + ')');
+      } catch (err) {}
+    }
+    if (mainImg) { if (mainImg.complete) sampleGround(); else mainImg.addEventListener('load', sampleGround); }
+
     var thumbs = document.getElementById('pd-thumbs');
     if (thumbs) thumbs.addEventListener('click', function (e) {
       var b = e.target.closest('[data-img]'); if (!b) return;
-      document.getElementById('pd-img').src = b.getAttribute('data-img');
+      mainImg.src = b.getAttribute('data-img');
+      if (mainImg.complete) sampleGround(); else mainImg.addEventListener('load', sampleGround, { once: true });
       thumbs.querySelectorAll('.pd2-thumb').forEach(function (x) { x.classList.toggle('on', x === b); });
     });
     var thumbFit = function () {
