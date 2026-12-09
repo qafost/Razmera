@@ -1169,24 +1169,24 @@ body.product{background:var(--cream)}
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pd2-rule{height:1px;background:rgba(20,16,14,.09)}
 .pd2-lbl{font-size:12px;letter-spacing:0;color:#8A7F76;font-weight:400}
-.pd2-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pd2-step{display:inline-flex;align-items:stretch;height:44px;width:140px;
-  border:1px solid rgba(14,13,12,.12);border-radius:999px;background:transparent;overflow:hidden}
-.pd2-step button{flex:1 1 0;min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
+.pd2-actions{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"lbl step" "price add";gap:12px 10px;align-items:center}
+.pd2-lbl{grid-area:lbl;justify-self:end}
+.pd2-step{grid-area:step;display:inline-flex;align-items:stretch;width:100%;height:52px;
+  border:1px solid rgba(14,13,12,.14);border-radius:999px;background:transparent;overflow:hidden}
+.pd2-step button{flex:1 1 0;min-width:44px;height:52px;display:inline-flex;align-items:center;justify-content:center;
   border:0;background:none;color:#0E0D0C;padding:0;transition:background .15s ease,transform .12s ease,opacity .15s ease;
   -webkit-tap-highlight-color:transparent}
-.pd2-step button svg{display:block}
+.pd2-step button svg{display:block;width:18px;height:18px}
 .pd2-step button:active{background:rgba(14,13,12,.06);transform:scale(.94)}
 .pd2-step button:disabled{opacity:.3;transform:none;background:none}
 .pd2-step b{flex:0 0 48px;display:inline-flex;align-items:center;justify-content:center;
-  border-inline-start:1px solid rgba(14,13,12,.12);border-inline-end:1px solid rgba(14,13,12,.12);
-  font-family:'Tajawal',sans-serif;font-weight:600;font-size:15px;color:#0E0D0C;font-variant-numeric:tabular-nums}
+  border-inline-start:1px solid rgba(14,13,12,.14);border-inline-end:1px solid rgba(14,13,12,.14);
+  font-family:'Tajawal',sans-serif;font-weight:600;font-size:16px;color:#0E0D0C;font-variant-numeric:tabular-nums}
 .pd2-step b span{display:inline-block;width:28px;text-align:center}
-.pd2-action{display:flex;align-items:center;gap:10px}
-.pd2-price{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 18px;
+.pd2-price{grid-area:price;justify-self:stretch;display:inline-flex;align-items:center;justify-content:center;height:52px;padding:0 18px;
   border-radius:999px;border:0;background:rgba(20,16,14,.055);color:#0E0D0C;
   font-family:'Tajawal',sans-serif;font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;letter-spacing:0}
-.pd2-add{flex:1 1 auto;height:52px;border:0;border-radius:999px;background:#0E0D0C;color:#FFFFFF;
+.pd2-add{grid-area:add;width:100%;height:52px;border:0;border-radius:999px;background:#0E0D0C;color:#FFFFFF;
   font-family:'Tajawal',sans-serif;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;
   transition:transform .12s ease,background .2s ease;box-shadow:0 12px 26px -18px rgba(14,13,12,.8)}
 .pd2-add:active{transform:scale(.985);background:#1A1715}
