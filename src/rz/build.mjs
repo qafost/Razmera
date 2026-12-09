@@ -14,7 +14,7 @@ const partials = {
   footer: P('footer'),
   bottombar: P('bottombar'),
 };
-const START = { search: P('header-search'), back: P('header-back') };
+const START = { search: '', back: P('header-back') };
 
 function header(mode) {
   const start = START[mode || 'back'];

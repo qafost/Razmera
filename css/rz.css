@@ -1612,3 +1612,96 @@ body.home .duo .cat .label b{font-size:clamp(20px,2.2vw,28px)}
   color:#7A2E1E;font-size:12.5px;font-weight:500;text-decoration:none;letter-spacing:0;
   -webkit-backdrop-filter:var(--glass-bl);backdrop-filter:var(--glass-bl);transition:transform .12s ease,background .2s}
 .ci-remove:active{transform:scale(.97)}
+
+/* ============================================================================
+   الشكل الجديد (v2) — أرضية عاجية دافية، حبر، وذهبي واحد.
+   الطبقة دي بتحكم الشكل بس: مفيش أي لمس للماركب أو المنطق.
+   ============================================================================ */
+body{background:#F4EDE5;color:#171310}
+body::before{opacity:.20}
+body::after{opacity:.45}
+
+/* الهيدر والشريط: زجاج أبيض وأيقونات حبر */
+.site-header{
+  background:rgba(255,255,255,.74);color:#171310;
+  border:1px solid rgba(255,255,255,.9);
+  box-shadow:0 12px 32px -20px rgba(23,19,16,.40), 0 1px 0 rgba(255,255,255,.9) inset;
+}
+.site-header .brandmark{filter:none;opacity:1}
+.icon-btn{color:#171310}
+.icon-btn svg{stroke-width:1.6;filter:none}
+.icon-btn:hover{background:rgba(23,19,16,.06);color:#171310;opacity:1}
+.search-pill{border-color:rgba(23,19,16,.14);background:rgba(255,255,255,.62);color:#171310}
+.search-pill .s-label{color:rgba(23,19,16,.58)}
+.bagdot{background:#B99B6C;color:#fff;border:1px solid #fff}
+
+.bottomnav{
+  background:rgba(255,255,255,.80);
+  border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 18px 40px -18px rgba(23,19,16,.30), 0 2px 10px rgba(23,19,16,.06);
+  transition:transform .28s cubic-bezier(.22,.61,.36,1);
+}
+.bottomnav.is-hidden{transform:translateY(150%)}
+.bottomnav::before{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 62%)}
+.bottomnav .item{color:#6B625A}
+.bottomnav .item svg{filter:none}
+.bottomnav .item.active{color:#fff}
+.bottomnav .nav-dot{background:#171310}
+
+/* العناوين والشرائح */
+.sec-head h2{color:#171310}
+.sec-head .more{color:#6B625A}
+.sec-head h2 img{opacity:.42}
+.chip{background:#fff;border:1px solid rgba(23,19,16,.10);color:#4A423C;box-shadow:0 4px 14px -10px rgba(23,19,16,.30)}
+.chip:hover{border-color:rgba(23,19,16,.28)}
+.chip.active{background:#171310;color:#fff;border-color:#171310}
+
+/* الكارت: صورة، وتحتها الاسم والسعر على الأرضية. مفيش تدرج غامق ولا حواف */
+.pcard{background:none;border-radius:0;overflow:visible}
+.pcard .ph{position:relative;inset:auto;margin:0;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#E7DDD3}
+.pcard .ph img,.pcard .ph img.real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.pcard .pscrim{display:none}
+.pcard .info{position:relative;inset:auto;z-index:3;padding:10px 2px 0;gap:2px;align-items:flex-start;text-align:start;background:none}
+.pcard .info b{color:#171310;font-weight:500;font-size:13.5px;line-height:1.45;text-shadow:none}
+.pcard .info .price{color:#6B625A;font-size:12.5px;text-shadow:none}
+.pcard .info .price.out{color:#9A8F86}
+.pcard .addbtn{margin-top:8px;height:34px;background:#171310;color:#fff;border-radius:999px;font-size:12px;box-shadow:none}
+.pcard .addbtn:active{transform:none;background:#2A231D}
+.pcard .tag{background:rgba(255,255,255,.94);color:#171310;border:0;box-shadow:0 4px 14px -10px rgba(23,19,16,.45);font-size:10px}
+.pcard .heart{background:rgba(255,255,255,.94);color:#171310;border:0;box-shadow:0 4px 14px -10px rgba(23,19,16,.45)}
+.pcard .heart svg{stroke:#171310;filter:none}
+.pcard .heart.on svg{fill:#B99B6C;stroke:#B99B6C}
+.pcard.sold .ph{opacity:.62}
+.pcard.breakout{transform:none}
+.pcard.breakout .ph{aspect-ratio:4/5}
+
+/* الأزرار */
+.cta{background:#171310;color:#fff;border:1px solid #171310;border-radius:999px;letter-spacing:.06em}
+.cta:hover{background:transparent;color:#171310}
+
+/* الهيرو: فيل أخف عشان الصورة تبان */
+.hero-veil{background:linear-gradient(to top,rgba(23,19,16,.66) 0%,rgba(23,19,16,.20) 40%,rgba(23,19,16,0) 64%)}
+
+/* رؤوس الصفحات الداخلية */
+.view-head{background:rgba(244,237,229,.94);border-bottom:1px solid rgba(23,19,16,.08)}
+.view-head h2{color:#171310}
+
+/* مساحة تحت عشان الشريط العائم م يغطيش آخر محتوى */
+@media (max-width:760px){
+  body{padding-block-end:calc(96px + env(safe-area-inset-bottom,0px))}
+  .header-icons .search-pill{width:38px;padding:0;min-width:0}
+  .header-icons .search-pill .s-label{display:none}
+  .hd-start{gap:2px}
+  .header-icons{gap:2px}
+}
+
+/* صفحة المنتج: الصورة على الأرضية مباشرة، مفيش كارت جوه كارت */
+.pd2{background:transparent}
+.pd-frame{padding:0;border:0;border-radius:0;box-shadow:none}
+.pd-card{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.pd2-photo{background:#E7DDD3;border-radius:16px;overflow:hidden}
+.pd2-info{padding:16px 2px 0}
+.pd2-name{font-family:'Amiri',serif;font-weight:400;font-size:clamp(21px,5.6vw,27px);line-height:1.35;color:#171310}
+.pd2-price{color:#6B625A}
+.pd2-thumb{border-radius:12px;border-color:transparent}
+.pd2-thumb.on{border-color:#171310;box-shadow:none}
