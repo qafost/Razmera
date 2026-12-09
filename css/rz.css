@@ -1239,9 +1239,12 @@ body.product{background:var(--cream)}
 .pd-frame{width:min(var(--page-max),calc(100% - var(--page-gutter) * 2));margin-inline:auto}
 .pd-rel{padding-inline:0}
 .pd-rel .sec-head,.pd-rel .grid12{padding-inline:0}
-@media (min-width:861px){
+@media (min-width:761px){
   .pd-card{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
   .pd2-photo{grid-column:1 / 8}
-  .pd2-info{grid-column:8 / 13;padding:28px 30px;justify-content:center}
+  .pd2-info{grid-column:8 / 13;padding:24px 26px;justify-content:center}
+}
+@media (min-width:1081px){
+  .pd2-info{padding:28px 30px}
   .pd2-name{font-size:24px}
 }
