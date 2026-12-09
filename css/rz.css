@@ -1520,3 +1520,9 @@ textarea.field{border-radius:var(--r-card);height:auto;padding:14px 18px}
   .ct-grid>.ct-block+.ct-block{padding-inline-start:clamp(32px,4vw,64px);border-inline-start:var(--hair)}
   .info-page .ct-grid>*{max-width:none}
 }
+
+/* صفحات المعلومات: نفس مقاس صفحة الشروط، والتواصل عمودين جوه المقاس ده */
+@media (min-width:861px){
+  .info-page{width:min(760px,calc(100% - var(--page-gutter) * 2));margin-inline:auto}
+  .info-page .ct-grid{gap:0 clamp(28px,3.4vw,52px)}
+}
