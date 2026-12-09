@@ -11,10 +11,10 @@ addEventListener('error', (e) => ERRORS.push(String(e.message || e)));
 addEventListener('unhandledrejection', (e) => ERRORS.push('promise: ' + String(e.reason)));
 
 const BARS = [
-  { sel: '.site-header', bleed: 8, tint: 'rgb(255 255 255 / .30)',
-    optics: { refraction: 26, bezel: 0.95, curvature: 3, chroma: 0.1, blur: 1, specular: 0.6, specularWidth: 1.5 } },
-  { sel: '.bottomnav', bleed: 5, tint: 'rgb(255 255 255 / .34)',
-    optics: { refraction: 30, bezel: 0.85, curvature: 4, chroma: 0.1, blur: 2, specular: 0.55, specularWidth: 2 } },
+  { sel: '.site-header', bleed: 8, tint: 'rgb(20 17 14 / .42)',
+    optics: { refraction: 26, bezel: 0.95, curvature: 3, chroma: 0.1, blur: 0, specular: 0.7, specularWidth: 1.5 } },
+  { sel: '.bottomnav', bleed: 5, tint: 'rgb(20 17 14 / .46)',
+    optics: { refraction: 30, bezel: 0.85, curvature: 4, chroma: 0.1, blur: 0, specular: 0.65, specularWidth: 2 } },
 ];
 
 const lenses = [];
@@ -43,28 +43,46 @@ function mount(bar) {
   } catch (e) { ERRORS.push(bar.sel + ': ' + (e && e.message)); layer.remove(); }
 }
 
-/* الهيدر ثابت لكنه بيتحرك لما يختفي بالسكرول، فبنمشي الزجاج معاه */
+/* الهيدر ثابت لكنه بيتحرك مع شريط العنوان في أندرويد، فبنعيد القياس كل فريم
+   بدل ما نعتمد على قيمة قديمة (دي اللي كانت بتسيب الزجاج عايم في نص الشاشة) */
+const root = document.documentElement;
+
 function sync() {
   for (const L of lenses) {
     const r = L.el.getBoundingClientRect();
+    if (!r.height || !r.width) { L.layer.style.visibility = 'hidden'; continue; }
+    L.layer.style.visibility = '';
     const w = Math.round(r.width + L.bar.bleed * 2);
     const h = Math.round(r.height + L.bar.bleed * 2);
-    const key = [Math.round(r.left), Math.round(r.top), w, h].join('|');
+    const l = Math.round(r.left - L.bar.bleed);
+    const t = Math.round(r.top - L.bar.bleed);
+    const key = [l, t, w, h].join('|');
     if (key === L.last) continue;
     L.last = key;
     const s = L.layer.style;
-    s.left = (r.left - L.bar.bleed) + 'px';
-    s.top = (r.top - L.bar.bleed) + 'px';
-    s.width = w + 'px';
-    s.height = h + 'px';
+    s.left = l + 'px'; s.top = t + 'px'; s.width = w + 'px'; s.height = h + 'px';
     try { L.glass.update({ x: 0, y: 0, width: w, height: h, radius: L.radius }); } catch (e) { ERRORS.push('update: ' + e.message); }
   }
 }
 
 let raf = 0;
 const kick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; sync(); }); };
-addEventListener('scroll', kick, { passive: true });
+
+/* سكرول سريع: بنشيل العدسة لحظياً ونخلي الشريطين لون صلب،
+   عشان كروم مابيسيبش الصفحة فاضية ورا فلتر الـ backdrop-filter وقت القفزات الكبيرة */
+let lastY = window.scrollY, lastT = performance.now(), idle = 0;
+const onScroll = () => {
+  const now = performance.now();
+  const v = Math.abs(window.scrollY - lastY) / Math.max(1, now - lastT);
+  lastY = window.scrollY; lastT = now;
+  if (v > 1.2) root.classList.add('rz-fast');
+  clearTimeout(idle);
+  idle = setTimeout(() => { root.classList.remove('rz-fast'); kick(); }, 170);
+  if (!root.classList.contains('rz-fast')) kick();
+};
+addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', kick);
+if (window.visualViewport) { visualViewport.addEventListener('resize', kick); visualViewport.addEventListener('scroll', kick); }
 
 const scan = () => {
   if (!document.querySelector('.site-header') && !document.querySelector('.bottomnav')) return;
@@ -76,7 +94,7 @@ scan();
 const mo = new MutationObserver(scan);
 mo.observe(document.body, { childList: true });
 setTimeout(() => mo.disconnect(), 15000);
-setInterval(kick, 500);
+setInterval(kick, 400);
 
 /* لوحة التشخيص: بتوريك اللي المتصفح بيعمله فعلاً */
 function debugPanel() {
