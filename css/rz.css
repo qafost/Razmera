@@ -1794,3 +1794,7 @@ body.home .duo .cat .label span{color:#7D6334}
 body.home .duo .cat{border-radius:3px}
 .pcard .addbtn,.pd2-thumb,.pd-thumbs .pd-thumb,.ci-qty{border-radius:2px}
 .pd2-sheet,.pd-info{border-start-start-radius:4px;border-start-end-radius:4px}
+
+/* آخر ما تبقى من كبسولات: عدّاد الكمية، شارة السعر، الدرج، التذييل، الحالات الفارغة */
+.pd2-step,.pd2-price,.site-footer,.drawer,.empty-state,.page-empty,.moresheet-panel,
+body.home .duo .cat .label,.cart-sum,.co-card,.acct-card,.drawer-panel{border-radius:3px}
