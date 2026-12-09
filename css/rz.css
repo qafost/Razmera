@@ -1303,7 +1303,8 @@ body.product{background:var(--cream)}
   .ft-cols{grid-column:5 / 13;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--grid-gap)}
 }
 @media (max-width:760px){
-  .site-footer{padding-block-end:calc(120px + env(safe-area-inset-bottom,0px))}
+  /* الشريط السفلي بيختفي وهو فوق الفوتر، فمش محتاج مساحة تحته */
+  .site-footer{padding-block-end:calc(26px + env(safe-area-inset-bottom,0px))}
 }
 
 /* الشريط السفلي: يختفي مع النزول ويرجع مع الطلوع */
