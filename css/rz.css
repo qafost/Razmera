@@ -1407,3 +1407,13 @@ textarea.field{border-radius:var(--r-card);height:auto;padding:14px 18px}
 /* البانر أرضيته دهبي (مش سطح كريمي) — بس بنفس الزاوية والخط والظل */
 .banner{background:var(--gold);color:var(--ink);border-radius:var(--r-card);
   border:var(--line);box-shadow:var(--shadow-surface)}
+
+/* ---------- الحدود: كل بلوك على حدود الحاوية بالظبط ---------- */
+/* الشريط الأفقي عند 1280: أربع كروت كاملة، أول كارت على حد الحاوية الشمال
+   ورابع كارت على حدها اليمين، ومفيش قص على أي ناحية */
+@media (min-width:1081px){
+  .rail{gap:var(--grid-gap);padding-inline:max(var(--page-gutter),calc((100% - var(--page-max)) / 2))}
+  .rail .pcard{flex:0 0 calc((100% - 3 * var(--grid-gap)) / 4);width:calc((100% - 3 * var(--grid-gap)) / 4)}
+}
+/* عنوان قسم صفحة المنتج كان بيفلت من الحاوية */
+.pd-rel .sec-head{width:min(var(--page-max),calc(100% - var(--page-gutter) * 2));margin-inline:auto}
