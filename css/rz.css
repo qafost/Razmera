@@ -1269,6 +1269,7 @@ body.product{background:var(--cream)}
 .site-footer{
   background:var(--brand-ink,#0E0D0C);color:#F6F3EC;
   margin-block-start:clamp(48px,7vw,96px);
+  padding-inline:0;
   padding-block:clamp(40px,6vw,72px) 0;
   border-radius:var(--r-lg) var(--r-lg) 0 0;
   text-align:start;
