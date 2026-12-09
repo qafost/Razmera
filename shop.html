@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/rz.css?v=97">
+  <link rel="stylesheet" href="css/rz.css?v=99">
   <script src="js/nav-glide.js" defer></script>
   <script src="js/rz-chrome.js?v=1" defer></script>
   <script src="js/feedback.js?v=10" defer></script>
@@ -37,6 +37,18 @@
   <div class="wrap">
     <div class="sec-head"><h2>المتجر</h2><span class="rule"></span></div>
     <nav class="chips" id="shop-chips" aria-label="تصفية الأقسام"><!-- بتتبني من js/rz-chips.js --></nav>
+    <div class="shop-tools">
+      <label class="sortwrap" for="shop-sort">
+        <span>ترتيب</span>
+        <select id="shop-sort">
+          <option value="new">الأحدث</option>
+          <option value="best">الأكثر مبيعًا</option>
+          <option value="price-asc">السعر: من الأقل</option>
+          <option value="price-desc">السعر: من الأعلى</option>
+        </select>
+      </label>
+      <span class="shop-count" id="shop-count"></span>
+    </div>
     <div class="grid2" id="shop-grid"></div>
     <div class="page-empty" id="shop-empty" hidden><b>مفيش منتجات في القسم ده</b><p>جرّبي قسم تاني.</p></div>
   </div>
@@ -166,12 +178,28 @@
     var empty = document.getElementById('shop-empty');
     var chips = document.getElementById('shop-chips');
     var cat = new URLSearchParams(location.search).get('cat') || 'all';
+    var sortEl = document.getElementById('shop-sort');
+    var countEl = document.getElementById('shop-count');
+    var sort = 'new', cache = null;
+    function applySort(a) {
+      if (sort === 'price-asc') a.sort(function (x, y) { return x.price - y.price; });
+      else if (sort === 'price-desc') a.sort(function (x, y) { return y.price - x.price; });
+      else if (sort === 'best') a.sort(function (x, y) { return (y.bestseller ? 1 : 0) - (x.bestseller ? 1 : 0); });
+      return a;
+    }
+    function skeletons() {
+      grid.innerHTML = new Array(4).fill(0).map(function () {
+        return '<article class="pcard skel" aria-hidden="true"><div class="ph"></div><div class="info"><b></b><span class="price"></span></div></article>';
+      }).join('');
+    }
     async function draw() {
-      var list = await S.catalog();
-      var out = list.filter(function (p) { return cat === 'all' || p.category === cat; });
+      if (!cache) { skeletons(); cache = await S.catalog(); }
+      var out = applySort(cache.filter(function (p) { return cat === 'all' || p.category === cat; }));
       grid.innerHTML = out.map(S.card).join('');
       empty.hidden = out.length > 0;
+      if (countEl) countEl.textContent = out.length ? out.length + ' قطعة' : '';
     }
+    if (sortEl) sortEl.addEventListener('change', function () { sort = sortEl.value; draw(); });
     var items = await window.RZ_CHIPS.list();
     if (cat !== 'all' && !items.some(function (i) { return i.key === cat; })) {
       cat = 'all';
