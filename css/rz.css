@@ -1542,3 +1542,13 @@ textarea.field{border-radius:var(--r-card);height:auto;padding:14px 18px}
   .site-footer{margin-block-end:82px}
 }
 .search-box--page{margin-block-end:14px}
+
+/* خلفية الهوية: ضوء دهبي وبيج ودفا حبر، ثابتة ومن غير حركة، علشان الزجاج يكسرها */
+body::after{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(46vmax 36vmax at 88% 6%,rgba(185,155,108,.55),rgba(185,155,108,0) 70%),
+    radial-gradient(40vmax 34vmax at 6% 38%,rgba(149,112,55,.30),rgba(149,112,55,0) 70%),
+    radial-gradient(44vmax 32vmax at 80% 70%,rgba(255,250,240,.75),rgba(255,250,240,0) 68%),
+    radial-gradient(38vmax 30vmax at 14% 96%,rgba(14,13,12,.16),rgba(14,13,12,0) 70%);
+}
