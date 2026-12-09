@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/rz.css?v=57">
+  <link rel="stylesheet" href="css/rz.css?v=59">
   <script src="js/nav-glide.js" defer></script>
   <script src="js/feedback.js?v=10" defer></script>
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
@@ -35,14 +35,52 @@
   </header>
   <main class="pd2" id="pd-root"><p class="page-load">بنجهّز المنتج…</p></main>
   <footer class="site-footer">
-    <nav class="links" aria-label="روابط">
-      <button data-open-store="all">المتجر</button>
-      <button data-open-info="story">قصتنا</button>
-      <button data-open-info="privacy">سياسة الخصوصية</button>
-      <button data-open-info="contact">تواصلي معنا</button>
-    </nav>
-    <small>RAZMERA © <span id="year">2026</span></small>
-    <div class="foot-word"><img src="assets/logo-wordmark.svg" alt="RAZMERA" width="1158" height="221"></div>
+    <div class="container">
+      <div class="ft-top">
+        <div class="ft-brand">
+          <img class="ft-mark" src="assets/logo-mark-cream.svg" alt="RAZMERA" width="343" height="332">
+          <p class="ft-tag">لانجري وهوم وير، قطع مختارة بعناية.</p>
+        </div>
+        <nav class="ft-cols" aria-label="روابط الموقع">
+          <div class="ft-col">
+            <h3>المتجر</h3>
+            <a href="shop.html">كل المنتجات</a>
+            <a href="shop.html?cat=lingerie">لانجري</a>
+            <a href="shop.html?cat=homeware">هوم وير</a>
+            <a href="favorites.html">المفضلة</a>
+          </div>
+          <div class="ft-col">
+            <h3>قصتنا</h3>
+            <a href="story.html">من نحن</a>
+            <a href="contact.html">تواصلي معنا</a>
+          </div>
+          <div class="ft-col">
+            <h3>حسابك</h3>
+            <a href="account.html">حسابي</a>
+            <a href="cart.html">السلة</a>
+            <a href="track.html">تتبعي طلبك</a>
+          </div>
+          <div class="ft-col">
+            <h3>سياسات</h3>
+            <a href="privacy.html">سياسة الخصوصية</a>
+            <a href="terms.html">شروط الاستخدام</a>
+            <a href="data-deletion.html">حذف البيانات</a>
+          </div>
+        </nav>
+      </div>
+      <div class="ft-trust">
+        <span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-truck"/></svg>توصيل لكل المحافظات</span>
+        <span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cash"/></svg>الدفع عند الاستلام</span>
+        <span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg>تغليف سري</span>
+      </div>
+      <div class="ft-bottom">
+        <small>RAZMERA © <span id="year">2026</span></small>
+        <nav aria-label="الشروط والخصوصية">
+          <a href="terms.html">الشروط</a>
+          <a href="privacy.html">الخصوصية</a>
+        </nav>
+      </div>
+    </div>
   </footer>
   <nav class="bottomnav" aria-label="التنقل الرئيسي">
     <span class="nav-dot" aria-hidden="true"></span>
