@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/rz.css?v=70">
+  <link rel="stylesheet" href="css/rz.css?v=71">
   <script src="js/nav-glide.js" defer></script>
   <script src="js/feedback.js?v=10" defer></script>
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
@@ -36,12 +36,19 @@
 
 <main class="page-main">
   <div class="wrap">
-<div class="info-page">
-        <h3>خدمة العملاء</h3>
-        <p>لأي استفسار كلمينا واتساب على <a id="contact-wa" href="https://wa.me/201550218946" target="_blank" rel="noopener" dir="ltr">+20 15 50218946</a></p>
-        <h3>مواعيد العمل</h3>
-        <p>من السبت للخميس، من ١٠ صباحًا لـ ١٠ مساءً.</p>
+    <div class="info-page">
+      <div class="ct-grid">
+        <div class="ct-block">
+          <h3>خدمة العملاء</h3>
+          <p>لأي استفسار كلمينا واتساب على <a id="contact-wa" href="https://wa.me/201550218946" target="_blank" rel="noopener" dir="ltr">+20 15 50218946</a></p>
+          <a class="cta" id="contact-cta" href="https://wa.me/201550218946" target="_blank" rel="noopener">كلمينا على واتساب</a>
+        </div>
+        <div class="ct-block">
+          <h3>مواعيد العمل</h3>
+          <p>من السبت للخميس، من ١٠ صباحًا لـ ١٠ مساءً.</p>
+        </div>
       </div>
+    </div>
   </div>
 </main>
   <nav class="bottomnav" aria-label="التنقل الرئيسي">
@@ -165,7 +172,11 @@
     try {
       var s = await window.RAZMERA_DATA.getSiteSettings();
       var wa = document.getElementById('contact-wa');
-      if (wa && s && s.whatsapp) { wa.href = 'https://wa.me/' + s.whatsapp; wa.textContent = '+' + s.whatsapp; }
+      var cta = document.getElementById('contact-cta');
+      if (s && s.whatsapp) {
+        if (wa) { wa.href = 'https://wa.me/' + s.whatsapp; wa.textContent = '+' + s.whatsapp; }
+        if (cta) { cta.href = 'https://wa.me/' + s.whatsapp; }
+      }
     } catch (e) {}
   })();
   </script>

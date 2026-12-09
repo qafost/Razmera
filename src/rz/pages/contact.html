@@ -3,12 +3,19 @@
 
 <main class="page-main">
   <div class="wrap">
-<div class="info-page">
-        <h3>خدمة العملاء</h3>
-        <p>لأي استفسار كلمينا واتساب على <a id="contact-wa" href="https://wa.me/201550218946" target="_blank" rel="noopener" dir="ltr">+20 15 50218946</a></p>
-        <h3>مواعيد العمل</h3>
-        <p>من السبت للخميس، من ١٠ صباحًا لـ ١٠ مساءً.</p>
+    <div class="info-page">
+      <div class="ct-grid">
+        <div class="ct-block">
+          <h3>خدمة العملاء</h3>
+          <p>لأي استفسار كلمينا واتساب على <a id="contact-wa" href="https://wa.me/201550218946" target="_blank" rel="noopener" dir="ltr">+20 15 50218946</a></p>
+          <a class="cta" id="contact-cta" href="https://wa.me/201550218946" target="_blank" rel="noopener">كلمينا على واتساب</a>
+        </div>
+        <div class="ct-block">
+          <h3>مواعيد العمل</h3>
+          <p>من السبت للخميس، من ١٠ صباحًا لـ ١٠ مساءً.</p>
+        </div>
       </div>
+    </div>
   </div>
 </main>
   <!--#bottombar-->
@@ -23,7 +30,11 @@
     try {
       var s = await window.RAZMERA_DATA.getSiteSettings();
       var wa = document.getElementById('contact-wa');
-      if (wa && s && s.whatsapp) { wa.href = 'https://wa.me/' + s.whatsapp; wa.textContent = '+' + s.whatsapp; }
+      var cta = document.getElementById('contact-cta');
+      if (s && s.whatsapp) {
+        if (wa) { wa.href = 'https://wa.me/' + s.whatsapp; wa.textContent = '+' + s.whatsapp; }
+        if (cta) { cta.href = 'https://wa.me/' + s.whatsapp; }
+      }
     } catch (e) {}
   })();
   </script>

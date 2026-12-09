@@ -1509,3 +1509,14 @@ textarea.field{border-radius:var(--r-card);height:auto;padding:14px 18px}
 
 /* ملاحظة تحت الحقل: عرض مقروء، مش سطر بطول الكارت */
 .co-card .field small{max-width:58ch}
+
+/* صفحة التواصل: عمودين على الديسكتوب، ومفيش شريط فاضي قبل الفوتر */
+.page-main{min-height:0}
+.ct-grid{display:grid;grid-template-columns:1fr;gap:28px}
+.ct-block h3{margin-block-start:0}
+.ct-block .cta{margin-block-start:16px}
+@media (min-width:861px){
+  .ct-grid{grid-template-columns:1fr 1fr;gap:0 clamp(32px,4vw,64px);align-items:start}
+  .ct-grid>.ct-block+.ct-block{padding-inline-start:clamp(32px,4vw,64px);border-inline-start:var(--hair)}
+  .info-page .ct-grid>*{max-width:none}
+}
