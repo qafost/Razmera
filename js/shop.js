@@ -60,6 +60,7 @@ window.RZ_SHOP = (function () {
 
   async function catalog() { try { return await D().getProducts('all'); } catch (e) { return []; } }
   function pic(p) { return (p.images && p.images[0]) ? p.images[0] : p.image; }
+  function rzSet(u) { return (window.RZ_IMG && window.RZ_IMG.attr) ? window.RZ_IMG.attr(u) : ''; }
 
   const HEART = '<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-heart"/></svg>';
   const PLUS = '<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg>';
@@ -69,7 +70,7 @@ window.RZ_SHOP = (function () {
     const cat = p.category ? `<span class="tag">${esc(({lingerie:'لانجري',homeware:'هوم وير'}[p.category]||p.category))}</span>` : '';
     const on = wishSet().has(p.id) ? ' on' : '';
     return `<article class="pcard">
-      <div class="ph"><img class="real" src="${esc(pic(p))}" alt="${esc(p.name)}" loading="lazy">${(p.images && p.images[1]) ? `<img class="alt" src="${esc(p.images[1])}" alt="" aria-hidden="true" loading="lazy">` : ''}</div>
+      <div class="ph"><img class="real" src="${esc(pic(p))}"${rzSet(pic(p))} alt="${esc(p.name)}" loading="lazy">${(p.images && p.images[1]) ? `<img class="alt" src="${esc(p.images[1])}"${rzSet(p.images[1])} alt="" aria-hidden="true" loading="lazy">` : ''}</div>
       <a class="cardlink" href="${href}" aria-label="${esc(p.name)}"></a>
       ${cat}
       <button class="heart${on}" type="button" data-wish="${esc(p.id)}" aria-label="أضيفي ${esc(p.name)} للمفضلة">${HEART}</button>

@@ -17,6 +17,7 @@ const IMG_OK = /^(assets\/|data:image\/|blob:|https:\/\/firebasestorage\.googlea
 function safeImg(u) {
   return (typeof u === 'string' && IMG_OK.test(u.trim())) ? u.trim() : FALLBACK_IMG;
 }
+function rzSet(u) { return (window.RZ_IMG && window.RZ_IMG.attr) ? window.RZ_IMG.attr(u) : ''; }
 document.addEventListener('error', e => {
   const t = e.target;
   if (t && t.tagName === 'IMG' && !t.dataset.fb && !t.closest('.site-header, footer')) {
@@ -192,13 +193,15 @@ function pSoldOut(p) {
 function productCard(p) {
   const sold = pSoldOut(p);
   const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
+  const real = safeImg(p.image);
   const img = p.image
-    ? `<img class="real" src="${esc(safeImg(p.image))}" alt="${esc(p.name)}" loading="lazy">`
+    ? `<img class="real" src="${esc(real)}"${rzSet(real)} alt="${esc(p.name)}" loading="lazy">`
     : '';
   /* الصورة التانية بتظهر على الهوفر وعلى اللمس — أول صورة بس هي اللي في الكارت */
   const second = (p.images && p.images[1]) ? p.images[1] : '';
+  const secondSrc = second ? safeImg(second) : '';
   const altImg = second
-    ? `<img class="alt" src="${esc(safeImg(second))}" alt="" aria-hidden="true" loading="lazy">`
+    ? `<img class="alt" src="${esc(secondSrc)}"${rzSet(secondSrc)} alt="" aria-hidden="true" loading="lazy">`
     : '';
   const cat = p.category ? `<span class="tag">${esc(({lingerie:'لانجري',homeware:'هوم وير'}[p.category]||p.category))}</span>` : '';
   const on = wishlist.has(p.id) ? ' on' : '';
