@@ -1506,3 +1506,6 @@ textarea.field{border-radius:var(--r-card);height:auto;padding:14px 18px}
 #contact-wa{display:inline;background:none;color:#0E0D0C;padding:0;border:0;border-radius:0;
   font-family:inherit;font-size:inherit;letter-spacing:0;text-decoration:none;direction:ltr;unicode-bidi:embed;
   border-block-end:1px solid rgba(149,112,55,.6);padding-block-end:1px}
+
+/* ملاحظة تحت الحقل: عرض مقروء، مش سطر بطول الكارت */
+.co-card .field small{max-width:58ch}
