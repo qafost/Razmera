@@ -1784,3 +1784,13 @@ body.home .duo .cat .label span{color:#7D6334}
 
 /* الهيرو: شبح أغمق شوية عشان النص الأبيض يبان */
 .hero-veil{background:linear-gradient(to top,rgba(10,10,10,.74) 0%,rgba(10,10,10,.38) 42%,rgba(10,10,10,.06) 76%)}
+
+/* الحواف: ٢–٤px على كل العناصر التفاعلية، ولا كبسولات */
+.qty,.ci-qty,.pcard .ph,.pcard .addbtn,.cta,.pd2-photo,.pd2-thumb,.pd2-add,
+.pd2-sheet,.pd-info,.pd-actions .cta,.pd-thumbs .pd-thumb,.chip,.vchip,
+.cart-back,.search-box,.search-pill,.icon-btn,.more,.co-coupon-btn,.hero-cta,
+.wa-btn,.gbtn,.field input,.field select,.field textarea,.co-card,.cart-sum,
+.cart-back,.co-coupon-row input,.co-coupon input,.acct-card,.more,.moresheet-panel button,
+body.home .duo .cat{border-radius:3px}
+.pcard .addbtn,.pd2-thumb,.pd-thumbs .pd-thumb,.ci-qty{border-radius:2px}
+.pd2-sheet,.pd-info{border-start-start-radius:4px;border-start-end-radius:4px}
