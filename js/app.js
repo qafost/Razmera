@@ -494,37 +494,3 @@ async function init() {
 init();
 
 
-/* الشريط السفلي: يختفي مع النزول، يرجع مع الطلوع، ويفضل مخفي وهو فوق الفوتر */
-(function () {
-  var bar = document.querySelector('.bottomnav');
-  if (!bar) return;
-  var footer = document.querySelector('.site-footer');
-  var lastY = window.scrollY || window.pageYOffset || 0;
-  var hidden = false;
-  var ticking = false;
-
-  function footerOnScreen() {
-    if (!footer) return false;
-    var r = footer.getBoundingClientRect();
-    return r.top < (window.innerHeight || 0) - 40;
-  }
-  function setHidden(h) {
-    if (h === hidden) return;
-    hidden = h;
-    bar.classList.toggle('is-hidden', h);
-  }
-  function run() {
-    var y = window.scrollY || window.pageYOffset || 0;
-    var dy = y - lastY;
-    lastY = y;
-    if (footerOnScreen()) { setHidden(true); return; }
-    if (Math.abs(dy) < 6) return;
-    if (dy > 0) { if (y > 90) setHidden(true); }
-    else setHidden(false);
-  }
-  window.addEventListener('scroll', function () {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(function () { run(); ticking = false; });
-  }, { passive: true });
-})();
