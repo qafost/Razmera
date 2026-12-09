@@ -1526,3 +1526,6 @@ textarea.field{border-radius:var(--r-card);height:auto;padding:14px 18px}
   .info-page{width:min(760px,calc(100% - var(--page-gutter) * 2));margin-inline:auto}
   .info-page .ct-grid{gap:0 clamp(28px,3.4vw,52px)}
 }
+@media (min-width:861px){
+  .wrap .info-page{width:min(760px,calc(100% - var(--page-gutter) * 2));margin-inline:auto}
+}
