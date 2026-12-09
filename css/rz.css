@@ -788,7 +788,7 @@ body:not(.home) main{padding-block-end:100px}
   content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
 }
-.site-header>:not(.lg-surface){position:relative;z-index:1}
+.site-header>*{position:relative;z-index:1}
 .site-header .brand{display:flex;align-items:center;justify-content:center;justify-self:center;width:44px;height:44px;background:none;box-shadow:none}
 .site-header .brandmark{height:30px;width:auto;filter:brightness(0) invert(1) drop-shadow(0 0 1px rgba(14,13,12,.85)) drop-shadow(0 1px 2.5px rgba(14,13,12,.8));opacity:.98}
 .hd-start{display:flex;align-items:center;gap:4px;justify-self:start}
@@ -1612,18 +1612,3 @@ body.home .duo .cat .label b{font-size:clamp(20px,2.2vw,28px)}
   color:#7A2E1E;font-size:12.5px;font-weight:500;text-decoration:none;letter-spacing:0;
   -webkit-backdrop-filter:var(--glass-bl);backdrop-filter:var(--glass-bl);transition:transform .12s ease,background .2s}
 .ci-remove:active{transform:scale(.97)}
-
-/* ===== زجاج المكتبة (liquidglass.dev): السطح بترسمها المكتبة، إحنا شيلنا التنت والبردر والهايلايت ===== */
-.site-header,.bottomnav{
-  background:none;border:0;box-shadow:none;
-  -webkit-backdrop-filter:none;backdrop-filter:none;
-}
-.site-header::before,.site-header::after,.bottomnav::before{content:none}
-.site-header>*{position:relative;z-index:1}
-.bottomnav>*:not(.nav-dot){position:relative;z-index:1}
-.bottomnav .nav-dot{z-index:1;position:absolute}
-.bottomnav .item{z-index:2}
-
-/* سكرول سريع: العدسة بتختفي لحظياً والشريطين بيبقوا لون صلب غامق */
-html.rz-fast .rz-lens{visibility:hidden!important}
-html.rz-fast .site-header,html.rz-fast .bottomnav{background:rgba(246,243,236,.94)}
