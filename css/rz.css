@@ -784,11 +784,11 @@ body:not(.home) main{padding-block-end:100px}
 .icon-btn svg{width:21px;height:21px;stroke-width:1.5}
 .icon-btn:hover{opacity:1;color:#fff;background:rgba(255,255,255,.12);box-shadow:none}
 .bagdot{background:var(--gold);color:#0E0D0C;border:1px solid rgba(255,255,255,.85);box-shadow:0 1px 3px rgba(14,13,12,.25)}
-.search-pill{border-radius:999px;border:1px solid rgba(14,13,12,.14);background:rgba(255,255,255,.45);color:#0E0D0C;white-space:nowrap}
-.search-pill .s-label{color:rgba(14,13,12,.62)}
+.search-pill{border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.10);color:#F6F3EC;white-space:nowrap}
+.search-pill .s-label{color:rgba(246,243,236,.72)}
 @media (min-width:901px){
-  .search-pill{border:1px solid rgba(14,13,12,.14);background:rgba(255,255,255,.45);box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
-  .search-pill .s-label{color:rgba(14,13,12,.62)}
+  .search-pill{border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.10);box-shadow:0 1px 0 rgba(255,255,255,.18) inset}
+  .search-pill .s-label{color:rgba(246,243,236,.72)}
 }
 
 /* ---------- الشريط السفلي: حبة داكنة عائمة، أيقونات بس ---------- */
