@@ -1492,3 +1492,17 @@ textarea.field{border-radius:var(--r-card);height:auto;padding:14px 18px}
   .pd2-facts span b{min-height:0;font-weight:400}
   .pd2-facts .ic{width:15px;height:15px}
 }
+
+/* الحقل إطار تخطيط مش صندوق: السطح على الإدخال نفسه، والحقل بيكبر مع محتواه */
+.field:has(input),.field:has(select),.field:has(textarea),.field:has(label){
+  height:auto;padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+.field:has(input) input,.field:has(select) select,.field:has(textarea) textarea{
+  height:52px;padding:0 18px;border-radius:var(--r-ctl);
+  background:rgba(255,255,255,.62);border:var(--line);box-shadow:0 1px 0 rgba(255,255,255,.75) inset}
+.field:has(textarea) textarea{height:auto;min-height:88px;padding:14px 18px;border-radius:var(--r-card);line-height:1.7}
+.field small{display:block;font-size:11.5px;line-height:1.75;color:#5C534C;margin-block-start:8px}
+
+/* صفحة التواصل: الرقم لينك نص في الجملة، مش بلوك أسود */
+#contact-wa{display:inline;background:none;color:#0E0D0C;padding:0;border:0;border-radius:0;
+  font-family:inherit;font-size:inherit;letter-spacing:0;text-decoration:none;direction:ltr;unicode-bidi:embed;
+  border-block-end:1px solid rgba(149,112,55,.6);padding-block-end:1px}
