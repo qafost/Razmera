@@ -1258,4 +1258,5 @@ body.product{background:var(--cream)}
 .legal-wrap>*,.info-page>*{max-width:720px}
 .co-wrap{width:min(var(--page-max),calc(100% - var(--page-gutter) * 2));margin-inline:auto;padding-inline:0}
 .wrap .sec-head,.search-box .sec-head{padding-inline:0}
+.wrap .info-page,.wrap .legal-wrap,.wrap .co-wrap{width:auto;margin-inline:0;padding-inline:0}
 .wrap .grid2,.search-box .grid2{width:auto;padding-inline:0}
