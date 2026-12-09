@@ -1479,3 +1479,16 @@ textarea.field{border-radius:var(--r-card);height:auto;padding:14px 18px}
 .wrap .sec-head,.wrap .chips,.wrap .promise,.view-body .chips,
 .search-box .sec-head,.search-box .chips{margin-inline:0}
 .pd-rel .sec-head{width:min(var(--page-max),calc(100% - var(--page-gutter) * 2));margin-inline:auto}
+
+/* الموبايل: الوعود بحجم يتقرا، وحقائق الكارت قائمة مصغّرة سطر واحد */
+@media (max-width:760px){
+  .promise{gap:clamp(5px,1.6vw,14px);padding:12px 0}
+  .promise .f{font-size:11.5px;letter-spacing:0;gap:6px}
+  .promise .f svg{width:15px;height:15px;stroke-width:1.4}
+  .promise .sep{height:14px}
+  .pd2-facts{flex-direction:column;align-items:stretch;gap:9px;padding-block-start:14px}
+  .pd2-facts span{flex:0 0 auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;
+    font-size:11.5px;line-height:1.4;text-align:start;padding-inline:0;min-height:0}
+  .pd2-facts span b{min-height:0;font-weight:400}
+  .pd2-facts .ic{width:15px;height:15px}
+}
