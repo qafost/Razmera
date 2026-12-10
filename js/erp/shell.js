@@ -46,19 +46,20 @@
       { id: 'invoices', label: 'فواتير المتجر', icon: 'receipt', mods: ['invoices'] },
       { id: 'invdesign', label: 'تصميم الفاتورة', icon: 'receipt', mods: ['invdesign'] },
       { id: 'members', label: 'الأعضاء', icon: 'user', mods: ['members'] },
-      { id: 'content', label: 'محتوى الموقع', icon: 'home', mods: ['content'] },
       { id: 'marketing', label: 'التسويق والكوبونات', icon: 'tag', mods: ['marketing'] },
       { id: 'social', label: 'بوستات المنتجات', icon: 'share', mods: ['social'] },
       { id: 'erpaccess', label: 'الدخول والأمان', icon: 'lock', mods: ['erpaccess'] }
     ] },
     { id: 'shop', label: 'المحل', items: [
       { id: 'sell', label: 'البيع', icon: 'cart', mods: ['sales'] },
-      { id: 'stock', label: 'المخزون والمشتريات', icon: 'box', mods: ['inventory', 'purchases', 'suppliers'] },
+      { id: 'stock', label: 'المخزون', icon: 'box', mods: ['inventory', 'purchases', 'suppliers'] },
       { id: 'customers', label: 'العملاء', icon: 'users', mods: ['customers'] },
-      { id: 'money', label: 'الحسابات والتقارير', icon: 'card', mods: ['accounts', 'reports'] },
-      { id: 'team', label: 'الفريق والإعدادات', icon: 'gear', mods: ['staff', 'settings', 'dayclose'] }
+      { id: 'money', label: 'الحسابات', icon: 'card', mods: ['accounts', 'reports'] },
+      { id: 'team', label: 'الفريق', icon: 'gear', mods: ['staff', 'settings', 'dayclose'] }
     ] }
   ];
+  /* شاشات بتفضل موجودة في الكود والبيانات بس مش بتظهر في القائمة */
+  const HIDDEN = ['content'];
   const NAV_KEY = 'razmera-nav-open';
   /* ---------- الثيم (فاتح/غامق) ---------- */
   const THEME_KEY = 'razmera-theme';
@@ -87,7 +88,7 @@
   function buildNav(mods) {
     const railMods = mods.filter(m => m.rail);
     const byId = {}; railMods.forEach(m => byId[m.id] = m);
-    const used = new Set();
+    const used = new Set(HIDDEN);
     const out = [];
     NAV.forEach(sec => {
       if (!sec.items) {
@@ -287,7 +288,6 @@
     { k: 'Alt D', g: 'screen', label: 'تقفيل اليوم', run: () => ERP.open('dayclose') },
     { k: 'Alt U', g: 'screen', label: 'الموظفين', run: () => ERP.open('staff') },
     { k: 'Alt T', g: 'screen', label: 'إعدادات المتجر', run: () => ERP.open('settings') },
-    { k: 'Alt L', g: 'screen', label: 'محتوى الموقع', run: () => ERP.open('content') },
     { k: 'Ctrl P', g: 'act', label: 'طباعة الشاشة الحالية', run: () => printScreen() },
     { k: '/', g: 'act', label: 'روح لخانة البحث', run: () => focusSearch() },
     { k: 'Ctrl Enter', g: 'act', label: 'حفظ الفورم المفتوح', run: () => saveActive() },
@@ -381,8 +381,8 @@
   ];
   function invNavHtml(cur) {
     const open = navOpen();
-    const isOpen = open['inv-sec'] !== false;
     const anyOn = INV_NAV.some(x => x.mod === cur);
+    const isOpen = open['inv-sec'] === true || (open['inv-sec'] !== false && anyOn);
     const btns = INV_NAV.filter(x => ERP.modules[x.mod] && allowed(ERP.modules[x.mod])).map(x =>
       '<button class="side-item' + (x.mod === cur ? ' on' : '') + '" data-mod="' + x.mod + '"' +
         (x.params ? " data-params='" + JSON.stringify(x.params) + "'" : '') + '>' +
@@ -408,8 +408,8 @@
     if (home) home.innerHTML = topHtml;
     else box.insertAdjacentHTML('afterbegin', topHtml);
     box.innerHTML = invNavHtml(cur) + groups.filter(sec => sec.items).map(sec => {
-      const isOpen = open[sec.id] !== false;      // الأقسام مفتوحة افتراضيًا
       const has = sec.items.some(it => it.mods.includes(cur));
+      const isOpen = open[sec.id] === true || (open[sec.id] !== false && has);   // مقفولة افتراضيًا وتفتح على الشاشة اللي إنت فيها
       return '<div class="side-sec' + (isOpen ? ' open' : '') + '" data-sec="' + sec.id + '">' +
         '<button class="side-h" data-sectoggle="' + sec.id + '" aria-expanded="' + isOpen + '">' +
           '<span>' + sec.label + '</span><i class="side-caret" aria-hidden="true"></i></button>' +
@@ -421,7 +421,7 @@
               '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[it.icon] || ICONS.box) + '</svg><span>' + it.label + '</span></button>';
           }
           const anyOn = it.mods.includes(cur);
-          const subOpen = open[it.id] !== false && anyOn || (open[it.id] === true);
+          const subOpen = open[it.id] === true || (open[it.id] !== false && anyOn);
           return '<div class="side-sub' + (subOpen ? ' open' : '') + '">' +
             '<button class="side-item parent' + (anyOn ? ' on' : '') + '" data-subtoggle="' + it.id + '" aria-expanded="' + subOpen + '">' +
               '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[it.icon] || ICONS.box) + '</svg><span>' + it.label + '</span><i class="side-caret" aria-hidden="true"></i></button>' +

@@ -69,9 +69,9 @@
           '<label>قيمة النقطة بالجنيه عند الاستبدال (٠ = مقفول)<input type="number" min="0" step="0.1" data-pt="redeemValue" value="' + v.points.redeemValue + '"></label></div></div>' +
           '<div class="erp-card"><h3>التوصيل</h3><div class="erp-row"><label>رسوم التوصيل الافتراضية (ج.م)<input type="number" min="0" data-fee value="' + v.deliveryFees.default + '"></label></div><p class="erp-muted">الرسوم الحالية في المتجر: ' + (liveFee == null ? 'مقدرتش أقراها' : U.num(liveFee) + ' ج.م') + '</p><details><summary>رسوم لكل محافظة (سيب الخانة فاضية = الرسوم الافتراضية)</summary><div class="erp-row">' + GOVS.map(g => '<label>' + g + '<input type="number" min="0" data-gov="' + g + '" value="' + (typeof v.deliveryFees.byGov[g] === 'number' ? v.deliveryFees.byGov[g] : '') + '"></label>').join('') + '</div></details></div>' +
           '<div class="erp-card"><h3>طرق الدفع</h3><div class="pm-list">' + v.payMethods.map((p, i) => p.id === 'cash'
-            ? '<div class="pm-row"><b>' + e(p.label) + '</b><span class="erp-muted">شغال في المتجر دايمًا</span></div>'
-            : '<div class="pm-row"><label class="pm-on"><input type="checkbox" data-pm-on="' + i + '"' + (p.store ? ' checked' : '') + '> ' + e(p.label) + ' في المتجر</label><input class="pm-acc" data-pm-acc="' + i + '" placeholder="الرقم أو الحساب" value="' + e(p.account || '') + '"></div>').join('') +
-          '</div><p class="erp-muted">مبيظهرش في المتجر غير اللي مفعّلة ومكتوب جنبها رقمها.</p></div>' +
+            ? '<div class="pm-row"><b>' + e(p.label) + '</b><span class="erp-muted">شغال في الكاشير دايمًا</span></div>'
+            : '<div class="pm-row"><label class="pm-on"><input type="checkbox" data-pm-on="' + i + '"' + (p.store ? ' checked' : '') + '> ' + e(p.label) + ' في الكاشير</label><input class="pm-acc" data-pm-acc="' + i + '" placeholder="الرقم أو الحساب" value="' + e(p.account || '') + '"></div>').join('') +
+          '</div><p class="erp-muted">مبيظهرش في الكاشير غير اللي مفعّلة ومكتوب جنبها رقمها.</p></div>' +
           '<button class="erp-btn primary" id="st-save">حفظ الإعدادات</button>';
       };
       draw();

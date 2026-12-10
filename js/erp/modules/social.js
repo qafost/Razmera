@@ -7,7 +7,6 @@
 (function () {
   const U = ERP.ui;
   const CH = [
-    { id: 'site', name: 'الموقع', sub: 'بوست في صفحة المتجر', auto: true, limit: 1400 },
     { id: 'fb', name: 'فيسبوك', sub: 'صفحة المتجر', auto: true, limit: 2000 },
     { id: 'ig', name: 'إنستجرام', sub: 'كابشن وهاشتاجات', auto: true, limit: 2200 },
     { id: 'tiktok', name: 'تيك توك', sub: 'فيديو وكابشن — ترفعهم بإيدك', auto: false, limit: 2200 }
