@@ -416,3 +416,7 @@ body.home #chips.chips{margin:var(--s-5) var(--gutter) 0}
 .fopts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:var(--s-6)}
 .fsheet-foot{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-4) var(--s-5) calc(var(--s-4) + env(safe-area-inset-bottom,0px));border-top:1px solid var(--color-line)}
 .fsheet-foot .cta{flex:1}
+
+/* محاذاة معلومات الكارت لبداية السطر */
+.pcard,.pcard .info,.pcard .info b,.pcard .info .price,.pcard .info .addbtn{text-align:start!important}
+.pcard .info b,.pcard .info .price{width:100%;display:block}
