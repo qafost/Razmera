@@ -488,3 +488,13 @@ body.product .pd2{max-width:var(--container);margin-inline:auto;padding:var(--s-
 @media (min-width:1024px){.pd-crumbs{padding-top:var(--s-5)}}
 .pd-crumbs .crumbs{margin-bottom:0}
 .pd-crumbs .crumbs span:last-child{color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+
+/* المعرض في عمود واحد */
+.pd-gallery{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pd2-photo{width:100%!important}
+@media (min-width:1024px){
+  .pd-gallery{position:sticky;top:calc(var(--hdr-h) + 16px)}
+  .pd2-photo{position:static!important}
+  .pd-card{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;gap:var(--s-10)!important}
+}
+.pd2-thumbs{padding-top:0!important}

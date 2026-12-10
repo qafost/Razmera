@@ -241,6 +241,19 @@
       '</article>' +
       '</div>';
 
+    /* المعرض: الصورة + المصغرات في عمود واحد */
+    (function () {
+      var card = root.querySelector('.pd-card');
+      var ph = root.querySelector('.pd2-photo');
+      var th = root.querySelector('.pd2-thumbs');
+      if (!card || !ph) return;
+      var g = document.createElement('div');
+      g.className = 'pd-gallery';
+      card.insertBefore(g, ph);
+      g.appendChild(ph);
+      if (th) g.appendChild(th);
+    })();
+
     var rel = list.filter(function (x) { return x.id !== p.id && x.category === p.category; });
     if (rel.length < 2) rel = list.filter(function (x) { return x.id !== p.id; });
     rel = rel.slice(0, 4);
