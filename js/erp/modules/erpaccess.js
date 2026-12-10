@@ -1,8 +1,8 @@
 /* ============================================================
    وحدة: erpaccess — الدخول والأمان
    المالك بيظبط هنا اسم مستخدم وكلمة مرور للـ ERP بنفسه.
-   الحساب هو نفس حساب المالك (نفس الإيميل) وبنضيف عليه كلمة مرور،
-   فالدخول بجوجل بيفضل شغال زي ما هو. مفيش كلمة مرور بتتحفظ عندنا.
+   الحساب هو نفس حساب المالك (نفس الإيميل) وبنضيف عليه كلمة مرور.
+   مفيش كلمة مرور بتتحفظ عندنا — فايربيز بس هي اللي شايلاها.
    ============================================================ */
 (function () {
   const U = ERP.ui, E = ERP.ui.esc;
@@ -13,7 +13,7 @@
     async render(root) {
       root.innerHTML = '<div class="m-erpaccess erp-page">' +
         '<div class="ac-top"><div class="ac-title"><h2>الدخول والأمان</h2>' +
-          '<p class="erp-muted">اسم مستخدم وكلمة مرور تدخل بيهم من غير جوجل. الحساب هو نفسه، فكل حاجة زي ما هي.</p></div></div>' +
+          '<p class="erp-muted">اسم مستخدم وكلمة مرور تدخل بيهم. الحساب هو نفسه، فكل حاجة زي ما هي.</p></div></div>' +
         '<div class="ac-grid">' +
           '<section class="ac-card ac-photo" id="ac-photo"></section>' +
           '<section class="ac-card" id="ac-login"></section>' +
@@ -82,9 +82,8 @@
           '<li><span>الإيميل</span><b dir="ltr">' + E(email || '—') + '</b></li>' +
           '<li><span>الدور</span><b>' + (ERP.user && ERP.user.role === 'owner' ? 'المالك' : E((ERP.user || {}).role || '—')) + '</b></li>' +
           '<li><span>كلمة المرور</span><b class="' + (hasPw ? 'ok' : 'off') + '">' + (hasPw ? 'مفعّلة' : 'مفيش كلمة مرور') + '</b></li>' +
-          '<li><span>الدخول بجوجل</span><b class="ok">شغال</b></li>' +
         '</ul>' +
-        '<p class="ac-note">الدخول بجوجل بيفضل شغال لحد ما تقرر تشيله. مفيش كلمة مرور بتتخزن عندنا — فايربيز بس هي اللي شايلاها.</p>';
+        '<p class="ac-note">مفيش كلمة مرور بتتخزن عندنا — فايربيز بس هي اللي شايلاها.</p>';
 
       const msg = root.querySelector('#ac-msg');
       const say = (t, bad) => { msg.textContent = t || ''; msg.className = 'ac-msg' + (bad ? ' bad' : ' ok'); };

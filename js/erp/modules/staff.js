@@ -5,10 +5,10 @@ ERP.register({
     const U = ERP.ui;
     root.innerHTML = '<div class="m-staff erp-page"><h2 class="erp-h">الموظفين والصلاحيات</h2>' +
       '<div class="erp-card"><h3>إضافة موظف</h3><div class="erp-row">' +
-      '<label>الاسم<input id="s-name"></label><label>إيميل Google بتاعه<input id="s-email" type="email" dir="ltr"></label>' +
+      '<label>الاسم<input id="s-name"></label><label>إيميله<input id="s-email" type="email" dir="ltr"></label>' +
       '<label>الدور<select id="s-role">' + Object.entries(ERP.ROLES).filter(([k]) => k !== 'owner').map(([k, v]) => '<option value="' + k + '">' + v.label + '</option>').join('') + '</select></label>' +
       '<button class="erp-btn primary" id="s-add">إضافة</button></div>' +
-      '<p class="erp-muted">الموظف يدخل بحساب Google بنفس الإيميل. الكاشير يبيع بس. المخزن يشوف المخزون والمشتريات. المحاسب يشوف الحسابات والتقارير والتكلفة. التكلفة والربح للمالك والمحاسب بس.</p></div>' +
+      '<p class="erp-muted">الموظف يدخل بنفس الإيميل وكلمة مرور من شاشة الدخول. الكاشير يبيع بس. المخزن يشوف المخزون والمشتريات. المحاسب يشوف الحسابات والتقارير والتكلفة. التكلفة والربح للمالك والمحاسب بس.</p></div>' +
       '<div class="erp-card"><h3>الفريق</h3><table class="erp-table"><thead><tr><th>الاسم</th><th>الإيميل</th><th>الدور</th><th>الحالة</th><th></th></tr></thead><tbody id="s-rows"></tbody></table></div></div>';
     const load = async () => {
       const rows = await ERP.data.list('staff', { force: true });

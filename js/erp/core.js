@@ -704,47 +704,6 @@
     }
   }
 
-  /* ---------- الدخول بجوجل ----------
-     نفس اللي في المتجر: بنفتح اختيار الحساب (prompt=select_account)،
-     ولو المتصفح منع النافذة بنكمّل بالتحويل الكامل (redirect) بدل ما نفشل. */
-  /* ---------- الدخول بجوجل ----------
-     الموبايل: تحويل كامل (redirect) من أول ضغطة — popup مش مدعوم على Chrome أندرويد.
-     الديسكتوب: popup باختيار الحساب، ولو اتمنع بنكمّل تحويل. */
-  function prefersRedirect() {
-    const ua = navigator.userAgent || '';
-    if (/Android|iPhone|iPad|iPod|Mobile/i.test(ua)) return true;
-    try { return window.matchMedia('(max-width: 820px)').matches; } catch (e) { return false; }
-  }
-  async function googleSignIn() {
-    const S = (window.__RZ_GOOGLE_STEPS = window.__RZ_GOOGLE_STEPS || []);
-    const provider = new AU.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-    const goRedirect = async () => {
-      S.push('redirect-start');
-      try { sessionStorage.setItem('rz.redirecting', '1'); } catch (e) { /* */ }
-      try { await AU.signInWithRedirect(auth, provider); }
-      catch (e2) {
-        S.push('redirect-fail:' + ((e2 && e2.code) || '') + '|' + ((e2 && e2.message) || e2));
-        throw new Error('الدخول بجوجل مش راضي يفتح في المتصفح ده — جرّب تحديث الصفحة، أو افتح اللينك في تاب جديد، أو استخدم الإيميل وكلمة المرور.');
-      }
-      S.push('redirect-ok');
-      return new Promise(() => {});   /* الصفحة بتتنقل لجوجل وترجع */
-    };
-    if (prefersRedirect()) return goRedirect();
-    S.push('popup-start');
-    try { const r = await AU.signInWithPopup(auth, provider); S.push('popup-ok'); return r; }
-    catch (e) {
-      const c = String((e && e.code) || '');
-      S.push('popup-fail:' + c);
-      dbg('google popup failed: ' + c);
-      if (c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') throw e;
-      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment'
-          || c === 'auth/web-storage-unsupported' || c === 'auth/argument-error') return goRedirect();
-      S.push('no-fallback');
-      throw e;
-    }
-  }
-
   /* ---------- Firebase + الدخول ---------- */
   ERP._boot = async function () {
     if (ERP.demo) { ERP.user = { email: 'demo@razmera', name: 'تجربة', role: new URLSearchParams(location.search).get('role') || 'owner' }; ERP.seedDemo && ERP.seedDemo(); return ERP.user; }
@@ -771,7 +730,7 @@
     }
     try { sessionStorage.removeItem('rz.redirecting'); } catch (e) { /* */ }
     ERP._auth = {
-      signIn: () => IS_DESKTOP ? desktopSignIn() : googleSignIn(),
+      signIn: () => desktopSignIn(),
       onLateUser: (cb) => { try { AU.onAuthStateChanged(auth, u => { if (u && u.email) { try { cb(u); } catch (e) { /* */ } } }); } catch (e) { /* */ } },
       signInPassword: (u, pw) => signInWithUsername(u, pw),
       signOut: () => AU.signOut(auth),

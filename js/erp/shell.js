@@ -585,27 +585,7 @@
   const gateErr = $('gate-err');
   const gateSay = (msg) => { if (!gateErr) return; gateErr.textContent = msg || ''; gateErr.hidden = !msg; };
   const gateBusy = (on) => { const b = $('gate-login'); if (b) { b.disabled = !!on; b.textContent = on ? 'بيدخل…' : 'دخول'; } };
-  /* جوجل: نفس الرسالة الواحدة، مش توست + رسالة */
-  $('gate-signin').addEventListener('click', async () => {
-    gateSay('');
-    if (!ERP._auth) return gateSay('الخدمة لسه بتحمّل — استنى ثانية وجرّب تاني.');
-    let done = false;
-    const finish = async () => {
-      if (done) return; done = true;
-      let u = null; try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
-      if (!u) return gateSay(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف. اطلب من صاحب المتجر يضيفه من «الموظفين».' : 'الحساب ده مش مضاف كموظف.');
-      enterApp(u);
-    };
-    /* لو كمّل جوجل بعد ما المهلة خلصت، بندخله برضه */
-    if (ERP._auth.onLateUser) ERP._auth.onLateUser(() => { if (!done) finish(); });
-    try { await withTimeout(ERP._auth.signIn(), 120000, 'نافذة جوجل مفتوحة — كمّلها أو اقفلها وجرّب تاني.'); }
-    catch (e) {
-      const msg = ERP._auth.errorText ? ERP._auth.errorText(e) : 'الدخول بجوجل مش ماشي دلوقتي — جرّب تاني.';
-      return gateSay(msg);
-    }
-    finish();
-  });
-  /* نسيت كلمة المرور: لينك على إيميل المالك — مسار مستقل عن جوجل */
+  /* نسيت كلمة المرور: لينك على إيميل المالك */
   const forgotBtn = $('gate-forgot');
   if (forgotBtn) forgotBtn.addEventListener('click', async () => {
     if (!ERP._auth) return gateSay('الخدمة لسه بتحمّل — استنى ثانية وجرّب تاني.');
