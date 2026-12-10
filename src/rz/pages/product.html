@@ -5,7 +5,7 @@
   <!--#bottombar-->
 
   <script src="js/firebase-config.js?v=10"></script>
-  <script src="js/data.js?v=15"></script>
+  <script src="js/data.js?v=16"></script>
   <script src="assets/products/manifest.js"></script>
   <script src="js/shop.js?v=6"></script>
   <script>
@@ -29,6 +29,8 @@
     var picked = vs.length === 1 ? (vs[0].label || vs[0].name || String(vs[0])) : '';
     var qty = 1;
     var priceTxt = S.money(p.price);
+    var st = {};
+    try { st = await window.RAZMERA_DATA.getSiteSettings(); } catch (e) { st = {}; }
     var maxQty = p.stock != null ? Math.max(1, Math.min(99, Number(p.stock) || 1)) : 99;
     var ICO = {
       minus: '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>',
@@ -50,6 +52,29 @@
       ? '<div class="pd2-thumbs" id="pd-thumbs">' + imgs.slice(0, 8).map(function (s, i) {
           return '<button class="pd2-thumb' + (i === 0 ? ' on' : '') + '" data-img="' + S.esc(s) + '" aria-label="صورة ' + (i + 1) + '"><img src="' + S.esc(s) + '" alt=""></button>';
         }).join('') + '</div>'
+      : '';
+
+    /* خانات بتظهر بس لما بياناتها الحقيقية موجودة — من غير أي نص مخترع */
+    var sizeBtn = '', sizeSheet = '', shipLine = '', payRow = '';
+    var sc = st.sizeChart;
+    if (sc && Array.isArray(sc.rows) && sc.rows.length) {
+      sizeBtn = '<button type="button" class="pd2-size" id="pd-size-open">دليل المقاسات</button>';
+      sizeSheet = '<div class="pd2-sheetwrap" id="pd-size-sheet" hidden><div class="pd2-sheetbd" data-size-close></div>' +
+        '<div class="pd2-sheetbox" role="dialog" aria-label="دليل المقاسات">' +
+          '<div class="pd2-sheethead"><b>دليل المقاسات</b><button type="button" data-size-close aria-label="إغلاق">إغلاق</button></div>' +
+          '<table class="pd2-sizetable"><thead><tr>' +
+          (Array.isArray(sc.head) ? sc.head.map(function (h) { return '<th>' + S.esc(h) + '</th>'; }).join('') : '<th>المقاس</th>') +
+          '</tr></thead><tbody>' +
+          sc.rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + S.esc(c) + '</td>'; }).join('') + '</tr>'; }).join('') +
+          '</tbody></table></div></div>';
+    }
+    if (st.shippingNote) shipLine = '<p class="pd2-ship">' + S.esc(st.shippingNote) + '</p>';
+    if (Array.isArray(st.payMethods) && st.payMethods.length) {
+      payRow = '<div class="pd2-pay"><b class="pd2-lbl">الدفع</b><div class="pd2-payrow">' +
+        st.payMethods.map(function (m) { return '<span>' + S.esc(m) + '</span>'; }).join('') + '</div></div>';
+    }
+    var slotsHtml = (sizeBtn || shipLine || payRow)
+      ? '<div class="pd2-slots">' + shipLine + payRow + sizeBtn + '</div>'
       : '';
 
     root.innerHTML =
@@ -77,6 +102,7 @@
             '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-truck"/></svg><b>توصيل لكل المحافظات</b></span>' +
             '<span><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cash"/></svg><b>الدفع عند الاستلام</b></span>' +
           '</div>' +
+          slotsHtml +
           (p.description ? '<p class="pd2-desc">' + S.esc(p.description) + '</p>' : '') +
         '</div>' +
       '</article>' +
@@ -132,6 +158,25 @@
       picked = b.getAttribute('data-var');
       vbox.querySelectorAll('.vchip').forEach(function (x) { x.classList.toggle('on', x === b); });
     });
+
+    if (sizeSheet) {
+      var sw = document.createElement('div');
+      sw.innerHTML = sizeSheet;
+      document.body.appendChild(sw.firstElementChild);
+    }
+    var sizeSheetEl = document.getElementById('pd-size-sheet');
+    var sizeOpen = document.getElementById('pd-size-open');
+    if (sizeOpen && sizeSheetEl) {
+      sizeOpen.addEventListener('click', function () {
+        sizeSheetEl.hidden = false;
+        requestAnimationFrame(function () { sizeSheetEl.classList.add('on'); });
+      });
+      sizeSheetEl.addEventListener('click', function (e) {
+        if (!e.target.closest('[data-size-close]')) return;
+        sizeSheetEl.classList.remove('on');
+        setTimeout(function () { sizeSheetEl.hidden = true; }, 220);
+      });
+    }
 
     var step = document.getElementById('pd-qty-box');
     var stepMinus = step.querySelector('[data-q="-1"]');

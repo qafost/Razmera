@@ -1812,3 +1812,28 @@ body.home .duo .cat .label,.cart-sum,.co-card,.acct-card,.drawer-panel{border-ra
 .pcard.skel .info .price{display:block;height:14px;width:38%;background:#E4DFD4;border-radius:2px}
 @keyframes rzskel{0%,100%{opacity:.55}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pcard.skel .ph{animation:none;opacity:.7}}
+
+/* خانات بيانات المنتج (توصيل · دفع · دليل مقاسات) — بتبان بس لما بياناتها موجودة */
+.pd2-slots{margin:14px 0 4px;display:flex;flex-direction:column;gap:12px}
+.pd2-ship{margin:0;font-size:14.5px;line-height:1.7;color:#5C534C}
+.pd2-pay{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pd2-payrow{display:flex;gap:6px;flex-wrap:wrap}
+.pd2-payrow span{font-size:12.5px;color:#0A0A0A;background:#F8F6F1;border:1px solid rgba(191,160,106,.55);border-radius:3px;padding:6px 10px}
+.pd2-size{align-self:flex-start;min-height:44px;padding:0 18px;font:inherit;font-size:14px;color:#0A0A0A;
+  background:transparent;border:1px solid rgba(191,160,106,.7);border-radius:3px;cursor:pointer}
+.pd2-size:active{background:rgba(191,160,106,.12)}
+.pd2-sheetwrap{position:fixed;inset:0;z-index:90}
+.pd2-sheetbd{position:absolute;inset:0;background:rgba(10,10,10,.45);opacity:0;transition:opacity .22s ease}
+.pd2-sheetbox{position:absolute;inset-inline:0;bottom:0;margin-inline:auto;width:100%;max-width:560px;background:#F8F6F1;border:1px solid rgba(191,160,106,.55);
+  border-radius:4px 4px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(14px);
+  transition:transform .22s ease;max-height:82vh;overflow:auto}
+.pd2-sheetwrap.on .pd2-sheetbd{opacity:1}
+.pd2-sheetwrap.on .pd2-sheetbox{transform:none}
+.pd2-sheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.pd2-sheethead b{font-family:'El Messiri',serif;font-weight:400;font-size:19px;color:#0A0A0A}
+.pd2-sheethead button{font:inherit;font-size:13px;color:#7D6334;background:none;border:0;min-height:44px;padding:0 4px}
+.pd2-sizetable{width:100%;border-collapse:collapse;font-size:14px;color:#0A0A0A}
+.pd2-sizetable th,.pd2-sizetable td{padding:10px 8px;text-align:center;border-bottom:1px solid rgba(191,160,106,.35)}
+.pd2-sizetable th{font-size:12px;letter-spacing:.08em;color:#7D6334;font-weight:400}
+.pd2-sizetable td{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.pd2-sheetbd,.pd2-sheetbox{transition:none}}

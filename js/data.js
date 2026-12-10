@@ -535,7 +535,14 @@ window.RAZMERA_DATA = (function () {
     promises: ['تغليف سري', 'توصيل لكل المحافظات', 'الدفع عند الاستلام'],
     whatsapp: (window.RAZMERA_WHATSAPP || {}).storeNumber || '201550218946',
     deliveryFee: 100,
-    theme: 'default'
+    theme: 'default',
+    /* خانات فاضية لحد ما بيانات المتجر الحقيقية توصل — مفيش نص مخترع */
+    sizeChart: null,        /* { head: ['المقاس','الصدر','الوسط','الأرداف'], rows: [['S','80','62','88']] } */
+    shippingNote: null,     /* نص مدة التوصيل لكل محافظة */
+    payMethods: null,       /* ['الدفع عند الاستلام', ...] */
+    returnsNote: null,      /* ملخص سياسة الاستبدال والاسترجاع */
+    collectionName: null,   /* اسم المجموعة */
+    collectionLine: null    /* سطر واحد عن المجموعة */
   };
 
   const DEFAULT_CATEGORIES = [
