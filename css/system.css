@@ -939,3 +939,34 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   /* أول كارت في الصفحة يبدأ فورًا تحت الهيدر */
   .erp-page{padding-top:10px}
 }
+
+/* ===== مراجعة تصميم — دفعة ٥ (تكملة): جدول سطور فاتورة المشتريات على الموبايل ===== */
+@media (max-width:700px){
+  /* سطور فاتورة الشراء على الموبايل: كل سطر كارت صغير
+     (اسم المنتج فوق، وتحته المقاس والكمية والسعر، والإجمالي بيتحسب تحت) */
+  .m-purchases .pur-scroll{overflow:visible}
+  .m-purchases .pur-scroll table,
+  .m-purchases .pur-scroll tbody{display:block;width:100%;min-width:0}
+  .m-purchases .pur-scroll thead{display:none}
+  .m-purchases .pur-scroll tr{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;padding:10px;margin-bottom:8px;
+    border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);
+  }
+  .m-purchases .pur-scroll td{display:flex;flex-direction:column;gap:3px;border:0;padding:0;min-width:0;font-size:12px}
+  .m-purchases .pur-scroll td::before{font-size:11px;color:var(--muted);font-weight:600}
+  .m-purchases .pur-scroll td:nth-child(1){grid-column:1/-1;font-weight:700;font-size:13px}
+  .m-purchases .pur-scroll td:nth-child(2)::before{content:'المقاس'}
+  .m-purchases .pur-scroll td:nth-child(3)::before{content:'الكمية'}
+  .m-purchases .pur-scroll td:nth-child(4)::before{content:'السعر'}
+  .m-purchases .pur-scroll td:nth-child(5){display:none}
+  .m-purchases .pur-scroll td:nth-child(6){grid-column:1/-1;align-items:flex-end}
+  .m-purchases .pur-scroll .pur-n{width:100%;min-height:38px}
+  .m-purchases .pur-scroll select{width:100%;min-height:38px;font-size:12px;padding-inline:6px}
+  .m-purchases .pur-scroll .erp-btn{padding:4px 12px}
+}
+@media (max-width:700px){
+  /* كارت سطور الفاتورة كان بارتفاع ثابت وبيسكرول جوّاه — ياخد ارتفاع محتواه */
+  .m-purchases .erp-card:has(.pur-scroll){flex:0 0 auto;max-height:none;overflow:visible}
+  .m-purchases .pur-scroll{max-height:none;overflow:visible}
+}
