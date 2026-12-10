@@ -794,3 +794,34 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
 /* الفاتورة الفاضية تاخد ارتفاع الجدول كله (بس لما تكون فاضية) */
 .ms-tbl-wrap:has(> .ms-empty){display:flex;flex-direction:column}
 .ms-tbl-wrap > .ms-empty{flex:1 1 auto}
+
+/* ===== مراجعة تصميم — دفعة ٣: شاشة المخزون ===== */
+/* #iv-body كان flex:1 1 0 جوه عمود ارتفاعه auto → ارتفاعه صفر والجدول بيتقصّ كله.
+   خلي أساسه المحتوى بدل الصفر، فالشاشة تظهر كاملة وتكبر مع الصفوف. */
+.m-inventory #iv-body{flex:1 1 auto;min-height:0}
+.m-inventory .iv-list>.iv-table-wrap,
+.m-inventory #iv-body>.iv-scroll{flex:1 0 auto}
+/* رأس الشاشة: عنوان وتابس على سطر واحد بمسافة محترمة */
+.m-inventory .iv-top{gap:var(--sp-3);align-items:center}
+.m-inventory .iv-title h2{font-size:var(--t-6);letter-spacing:-.2px}
+.m-inventory .iv-title p{color:var(--muted);max-width:64ch}
+.m-inventory .iv-tabs{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);padding:3px}
+.m-inventory .iv-tab{border:0;background:transparent;font-weight:600;color:var(--muted);border-radius:calc(var(--r-md) - 3px)}
+.m-inventory .iv-tab.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow-hairline)}
+.m-inventory .iv-tab:hover:not(.on){color:var(--text)}
+/* شريط البحث والفلاتر */
+.m-inventory .iv-bar{gap:var(--sp-3);padding-bottom:var(--sp-2);border-bottom:1px solid var(--border)}
+.m-inventory .iv-q{min-height:40px}
+.m-inventory .iv-chip{border-radius:999px;font-weight:600}
+.m-inventory .iv-chip.on{background:var(--accent-soft);color:var(--text);border-color:var(--accent)}
+.m-inventory .iv-chip i{font-style:normal;opacity:.65;margin-inline-start:5px}
+/* الجدول: رأس ثابت وأرقام متساوية */
+.m-inventory .iv-table th{
+  font-size:var(--t-2);letter-spacing:.3px;color:var(--ink-500);
+  background:var(--surface-2);position:sticky;top:0;z-index:2;
+}
+.m-inventory .iv-table td,.m-inventory .iv-table th{padding-block:10px}
+.m-inventory .iv-table td:first-child{font-weight:600}
+.m-inventory .iv-table{font-variant-numeric:tabular-nums}
+.m-inventory .iv-table tbody tr:hover{background:var(--surface-2)}
+.m-inventory .inv-v{border:1px solid var(--border)}
