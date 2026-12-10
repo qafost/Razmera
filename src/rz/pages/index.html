@@ -4,32 +4,48 @@
   <main class="rz-main" id="home">
 
     <section class="hero" aria-label="مجموعة رازميرا الجديدة">
-      <div class="hero-media">
-        <img src="assets/products/358-01-burgundy.webp" alt="فستان رازميرا من المجموعة الجديدة">
-      </div>
+      <img class="hero-photo" src="assets/products/358-01-burgundy.webp" alt="فستان رازميرا من المجموعة الجديدة" fetchpriority="high">
+      <span class="hero-scrim" aria-hidden="true"></span>
       <div class="hero-copy">
         <span class="hero-kicker">رازميرا / الشكل الجديد</span>
         <h1 class="hero-title">أناقة تُرى<br>وتُحسّ</h1>
-        <p class="hero-sub">تصاميم عصرية بلمسة أنثوية فاخرة، مختارة قطعة قطعة.</p>
-        <a class="hero-cta glass" href="shop.html">
+        <p class="hero-sub">تصاميم عصرية بلمسة أنثوية فاخرة</p>
+        <a class="hero-cta" href="shop.html">
           <span>اكتشفي المجموعة</span>
           <svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
         </a>
-        <div class="hero-meta" aria-hidden="true">
-          <span class="num">01</span><span class="bar"></span><span class="num">03</span>
-        </div>
+        <div class="hero-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
       </div>
+      <div class="hero-meta" aria-hidden="true">
+        <span class="dash"></span>
+        <span class="num">01</span>
+        <span class="tick"></span>
+        <span class="num">03</span>
+        <span class="dash"></span>
+      </div>
+      <span class="hero-hint" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="7.5" y="3" width="9" height="17" rx="4.5"/><path d="M12 6.6v3.2"/></svg>
+        <span>مرّري للأسفل</span>
+      </span>
     </section>
 
-    <section class="sec" id="new">
-      <div class="sec-head">
-        <div>
-          <span class="kicker">01 / جديد</span>
-          <h2><span id="sec-title-new">أحدث التصاميم</span></h2>
-        </div>
-        <a class="more" href="shop.html">عرض الكل</a>
+    <section class="sec newsec" id="new">
+      <div class="newhead">
+        <h2><span id="sec-title-new">أحدث التصاميم</span></h2>
+        <span class="newrule" aria-hidden="true"></span>
       </div>
-      <div class="rail-wrap"><div class="rail" id="rail"></div></div>
+      <div class="newrow">
+        <aside class="brandblock">
+          <img class="mono" src="assets/logo-mark-ink.svg" alt="" aria-hidden="true">
+          <b class="bb-name">RAZMERA</b>
+          <span class="bb-line">FASHION BEYOND TIME</span>
+          <p>لأنك تستحقين التميز.. اختاري ما يليق بكِ من مجموعتنا المصممة بعناية.</p>
+          <a class="bb-link" href="story.html">تعرّفي علينا
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg>
+          </a>
+        </aside>
+        <div class="rail-wrap"><div class="rail" id="rail"></div></div>
+      </div>
     </section>
 
     <section class="moods" id="cat-duo" aria-label="تسوّقي حسب المزاج">
@@ -107,6 +123,6 @@
   <script src="js/data.js?v=16"></script>
   <script src="js/rz-chips.js?v=1"></script>
   <script src="assets/products/manifest.js"></script>
-  <script src="js/app.js?v=31"></script>
+  <script src="js/app.js?v=32"></script>
   <script src="js/hero.js?v=13"></script>
   <script src="js/auth.js?v=100"></script>

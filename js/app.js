@@ -218,7 +218,7 @@ function productCard(p, i) {
         <b>${esc(p.name)}</b>
         ${sold ? '<span class="price out">نفد المخزون</span>'
                : `<span class="price">${formatPrice(p.price)}${oldPrice}</span>
-        <button class="addbtn" type="button" data-add="${p.id}" aria-label="أضيفي ${esc(p.name)} للسلة">إضافة للسلة</button>`}
+        <button class="addbtn" type="button" data-add="${p.id}" aria-label="أضيفي ${esc(p.name)} للسلة">أضيفي للسلة</button>`}
       </div>
     </div>`;
 }
