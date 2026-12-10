@@ -825,3 +825,31 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
 .m-inventory .iv-table{font-variant-numeric:tabular-nums}
 .m-inventory .iv-table tbody tr:hover{background:var(--surface-2)}
 .m-inventory .inv-v{border:1px solid var(--border)}
+
+/* نفس مشكلة المخزون في باقي الشاشات: صناديق *-body كانت flex-basis:0 جوه صفحة ارتفاعها auto
+   فبتطلع بارتفاع صفر ومحتواها بيتقصّ (الطلبات، التقارير، المشتريات، الموردين، التسويق، الورديات، الإعدادات).
+   خلّي أساسها المحتوى، وخلي الشاشة نفسها هي اللي بتسكرول. */
+.m-inventory #iv-body,
+.m-orders .mo-body,
+.m-purchases #pu-body,
+.m-suppliers #sp-body,
+.m-reports #r-body,
+.m-marketing #mk-body,
+.m-shifts .ms-body,
+.m-settings #st-body,
+.m-dayclose .dc-body,
+.m-invoices .iv-scroll,
+.m-members .mb-scroll,
+.m-invdesign .ivd-grid{flex:1 1 auto;min-height:0}
+/* المحتوى الطويل يتنقل بدل ما يتقصّ */
+#panes,.pane{overflow-y:auto}
+/* الطلبات: التواريخ والأكواد والإجراءات في سطر واحد، وأزرار الصف مش بتتكسّر */
+.m-orders .mo-code small,.m-orders .mo-total,.m-orders .mo-status{white-space:nowrap}
+.m-orders .mo-code small{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.m-orders .mo-act{flex-wrap:nowrap;justify-content:flex-start}
+.m-orders .mo-act .erp-btn{flex:0 0 auto}
+.m-orders .mo-table td{padding-block:12px}
+.m-orders .mo-items{max-width:240px}
+.m-orders .mo-filters i{min-width:18px;text-align:center;padding:0 5px;line-height:16px;display:inline-block}
+.m-orders .mo-table-wrap{border-radius:var(--r-lg)}
+.m-orders .mo-note{display:flex;align-items:center;gap:6px}
