@@ -158,7 +158,7 @@
               '<td>' + U.num(l.price) + '</td><td><input type="number" min="0" max="100" value="' + (l.disc || 0) + '" data-d="' + i + '"></td>' +
               '<td class="tot"><b>' + U.num(lineTotal(l)) + '</b></td><td><input class="nt" value="' + e(l.note || '') + '" data-n="' + i + '" placeholder="ملاحظة"></td>' +
               '<td>' + (tracked ? U.num(p.stock) : '-') + '</td><td>' + (over ? '<span class="ms-warn">أكتر من المخزون</span>' : tracked && p.stock <= (p.minStock || 3) ? '<span class="ms-warn">مخزون قليل</span>' : '') + '</td></tr>'; }).join('') + '</tbody></table>' +
-          (st.lines.length ? '' : '<div class="ms-empty"><b>الفاتورة فاضية.</b><br>دوّر على منتج فوق وهيتضاف هنا.</div>');
+          (st.lines.length ? '' : '<div class="ms-empty"><span class="ms-empty-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l4 4v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M14 2v5h5"/><path d="M8.5 13h7M8.5 17h4"/></svg></span><b>الفاتورة فاضية</b><span>دوّري على منتج فوق، أو اضغطي <kbd>F9</kbd> — وهيتضاف هنا.</span></div>');
         const cnt = $('.ms-tbl-count');
         if (cnt) cnt.textContent = st.lines.length ? (U.num(st.lines.reduce((n, l) => n + l.qty, 0)) + ' قطعة · ' + U.num(st.lines.length) + ' صنف · اسحب الصف ترتّب') : 'لسه مفيش أصناف';
         /* سحب الصف بترتيب تاني (ترتيب محلي بس — بيتحفظ مع الفاتورة زي ما هو) */

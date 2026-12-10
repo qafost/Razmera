@@ -763,3 +763,34 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   background:linear-gradient(90deg,var(--accent),transparent 70%);opacity:.55;
 }
 @media (prefers-reduced-motion:reduce){.kpi:hover{transform:none}}
+
+/* ============================================================
+   مراجعة تصميم — دفعة ٢: شاشة البيع
+   ============================================================ */
+
+/* حقول العميلة والمنتج على ارتفاع واحد */
+.ms-entry .ms-inl,.ms-entry .ms-unit{display:inline-flex;align-items:center;justify-content:center}
+
+/* الفاتورة الفاضية: بلوك مقصّر بدل الفراغ الأبيض */
+.ms-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  margin:var(--sp-4);padding:var(--sp-8) var(--sp-5);min-height:0;flex:1 1 auto;
+  border:1px dashed var(--border-strong);border-radius:var(--r-md);
+  background:var(--surface-2);color:var(--muted);font-size:var(--t-3);text-align:center;
+}
+.ms-empty-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent)}
+.ms-empty-ic svg{width:22px;height:22px}
+.ms-empty b{font-size:var(--t-4);color:var(--text);font-weight:700}
+.ms-empty span:last-child{max-width:34ch;line-height:1.8}
+.ms-empty kbd{
+  font-family:inherit;font-size:11px;font-weight:700;color:var(--text);
+  background:var(--surface);border:1px solid var(--border-strong);border-radius:5px;padding:1px 5px;
+}
+
+/* شريط الإجمالي: مساحة تنفّس */
+.ms-totals{gap:var(--sp-4);padding:var(--sp-3) var(--sp-5)}
+.ms-totals .t{padding-inline:var(--sp-3)}
+/* الفاتورة الفاضية تاخد ارتفاع الجدول كله (بس لما تكون فاضية) */
+.ms-tbl-wrap:has(> .ms-empty){display:flex;flex-direction:column}
+.ms-tbl-wrap > .ms-empty{flex:1 1 auto}
