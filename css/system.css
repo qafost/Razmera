@@ -859,3 +859,64 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
 .m-reports .erp-cards:not(.erp-card *)>.erp-stat{border:1px solid var(--border);box-shadow:var(--shadow-hairline)}
 @media (max-width:1100px){.m-reports .erp-cards:not(.erp-card *){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.m-reports .erp-cards:not(.erp-card *){grid-template-columns:1fr}}
+
+/* ===== مراجعة تصميم — دفعة ٤: الموظفين + زر الإرسال المتوقف ===== */
+/* صفحة الموظفين كانت من غير عنوان (العنوان .erp-h مخفي عامة) */
+.m-staff>.erp-h{display:block;font-family:inherit;font-size:var(--t-6);font-weight:800;letter-spacing:-.3px;margin:0 0 var(--sp-1)}
+/* كارت الفريق مكانش ياخد ارتفاع الصفحة كله بكارت جوّاه صف واحد */
+.m-staff>.erp-card:has(> table){flex:0 0 auto;min-height:0}
+.m-staff>.erp-card{padding:var(--sp-5)}
+.m-staff .erp-card h3{font-size:var(--t-4);font-weight:800;margin:0 0 var(--sp-3)}
+/* فورم الإضافة: الحقول في صف واحد متناسق والزرار على نفس الخط */
+.m-staff .erp-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,180px) auto;gap:var(--sp-3);align-items:end}
+.m-staff .erp-row input,.m-staff .erp-row select{min-height:42px;width:100%}
+.m-staff .erp-row .erp-btn{min-height:42px;padding-inline:var(--sp-5)}
+.m-staff>.erp-card>p.erp-muted{max-width:78ch;line-height:1.9;margin:var(--sp-3) 0 0;font-size:var(--t-2)}
+/* جدول الفريق */
+.m-staff .erp-table th{background:var(--surface-2);color:var(--ink-500);font-size:var(--t-2);letter-spacing:.3px}
+.m-staff .erp-table td,.m-staff .erp-table th{padding-block:12px}
+.m-staff .erp-table tbody tr:hover{background:var(--surface-2)}
+.m-staff .erp-table td .erp-btn{padding:5px 12px;font-size:var(--t-2)}
+/* حالة الموظف كـpill بدل نص سايب */
+.stf-st{display:inline-block;padding:3px 10px;border-radius:999px;font-size:var(--t-2);font-weight:700;line-height:1.6}
+.stf-st.on{background:rgba(30,142,90,.12);color:var(--ok)}
+.stf-st.off{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+/* زر واتساب المتوقف في الفاتورة يبان متوقف فعلًا */
+.m-invoices #iv-wa[disabled]{opacity:.5;cursor:not-allowed;background:var(--surface-2);color:var(--muted);border:1px dashed var(--border-strong)}
+.m-invoices .iv-hint{max-width:80ch;line-height:1.9}
+
+/* ===== مراجعة تصميم — دفعة ٤ (موبايل 390) ===== */
+@media (max-width:700px){
+  /* الموظفين: الفورم عمود واحد بدل ما يتزنق */
+  .m-staff .erp-row{grid-template-columns:1fr;gap:var(--sp-2)}
+  .m-staff .erp-row .erp-btn{width:100%}
+  .m-staff>.erp-card{padding:var(--sp-4)}
+  /* جدول الفريق يبقى كروت، كل خانة بسطرها واسمها */
+  .m-staff .erp-card{overflow:visible}
+  .m-staff .erp-table{display:block;width:100%;min-width:0;border-collapse:separate}
+  .m-staff .erp-table thead{display:none}
+  .m-staff .erp-table tbody{display:block;width:100%;min-width:0}
+  .m-staff .erp-table tr{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;border:1px solid var(--border);border-radius:var(--r-md);padding:var(--sp-3);margin-bottom:var(--sp-2);width:100%;min-width:0}
+  .m-staff .erp-table td{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:var(--sp-2);border:0;padding:2px 0;text-align:start;font-size:var(--t-3);min-width:0;overflow-wrap:anywhere}
+  .m-staff .erp-table td::before{color:var(--muted);font-size:var(--t-2);font-weight:600}
+  .m-staff .erp-table td:nth-child(1)::before{content:'الاسم'}
+  .m-staff .erp-table td:nth-child(2)::before{content:'الإيميل'}
+  .m-staff .erp-table td:nth-child(3)::before{content:'الدور'}
+  .m-staff .erp-table td:nth-child(4)::before{content:'الحالة'}
+  .m-staff .erp-table td:nth-child(5){grid-template-columns:minmax(0,1fr);padding-top:var(--sp-2)}
+  .m-staff .erp-table td:nth-child(5)::before{content:none}
+  /* المخزون: التابس سطر واحد بيتزحلق بدل ما تتكسر */
+  .m-inventory .iv-tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .m-inventory .iv-tabs::-webkit-scrollbar{display:none}
+  .m-inventory .iv-tab{flex:0 0 auto}
+  /* مربع التحديد في كارت المنتج كان سايب لوحده فوق */
+  .m-inventory .iv-list input[type=checkbox]{display:none}
+  /* فلاتر الطلبات: شريط أفقي من غير سكرول بار باين */
+  .m-orders .mo-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .m-orders .mo-filters::-webkit-scrollbar{display:none}
+  .m-orders .mo-filters button{flex:0 0 auto}
+  /* التقارير: كروت ٢×٣ بدل عمود طويل */
+  .m-reports .erp-cards:not(.erp-card *){grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+  .m-reports .erp-stat{padding:var(--sp-3)}
+}
+@media (max-width:700px){.m-staff .erp-table td .stf-st{justify-self:start}}

@@ -1,6 +1,7 @@
 /* وحدة: invoices — فواتير المتجر (طلبات الموقع + فواتير يدوية).
-   كل فاتورة بتاخد رقم من counters/invoices ونسخة عامة في invoices_public/{token}
-   عشان العميلة تفتحها من غير تسجيل دخول (invoice.html?t=token).
+   كل فاتورة بتاخد رقم من counters/invoices ونسخة عامة في invoices_public/{token}.
+   صفحة الفاتورة العامة (invoice.html) مش موجودة، فمفيش لينك بيتبعت للعميلة:
+   الإرسال على واتساب متوقف والطباعة / PDF هي الطريق.
    الطباعة بتطبع كارت الفاتورة بس. */
 (function () {
   const ts = x => { const d = x && x.toDate ? x.toDate() : new Date(x); const n = d.getTime(); return isNaN(n) ? 0 : n; };
@@ -14,7 +15,6 @@
     return 'https://wa.me/' + d;
   };
   const newToken = () => { const b = new Uint8Array(16); crypto.getRandomValues(b); return Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); };
-  const invUrl = inv => location.origin + location.pathname.replace(/erp\.html$/, '') + 'invoice.html?t=' + inv.token;
 
   let api = null;   // بيفتح فاتورة جاهزة من شاشة الطلبات
   ERP.register({
@@ -80,7 +80,7 @@
         body.innerHTML = '<div class="iv-top iv-searchrow"><label>بحث (رقم / اسم / موبايل / طلب)<input id="iv-q" value="' + e(q) + '" placeholder="اكتب للبحث"></label>' +
           '<button class="erp-btn primary" id="iv-new">فاتورة جديدة</button><button class="erp-btn" id="iv-ref">تحديث</button>' +
           '<button class="erp-btn" id="iv-backfill" title="مرة واحدة: نسخة عامة لكل طلب وفاتورة قديمة">مزامنة النسخ العامة</button></div>' +
-          '<p class="erp-muted iv-hint">' + U.num(rows.length) + ' فاتورة · بإجمالي ' + U.money(total) + '. الفاتورة بتتزامن تلقائيًا مع نسخة عامة تبعتها للعميلة على واتساب.</p>' +
+          '<p class="erp-muted iv-hint">' + U.num(rows.length) + ' فاتورة · بإجمالي ' + U.money(total) + '. إرسال الفاتورة للعميلة حاليًا بالطباعة أو PDF.</p>' +
           '<div class="erp-card iv-scroll"><table class="erp-table"><thead><tr><th>الرقم</th><th>العميلة</th><th>الموبايل</th><th>التاريخ</th><th>الطلب</th><th>الإجمالي</th><th></th></tr></thead><tbody>' +
           (rows.length ? rows.map(i => '<tr><td><b dir="ltr">' + e(i.num) + '</b></td><td>' + e(i.name || '—') + '</td>' +
             '<td dir="ltr">' + (i.phone ? e(localPh(i.phone)) : '—') + '</td><td>' + U.date(i.createdAt) + '</td>' +
@@ -189,10 +189,10 @@
         const inv = cur;
         body.innerHTML = '<div class="iv-top"><button class="erp-btn" id="iv-back">← رجوع للفواتير</button>' +
           '<button class="erp-btn" id="iv-print">طباعة / PDF</button>' +
-          (inv.phone ? '<a class="erp-btn primary" id="iv-wa" target="_blank" rel="noopener" href="' + e(waLink(inv.phone) + '?text=' + encodeURIComponent('فاتورتك من رازميرا رقم ' + inv.num + ' بإجمالي ' + U.money(inv.total) + ' (دفع عند الاستلام) — التفاصيل: ' + invUrl(inv))) + '">إرسال للعميلة واتساب</a>' : '') +
+          (inv.phone ? '<button class="erp-btn" id="iv-wa" type="button" disabled title="الإرسال على واتساب متوقف مؤقتًا">إرسال للعميلة واتساب</button>' : '') +
           '<button class="erp-btn iv-danger" id="iv-del">حذف</button></div>' +
           '<div class="iv-view">' + card(inv) + '</div>' +
-          '<p class="erp-muted iv-hint">لينك العميلة: <span dir="ltr">' + e(invUrl(inv)) + '</span></p>';
+          (inv.phone ? '<p class="erp-muted iv-hint">إرسال واتساب متوقف مؤقتًا: اللينك اللي كان بيتبعت للعميلة مش موجود. اطبعي الفاتورة أو نزّليها PDF وابعتيها بنفسك.</p>' : '');
         body.querySelector('#iv-back').onclick = () => { view = 'list'; drawList(); };
         body.querySelector('#iv-print').onclick = () => window.print();
         body.querySelector('#iv-del').onclick = async () => {

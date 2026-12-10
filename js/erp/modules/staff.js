@@ -12,7 +12,7 @@ ERP.register({
       '<div class="erp-card"><h3>الفريق</h3><table class="erp-table"><thead><tr><th>الاسم</th><th>الإيميل</th><th>الدور</th><th>الحالة</th><th></th></tr></thead><tbody id="s-rows"></tbody></table></div></div>';
     const load = async () => {
       const rows = await ERP.data.list('staff', { force: true });
-      root.querySelector('#s-rows').innerHTML = rows.length ? rows.map(r => '<tr><td>' + U.esc(r.name) + '</td><td dir="ltr">' + U.esc(r.id) + '</td><td>' + (ERP.ROLES[r.role] ? ERP.ROLES[r.role].label : U.esc(r.role)) + '</td><td>' + (r.active === false ? 'موقوف' : 'شغال') + '</td><td><button class="erp-btn" data-t="' + U.esc(r.id) + '" data-a="' + (r.active === false ? 1 : 0) + '">' + (r.active === false ? 'تفعيل' : 'إيقاف') + '</button></td></tr>').join('') : '<tr><td colspan="5" class="erp-muted">لسه مفيش موظفين.</td></tr>';
+      root.querySelector('#s-rows').innerHTML = rows.length ? rows.map(r => '<tr><td>' + U.esc(r.name) + '</td><td dir="ltr">' + U.esc(r.id) + '</td><td>' + (ERP.ROLES[r.role] ? ERP.ROLES[r.role].label : U.esc(r.role)) + '</td><td>' + '<span class="stf-st ' + (r.active === false ? 'off' : 'on') + '">' + (r.active === false ? 'موقوف' : 'شغال') + '</span>' + '</td><td><button class="erp-btn" data-t="' + U.esc(r.id) + '" data-a="' + (r.active === false ? 1 : 0) + '">' + (r.active === false ? 'تفعيل' : 'إيقاف') + '</button></td></tr>').join('') : '<tr><td colspan="5" class="erp-muted">لسه مفيش موظفين.</td></tr>';
     };
     root.querySelector('#s-add').onclick = async () => {
       const email = root.querySelector('#s-email').value.trim().toLowerCase(), name = root.querySelector('#s-name').value.trim();
