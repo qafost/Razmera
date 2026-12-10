@@ -920,3 +920,22 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   .m-reports .erp-stat{padding:var(--sp-3)}
 }
 @media (max-width:700px){.m-staff .erp-table td .stf-st{justify-self:start}}
+
+/* ===== مراجعة تصميم — دفعة ٥: هيدر الموبايل أوفرح شوية + مفيش حقل بيتخبى تحت الشريط ===== */
+@media (max-width:700px){
+  /* الهيدر كان بياخد ~٢٢٥px من ٨٤٤px، فالفورم بيفتح مخنوق */
+  .topbar{padding:6px 12px 0}
+  .tb-head{min-height:32px}
+  .tb-title h1{font-size:var(--t-4);line-height:1.3}
+  #page-sub{font-size:11px;line-height:1.4;margin-top:1px}
+  .theme-toggle{width:30px;height:30px}
+  .tb-bar{margin-top:4px}
+  .tabs{gap:4px}
+  .tabs .tab{padding:5px 10px;min-height:32px;font-size:12px;border-radius:9px}
+  .tabs .tab .tab-t{font-size:12px}
+  .tabs .tab-x{width:18px;height:18px}
+  /* أي حقل أو كارت بيدخل الشاشة مايتغطاش بالشريط اللاصق */
+  input,select,textarea,.erp-card,.erp-row,button{scroll-margin-top:150px}
+  /* أول كارت في الصفحة يبدأ فورًا تحت الهيدر */
+  .erp-page{padding-top:10px}
+}
