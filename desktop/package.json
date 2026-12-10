@@ -1,7 +1,7 @@
 {
   "name": "razmera-desktop",
   "private": true,
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "RAZMERA ERP — تطبيق لينكس (Electron)",
   "main": "main.js",
   "author": {

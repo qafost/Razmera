@@ -39,8 +39,8 @@ ERP.register({
         '<span class="dq-t">' + q.label + '</span></button>').join('') + '</div>' : '') +
       '</div>';
     root.querySelectorAll('[data-qmod]').forEach(b => b.onclick = () => ERP.open(b.dataset.qmod, null, !!b.dataset.qnew));
-    const nb = root.querySelector('[data-newsale]');
-    if (nb) nb.onclick = () => ERP.open('sales', null, true);
+    /* زرار «+ فاتورة جديدة» بيتعالج في shell.js (مستمع واحد على document).
+       كان هنا onclick كمان، فالضغطة الواحدة كانت بتفتح فاتورتين. */
 
     const today = U.dayKey(), from = U.dayKey(new Date(Date.now() - 6 * 864e5));
     let days = [];

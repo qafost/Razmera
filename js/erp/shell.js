@@ -557,6 +557,17 @@
     if (t.closest('#signout')) { if (ERP._auth) ERP._auth.signOut().then(() => location.reload()); else location.reload(); return; }
     if (!t.closest('.side') && !t.closest('#nav-toggle')) closeDrawer();
   });
+  /* أوامر قوائم تطبيق سطح المكتب (ملف > فاتورة جديدة / فاتورة مشتريات).
+     كل أمر بيتنفّذ مرة واحدة بس — نفس مستمع الـ document هو اللي بيفتح الشاشات. */
+  (function desktopMenu() {
+    const api = window.RAZMERA_DESKTOP_API;
+    if (!api || !api.onMenu) return;
+    api.onMenu(cmd => {
+      if (cmd === 'new-sale') ERP.open('sales', null, true);
+      else if (cmd === 'new-purchase') ERP.open('purchases', { kind: 'invoice' }, true);
+    });
+  })();
+
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeDrawer();
     if (e.key === 'F11') { e.preventDefault(); document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
