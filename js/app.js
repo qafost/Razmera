@@ -190,12 +190,14 @@ function pSoldOut(p) {
   return Number(p.stock) === 0;
 }
 
-function productCard(p) {
+function productCard(p, i) {
+  /* أول 4 كروت (أول صف ظاهر) تتحمل فورًا، الباقي lazy */
+  const ld = (typeof i === 'number' && i < 4) ? 'eager' : 'lazy';
   const sold = pSoldOut(p);
   const oldPrice = p.oldPrice ? `<s>${p.oldPrice.toLocaleString('en-EG')}</s>` : '';
   const real = safeImg(p.image);
   const img = p.image
-    ? `<img class="real" src="${esc(real)}"${rzSet(real)} alt="${esc(p.name)}" loading="lazy">`
+    ? `<img class="real" src="${esc(real)}"${rzSet(real)} alt="${esc(p.name)}" loading="${ld}"${ld === 'eager' ? ' fetchpriority="high"' : ' decoding="async"'}>`
     : '';
   /* الصورة التانية بتظهر على الهوفر وعلى اللمس — أول صورة بس هي اللي في الكارت */
   const second = (p.images && p.images[1]) ? p.images[1] : '';

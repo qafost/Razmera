@@ -65,14 +65,16 @@ window.RZ_SHOP = (function () {
   const HEART = '<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-heart"/></svg>';
   const PLUS = '<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-plus"/></svg>';
 
-  function card(p) {
+  function card(p, i) {
+    /* أول 4 كروت (أول صف ظاهر) تتحمل فورًا، الباقي lazy */
+    const ld = (typeof i === 'number' && i < 4) ? 'eager' : 'lazy';
     const href = 'product.html?id=' + encodeURIComponent(p.id);
     const sale = p.oldPrice && p.oldPrice > p.price;
     const badge = p.isNew ? 'جديد' : (sale ? 'عرض' : (p.bestseller ? 'الأكثر مبيعًا' : ''));
     const cat = badge ? `<span class="tag">${esc(badge)}</span>` : '';
     const on = wishSet().has(p.id) ? ' on' : '';
     return `<article class="pcard">
-      <div class="ph"><img class="real" src="${esc(pic(p))}"${rzSet(pic(p))} alt="${esc(p.name)}" loading="lazy">${(p.images && p.images[1]) ? `<img class="alt" src="${esc(p.images[1])}"${rzSet(p.images[1])} alt="" aria-hidden="true" loading="lazy">` : ''}</div>
+      <div class="ph"><img class="real" src="${esc(pic(p))}"${rzSet(pic(p))} alt="${esc(p.name)}" loading="${ld}"${ld === 'eager' ? ' fetchpriority="high"' : ' decoding="async"'}>${(p.images && p.images[1]) ? `<img class="alt" src="${esc(p.images[1])}"${rzSet(p.images[1])} alt="" aria-hidden="true" loading="lazy">` : ''}</div>
       <a class="cardlink" href="${href}" aria-label="${esc(p.name)}"></a>
       ${cat}
       <button class="heart${on}" type="button" data-wish="${esc(p.id)}" aria-label="أضيفي ${esc(p.name)} للمفضلة">${HEART}</button>
