@@ -1104,3 +1104,39 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   .m-orders .erp-btn{min-height:44px}
   .m-orders{padding-bottom:96px}
 }
+
+/* ==========================================================================
+   دفعة ١٥) الموبايل: الحسابات — صناديق الخزن ٢×٢ وأزرار ٤٤px
+   ========================================================================== */
+@media (max-width:700px){
+  .m-accounts .erp-cards{grid-template-columns:1fr 1fr;gap:8px}
+  .m-accounts .erp-stat{padding:10px 12px;min-height:0}
+  .m-accounts .erp-stat>span,.m-accounts .erp-stat small{font-size:var(--t-1)}
+  .m-accounts .erp-stat b{font-size:var(--t-5);line-height:1.3}
+  .m-accounts .erp-stat.m-accounts-total{grid-column:1/-1}
+  .m-accounts .erp-row.m-accounts-actions{flex-wrap:wrap;overflow:visible;gap:8px}
+  .m-accounts .erp-row.m-accounts-actions>*{min-height:44px;flex:1 1 calc(50% - 8px)}
+  .m-accounts .erp-row.m-accounts-actions .erp-btn{min-height:44px}
+  .m-accounts{padding-bottom:96px}
+}
+@media (max-width:700px){
+  /* جداول الحسابات: بتتظبط على عرض الشاشة بدل السحب الأفقي */
+  .m-accounts .erp-card{overflow:hidden}
+  .m-accounts .erp-table{width:100%;table-layout:fixed;min-width:0}
+  .m-accounts .erp-table th,.m-accounts .erp-table td{
+    font-size:var(--t-1);padding:6px 4px;white-space:normal;word-break:break-word;text-align:center;
+  }
+  .m-accounts .erp-table td:first-child,.m-accounts .erp-table th:first-child{white-space:nowrap}
+  .m-accounts .erp-table td:last-child,.m-accounts .erp-table th:last-child{text-align:start}
+  /* صف الشهر في ربح وخسارة الشهر */
+  .m-accounts .erp-card>.erp-row>*{min-height:44px}
+}
+@media (max-width:700px){
+  .main .m-accounts input[type=month],.main .m-accounts input:not([type=checkbox]):not([type=radio]){min-height:44px;font-size:var(--t-4)}
+  .m-accounts .erp-row>*{min-height:44px}
+}
+@media (max-width:700px){
+  /* رؤوس الجداول تتلف على المسافة بس، مش في نص الكلمة */
+  .m-accounts .erp-table th{word-break:normal;overflow-wrap:normal;line-height:1.35;padding:6px 3px}
+  .m-accounts .erp-table td{word-break:normal;overflow-wrap:normal;padding:6px 3px}
+}
