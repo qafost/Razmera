@@ -308,6 +308,27 @@
       });
     }
 
+    /* شريط شراء ثابت على الموبايل، يظهر لما زر الإضافة الأصلي يغيب عن الشاشة */
+    (function () {
+      var mainAdd = document.getElementById('pd-add');
+      if (!mainAdd) return;
+      var bar = document.createElement('div');
+      bar.className = 'buybar';
+      bar.innerHTML = '<div class="bb-info"><span class="bb-name">' + S.esc(p.name) + '</span>' +
+        '<span class="bb-price">' + priceTxt + '</span></div>' +
+        '<button class="bb-btn" type="button">أضيفي للسلة</button>';
+      document.body.appendChild(bar);
+      bar.querySelector('.bb-btn').addEventListener('click', function () { mainAdd.click(); });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+          var visible = entries[0].isIntersecting;
+          var show = !visible && window.scrollY > 220;
+          bar.classList.toggle('on', show);
+          document.body.classList.toggle('buy-sticky', show);
+        }, { threshold: 0 }).observe(mainAdd);
+      }
+    })();
+
     var step = document.getElementById('pd-qty-box');
     var stepMinus = step.querySelector('[data-q="-1"]');
     var stepPlus = step.querySelector('[data-q="1"]');
