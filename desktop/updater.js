@@ -19,6 +19,8 @@ let status = { state: 'idle', version: app.getVersion(), percent: 0 };
 
 function send(patch) {
   status = Object.assign({}, status, patch, { at: Date.now() });
+  /* سطر في اللوج لكل تغيير حالة — بيفيد في اختبار التحديث وللدعم */
+  try { console.log('[update] ' + status.state + (status.latest ? ' -> ' + status.latest : '') + (status.percent ? ' ' + status.percent + '%' : '')); } catch (e) { /* */ }
   const w = win && !win.isDestroyed() ? win : BrowserWindow.getAllWindows()[0];
   if (w && w.webContents) w.webContents.send('update:status', status);
 }
