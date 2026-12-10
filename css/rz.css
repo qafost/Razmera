@@ -1849,3 +1849,5 @@ main .wrap > div{border-radius:3px!important}
 
 /* زر التتبع */
 body a.cta,body button.cta,body .cta{border-radius:3px}
+
+main .cta,main a.cta,main button.cta{border-radius:3px!important}
