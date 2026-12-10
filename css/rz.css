@@ -1837,3 +1837,9 @@ body.home .duo .cat .label,.cart-sum,.co-card,.acct-card,.drawer-panel{border-ra
 .pd2-sizetable th{font-size:12px;letter-spacing:.08em;color:#7D6334;font-weight:400}
 .pd2-sizetable td{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){.pd2-sheetbd,.pd2-sheetbox{transition:none}}
+
+/* السلة والدفع: نفس الحواف ٢–٤px على الصناديق والمدخلات */
+main .wrap > div{border-radius:3px}
+body .co-wrap input,body .co-wrap select,body .co-wrap textarea,
+body .phone-wrap,body .phone-wrap input,body .field input,body .field select,body .field textarea,
+.co-empty,.link-box{border-radius:3px}
