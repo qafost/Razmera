@@ -273,17 +273,27 @@ service cloud.firestore {
     }
     match /dailyStats/{day} {                      // مبيعات وعدد وطرق دفع. من غير تكلفة أو ربح.
       allow read: if hasRole(['owner', 'accountant', 'cashier']);
-      /* الكتابة من الكاشير والمخزن بس، وبأرقام حقيقية — مفيش نص
-         ولا قيم سالبة ولا حقل زيادة. */
+      /* الـ ERP بيبني الحقول عدّادات زيادة: salesCount, salesTotal,
+         salesDiscount, pay_<طريقة الدفع>, units_<id الصنف>, rev_<id الصنف>.
+         أسماء الأصناف متغيّرة، فمينفعش نحصر أسماء الحقول زي الأول: الليستة
+         القديمة (sales/orders/cash/wallet/instapay/returns) كانت أسماء
+         المتجر القديم، ومكانتش بتطابق اللي الـ ERP بيكتبه — وكل فاتورة
+         كانت بترجع permission-denied لأن hasOnly بترفض أي حقل برّه الليستة.
+         بنحصر عدد الحقول، وبنفحص العدّادات المعروفة أرقام موجبة. */
       allow create, update: if hasRole(['owner', 'cashier', 'warehouse'])
-        && request.resource.data.keys().hasOnly(['date', 'sales', 'orders', 'cash', 'wallet',
-                                                  'instapay', 'returns', 'updatedAt'])
-        && (!request.resource.data.keys().hasAny(['sales']) || isNum(request.resource.data.sales, 0, 100000000))
-        && (!request.resource.data.keys().hasAny(['orders']) || isIntField(request.resource.data.orders, 0, 100000))
-        && (!request.resource.data.keys().hasAny(['cash']) || isNum(request.resource.data.cash, 0, 100000000))
-        && (!request.resource.data.keys().hasAny(['wallet']) || isNum(request.resource.data.wallet, 0, 100000000))
-        && (!request.resource.data.keys().hasAny(['instapay']) || isNum(request.resource.data.instapay, 0, 100000000))
-        && (!request.resource.data.keys().hasAny(['returns']) || isNum(request.resource.data.returns, 0, 100000000));
+        && request.resource.data.keys().size() > 0
+        && request.resource.data.keys().size() <= 500
+        && (!request.resource.data.keys().hasAny(['salesCount']) || isNum(request.resource.data.salesCount, 0, 100000000))
+        && (!request.resource.data.keys().hasAny(['salesTotal']) || isNum(request.resource.data.salesTotal, 0, 1000000000))
+        && (!request.resource.data.keys().hasAny(['salesDiscount']) || isNum(request.resource.data.salesDiscount, 0, 1000000000))
+        && (!request.resource.data.keys().hasAny(['ordersCount']) || isNum(request.resource.data.ordersCount, 0, 100000))
+        && (!request.resource.data.keys().hasAny(['returnsTotal']) || isNum(request.resource.data.returnsTotal, 0, 1000000000))
+        && (!request.resource.data.keys().hasAny(['expensesTotal']) || isNum(request.resource.data.expensesTotal, 0, 1000000000))
+        && (!request.resource.data.keys().hasAny(['purchasesTotal']) || isNum(request.resource.data.purchasesTotal, 0, 1000000000))
+        && (!request.resource.data.keys().hasAny(['pay_cash']) || isNum(request.resource.data.pay_cash, -100000000, 1000000000))
+        && (!request.resource.data.keys().hasAny(['pay_vodafone']) || isNum(request.resource.data.pay_vodafone, -100000000, 1000000000))
+        && (!request.resource.data.keys().hasAny(['pay_instapay']) || isNum(request.resource.data.pay_instapay, -100000000, 1000000000))
+        && (!request.resource.data.keys().hasAny(['pay_other']) || isNum(request.resource.data.pay_other, -100000000, 1000000000));
       allow delete: if isAdmin();
     }
 
