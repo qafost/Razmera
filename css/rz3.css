@@ -46,6 +46,7 @@
 @media (min-width:1024px){:root{--gutter:56px;--hdr-h:84px}}
 
 /* ===== أساس ===== */
+*,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
   background:var(--color-page);
@@ -537,3 +538,10 @@ html[dir="rtl"] .cartdrawer{transform:translateX(-100%)}
 .cartdrawer .total-row b{font-weight:600}
 .cartdrawer .foot-note{font-size:12px;color:var(--color-text-tertiary);margin:var(--s-3) 0 0;text-align:center}
 .cartdrawer .cta{width:100%}
+
+/* بطاقة قسم بدون صورة: بانل تحريري */
+.duo .cat.txt{background:var(--color-accent-soft);display:flex;align-items:flex-end}
+.duo .cat.txt::before{content:"";position:absolute;inset:14px;border:1px solid rgba(164,139,97,.4);border-radius:calc(var(--r-md) - 2px)}
+.duo .cat.txt .label{background:none;color:var(--color-ink);padding:18px}
+.duo .cat.txt .label b{font-size:20px;color:var(--color-ink)}
+.duo .cat.txt .label span{color:var(--color-text-secondary);opacity:1}
