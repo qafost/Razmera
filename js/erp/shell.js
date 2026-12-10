@@ -420,15 +420,13 @@
             return '<button class="side-item' + (on ? ' on' : '') + '" data-nav="' + it.mods[0] + '">' +
               '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[it.icon] || ICONS.box) + '</svg><span>' + it.label + '</span></button>';
           }
-          const anyOn = it.mods.includes(cur);
-          const subOpen = open[it.id] === true || (open[it.id] !== false && anyOn);
-          return '<div class="side-sub' + (subOpen ? ' open' : '') + '">' +
-            '<button class="side-item parent' + (anyOn ? ' on' : '') + '" data-subtoggle="' + it.id + '" aria-expanded="' + subOpen + '">' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[it.icon] || ICONS.box) + '</svg><span>' + it.label + '</span><i class="side-caret" aria-hidden="true"></i></button>' +
-            '<div class="side-kids">' + it.mods.map(id => {
-              const mm = ERP.modules[id];
-              return '<button class="side-kid' + (cur === id ? ' on' : '') + '" data-nav="' + id + '">' + mm.title + '</button>';
-            }).join('') + '</div></div>';
+          /* بند فيه أكتر من شاشة: بيتفرّد سطور عادية بدل مستوى تاني من الفتح والقفل،
+             عشان اسم البند مكانش بيتكرر مرتين (المخزون > المخزون) */
+          return it.mods.map(id => {
+            const mm = ERP.modules[id];
+            return '<button class="side-item' + (cur === id ? ' on' : '') + '" data-nav="' + id + '">' +
+              '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[it.icon] || ICONS.box) + '</svg><span>' + mm.title + '</span></button>';
+          }).join('');
         }).join('') + '</div></div>';
     }).join('');
   }
