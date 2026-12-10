@@ -192,7 +192,7 @@ html[dir="rtl"] .drawer-panel{transform:translateX(-100%)}
 /* ===== شبكة المنتجات ===== */
 .grid2,.grid12{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-7) var(--s-3)}
 @media (min-width:768px){.grid2,.grid12{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-8) var(--s-5)}}
-@media (min-width:1280px){.grid12{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-8) var(--s-6)}}
+@media (min-width:1280px){.grid2,.grid12{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-8) var(--s-6)}}
 
 /* ===== كارت المنتج ===== */
 .pcard{
@@ -311,7 +311,7 @@ html[dir="rtl"] .drawer-panel{transform:translateX(-100%)}
 }
 .hero-track{
   position:relative;inset:auto;
-  width:100%;aspect-ratio:4/5;max-height:68svh;overflow:hidden;
+  width:100%;aspect-ratio:1/1;max-height:40svh;overflow:hidden;
   background:var(--color-surface-muted);
 }
 .hero-slide{position:absolute;inset:0;display:block;opacity:0;transition:opacity .5s ease-out}
@@ -346,6 +346,7 @@ html[dir="rtl"] .drawer-panel{transform:translateX(-100%)}
 .hero-dots .hero-dot.is-active{background:var(--color-ink)}
 .hero-progress{position:static;inset:auto;height:1px;background:var(--color-line);margin:var(--s-4) var(--gutter) 0}
 .hero-progress i{background:var(--color-accent)}
+@media (min-width:768px){.hero-track{aspect-ratio:4/5;max-height:600px}}
 @media (min-width:1024px){
   .hero{
     display:grid;grid-template-columns:1.2fr .8fr;align-items:center;
@@ -361,10 +362,10 @@ html[dir="rtl"] .drawer-panel{transform:translateX(-100%)}
 
 /* ===== شريط المزايا ===== */
 .promise{
-  display:flex;gap:0;margin:var(--s-6) var(--gutter) 0;padding:var(--s-4) 0;
+  display:flex;gap:0;margin:var(--s-5) var(--gutter) 0;padding:var(--s-3) 0;
   border-block:1px solid var(--color-line);background:transparent;
 }
-.promise .f{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11.5px;color:var(--color-text-secondary)}
+.promise .f{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:11px;line-height:1.3;color:var(--color-text-secondary)}
 .promise .f svg{width:20px;height:20px;stroke:var(--color-accent);fill:none;stroke-width:1.6}
 .promise .sep{display:none}
 @media (min-width:768px){
