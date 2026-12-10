@@ -477,3 +477,14 @@ body.product .pd2{max-width:var(--container);margin-inline:auto;padding:var(--s-
 .buybar .bb-price{font-size:15px;font-weight:600;color:var(--color-ink)}
 .buybar .bb-btn{min-height:46px;padding:0 22px;background:var(--color-ink);color:var(--color-surface);border:0;border-radius:var(--r-xs);font-size:14px;font-weight:600;cursor:pointer}
 @media (min-width:1024px){.buybar{display:none!important}}
+
+/* ترتيب صفوف الشراء في صفحة المنتج */
+.pd2-actions{grid-template-columns:auto 1fr!important;align-items:center}
+.pd2-actions .pd2-lbl{grid-column:1/-1;grid-row:1}
+.pd2-step{grid-column:1;grid-row:2;justify-self:start}
+.pd2-price{grid-column:2;grid-row:2;justify-self:end;align-self:center}
+.pd2-add{grid-column:1/-1;grid-row:3;margin-top:var(--s-2)}
+.pd-crumbs{padding:var(--s-4) var(--gutter) 0;max-width:var(--container);margin-inline:auto}
+@media (min-width:1024px){.pd-crumbs{padding-top:var(--s-5)}}
+.pd-crumbs .crumbs{margin-bottom:0}
+.pd-crumbs .crumbs span:last-child{color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}

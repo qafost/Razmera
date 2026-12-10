@@ -78,6 +78,9 @@
       : '';
 
     root.innerHTML =
+      '<div class="pd-crumbs"><nav class="crumbs" aria-label="مسار"><a href="index.html">الرئيسية</a><span>/</span>' +
+      '<a href="shop.html' + (p.category ? '?cat=' + encodeURIComponent(p.category) : '') + '">المتجر</a><span>/</span>' +
+      '<span>' + S.esc(p.name) + '</span></nav></div>' +
       '<div class="pd-frame">' +
       '<article class="pd-card">' +
         '<div class="pd2-photo"><img id="pd-img" src="' + S.esc(imgs[0]) + '" alt="' + S.esc(p.name) + '"></div>' +
