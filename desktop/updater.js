@@ -2,20 +2,36 @@
    RAZMERA — التحديثات الفورية
    - بيسأل GitHub Releases أول ما التطبيق يفتح، وبعدها كل نص ساعة
    - بينزّل النسخة الجديدة لوحده في الخلفية
-   - بيقول جوه التطبيق إن فيه تحديث جاهز، والتطبيق نفسه بيقفل ويثبّت
-   - لينكس: بيشتغل مع AppImage. نسخة deb مبتقدرش تحدّث نفسها (دي حقيقة
-     الحزم مش عيب في التطبيق) فبتقول للمستخدم ينزّل deb الجديد.
-   - ويندوز: بيشتغل مع المثبّت NSIS. النسخة portable ملف واحد مش بتحدّث نفسها.
+   - بيقول جوه التطبيق إن فيه تحديث جاهز
+   - التثبيت حسب نوع النسخة:
+       AppImage → بيستبدل الملف نفسه (electron-updater)
+       deb      → بينزّل ملف deb الجديد ويثبّته بـ pkexec dpkg -i
+                  (طلب كلمة سر واحد من النظام)
+       Setup    → مثبّت ويندوز NSIS (electron-updater)
+       portable → ملف واحد، مبتحدّثش نفسها
    ============================================================ */
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, shell } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs');
+const https = require('node:https');
+const { spawn } = require('node:child_process');
 
+const OWNER = 'qafost';
+const REPO = 'Razmera';
 const FIRST_CHECK_MS = 8 * 1000;      // بعد ما النافذة تفتح وتستقر
 const INTERVAL_MS = 30 * 60 * 1000;   // كل نص ساعة
+const API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/releases/latest';
+const UA = 'RAZMERA-Desktop-Updater';
 
 let autoUpdater = null;
 let win = null;
 let timer = null;
 let status = { state: 'idle', version: app.getVersion(), percent: 0 };
+
+/* مسار ملف deb اللي اتنزّل، لو النسخة deb */
+let debFile = null;
+let debVersion = null;
+let debBusy = false;
 
 function send(patch) {
   status = Object.assign({}, status, patch, { at: Date.now() });
@@ -25,14 +41,200 @@ function send(patch) {
   if (w && w.webContents) w.webContents.send('update:status', status);
 }
 
-/* نوع النسخة: هو اللي بيحدد إذا كانت بتحدّث نفسها ولا لأ */
+/* ---------- نوع النسخة ---------- */
+/* deb بيتثبّت في /opt/Razmera، وده اللي بيميّزه عن AppImage */
+function isDebInstall() {
+  try {
+    const exe = fs.realpathSync(process.execPath);
+    if (exe.indexOf('/opt/') === 0) return true;
+    const info = '/var/lib/dpkg/info';
+    for (const f of fs.readdirSync(info)) {
+      if (!f.endsWith('.list')) continue;
+      try {
+        const t = fs.readFileSync(path.join(info, f), 'utf8');
+        if (t.indexOf(exe) !== -1) return true;
+      } catch (e) { /* ملف مش مقروء */ }
+    }
+  } catch (e) { /* مش ديبيان/أوبونتو */ }
+  return false;
+}
+
 function flavor() {
-  if (process.platform === 'linux') return process.env.APPIMAGE ? 'appimage' : 'deb';
+  /* مفتاح للاختبار بس — بيسمح بتشغيل مسار deb من غير تثبيت حقيقي */
+  const forced = process.env.RAZMERA_UPDATE_FLAVOR;
+  if (forced) return forced;
+  if (process.platform === 'linux') {
+    if (process.env.APPIMAGE) return 'appimage';
+    if (process.env.SNAP) return 'snap';
+    if (process.env.FLATPAK_ID) return 'flatpak';
+    return isDebInstall() ? 'deb' : 'unpacked';
+  }
   if (process.platform === 'win32') return process.env.PORTABLE_EXECUTABLE_DIR ? 'portable' : 'nsis';
   return 'other';
 }
-const SELF_UPDATE_OK = { appimage: true, nsis: true };
+const SELF_UPDATE_OK = { appimage: true, nsis: true, deb: true };
 
+/* ---------- أدوات ---------- */
+function vnum(v) {
+  return String(v || '').replace(/^desktop-v/i, '').replace(/^v/i, '').split(/[.+-]/).map(function (x) { return parseInt(x, 10) || 0; });
+}
+function newer(a, b) {
+  const A = vnum(a), B = vnum(b);
+  for (let i = 0; i < Math.max(A.length, B.length); i++) {
+    const x = A[i] || 0, y = B[i] || 0;
+    if (x > y) return true;
+    if (x < y) return false;
+  }
+  return false;
+}
+
+function getJson(url, depth) {
+  depth = depth || 0;
+  return new Promise(function (resolve, reject) {
+    const req = https.get(url, { headers: { 'User-Agent': UA, Accept: 'application/vnd.github+json' } }, function (res) {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && depth < 4) {
+        res.resume();
+        return getJson(res.headers.location, depth + 1).then(resolve, reject);
+      }
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error('HTTP ' + res.statusCode)); }
+      let d = '';
+      res.setEncoding('utf8');
+      res.on('data', function (c) { d += c; });
+      res.on('end', function () { try { resolve(JSON.parse(d)); } catch (e) { reject(e); } });
+    });
+    req.on('error', reject);
+    req.setTimeout(20000, function () { req.destroy(new Error('timeout')); });
+  });
+}
+
+/* تنزيل ملف كبير مع نسبة تقدّم */
+function download(url, dest, onPercent, depth) {
+  depth = depth || 0;
+  return new Promise(function (resolve, reject) {
+    const req = https.get(url, { headers: { 'User-Agent': UA, Accept: 'application/octet-stream' } }, function (res) {
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && depth < 6) {
+        res.resume();
+        return download(res.headers.location, dest, onPercent, depth + 1).then(resolve, reject);
+      }
+      if (res.statusCode !== 200) { res.resume(); return reject(new Error('HTTP ' + res.statusCode)); }
+      const total = parseInt(res.headers['content-length'] || '0', 10) || 0;
+      let got = 0, lastPct = -1;
+      const tmp = dest + '.part';
+      const out = fs.createWriteStream(tmp);
+      res.on('data', function (c) {
+        got += c.length;
+        if (total) {
+          const p = Math.round((got / total) * 100);
+          if (p !== lastPct) { lastPct = p; try { onPercent(p); } catch (e) { /* */ } }
+        }
+      });
+      res.pipe(out);
+      out.on('finish', function () {
+        out.close(function () {
+          try {
+            if (total && got !== total) throw new Error('نزّل ' + got + ' من ' + total);
+            if (fs.existsSync(dest)) fs.unlinkSync(dest);
+            fs.renameSync(tmp, dest);
+            resolve({ bytes: got });
+          } catch (e) { reject(e); }
+        });
+      });
+      out.on('error', reject);
+      res.on('error', reject);
+    });
+    req.on('error', reject);
+    req.setTimeout(120000, function () { req.destroy(new Error('timeout')); });
+  });
+}
+
+/* ---------- مسار deb ---------- */
+function debDir() {
+  const d = path.join(app.getPath('userData'), 'updates');
+  try { fs.mkdirSync(d, { recursive: true }); } catch (e) { /* */ }
+  return d;
+}
+
+function debCheck() {
+  if (debBusy) return Promise.resolve(status);
+  debBusy = true;
+  send({ state: 'checking' });
+  return getJson(API).then(function (rel) {
+    const latest = String(rel.tag_name || '').replace(/^desktop-v/i, '').replace(/^v/i, '');
+    if (!latest || !newer(latest, app.getVersion())) {
+      send({ state: 'current', latest: app.getVersion() });
+      debBusy = false;
+      return status;
+    }
+    const asset = (rel.assets || []).filter(function (a) { return /amd64\.deb$/i.test(a.name); })[0];
+    if (!asset) {
+      send({ state: 'error', message: 'النسخة الجديدة مفيهاش ملف deb' });
+      debBusy = false;
+      return status;
+    }
+    send({ state: 'available', latest: latest });
+    const dest = path.join(debDir(), 'Razmera-' + latest + '-amd64.deb');
+    return download(asset.browser_download_url, dest, function (p) {
+      send({ state: 'downloading', latest: latest, percent: p });
+    }).then(function (r) {
+      debFile = dest;
+      debVersion = latest;
+      send({ state: 'ready', latest: latest, percent: 100, size: r.bytes });
+      debBusy = false;
+      return status;
+    });
+  }).catch(function (e) {
+    debBusy = false;
+    send({ state: 'error', message: String((e && e.message) || e).slice(0, 200) });
+    return status;
+  });
+}
+
+/* التثبيت: pkexec بيسأل كلمة السر مرة واحدة، وبعدها dpkg بيثبّت.
+   لو dpkg فشل بسبب اعتماديات، apt بيكمّل في نفس الطلب. */
+function debInstall() {
+  if (!debFile || !fs.existsSync(debFile)) return { ok: false, state: status.state };
+  if (status.state === 'installing') return { ok: true, state: 'installing' };
+  send({ state: 'installing', message: 'هتظهرلك نافذة كلمة السر مرة واحدة' });
+
+  const script = 'dpkg -i "$1" || apt-get install -y "$1"';
+  let child;
+  try {
+    child = spawn('pkexec', ['sh', '-c', script, 'razmera-update', debFile], { stdio: 'ignore', detached: false });
+  } catch (e) {
+    send({ state: 'manual', message: 'مفيش pkexec على الجهاز' });
+    return { ok: false, state: 'manual' };
+  }
+
+  child.on('error', function (err) {
+    /* pkexec مش موجود أو مش قابل للتشغيل */
+    send({ state: 'manual', message: String((err && err.message) || err).slice(0, 120) });
+  });
+  child.on('exit', function (code) {
+    if (code === 0) {
+      send({ state: 'installed', latest: debVersion });
+      setTimeout(function () { try { app.relaunch(); } catch (e) { /* */ } app.exit(0); }, 1500);
+      return;
+    }
+    if (code === 126 || code === 127) {
+      /* اتلغى أو مفيش تصريح — الحل إنه يفتح الملف بنفسه */
+      send({ state: 'manual', message: 'التثبيت محتاج كلمة السر' });
+      return;
+    }
+    send({ state: 'error', message: 'التثبيت مكملش (كود ' + code + ')' });
+  });
+  return { ok: true, state: 'installing' };
+}
+
+/* لو التثبيت التلقائي مش ممكن: نفتح ملف deb في متجر البرامج */
+function debOpenFile() {
+  if (!debFile || !fs.existsSync(debFile)) return Promise.resolve({ ok: false });
+  return shell.openPath(debFile).then(function (err) {
+    if (err) send({ state: 'manual', message: err.slice(0, 120) });
+    return { ok: !err, path: debFile };
+  });
+}
+
+/* ---------- التشغيل ---------- */
 function init(opts) {
   win = (opts && opts.window) || null;
   const kind = flavor();
@@ -40,6 +242,14 @@ function init(opts) {
 
   if (!app.isPackaged) { send({ state: 'dev' }); return; }
   if (!SELF_UPDATE_OK[kind]) { send({ state: 'unsupported' }); return; }
+
+  /* لينكس deb: مسار خاص بينزّل الحزمة ويثبّتها */
+  if (kind === 'deb') {
+    setTimeout(debCheck, FIRST_CHECK_MS);
+    timer = setInterval(debCheck, INTERVAL_MS);
+    app.on('before-quit', function () { if (timer) clearInterval(timer); });
+    return { check: debCheck };
+  }
 
   try {
     autoUpdater = require('electron-updater').autoUpdater;
@@ -53,16 +263,16 @@ function init(opts) {
   autoUpdater.allowDowngrade = false;
   autoUpdater.logger = null;
 
-  autoUpdater.on('checking-for-update', () => send({ state: 'checking' }));
-  autoUpdater.on('update-available', (info) => send({ state: 'available', latest: info && info.version }));
-  autoUpdater.on('update-not-available', (info) => send({ state: 'current', latest: (info && info.version) || status.version }));
-  autoUpdater.on('download-progress', (p) => send({ state: 'downloading', percent: Math.round((p && p.percent) || 0) }));
-  autoUpdater.on('update-downloaded', (info) => send({ state: 'ready', latest: info && info.version, percent: 100 }));
-  autoUpdater.on('error', (err) => send({ state: 'error', message: String((err && err.message) || err).slice(0, 200) }));
+  autoUpdater.on('checking-for-update', function () { send({ state: 'checking' }); });
+  autoUpdater.on('update-available', function (info) { send({ state: 'available', latest: info && info.version }); });
+  autoUpdater.on('update-not-available', function (info) { send({ state: 'current', latest: (info && info.version) || status.version }); });
+  autoUpdater.on('download-progress', function (p) { send({ state: 'downloading', percent: Math.round((p && p.percent) || 0) }); });
+  autoUpdater.on('update-downloaded', function (info) { send({ state: 'ready', latest: info && info.version, percent: 100 }); });
+  autoUpdater.on('error', function (err) { send({ state: 'error', message: String((err && err.message) || err).slice(0, 200) }); });
 
-  const check = () => {
+  const check = function () {
     if (!autoUpdater) return Promise.resolve(status);
-    return autoUpdater.checkForUpdates().catch((e) => {
+    return autoUpdater.checkForUpdates().catch(function (e) {
       send({ state: 'error', message: String((e && e.message) || e).slice(0, 200) });
       return status;
     });
@@ -70,25 +280,34 @@ function init(opts) {
 
   setTimeout(check, FIRST_CHECK_MS);
   timer = setInterval(check, INTERVAL_MS);
-  app.on('before-quit', () => { if (timer) clearInterval(timer); });
+  app.on('before-quit', function () { if (timer) clearInterval(timer); });
 
-  return { check };
+  return { check: check };
 }
 
-/* التثبيت: بيقفل التطبيق ويثبّت النسخة اللي اتنزّلت ويفتحه تاني */
+/* التثبيت */
 function installNow() {
+  if (flavor() === 'deb') return debInstall();
   if (!autoUpdater || status.state !== 'ready') return { ok: false, state: status.state };
-  setTimeout(() => { try { autoUpdater.quitAndInstall(false, true); } catch (e) { /* */ } }, 200);
+  setTimeout(function () { try { autoUpdater.quitAndInstall(false, true); } catch (e) { /* */ } }, 200);
   return { ok: true };
 }
 
 function checkNow() {
+  if (flavor() === 'deb') return debCheck();
   if (!autoUpdater) return Promise.resolve(status);
   send({ state: 'checking' });
-  return autoUpdater.checkForUpdates().then(() => status).catch((e) => {
+  return autoUpdater.checkForUpdates().then(function () { return status; }).catch(function (e) {
     send({ state: 'error', message: String((e && e.message) || e).slice(0, 200) });
     return status;
   });
 }
 
-module.exports = { init, installNow, checkNow, getStatus: () => status, flavor };
+module.exports = {
+  init: init,
+  installNow: installNow,
+  checkNow: checkNow,
+  openFile: debOpenFile,
+  getStatus: function () { return status; },
+  flavor: flavor
+};

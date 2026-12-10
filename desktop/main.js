@@ -163,13 +163,16 @@ function buildMenu() {
 async function checkUpdatesFromMenu() {
   const st = updater.getStatus();
   if (st.state === 'unsupported') {
-    const f = st.flavor === 'deb' ? 'نسخة deb' : 'نسخة portable';
+    const why = {
+      portable: ['نسخة portable', 'نسخة portable ملف واحد ومبتحدّثش نفسها. نزّل المثبّت Setup عشان التحديث يشتغل لوحده.'],
+      unpacked: ['تشغيل من مجلد', 'التطبيق بيتشغّل من مجلد مش من حزمة مثبّتة، فمفيش تحديث تلقائي. ثبّت ملف deb من صفحة الإصدارات.'],
+      snap: ['نسخة snap', 'نسخة snap بتتحدّث من متجر البرامج نفسه.'],
+      flatpak: ['نسخة flatpak', 'نسخة flatpak بتتحدّث من متجر البرامج نفسه.']
+    }[st.flavor] || ['النسخة دي', 'النسخة دي مبتحدّثش نفسها.'];
     return dialog.showMessageBox(mainWin, {
       type: 'info', title: 'التحديثات الفورية',
-      message: 'النسخة اللي عندك (' + f + ') مبتحدّثش نفسها.',
-      detail: st.flavor === 'deb'
-        ? 'نزّل ملف AppImage من صفحة الإصدارات وده هيتحدّث لوحده بعد كده، أو ثبّت deb الجديد بنفس الطريقة اللي ثبّتت بيه القديم.'
-        : 'نسخة portable ملف واحد ومبتحدّثش نفسها. نزّل المثبّت Setup عشان التحديث يشتغل لوحده.',
+      message: 'النسخة اللي عندك (' + why[0] + ') مبتحدّثش نفسها.',
+      detail: why[1],
       buttons: ['تمام']
     });
   }
@@ -177,10 +180,12 @@ async function checkUpdatesFromMenu() {
   await updater.checkNow();
   const now = updater.getStatus();
   if (now.state === 'ready') {
+    const isDeb = now.flavor === 'deb';
     const r = await dialog.showMessageBox(mainWin, {
       type: 'info', title: 'تحديث جاهز',
-      message: 'النسخة ' + now.latest + ' اتنزّلت. أعيد التشغيل وأحدّث؟',
-      buttons: ['إعادة التشغيل والتحديث', 'بعدين'], defaultId: 0, cancelId: 1
+      message: 'النسخة ' + now.latest + ' اتنزّلت. ' + (isDeb ? 'أثبّتها دلوقتي؟' : 'أعيد التشغيل وأحدّث؟'),
+      detail: isDeb ? 'النظام هيطلب منك كلمة السر مرة واحدة، وبعدها التطبيق يفتح على النسخة الجديدة لوحده.' : '',
+      buttons: [isDeb ? 'تحديث الآن' : 'إعادة التشغيل والتحديث', 'بعدين'], defaultId: 0, cancelId: 1
     });
     if (r.response === 0) updater.installNow();
     return;
@@ -207,6 +212,7 @@ ipcMain.handle('app-info', () => ({ version: app.getVersion(), electron: process
 ipcMain.handle('update-status', () => updater.getStatus());
 ipcMain.handle('update-check', () => updater.checkNow());
 ipcMain.handle('update-install', () => updater.installNow());
+ipcMain.handle('update-open', () => updater.openFile());
 
 app.whenReady().then(() => {
   createWindow();

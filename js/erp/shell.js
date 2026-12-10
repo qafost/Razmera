@@ -671,11 +671,35 @@
         return;
       }
       if (st.state === 'ready') {
+        const deb = st.flavor === 'deb';
         b.innerHTML = '<span>نسخة جديدة جاهزة' + (st.latest ? ' (' + ERP.ui.esc(st.latest) + ')' : '') + '</span>' +
-          '<button type="button" class="upd-go">إعادة التشغيل والتحديث</button>';
+          '<button type="button" class="upd-go">' + (deb ? 'تحديث الآن' : 'إعادة التشغيل والتحديث') + '</button>';
         b.hidden = false;
         const btn = b.querySelector('.upd-go');
-        if (btn) btn.onclick = () => { btn.disabled = true; btn.textContent = 'بيحدّث…'; api.updates.install(); };
+        if (btn) btn.onclick = () => {
+          btn.disabled = true;
+          btn.textContent = deb ? 'بيثبّت…' : 'بيحدّث…';
+          api.updates.install();
+        };
+        return;
+      }
+      /* نسخة deb: التثبيت بيمر على كلمة سر النظام */
+      if (st.state === 'installing') {
+        b.innerHTML = '<span>بيثبّت النسخة الجديدة — هتظهرلك نافذة كلمة السر مرة واحدة</span>';
+        b.hidden = false;
+        return;
+      }
+      if (st.state === 'installed') {
+        b.innerHTML = '<span>اتثبّتت' + (st.latest ? ' (' + ERP.ui.esc(st.latest) + ')' : '') + ' — التطبيق بيفتح من جديد</span>';
+        b.hidden = false;
+        return;
+      }
+      if (st.state === 'manual') {
+        b.innerHTML = '<span>التحديث اتنزّل بس محتاج تثبيت يدوي</span>' +
+          '<button type="button" class="upd-go">افتح ملف التثبيت</button>';
+        b.hidden = false;
+        const btn = b.querySelector('.upd-go');
+        if (btn) btn.onclick = () => { btn.disabled = true; api.updates.openFile(); };
         return;
       }
       if (st.state === 'error') { b.hidden = true; return; }

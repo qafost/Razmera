@@ -18,6 +18,8 @@ contextBridge.exposeInMainWorld('RAZMERA_DESKTOP_API', {
     status: () => ipcRenderer.invoke('update-status'),
     check: () => ipcRenderer.invoke('update-check'),
     install: () => ipcRenderer.invoke('update-install'),
+    /* لما التثبيت التلقائي مش ممكن: بيفتح ملف deb في متجر البرامج */
+    openFile: () => ipcRenderer.invoke('update-open'),
     onStatus: (cb) => {
       const h = (_e, st) => cb(st);
       ipcRenderer.on('update:status', h);
