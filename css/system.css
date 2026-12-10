@@ -1140,3 +1140,19 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   .m-accounts .erp-table th{word-break:normal;overflow-wrap:normal;line-height:1.35;padding:6px 3px}
   .m-accounts .erp-table td{word-break:normal;overflow-wrap:normal;padding:6px 3px}
 }
+
+/* ==========================================================================
+   دفعة ١٦) الموبايل: الإعدادات — حقول وأزرار ٤٤px وشيبس مريحة
+   ========================================================================== */
+@media (max-width:700px){
+  .main .m-settings input:not([type=checkbox]):not([type=radio]),.main .m-settings select{min-height:44px;font-size:var(--t-4)}
+  .m-settings .erp-btn{min-height:44px;padding-inline:16px}
+  .m-settings .erp-row>*{min-height:44px}
+  .m-settings .m-settings-chips .chip{min-height:40px;padding:6px 10px;font-size:var(--t-3)}
+  .m-settings .m-settings-chips .chip i{width:26px;height:26px;display:inline-grid;place-items:center;font-size:15px;margin-inline-start:4px}
+  .m-settings{padding-bottom:96px}
+}
+@media (max-width:700px){
+  .m-settings input[type=checkbox]{width:22px;height:22px;flex:0 0 auto}
+  .m-settings .pm-row,.m-settings .pm-on{min-height:44px;align-items:center}
+}
