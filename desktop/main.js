@@ -216,3 +216,10 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+
+/* إشارة إغلاق من النظام (تسجيل خروج، إعادة تشغيل، قفل الجهاز):
+   بنقفل التطبيق بهدوء بدل ما الإشارة تقتله في النص، عشان التحديث اللي
+   اتنزّل يتثبّت بدل ما يضيع. */
+for (const sig of ['SIGTERM', 'SIGINT', 'SIGHUP']) {
+  process.on(sig, () => { try { app.quit(); } catch (e) { process.exit(0); } });
+}
