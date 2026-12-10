@@ -1846,3 +1846,6 @@ body .phone-wrap,body .phone-wrap input,body .field input,body .field select,bod
 
 /* لوحة السلة: قص الزاوية بالقوة */
 main .wrap > div{border-radius:3px!important}
+
+/* زر التتبع */
+body a.cta,body button.cta,body .cta{border-radius:3px}
