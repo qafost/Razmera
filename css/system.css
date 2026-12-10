@@ -1056,3 +1056,27 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
 @media (max-width:700px){
   .m-sales .ms-tbl td:nth-child(7)::before,.m-sales .ms-tbl td:nth-child(9)::before{text-align:start}
 }
+
+/* ==========================================================================
+   دفعة ١٢) الموبايل: المخزون — راحة الاستخدام
+   التابس بتلفّ بدل ما تتقص، الفلاتر والبحث ٤٤px، والكارت مبيغطيش آخر منتج.
+   ========================================================================== */
+@media (max-width:700px){
+  .m-inventory{padding-bottom:100px}
+  .m-inventory .iv-tabs{flex-wrap:wrap;overflow:visible;gap:6px}
+  .m-inventory .iv-tabs>*{min-height:44px;flex:0 0 auto;display:inline-flex;align-items:center;padding:0 14px}
+  .m-inventory .iv-bar{flex-wrap:wrap;gap:8px}
+  .main .m-inventory .iv-q,.main .m-inventory .iv-search input{min-height:44px;font-size:var(--t-4)}
+  .m-inventory .iv-chip{min-height:44px;padding:0 14px}
+  .m-inventory .iv-bar .erp-btn,.m-inventory .iv-bar-acts .erp-btn{min-height:44px}
+  .m-inventory .iv-card .erp-btn{min-height:44px}
+}
+@media (max-width:700px){
+  /* تابس المخزون: ٣ في السطر وبعدهم ٢ — بدل سطر فيه تاب يتيم */
+  .m-inventory .iv-tabs>*{flex:1 1 calc(33.33% - 6px);justify-content:center;padding:0 8px;font-size:var(--t-2)}
+  .m-inventory{padding-bottom:120px}
+}
+@media (max-width:700px){
+  /* الجرد: خانة «الفعلي» ٤٤px عشان تتكتب بصباع واحد */
+  .main .m-inventory input.st-in{min-height:44px;font-size:var(--t-4)}
+}
