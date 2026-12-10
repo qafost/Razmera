@@ -67,7 +67,9 @@ window.RZ_SHOP = (function () {
 
   function card(p) {
     const href = 'product.html?id=' + encodeURIComponent(p.id);
-    const cat = p.category ? `<span class="tag">${esc(({lingerie:'لانجري',homeware:'هوم وير'}[p.category]||p.category))}</span>` : '';
+    const sale = p.oldPrice && p.oldPrice > p.price;
+    const badge = p.isNew ? 'جديد' : (sale ? 'عرض' : (p.bestseller ? 'الأكثر مبيعًا' : ''));
+    const cat = badge ? `<span class="tag">${esc(badge)}</span>` : '';
     const on = wishSet().has(p.id) ? ' on' : '';
     return `<article class="pcard">
       <div class="ph"><img class="real" src="${esc(pic(p))}"${rzSet(pic(p))} alt="${esc(p.name)}" loading="lazy">${(p.images && p.images[1]) ? `<img class="alt" src="${esc(p.images[1])}"${rzSet(p.images[1])} alt="" aria-hidden="true" loading="lazy">` : ''}</div>
@@ -77,7 +79,7 @@ window.RZ_SHOP = (function () {
       <div class="pscrim"></div>
       <div class="info">
         <b>${esc(p.name)}</b>
-        <span class="price">${money(p.price)}</span>
+        <span class="price">${money(p.price)}${sale ? `<s>${money(p.oldPrice)}</s>` : ''}</span>
         <button class="addbtn" type="button" data-add="${esc(p.id)}" aria-label="أضيفي ${esc(p.name)} للسلة">إضافة للسلة</button>
       </div>
     </article>`;
