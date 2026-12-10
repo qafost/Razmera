@@ -644,4 +644,44 @@
     enterApp(u);
   })();
   ERP.events.on('auth:changed', () => location.reload());
+
+  /* ---------- التحديثات الفورية (تطبيق سطح المكتب بس) ---------- */
+  /* الشريط ده مش بيبان في المتصفح: بيشتغل بس جوّه تطبيق Electron اللي
+     فيه جسر التحديثات. بيقول إن فيه نسخة جديدة وهي بتتنزّل، ولما تجهز
+     بيدّي زرار واحد يقفل التطبيق ويثبّت ويفتح تاني. */
+  (function updatesBar() {
+    const api = window.RAZMERA_DESKTOP_API;
+    if (!api || !api.updates) return;
+    let el = null;
+    const box = () => {
+      if (el && el.isConnected) return el;
+      el = document.createElement('div');
+      el.className = 'upd-bar';
+      el.hidden = true;
+      document.body.appendChild(el);
+      return el;
+    };
+    const draw = st => {
+      const b = box();
+      if (!st || !st.state) return;
+      if (st.state === 'available' || st.state === 'downloading') {
+        const pct = st.state === 'downloading' ? ' — ' + (st.percent || 0) + '%' : '';
+        b.innerHTML = '<span>بتنزّل نسخة جديدة' + (st.latest ? ' (' + ERP.ui.esc(st.latest) + ')' : '') + pct + '</span>';
+        b.hidden = false;
+        return;
+      }
+      if (st.state === 'ready') {
+        b.innerHTML = '<span>نسخة جديدة جاهزة' + (st.latest ? ' (' + ERP.ui.esc(st.latest) + ')' : '') + '</span>' +
+          '<button type="button" class="upd-go">إعادة التشغيل والتحديث</button>';
+        b.hidden = false;
+        const btn = b.querySelector('.upd-go');
+        if (btn) btn.onclick = () => { btn.disabled = true; btn.textContent = 'بيحدّث…'; api.updates.install(); };
+        return;
+      }
+      if (st.state === 'error') { b.hidden = true; return; }
+      b.hidden = true;
+    };
+    api.updates.onStatus(draw);
+    api.updates.status().then(draw).catch(() => {});
+  })();
 })();

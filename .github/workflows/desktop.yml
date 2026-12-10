@@ -73,12 +73,16 @@ jobs:
           ' _ "$APPIMAGE"
           ls -la /tmp/razmera-desktop.png || true
           tail -40 /tmp/app.log || true
+      # ملف التحديث اللي التطبيق بيقراه عشان يعرف إن فيه نسخة جديدة
+      - name: Update manifest (linux)
+        run: node desktop/make-update-yml.mjs desktop/release linux
       - uses: actions/upload-artifact@v4
         with:
           name: linux-dist
           path: |
             desktop/release/*.AppImage
             desktop/release/*.deb
+            desktop/release/latest-linux.yml
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
@@ -110,11 +114,14 @@ jobs:
       - name: Build (NSIS installer + portable exe)
         working-directory: desktop
         run: npm run build:win
+      - name: Update manifest (windows)
+        run: node desktop/make-update-yml.mjs desktop/release win
       - uses: actions/upload-artifact@v4
         with:
           name: windows-dist
           path: |
             desktop/release/*.exe
+            desktop/release/latest.yml
           if-no-files-found: error
 
   release:
@@ -134,5 +141,5 @@ jobs:
           gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create "$TAG" -R "${{ github.repository }}" \
               --title "RAZMERA Desktop v${{ needs.version.outputs.version }}" \
-              --notes "نسخة سطح المكتب من برنامج إدارة المتجر — لينكس (AppImage و deb) وويندوز (مثبّت ونسخة portable). نفس الكود اللي على الويب، بس بيشتغل من غير إنترنت وبيحفظ نسخة محلية. النسخة غير موقّعة، فالنظام ممكن يعرض تحذير ناشر غير معروف."
-          gh release upload "$TAG" dist/*.AppImage dist/*.deb dist/*.exe -R "${{ github.repository }}" --clobber
+              --notes "نسخة سطح المكتب من برنامج إدارة المتجر — لينكس (AppImage و deb) وويندوز (مثبّت ونسخة portable). نفس الكود اللي على الويب، بس بيشتغل من غير إنترنت وبيحفظ نسخة محلية. لينكس: نزّل AppImage (بيحدّث نفسه). deb بيتثبّت يدوي. ويندوز: نزّل Setup (بيحدّث نفسه)، portable ملف واحد ومش بيحدّث نفسه. النسخة غير موقّعة، فالنظام ممكن يعرض تحذير ناشر غير معروف."
+          gh release upload "$TAG" dist/*.AppImage dist/*.deb dist/*.exe dist/latest-linux.yml dist/latest.yml -R "${{ github.repository }}" --clobber

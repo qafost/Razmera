@@ -151,11 +151,43 @@ function buildMenu() {
       submenu: [
         { label: 'اختصارات الكيبورد (F1)', click: () => mainWin && mainWin.webContents.send('menu', 'shortcuts') },
         { label: 'الإصدار ' + app.getVersion(), enabled: false },
+        { label: 'التحقق من التحديثات…', click: () => checkUpdatesFromMenu() },
         { label: 'دليل التطبيق', click: () => shell.openPath(path.join(__dirname, 'README.md')) }
       ]
     }
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
+/* من القائمة: بيقول الحالة الحقيقية ويسيب له يحدّث دلوقتي لو جاهز */
+async function checkUpdatesFromMenu() {
+  const st = updater.getStatus();
+  if (st.state === 'unsupported') {
+    const f = st.flavor === 'deb' ? 'نسخة deb' : 'نسخة portable';
+    return dialog.showMessageBox(mainWin, {
+      type: 'info', title: 'التحديثات الفورية',
+      message: 'النسخة اللي عندك (' + f + ') مبتحدّثش نفسها.',
+      detail: st.flavor === 'deb'
+        ? 'نزّل ملف AppImage من صفحة الإصدارات وده هيتحدّث لوحده بعد كده، أو ثبّت deb الجديد بنفس الطريقة اللي ثبّتت بيه القديم.'
+        : 'نسخة portable ملف واحد ومبتحدّثش نفسها. نزّل المثبّت Setup عشان التحديث يشتغل لوحده.',
+      buttons: ['تمام']
+    });
+  }
+  if (st.state === 'dev') return dialog.showMessageBox(mainWin, { type: 'info', title: 'التحديثات', message: 'ده تشغيل تطوير، مفيش تحديثات.' });
+  await updater.checkNow();
+  const now = updater.getStatus();
+  if (now.state === 'ready') {
+    const r = await dialog.showMessageBox(mainWin, {
+      type: 'info', title: 'تحديث جاهز',
+      message: 'النسخة ' + now.latest + ' اتنزّلت. أعيد التشغيل وأحدّث؟',
+      buttons: ['إعادة التشغيل والتحديث', 'بعدين'], defaultId: 0, cancelId: 1
+    });
+    if (r.response === 0) updater.installNow();
+    return;
+  }
+  if (now.state === 'current') return dialog.showMessageBox(mainWin, { type: 'info', title: 'التحديثات', message: 'إنت على آخر نسخة (' + now.version + ').' });
+  if (now.state === 'error') return dialog.showMessageBox(mainWin, { type: 'warning', title: 'التحديثات', message: 'مقدرتش أتحقق من التحديثات دلوقتي.', detail: now.message || '' });
+  return dialog.showMessageBox(mainWin, { type: 'info', title: 'التحديثات', message: 'بيدوّر على تحديث… هتلاقي التنبيه جوه الشاشة لو فيه نسخة جديدة.' });
 }
 
 function zoom(delta) {
@@ -164,33 +196,22 @@ function zoom(delta) {
   mainWin.webContents.setZoomFactor(z);
 }
 
-/* ---------- التحديث التلقائي ---------- */
-function initUpdater() {
-  if (!app.isPackaged) return;
-  try {
-    const { autoUpdater } = require('electron-updater');
-    autoUpdater.autoDownload = true;
-    autoUpdater.on('update-downloaded', async () => {
-      const r = await dialog.showMessageBox(mainWin, {
-        type: 'info', buttons: ['إعادة التشغيل والتحديث', 'بعدين'],
-        title: 'تحديث جديد', message: 'فيه نسخة جديدة من التطبيق. تحب تحدّث دلوقتي؟'
-      });
-      if (r.response === 0) autoUpdater.quitAndInstall();
-    });
-    autoUpdater.checkForUpdatesAndNotify().catch(() => { /* نت واقف أو مفيش إصدار */ });
-  } catch (e) { /* electron-updater مش متسطّب */ }
-}
+/* ---------- التحديثات الفورية ---------- */
+const updater = require('./updater');
 
 /* ---------- IPC ---------- */
 ipcMain.handle('print', (_e, opts) => printCurrent(opts || {}));
 ipcMain.handle('export-pdf', () => exportPdf());
 ipcMain.handle('export-table', (_e, payload) => exportTable(payload));
 ipcMain.handle('app-info', () => ({ version: app.getVersion(), electron: process.versions.electron, chrome: process.versions.chrome, os: process.platform }));
+ipcMain.handle('update-status', () => updater.getStatus());
+ipcMain.handle('update-check', () => updater.checkNow());
+ipcMain.handle('update-install', () => updater.installNow());
 
 app.whenReady().then(() => {
   createWindow();
   buildMenu();
-  initUpdater();
+  updater.init({ window: mainWin });
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 

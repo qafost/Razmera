@@ -1,7 +1,7 @@
 {
   "name": "razmera-desktop",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "RAZMERA ERP — تطبيق لينكس (Electron)",
   "main": "main.js",
   "author": {
@@ -14,7 +14,8 @@
     "start": "node prepare-dist.mjs && electron .",
     "build": "node prepare-dist.mjs && electron-builder --linux deb AppImage --publish never",
     "release": "node prepare-dist.mjs && electron-builder --linux deb AppImage --publish always",
-    "build:win": "node prepare-dist.mjs && electron-builder --win nsis portable --publish never"
+    "build:win": "node prepare-dist.mjs && electron-builder --win nsis portable --publish never",
+    "update-yml": "node make-update-yml.mjs release"
   },
   "devDependencies": {
     "electron": "^31.7.7",
@@ -34,6 +35,7 @@
     "files": [
       "main.js",
       "preload.js",
+      "updater.js",
       "dist/**/*",
       "README.md"
     ],

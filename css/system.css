@@ -1203,3 +1203,24 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   .m-sales .ms-tbl th:nth-child(9),.m-sales .ms-tbl td:nth-child(9){width:62px}
   .m-sales .ms-tbl th:nth-child(3),.m-sales .ms-tbl td:nth-child(3){width:38px}
 }
+
+/* ==========================================================================
+   شريط التحديث الفوري — بيظهر جوّه تطبيق سطح المكتب بس
+   ========================================================================== */
+.upd-bar{
+  position:fixed;inset-inline-start:16px;bottom:16px;z-index:90;
+  display:flex;align-items:center;gap:12px;
+  padding:10px 14px;border-radius:var(--r-md);
+  background:var(--ink-900);color:#fff;font-size:var(--t-3);
+  box-shadow:0 12px 30px -12px rgba(14,13,12,.45);max-width:min(440px,calc(100% - 32px));
+}
+.upd-bar[hidden]{display:none}
+.upd-bar .upd-go{
+  font-family:inherit;font-size:var(--t-3);font-weight:700;cursor:pointer;
+  min-height:38px;padding:0 16px;border:0;border-radius:var(--r-sm);
+  background:var(--gold-500);color:var(--ink-900);
+}
+.upd-bar .upd-go:disabled{opacity:.6;cursor:default}
+@media (max-width:700px){
+  .upd-bar{inset-inline:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));max-width:none;font-size:var(--t-2)}
+}

@@ -13,6 +13,17 @@ contextBridge.exposeInMainWorld('RAZMERA_DESKTOP_API', {
   /* تصدير جدول: { csv: '...', name: 'invoices' } */
   exportTable: (payload) => ipcRenderer.invoke('export-table', payload),
   appInfo: () => ipcRenderer.invoke('app-info'),
+  /* التحديثات الفورية: الحالة بتيجي من التطبيق نفسه، والزرار بيقفل ويثبّت */
+  updates: {
+    status: () => ipcRenderer.invoke('update-status'),
+    check: () => ipcRenderer.invoke('update-check'),
+    install: () => ipcRenderer.invoke('update-install'),
+    onStatus: (cb) => {
+      const h = (_e, st) => cb(st);
+      ipcRenderer.on('update:status', h);
+      return () => ipcRenderer.removeListener('update:status', h);
+    }
+  },
   /* أوامر من القوائم native (ملف/عرض/مساعدة) */
   onMenu: (cb) => {
     const h = (_e, cmd) => cb(cmd);
