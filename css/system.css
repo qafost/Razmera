@@ -970,3 +970,7 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   .m-purchases .erp-card:has(.pur-scroll){flex:0 0 auto;max-height:none;overflow:visible}
   .m-purchases .pur-scroll{max-height:none;overflow:visible}
 }
+/* صف «اسم جديد + إضافة» في الإعدادات يفضل على سطر واحد */
+[data-pane="settings"] .erp-row{flex-wrap:nowrap;align-items:center}
+[data-pane="settings"] .erp-row>input{flex:1 1 auto;min-width:0}
+[data-pane="settings"] .erp-row>button{flex:0 0 auto}

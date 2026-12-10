@@ -58,7 +58,7 @@
       } catch (e) { /* الحارس عند الحفظ هيمسك أي اختلاف */ }
       const listEditor = (k, title, hint) => '<div class="erp-card"><h3>' + title + '</h3><div class="m-settings-chips" data-list="' + k + '">' +
         v[k].map((x, i) => '<span class="chip">' + e(typeof x === 'string' ? x : x.label) + '<i data-del="' + k + ':' + i + '">×</i></span>').join('') + '</div>' +
-        '<div class="erp-row"><label>إضافة<input data-add-in="' + k + '"></label><button class="erp-btn" data-add="' + k + '">إضافة</button></div><p class="erp-muted">' + hint + '</p></div>';
+        '<div class="erp-row"><input data-add-in="' + k + '" placeholder="اسم جديد" aria-label="اسم جديد"><button class="erp-btn" data-add="' + k + '">إضافة</button></div><p class="erp-muted">' + hint + '</p></div>';
       const draw = () => {
         body.innerHTML =
           '<div class="erp-card"><h3>قوائم الأسعار</h3><p class="erp-muted">قطاعي هو سعر المنتج. جملة = خصم بنسبة من السعر. الافتراضي صفر لحد ما تحدده.</p>' +

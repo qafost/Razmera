@@ -113,7 +113,7 @@
               '<td dir="ltr" class="mb-mail">' + (e(u.email || '') || '—') + '</td><td>' + e(provOf(u)) + '</td><td>' + (u.joinedAt ? U.date(u.joinedAt) : '—') + '</td>' +
               '<td>' + (os.length ? U.num(os.length) + ' · ' + U.money(sum) : '—') + '</td>' +
               '<td class="mb-acts"><button class="erp-btn" data-mb="' + e(u.id) + '">الملف</button>' + (ph ? '<a class="erp-btn" href="' + e(waLink(ph)) + '" target="_blank" rel="noopener">واتساب</a>' : '') + '</td></tr>';
-          }).join('') : '<tr><td colspan="7" class="erp-muted">' + (users.length ? 'مفيش نتايج للبحث.' : 'لسه مفيش أعضاء مسجّلن — أي حد بيدخل بجوجل ويحط رقمه بيظهر هنا.') + '</td></tr>') + '</tbody></table></div>';
+          }).join('') : '<tr><td colspan="7" class="erp-muted">' + (users.length ? 'مفيش نتايج للبحث.' : 'لسه مفيش أعضاء مسجّلن — أي حد بيدخل بحسابه ويحط رقمه بيظهر هنا.') + '</td></tr>') + '</tbody></table></div>';
         body.querySelector('#mb-ref').onclick = async () => { await load(true); draw(); U.toast('اتحدّث'); };
         const qi = body.querySelector('#mb-q');
         qi.oninput = () => { q = qi.value; const pos = qi.selectionStart; draw(); const n = body.querySelector('#mb-q'); n.focus(); n.setSelectionRange(pos, pos); };
