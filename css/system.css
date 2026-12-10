@@ -853,3 +853,9 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
 .m-orders .mo-filters i{min-width:18px;text-align:center;padding:0 5px;line-height:16px;display:inline-block}
 .m-orders .mo-table-wrap{border-radius:var(--r-lg)}
 .m-orders .mo-note{display:flex;align-items:center;gap:6px}
+/* التقارير: ست كروت كانت بتقع ٤ + ٢ وبيفضل فراغ على اليمين → ٣ + ٣
+   (الشبكة الداخلية جوه كارت "طرق الدفع" سايبينها زي ما هي) */
+.m-reports .erp-cards:not(.erp-card *){grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4)}
+.m-reports .erp-cards:not(.erp-card *)>.erp-stat{border:1px solid var(--border);box-shadow:var(--shadow-hairline)}
+@media (max-width:1100px){.m-reports .erp-cards:not(.erp-card *){grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.m-reports .erp-cards:not(.erp-card *){grid-template-columns:1fr}}
