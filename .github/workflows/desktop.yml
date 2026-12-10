@@ -141,5 +141,5 @@ jobs:
           gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create "$TAG" -R "${{ github.repository }}" \
               --title "RAZMERA Desktop v${{ needs.version.outputs.version }}" \
-              --notes "نسخة سطح المكتب من برنامج إدارة المتجر — لينكس (AppImage و deb) وويندوز (مثبّت ونسخة portable). نفس الكود اللي على الويب، بس بيشتغل من غير إنترنت وبيحفظ نسخة محلية. لينكس: نزّل AppImage (بيحدّث نفسه). deb بيتثبّت يدوي. ويندوز: نزّل Setup (بيحدّث نفسه)، portable ملف واحد ومش بيحدّث نفسه. النسخة غير موقّعة، فالنظام ممكن يعرض تحذير ناشر غير معروف."
+              --notes "نسخة سطح المكتب من برنامج إدارة المتجر. نفس الكود اللي على الويب، بس بيشتغل من غير إنترنت وبيحفظ نسخة محلية. لينكس: نزّل ملف deb (Razmera-<الإصدار>-amd64.deb) — بيتثبّت من متجر البرامج، والتطبيق بيحدّث نفسه بعد كده ويطلب كلمة السر مرة واحدة بس. AppImage موجود برضه لو حد بيفضّله. ويندوز: نزّل Setup (بيحدّث نفسه)، وportable ملف واحد ومش بيحدّث نفسه. النسخة غير موقّعة، فالنظام ممكن يعرض تحذير ناشر غير معروف."
           gh release upload "$TAG" dist/*.AppImage dist/*.deb dist/*.exe dist/latest-linux.yml dist/latest.yml -R "${{ github.repository }}" --clobber
