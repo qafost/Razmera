@@ -67,7 +67,7 @@
           listEditor('expenseCategories', 'تصنيفات المصروفات', 'بتظهر في سند المصروفات.') +
           '<div class="erp-card"><h3>النقاط</h3><div class="erp-row"><label>نقطة لكل كام جنيه<input type="number" min="1" data-pt="earnPerEgp" value="' + v.points.earnPerEgp + '"></label>' +
           '<label>قيمة النقطة بالجنيه عند الاستبدال (٠ = مقفول)<input type="number" min="0" step="0.1" data-pt="redeemValue" value="' + v.points.redeemValue + '"></label></div></div>' +
-          '<div class="erp-card"><h3>التوصيل</h3><div class="erp-row"><label>رسوم التوصيل الافتراضية (ج.م)<input type="number" min="0" data-fee value="' + v.deliveryFees.default + '"></label></div><p class="erp-muted">الرسوم الحالية في المتجر: ' + (liveFee == null ? 'مقدرتش أقراها' : U.num(liveFee) + ' ج.م') + '</p><details><summary>رسوم لكل محافظة (سيب الخانة فاضية = الرسوم الافتراضية)</summary><div class="erp-row">' + GOVS.map(g => '<label>' + g + '<input type="number" min="0" data-gov="' + g + '" value="' + (typeof v.deliveryFees.byGov[g] === 'number' ? v.deliveryFees.byGov[g] : '') + '"></label>').join('') + '</div></details></div>' +
+          '<div class="erp-card"><h3>التوصيل</h3><div class="erp-row"><label>رسوم التوصيل الافتراضية (ج.م)<input type="number" min="0" data-fee value="' + v.deliveryFees.default + '"></label></div><p class="erp-muted">الرسوم الحالية في الكاشير: ' + (liveFee == null ? 'مقدرتش أقراها' : U.num(liveFee) + ' ج.م') + '</p><details><summary>رسوم لكل محافظة (سيب الخانة فاضية = الرسوم الافتراضية)</summary><div class="erp-row">' + GOVS.map(g => '<label>' + g + '<input type="number" min="0" data-gov="' + g + '" value="' + (typeof v.deliveryFees.byGov[g] === 'number' ? v.deliveryFees.byGov[g] : '') + '"></label>').join('') + '</div></details></div>' +
           '<div class="erp-card"><h3>طرق الدفع</h3><div class="pm-list">' + v.payMethods.map((p, i) => p.id === 'cash'
             ? '<div class="pm-row"><b>' + e(p.label) + '</b><span class="erp-muted">شغال في الكاشير دايمًا</span></div>'
             : '<div class="pm-row"><label class="pm-on"><input type="checkbox" data-pm-on="' + i + '"' + (p.store ? ' checked' : '') + '> ' + e(p.label) + ' في الكاشير</label><input class="pm-acc" data-pm-acc="' + i + '" placeholder="الرقم أو الحساب" value="' + e(p.account || '') + '"></div>').join('') +
@@ -84,7 +84,7 @@
           const newFee = Math.max(0, +body.querySelector('[data-fee]').value || 0);
           if (liveFee == null || newFee !== liveFee) {
             const msg = liveFee == null
-              ? 'مقدرتش أقرا رسوم التوصيل الحالية في المتجر. الحفظ هيخلي ' + newFee + ' ج.م هي الرسوم الافتراضية لكل المحافظات اللي ملهاش رسم خاص. متأكدة؟'
+              ? 'مقدرتش أقرا رسوم التوصيل الحالية في الكاشير. الحفظ هيخلي ' + newFee + ' ج.م هي الرسوم الافتراضية لكل المحافظات اللي ملهاش رسم خاص. متأكدة؟'
               : 'رسوم التوصيل الافتراضية هتتغير من ' + liveFee + ' لـ ' + newFee + ' ج.م لكل المحافظات اللي ملهاش رسم خاص، وده بيأثر على كل الطلبات الجديدة. متأكدة؟';
             if (!(await U.confirm(msg, 'أيوة، احفظ'))) return;
           }

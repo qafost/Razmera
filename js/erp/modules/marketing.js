@@ -65,7 +65,7 @@
         const opt = (arr, k) => arr.map(x => '<option value="' + e(x.id) + '">' + e(x.name || x.id) + '</option>').join('');
         body.innerHTML = '<div class="erp-card"><h3>عرض جديد</h3><div class="erp-row"><label>الاسم<input id="o-label"></label><label>على<select id="o-scope"><option value="category">قسم</option><option value="product">منتج</option></select></label>' +
           '<label>اختار<select id="o-target"></select></label><label>خصم %<input id="o-pct" type="number" min="1" max="90"></label><label>من<input id="o-from" type="date"></label><label>لحد<input id="o-to" type="date"></label><button class="erp-btn primary" id="o-add">حفظ</button></div>' +
-          '<p class="erp-muted">العرض بيتسجّل هنا ويتطبّق في شاشة الفاتورة. تطبيقه على سعر المتجر الأونلاين محتاج ربط تاني.</p></div>' +
+          '<p class="erp-muted">العرض بيتسجّل هنا ويتطبّق في شاشة الفاتورة. تطبيقه على سعر الأونلاين محتاج ربط تاني.</p></div>' +
           '<div class="erp-card"><table class="erp-table"><thead><tr><th>العرض</th><th>على</th><th>الخصم</th><th>الفترة</th><th></th></tr></thead><tbody>' +
           (list.map(o => '<tr><td>' + e(o.label) + '</td><td>' + (o.scope === 'product' ? 'منتج ' : 'قسم ') + e(o.targetName || o.targetId) + '</td><td>' + U.num(o.pct) + '%</td><td>' + (o.startsAt ? U.date(o.startsAt) : '-') + ' → ' + (o.endsAt ? U.date(o.endsAt) : '-') + '</td><td><button class="erp-btn" data-otog="' + o.id + '">' + (o.active === false ? 'تفعيل' : 'إيقاف') + '</button></td></tr>').join('') || '<tr><td colspan="5" class="erp-muted">لسه مفيش عروض.</td></tr>') + '</tbody></table></div>';
         const fill = () => { body.querySelector('#o-target').innerHTML = opt(body.querySelector('#o-scope').value === 'product' ? prods : cats); };

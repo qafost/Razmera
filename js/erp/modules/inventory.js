@@ -142,7 +142,7 @@
             '<span class="iv-min">' + U().num(n) + ' منتج</span></div>' +
             '<div class="iv-card-a"><button class="erp-btn" data-catedit="' + esc(c.id) + '">تعديل</button></div></article>';
         }).join('') + '</div>';
-        body.innerHTML = '<div class="iv-bar"><p class="iv-note" style="margin:0">الترتيب بيحدد ظهور الأقسام في المتجر. القسم المخفي منتجاته بتفضل موجودة بس القسم مش بيظهر في القايمة.</p>' +
+        body.innerHTML = '<div class="iv-bar"><p class="iv-note" style="margin:0">الترتيب بيحدد ظهور الأقسام في القايمة. القسم المخفي منتجاته بتفضل موجودة بس القسم مش بيظهر في القايمة.</p>' +
             '<div class="iv-bar-acts"><button class="erp-btn primary" id="iv-catnew">+ قسم جديد</button></div></div>' +
           '<div class="iv-list">' + (rows.length ? table + cards : '<div class="erp-empty">مفيش أقسام لسه — ابدأ بـ «+ قسم جديد».</div>') + '</div>';
         body.querySelector('#iv-catnew').onclick = () => editCat(null);
@@ -158,7 +158,7 @@
           '<div class="inv-full"><b>صورة القسم</b><div class="inv-img"><span id="c-prev"></span>' +
             '<label class="erp-btn inv-file">ارفع صورة<input id="c-imgfile" type="file" accept="image/*" hidden></label>' +
             '<input id="c-imgurl" dir="ltr" placeholder="أو رابط صورة" value="' + esc(c && c.image && !String(c.image).startsWith('data:') ? c.image : '') + '"></div></div>' +
-          '<div class="inv-full inv-flags"><label><input type="checkbox" id="c-hidden"' + (c && c.hidden ? ' checked' : '') + '> مخفي من المتجر</label></div></div>';
+          '<div class="inv-full inv-flags"><label><input type="checkbox" id="c-hidden"' + (c && c.hidden ? ' checked' : '') + '> مخفي</label></div></div>';
         const prevEl = wrap.querySelector('#c-prev');
         const drawPrev = () => { const u = imgData || wrap.querySelector('#c-imgurl').value.trim() || (c && c.image) || ''; prevEl.innerHTML = u ? RZ.img.html(u, { w: 64, h: 64 }) : '<span class="erp-muted">من غير صورة</span>'; };
         drawPrev();
@@ -265,11 +265,11 @@
           '<div class="inv-full"><b>صورة المنتج</b><div class="inv-img"><span id="e-prev"></span>' +
             '<label class="erp-btn inv-file">ارفع صورة<input id="e-imgfile" type="file" accept="image/*" hidden></label>' +
             '<input id="e-imgurl" dir="ltr" placeholder="أو رابط صورة" value="' + esc(p.image && !String(p.image).startsWith('data:') ? p.image : '') + '"></div>' +
-            '<p class="erp-muted">الصورة اللي بتترفع بتتصغّر لوحدها عشان المتجر يفتح بسرعة.</p></div>' +
+            '<p class="erp-muted">الصورة اللي بتترفع بتتصغّر لوحدها عشان الصفحة تفتح بسرعة.</p></div>' +
           '<div class="inv-full"><label>الوصف<textarea id="e-desc" rows="3">' + esc(p.description || '') + '</textarea></label></div>' +
           '<div class="inv-full inv-flags"><label><input type="checkbox" id="e-new"' + (p.isNew ? ' checked' : '') + '> جديد</label>' +
             '<label><input type="checkbox" id="e-best"' + (p.bestseller ? ' checked' : '') + '> الأكثر مبيعًا</label>' +
-            '<label><input type="checkbox" id="e-hidden"' + (p.hidden ? ' checked' : '') + '> مخفي من المتجر</label></div>' +
+            '<label><input type="checkbox" id="e-hidden"' + (p.hidden ? ' checked' : '') + '> مخفي</label></div>' +
           '<div class="inv-full"><b>المقاسات / الألوان</b><div id="e-vs"></div><button type="button" class="erp-btn" id="e-addv">+ إضافة مقاس / لون</button>' + (id ? '<p class="erp-muted">كمية كل مقاس بتتغيّر من «تسوية / هالك» أو الجرد، مش من هنا.</p>' : '') + '</div>' +
           '<div class="inv-full"><b>الوحدات</b> <span class="erp-muted">(الوحدة الأساسية: قطعة. أضيف وحدة زي «دستة» = ١٢)</span><div id="e-us"></div><button type="button" class="erp-btn" id="e-addu">+ إضافة وحدة</button></div></div>';
         const prevEl = wrap.querySelector('#e-prev');

@@ -236,7 +236,7 @@
       function drawProd() {
         if (!S.prod) {
           prodEl.innerHTML = '<div class="so-empty"><div class="so-empty-ic">✦</div>' +
-            '<b>ابدأ بمنتج</b><p class="erp-muted">اختار منتج من المتجر، أو اكتبه بإيدك مرة واحدة — والباقي بيتولّد لوحده.</p>' +
+            '<b>ابدأ بمنتج</b><p class="erp-muted">اختار منتج من المخزون، أو اكتبه بإيدك مرة واحدة — والباقي بيتولّد لوحده.</p>' +
             '<div class="so-empty-act"><button class="erp-btn primary" id="so-pick0">اختار منتج</button>' +
             '<button class="erp-btn" id="so-manual0">منتج بإيدي</button></div></div>';
           prodEl.querySelector('#so-pick0').onclick = pickModal;
