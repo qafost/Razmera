@@ -1,10 +1,10 @@
-<!--#page {"title": "البحث — RAZMERA", "desc": "ابحثي في كتالوج رازميرا.", "out": "search.html", "bar": "store"} -->
+<!--#page {"title": "البحث — RAZMERA", "desc": "ابحثي في كتالوج رازميرا.", "out": "search.html", "bar": "store", "css3": true} -->
 <!--#header-->
-
-<main class="page-main">
-  <div class="wrap">
-    <div class="sec-head"><h2>البحث</h2><span class="rule"></span></div>
-    <div class="search-box search-box--page">
+<main class="rz-main">
+  <div class="rz-container">
+    <nav class="crumbs" aria-label="مسار"><a href="index.html">الرئيسية</a><span>/</span><span>البحث</span></nav>
+    <div class="page-head"><h1>البحث</h1></div>
+    <div class="search-box">
       <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg>
       <input type="search" id="search-input" placeholder="دوّري على منتج…" autocomplete="off">
     </div>
@@ -16,9 +16,9 @@
     <p class="empty" id="search-none" hidden>مفيش نتايج مطابقة — جرّبي كلمة تانية.</p>
   </div>
 </main>
-  <!--#bottombar-->
+<!--#bottombar-->
 <!--#footer-->
-  <script src="js/firebase-config.js?v=10"></script>
+<script src="js/firebase-config.js?v=10"></script>
   <script src="js/data.js?v=16"></script>
   <script src="assets/products/manifest.js"></script>
   <script src="js/shop.js?v=7"></script>
