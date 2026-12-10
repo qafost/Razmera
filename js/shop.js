@@ -84,65 +84,98 @@ window.RZ_SHOP = (function () {
   }
 
   function header(active) {
-    return `<header class="site-header">
-      <div class="hd-start">
-        <button class="icon-btn" data-back aria-label="رجوع">
-          <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-back"/></svg>
+    return `<div class="announce"><span class="announce-txt" data-announce>توصيل لكل المحافظات</span></div>
+    <header class="hdr">
+      <div class="hdr-in">
+        <button class="ibtn menu-btn" type="button" data-drawer-open aria-label="القائمة" aria-expanded="false">
+          <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-menu"/></svg>
         </button>
+        <nav class="hdr-nav" aria-label="التصنيفات">
+          <a href="shop.html">المتجر</a>
+          <a href="shop.html?cat=lingerie">لانجري</a>
+          <a href="shop.html?cat=homeware">هوم وير</a>
+          <a href="story.html">قصتنا</a>
+        </nav>
+        <a class="brand" href="index.html" aria-label="RAZMERA — الرئيسية">
+          <img class="brandmark" src="assets/logo-mark.svg" alt="RAZMERA" width="343" height="332">
+        </a>
+        <div class="hdr-tools">
+          <button class="ibtn" type="button" data-open-search aria-label="بحث"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg></button>
+          <a class="ibtn" href="favorites.html" aria-label="المفضلة"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-heart"/></svg></a>
+          <a class="ibtn hd-account" href="account.html" aria-label="حسابي"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-user"/></svg></a>
+          <a class="ibtn hd-cart" href="cart.html" aria-label="السلة"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg><span class="bagdot" data-cart-count hidden>0</span></a>
+        </div>
       </div>
-      <a class="brand" href="index.html" aria-label="RAZMERA — الرئيسية">
-        <img class="brandmark" src="assets/logo-mark.svg" alt="RAZMERA" width="343" height="332">
-      </a>
-      <div class="header-icons">
-        <a class="icon-btn hd-cart" href="cart.html" aria-label="السلة"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg><span class="bagdot" data-cart-count hidden>0</span></a>
+    </header>
+    <div class="drawer" id="rz-drawer" hidden>
+      <div class="drawer-bd" data-drawer-close></div>
+      <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="القائمة">
+        <div class="drawer-head"><b>القائمة</b><button class="ibtn" type="button" data-drawer-close aria-label="إغلاق"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-close"/></svg></button></div>
+        <a href="shop.html">كل المنتجات</a>
+        <a href="shop.html?cat=lingerie">لانجري</a>
+        <a href="shop.html?cat=homeware">هوم وير</a>
+        <a href="favorites.html">المفضلة</a>
+        <a href="account.html">حسابي</a>
+        <a href="track.html">تتبع الطلب</a>
+        <a href="story.html">قصتنا</a>
+        <a href="contact.html">تواصلي معنا</a>
       </div>
-    </header>`;
+    </div>`;
   }
 
   function footer() {
     return `<footer class="site-footer">
-      <nav class="links" aria-label="روابط">
-        <a href="index.html">المتجر</a>
-        <a href="favorites.html">المفضلة</a>
-        <a href="account.html">حسابي</a>
-        <a href="track.html">تتبع الطلب</a>
-        <a href="privacy.html">سياسة الخصوصية</a>
-      </nav>
-      <small>RAZMERA © 2026</small>
-      <div class="foot-word"><img src="assets/logo-wordmark.svg" alt="RAZMERA" width="1158" height="221"></div>
+      <div class="rz-container">
+        <div class="ft-hero">
+          <img class="ft-mono" src="assets/logo-mark-white.svg" alt="" aria-hidden="true" width="343" height="332">
+          <p class="ft-tag">لانجري وهوم وير، قطع مختارة بعناية.</p>
+        </div>
+        <nav class="ft-cols" aria-label="روابط الموقع">
+          <div class="ft-col"><h3>المتجر</h3>
+            <a href="shop.html">كل المنتجات</a>
+            <a href="shop.html?cat=lingerie">لانجري</a>
+            <a href="shop.html?cat=homeware">هوم وير</a>
+            <a href="favorites.html">المفضلة</a>
+          </div>
+          <div class="ft-col"><h3>قصتنا</h3>
+            <a href="story.html">من نحن</a>
+            <a href="contact.html">تواصلي معنا</a>
+          </div>
+          <div class="ft-col"><h3>حسابك</h3>
+            <a href="account.html">حسابي</a>
+            <a href="cart.html">السلة</a>
+            <a href="track.html">تتبعي طلبك</a>
+          </div>
+          <div class="ft-col"><h3>سياسات</h3>
+            <a href="privacy.html">سياسة الخصوصية</a>
+            <a href="terms.html">شروط الاستخدام</a>
+            <a href="data-deletion.html">حذف البيانات</a>
+          </div>
+        </nav>
+        <div class="ft-facts">
+          <div class="ft-fact"><h3>تواصلي معنا</h3>
+            <p><a class="ft-wa" data-wa-link href="https://wa.me/201122499841">واتساب المتجر <b dir="ltr" data-wa-num>+201122499841</b></a></p>
+          </div>
+        </div>
+        <div class="ft-ink"><small>RAZMERA © 2026</small><small>صُنع في القاهرة</small></div>
+      </div>
     </footer>`;
   }
 
   function nav(active) {
-    const items = [
+    var items = [
       ['home', 'index.html', 'الرئيسية', 'i-home', false],
       ['store', 'shop.html', 'المتجر', 'i-grid', false],
-      ['cart', 'cart.html', 'السلة', 'i-cart', true],
-      ['more', null, 'المزيد', 'i-more', false]
+      ['fav', 'favorites.html', 'المفضلة', 'i-heart', false],
+      ['cart', 'cart.html', 'السلة', 'i-cart', true]
     ];
-    return '<nav class="bottomnav" aria-label="التنقل الرئيسي"><span class="nav-dot" aria-hidden="true"></span>' + items.map(([key, href, label, icon, badge]) => {
-      const inner = '<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#' + icon + '"/></svg>' +
+    return '<nav class="bnav" aria-label="التنقل الرئيسي">' + items.map(function (it) {
+      var key = it[0], href = it[1], label = it[2], icon = it[3], badge = it[4];
+      var inner = '<svg class="ic" aria-hidden="true"><use href="assets/icons.svg#' + icon + '"/></svg><span>' + label + '</span>' +
         (badge ? '<span class="bagdot" data-cart-count hidden>0</span>' : '');
-      const on = key === active;
-      if (key === 'more') {
-        return '<button class="item' + (on ? ' active' : '') + '" data-nav="more" type="button" data-more-open aria-label="' + label + '">' + inner + '</button>';
-      }
-      return '<a class="item' + (on ? ' active" aria-current="page' : '') + '" data-nav="' + key + '" href="' + href + '" aria-label="' + label + '">' + inner + '</a>';
+      var on = key === active ? ' class="active" aria-current="page"' : '';
+      return '<a data-nav="' + key + '" href="' + href + '"' + on + '>' + inner + '</a>';
     }).join('') + '</nav>';
-  }
-
-  function sheet() {
-    return `<div class="moresheet" id="more-sheet" hidden>
-      <div class="moresheet-bd" data-more-close></div>
-      <div class="moresheet-panel" role="dialog" aria-label="المزيد">
-        <b>المزيد</b>
-        <a href="favorites.html">المفضلة</a>
-        <a href="account.html">حسابي</a>
-        <a href="track.html">تتبع الطلب</a>
-        <a href="index.html">المتجر</a>
-        <button type="button" data-more-close>إغلاق</button>
-      </div>
-    </div>`;
   }
 
   function mount(active) {
@@ -152,11 +185,6 @@ window.RZ_SHOP = (function () {
     if (f) f.outerHTML = footer();
     const n = document.getElementById('rz-nav');
     if (n) n.outerHTML = nav(active);
-    if (!document.getElementById('more-sheet')) {
-      const w = document.createElement('div');
-      w.innerHTML = sheet();
-      document.body.appendChild(w.firstElementChild);
-    }
     badge();
 
     document.addEventListener('click', e => {

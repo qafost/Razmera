@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <style>html{background:#EDEAE1;color-scheme:light}body{margin:0;background:#EDEAE1;color:#0A0A0A}</style>
+  <style>html{background:#F5F2EC;color-scheme:light}body{margin:0;background:#F5F2EC;color:#171614}</style>
   <title>إتمام الطلب — RAZMERA</title>
   <meta name="description" content="أكملي طلبك من رازميرا: بيانات التوصيل، الدفع عند الاستلام، ورسوم التوصيل حسب المحافظة.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="css/rz.css?v=105">
+  <link rel="stylesheet" href="css/rz2.css?v=1">
   <script src="js/nav-glide.js" defer></script>
   <script src="js/rz-chrome.js?v=1" defer></script>
   <script src="js/feedback.js?v=10" defer></script>
@@ -19,19 +20,57 @@
 
 </head>
 <body class="no-footer">
-<header class="site-header container">
-    <div class="hd-start"><a class="icon-btn" href="index.html" aria-label="رجوع">
-        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-back"/></svg>
-      </a><a class="icon-btn" href="account.html" aria-label="حسابي"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-user"/></svg></a></div>
-    <a href="index.html" class="brand" aria-label="RAZMERA — الرئيسية">
+<div class="announce"><span class="announce-txt" data-announce>توصيل لكل المحافظات</span></div>
+<header class="hdr">
+  <div class="hdr-in">
+    <button class="ibtn menu-btn" type="button" data-drawer-open aria-label="القائمة" aria-expanded="false">
+      <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-menu"/></svg>
+    </button>
+    <nav class="hdr-nav" aria-label="التصنيفات">
+      <a href="shop.html">المتجر</a>
+      <a href="shop.html?cat=lingerie">لانجري</a>
+      <a href="shop.html?cat=homeware">هوم وير</a>
+      <a href="story.html">قصتنا</a>
+    </nav>
+    <a class="brand" href="index.html" aria-label="RAZMERA — الرئيسية">
       <img class="brandmark" src="assets/logo-mark.svg" alt="RAZMERA" width="343" height="332">
     </a>
-    <div class="header-icons">
-      <button class="icon-btn search-pill" aria-label="بحث" data-open-search><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg><span class="s-label">دوّري على منتج…</span></button>
-      <a class="icon-btn hd-cart" href="cart.html" aria-label="السلة"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg><span class="bagdot" data-cart-count hidden>0</span></a>
-      <a class="icon-btn" href="favorites.html" aria-label="المفضلة"><svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-heart"/></svg></a>
+    <div class="hdr-tools">
+      <button class="ibtn" type="button" data-open-search aria-label="بحث">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg>
+      </button>
+      <a class="ibtn" href="favorites.html" aria-label="المفضلة">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-heart"/></svg>
+      </a>
+      <a class="ibtn hd-account" href="account.html" aria-label="حسابي">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-user"/></svg>
+      </a>
+      <a class="ibtn hd-cart" href="cart.html" aria-label="السلة">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg>
+        <span class="bagdot" data-cart-count hidden>0</span>
+      </a>
     </div>
-  </header>
+  </div>
+</header>
+<div class="drawer" id="rz-drawer" hidden>
+  <div class="drawer-bd" data-drawer-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="القائمة">
+    <div class="drawer-head">
+      <b>القائمة</b>
+      <button class="ibtn" type="button" data-drawer-close aria-label="إغلاق">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-close"/></svg>
+      </button>
+    </div>
+    <a href="shop.html">كل المنتجات</a>
+    <a href="shop.html?cat=lingerie">لانجري</a>
+    <a href="shop.html?cat=homeware">هوم وير</a>
+    <a href="favorites.html">المفضلة</a>
+    <a href="account.html">حسابي</a>
+    <a href="track.html">تتبع الطلب</a>
+    <a href="story.html">قصتنا</a>
+    <a href="contact.html">تواصلي معنا</a>
+  </div>
+</div>
 
   <main class="co-wrap">
 
@@ -139,57 +178,21 @@
 
   </main>
 
-  <nav class="bottomnav" aria-label="التنقل الرئيسي">
-    <span class="nav-dot" aria-hidden="true"></span>
-    <a class="item" data-nav="home" href="index.html" aria-label="الرئيسية">
-        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-home"/></svg>
+  <nav class="bnav" aria-label="التنقل الرئيسي">
+    <a data-nav="home" href="index.html">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-home"/></svg><span>الرئيسية</span>
       </a>
-    <a class="item active" aria-current="page" data-nav="store" href="shop.html" aria-label="المتجر">
-        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-grid"/></svg>
+    <a data-nav="store" href="shop.html">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-grid"/></svg><span>المتجر</span>
       </a>
-    <a class="item" data-nav="cart" href="cart.html" aria-label="السلة">
-        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg>
+    <a data-nav="fav" href="favorites.html">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-heart"/></svg><span>المفضلة</span>
+      </a>
+    <a data-nav="cart" href="cart.html">
+        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-cart"/></svg><span>السلة</span>
         <span class="bagdot" data-cart-count hidden>0</span>
       </a>
-    <button class="item" data-nav="more" type="button" data-more-open aria-label="المزيد">
-        <svg class="ic" aria-hidden="true"><use href="assets/icons.svg#i-more"/></svg>
-      </button>
   </nav>
-<script>
-/* اختفاء الشريط السفلي مع النزول ورجوعه مع الطلوع — محلي لكل صفحة فيها الشريط */
-(function () {
-  var bar = document.querySelector('.bottomnav');
-  if (!bar) return;
-  var footer = document.querySelector('.site-footer');
-  var lastY = window.scrollY || window.pageYOffset || 0;
-  var hidden = false, ticking = false;
-  function footerOnScreen() {
-    if (!footer) return false;
-    var r = footer.getBoundingClientRect();
-    return r.top < (window.innerHeight || 0) - 40;
-  }
-  function setHidden(h) {
-    if (h === hidden) return;
-    hidden = h;
-    bar.classList.toggle('is-hidden', h);
-  }
-  function run() {
-    var y = window.scrollY || window.pageYOffset || 0;
-    var dy = y - lastY;
-    lastY = y;
-    if (footerOnScreen()) { setHidden(true); return; }
-    if (Math.abs(dy) < 6) return;
-    if (dy > 0) { if (y > 90) setHidden(true); }
-    else setHidden(false);
-  }
-  window.addEventListener('scroll', function () {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(function () { run(); ticking = false; });
-  }, { passive: true });
-  run();
-})();
-</script>
 
 <script src="js/firebase-config.js?v=10"></script>
   <script src="js/data.js?v=16"></script>
