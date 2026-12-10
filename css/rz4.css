@@ -164,7 +164,9 @@ p{margin:0}
   padding-top:calc(var(--announce-h) + var(--hdr-h) + var(--space-6));
   padding-bottom:calc(var(--dock-h) + var(--space-5) + env(safe-area-inset-bottom,0px));
 }
-.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% top;z-index:-2}
+.hero-pic{position:absolute;inset:0;z-index:-2}
+.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% top}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .hero-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(0deg,rgba(244,238,229,.95) 0%,rgba(244,238,229,.88) 26%,rgba(244,238,229,.46) 44%,rgba(244,238,229,.08) 62%,rgba(244,238,229,0) 74%)}
 .hero-copy{width:100%;max-width:var(--content-max);margin-inline:auto;padding-inline:var(--page-gutter);display:flex;flex-direction:column;align-items:flex-start}
@@ -185,9 +187,8 @@ p{margin:0}
 .hero-meta,.hero-hint{display:none}
 @media (min-width:768px){
   .hero{min-height:clamp(600px,92svh,920px);align-items:center;padding-bottom:var(--space-12);background:var(--paper)}
-  .hero-photo{width:min(46%,700px);left:0;right:auto;inset-inline-start:auto}
-  .hero-scrim{background:none}
-  .hero-photo{-webkit-mask-image:linear-gradient(to right,#000 88%,rgba(0,0,0,0) 100%);mask-image:linear-gradient(to right,#000 88%,rgba(0,0,0,0) 100%)}
+  .hero-photo{object-position:50% 50%}
+  .hero-scrim{background:linear-gradient(270deg,rgba(244,238,229,.94) 0%,rgba(244,238,229,.9) 22%,rgba(244,238,229,.55) 40%,rgba(244,238,229,0) 58%)}
   .hero-copy{padding-inline-end:46%;padding-inline-start:calc(var(--page-gutter) + 30px);align-items:flex-start}
   .hero-kicker{display:inline-flex}
   .hero-title{font-size:clamp(3.2rem,5.4vw,5.2rem)}
@@ -224,7 +225,7 @@ p{margin:0}
   .pcard:hover .ph img.alt{opacity:1}
 }
 .pcard .tag,.pcard .pscrim{display:none}
-.pcard .heart{position:absolute;top:10px;inset-inline-start:10px;z-index:4;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;
+.pcard .heart{position:absolute;top:10px;inset-inline-end:10px;z-index:4;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;
   border-radius:50%;border:1px solid rgba(255,255,255,.6);background:rgba(251,248,243,.62);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;color:var(--ink)}
 .pcard .heart .ic{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.6}

@@ -4,7 +4,10 @@
   <main class="rz-main" id="home">
 
     <section class="hero" aria-label="مجموعة رازميرا الجديدة">
-      <img class="hero-photo" src="assets/products/358-01-burgundy.webp" alt="فستان رازميرا من المجموعة الجديدة" fetchpriority="high">
+      <picture class="hero-pic">
+        <source media="(min-width:768px)" srcset="assets/hero-wide.webp">
+        <img class="hero-photo" src="assets/products/358-01-burgundy.webp" alt="فستان رازميرا من المجموعة الجديدة" fetchpriority="high">
+      </picture>
       <span class="hero-scrim" aria-hidden="true"></span>
       <div class="hero-copy">
         <span class="hero-kicker">رازميرا / الشكل الجديد</span>
@@ -31,7 +34,7 @@
 
     <section class="sec newsec" id="new">
       <div class="newhead">
-        <h2><span id="sec-title-new">أحدث التصاميم</span></h2>
+        <h2><span id="sec-title-new" class="vh"></span>أحدث التصاميم</h2>
         <span class="newrule" aria-hidden="true"></span>
       </div>
       <div class="newrow">
