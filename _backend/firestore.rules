@@ -282,7 +282,7 @@ service cloud.firestore {
          بنحصر عدد الحقول، وبنفحص العدّادات المعروفة أرقام موجبة. */
       allow create, update: if hasRole(['owner', 'cashier', 'warehouse'])
         && request.resource.data.keys().size() > 0
-        && request.resource.data.keys().size() <= 500
+        && request.resource.data.keys().size() <= 2000
         && (!request.resource.data.keys().hasAny(['salesCount']) || isNum(request.resource.data.salesCount, 0, 100000000))
         && (!request.resource.data.keys().hasAny(['salesTotal']) || isNum(request.resource.data.salesTotal, 0, 1000000000))
         && (!request.resource.data.keys().hasAny(['salesDiscount']) || isNum(request.resource.data.salesDiscount, 0, 1000000000))
