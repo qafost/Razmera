@@ -49,7 +49,7 @@
         '<div class="erp-card"><h3>عناوين الأقسام</h3><div class="erp-row"><label>وصل حديثًا<input id="ct-sec-new" value="' + val('secNew') + '"></label><label>تسوّقي حسب القسم<input id="ct-sec-cats" value="' + val('secCats') + '"></label><label>الأكثر مبيعًا<input id="ct-sec-best" value="' + val('secBest') + '"></label></div></div>' +
         '<div class="erp-card"><h3>الوعود والفوتر</h3><div class="erp-row"><label>وعد ١<input id="ct-pr1" value="' + arr('promises', 0) + '"></label><label>وعد ٢<input id="ct-pr2" value="' + arr('promises', 1) + '"></label><label>وعد ٣<input id="ct-pr3" value="' + arr('promises', 2) + '"></label></div>' +
           '<label class="ct-full">جملة الفوتر<input id="ct-footer" value="' + val('footerTagline') + '"></label></div>' +
-        '<div class="erp-card"><div class="erp-row"><button class="erp-btn primary" id="ct-save">حفظ المحتوى</button><a class="erp-btn" href="../index.html" target="_blank" rel="noopener">شوف المتجر</a><span class="erp-muted">الحفظ بيبعت المحتوى للمتجر على طول.</span></div></div>';
+        '<div class="erp-card"><div class="erp-row"><button class="erp-btn primary" id="ct-save">حفظ المحتوى</button><span class="erp-muted">الحفظ بيبعت المحتوى للمتجر على طول.</span></div></div>';
 
       /* ---------- المود ---------- */
       const themes = (window.RAZMERA_THEMES && window.RAZMERA_THEMES.THEMES) || [];
