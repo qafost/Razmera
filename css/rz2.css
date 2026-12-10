@@ -420,3 +420,5 @@ body.home #chips.chips{margin:var(--s-5) var(--gutter) 0}
 /* محاذاة معلومات الكارت لبداية السطر */
 .pcard,.pcard .info,.pcard .info b,.pcard .info .price,.pcard .info .addbtn{text-align:start!important}
 .pcard .info b,.pcard .info .price{width:100%;display:block}
+
+.pcard .info .addbtn{text-align:center!important;justify-content:center;display:flex;align-items:center}
