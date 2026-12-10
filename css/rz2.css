@@ -498,3 +498,10 @@ body.product .pd2{max-width:var(--container);margin-inline:auto;padding:var(--s-
   .pd-card{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)!important;gap:var(--s-10)!important}
 }
 .pd2-thumbs{padding-top:0!important}
+
+/* عمودان على الديسكتوب بـ flex صريح (أضمن من الشبكة مع القشرة القديمة) */
+@media (min-width:1024px){
+  .pd-card{display:flex!important;flex-direction:row!important;align-items:flex-start!important;gap:var(--s-10)!important;padding-inline:var(--gutter)!important}
+  .pd-gallery{flex:0 0 56%!important;width:56%!important;min-width:0}
+  .pd2-info{flex:1 1 44%!important;width:auto!important;min-width:0;padding:0!important}
+}
