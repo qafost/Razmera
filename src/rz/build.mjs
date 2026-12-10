@@ -50,7 +50,7 @@ for (const f of files) {
     .replace('{{TITLE}}', meta.title || 'RAZMERA')
     .replace('{{DESC}}', meta.desc || 'رازميرا — لانجري وهوم وير بخامات مختارة وتفاصيل فاخرة.')
     .replace('{{EXTRA}}', (meta.extra || []).map(l => '  ' + l).join('\n'))
-    .replace('{{CSS}}', meta.css4 ? '<link rel="stylesheet" href="css/rz4.css?v=3">' : (meta.css3 ? '<link rel="stylesheet" href="css/rz3.css?v=6">' : '<link rel="stylesheet" href="css/rz.css?v=105">\n  <link rel="stylesheet" href="css/rz2.css?v=1">'));
+    .replace('{{CSS}}', (meta.css4 ? '<link rel="stylesheet" href="css/rz4.css?v=4">\n  <link rel="stylesheet" href="css/rz-chrome.css?v=1">' : (meta.css3 ? '<link rel="stylesheet" href="css/rz3.css?v=6">\n  <link rel="stylesheet" href="css/rz-chrome.css?v=1">' : '<link rel="stylesheet" href="css/rz.css?v=105">\n  <link rel="stylesheet" href="css/rz2.css?v=1">')));
   const bodyClass = [meta.body, meta.footer === false ? 'no-footer' : ''].filter(Boolean).join(' ');
   const out = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
