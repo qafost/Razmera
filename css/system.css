@@ -1080,3 +1080,27 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
   /* الجرد: خانة «الفعلي» ٤٤px عشان تتكتب بصباع واحد */
   .main .m-inventory input.st-in{min-height:44px;font-size:var(--t-4)}
 }
+
+/* ==========================================================================
+   دفعة ١٣) الموبايل: زرار «+ فاتورة جديدة» العائم — مبيغطيش المحتوى
+   --------------------------------------------------------------------------
+   على البيع تحديدًا الشريط السفلي (الصافي + حفظ) بياخد نفس المكان، فالزرار
+   العائم كان هيقع فوقه. اتشال من كل الشاشات على الموبايل، والحفظ/فاتورة
+   جديدة مكانهم طبيعي في الشاشة نفسها.
+   ========================================================================== */
+@media (max-width:700px){
+  .tb-add{display:none!important}
+}
+
+/* ==========================================================================
+   دفعة ١٤) الموبايل: الطلبات — راحة الاستخدام
+   ========================================================================== */
+@media (max-width:700px){
+  .m-orders .mo-filters{flex-wrap:wrap;overflow:visible;gap:6px}
+  .m-orders .mo-filters>*{min-height:44px;flex:0 0 auto;display:inline-flex;align-items:center;padding:0 14px}
+  .m-orders .mo-tabs{flex-wrap:wrap;gap:6px}
+  .m-orders .mo-tabs>*{min-height:44px;flex:1 1 calc(50% - 6px);display:inline-flex;align-items:center;justify-content:center;padding:0 10px}
+  .main .m-orders input:not([type=checkbox]):not([type=radio]),.main .m-orders select{min-height:44px;font-size:var(--t-4)}
+  .m-orders .erp-btn{min-height:44px}
+  .m-orders{padding-bottom:96px}
+}
