@@ -1843,3 +1843,6 @@ main .wrap > div{border-radius:3px}
 body .co-wrap input,body .co-wrap select,body .co-wrap textarea,
 body .phone-wrap,body .phone-wrap input,body .field input,body .field select,body .field textarea,
 .co-empty,.link-box{border-radius:3px}
+
+/* لوحة السلة: قص الزاوية بالقوة */
+main .wrap > div{border-radius:3px!important}
