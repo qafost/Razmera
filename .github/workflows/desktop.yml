@@ -132,23 +132,15 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      # بيان التحديث الموقّع: التطبيق بيرفض أي تحديث توقيعه أو بصمته مش مطابقة
-      - name: Fetch sources (tarball, no git)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            -o src.tgz "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}"
-          tar -xzf src.tgz --strip-components=1
-          rm src.tgz
-      - name: Sign update manifest
-        env:
-          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
-        run: node desktop/make-update-manifest.mjs dist ${{ needs.version.outputs.version }}
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
         run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -o src.tgz "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}"
+          tar -xzf src.tgz --strip-components=1
+          rm src.tgz
+          node desktop/make-update-manifest.mjs dist ${{ needs.version.outputs.version }}
           TAG="desktop-v${{ needs.version.outputs.version }}"
           ls -la dist
           gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1 || \
