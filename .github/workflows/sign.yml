@@ -19,7 +19,6 @@ permissions:
 jobs:
   sign:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     steps:
       - name: Fetch sources (tarball, no git)
         env:
@@ -34,7 +33,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${{ inputs.tag }}"
+          TAG="${{ github.event.inputs.tag }}"
           if [ -z "$TAG" ]; then
             SHA="${{ github.event.workflow_run.head_sha }}"
             VER=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/contents/desktop/package.json?ref=$SHA" | jq -r .content | base64 -d | jq -r .version)
