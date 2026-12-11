@@ -1,0 +1,58 @@
+name: t3
+
+# بعد ما إصدار سطح المكتب يطلع، بنوقّع بيان التحديث ونرفعه على نفس الإصدار.
+# التطبيق بيرفض أي تحديث توقيعه أو بصمته مش مطابقة، فلو الخطوة دي ما اشتغلتش
+# التحديث بيترفض (وده الأمان المطلوب) — والتصليح إنك تشغّلها من Actions.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'release tag'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch sources (tarball, no git)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA="${{ github.event.workflow_run.head_sha || github.sha }}"
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -o src.tgz "https://api.github.com/repos/${{ github.repository }}/tarball/$SHA"
+          tar -xzf src.tgz --strip-components=1
+          rm src.tgz
+      - name: Work out the tag
+        id: t
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.inputs.tag }}"
+          if [ -z "$TAG" ]; then
+            SHA="${{ github.event.workflow_run.head_sha }}"
+            VER=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/contents/desktop/package.json?ref=$SHA" | jq -r .content | base64 -d | jq -r .version)
+            TAG="desktop-v$VER"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "signing $TAG"
+      - name: Download release files
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p dist
+          gh release download "${{ steps.t.outputs.tag }}" -R "${{ github.repository }}" -D dist --pattern 'Razmera-*' --clobber
+          ls -la dist
+      - name: Sign manifest
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          VER="${{ steps.t.outputs.tag }}"
+          node desktop/make-update-manifest.mjs dist "${VER#desktop-v}"
+      - name: Upload manifest to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ steps.t.outputs.tag }}" dist/update-manifest.json dist/update-manifest.sig -R "${{ github.repository }}" --clobber

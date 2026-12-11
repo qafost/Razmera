@@ -1,0 +1,11 @@
+name: t1
+on:
+  workflow_dispatch:
+jobs:
+  hi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: echo secret length
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: echo "len=${#UPDATE_SIGNING_KEY}"
