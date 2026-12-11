@@ -1225,3 +1225,25 @@ html[data-theme="dark"] .dq.primary .dq-ic svg{stroke:var(--on-solid)}
 @media (max-width:700px){
   .upd-bar{inset-inline:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));max-width:none;font-size:var(--t-2)}
 }
+
+/* ===== مراجعة تصميم — دفعة ٦ (ديسكتوب): المخزون + الطلبات ===== */
+/* المخزون: هيدر أهدى، أرقام على عمود واحد، وأزرار الصف بنفس العرض
+   عشان الأعمدة تتراص من أول صف لآخر صف. */
+@media (min-width:1100px){
+  .m-inventory .iv-table thead th{
+    font-weight:600;font-size:var(--t-2);color:var(--ink-500);letter-spacing:.2px;
+    background:transparent;border-bottom:1px solid var(--border);
+  }
+  .m-inventory .iv-table td{font-variant-numeric:tabular-nums}
+  .m-inventory .iv-table td:last-child{white-space:nowrap}
+  .m-inventory .iv-table td:last-child .erp-btn{min-width:84px;justify-content:center;padding-inline:10px}
+  .m-inventory .iv-table tbody tr:hover{background:var(--bg-100)}
+
+  /* الطلبات: زرار الصف مش بيتكسّر وعرضه ثابت، وعمود المندوب مش بياكل مساحة فاضية */
+  .m-orders .mo-act{gap:6px}
+  .m-orders .mo-act .erp-btn{min-width:82px;justify-content:center;padding-inline:10px}
+  .m-orders .mo-table th:last-child,.m-orders .mo-table td:last-child{width:1%;white-space:nowrap}
+  .m-orders .mo-table th:nth-child(7),.m-orders .mo-table td:nth-child(7){width:104px}
+  .m-orders .mo-total{font-variant-numeric:tabular-nums;font-weight:700}
+  .m-orders .mo-table tbody tr:hover{background:var(--bg-100)}
+}
