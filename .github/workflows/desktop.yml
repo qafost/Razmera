@@ -132,6 +132,19 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      # بيان التحديث الموقّع: التطبيق بيرفض أي تحديث توقيعه أو بصمته مش مطابقة
+      - name: Fetch sources (tarball, no git)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -o src.tgz "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}"
+          tar -xzf src.tgz --strip-components=1
+          rm src.tgz
+      - name: Sign update manifest
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: node desktop/make-update-manifest.mjs dist ${{ needs.version.outputs.version }}
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -141,5 +154,5 @@ jobs:
           gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create "$TAG" -R "${{ github.repository }}" \
               --title "RAZMERA Desktop v${{ needs.version.outputs.version }}" \
-              --notes "نسخة سطح المكتب من برنامج إدارة المتجر. نفس الكود اللي على الويب، بس بيشتغل من غير إنترنت وبيحفظ نسخة محلية. لينكس: نزّل ملف deb (Razmera-<الإصدار>-amd64.deb) — بيتثبّت من متجر البرامج، والتطبيق بيحدّث نفسه بعد كده ويطلب كلمة السر مرة واحدة بس. AppImage موجود برضه لو حد بيفضّله. ويندوز: نزّل Setup (بيحدّث نفسه)، وportable ملف واحد ومش بيحدّث نفسه. النسخة غير موقّعة، فالنظام ممكن يعرض تحذير ناشر غير معروف."
-          gh release upload "$TAG" dist/*.AppImage dist/*.deb dist/*.exe dist/latest-linux.yml dist/latest.yml -R "${{ github.repository }}" --clobber
+              --notes "نسخة سطح المكتب من برنامج إدارة المتجر. نفس الكود اللي على الويب، بس بيشتغل من غير إنترنت وبيحفظ نسخة محلية. مهم: النسخة دي لازم تتنزّل وتتثبّت بإيدك مرة واحدة (deb أو AppImage). من بعدها التطبيق بيحدّث نفسه، وبيرفض أي تحديث توقيعه أو بصمته مش مطابقة. لينكس: نزّل ملف deb (Razmera-<الإصدار>-amd64.deb) — بيتثبّت من متجر البرامج، والتطبيق بيحدّث نفسه بعد كده ويطلب كلمة السر مرة واحدة بس. AppImage موجود برضه لو حد بيفضّله. ويندوز: نزّل Setup (بيحدّث نفسه)، وportable ملف واحد ومش بيحدّث نفسه. النسخة غير موقّعة، فالنظام ممكن يعرض تحذير ناشر غير معروف."
+          gh release upload "$TAG" dist/*.AppImage dist/*.deb dist/*.exe dist/latest-linux.yml dist/latest.yml dist/update-manifest.json dist/update-manifest.sig -R "${{ github.repository }}" --clobber

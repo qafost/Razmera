@@ -713,6 +713,17 @@
         if (btn) btn.onclick = () => { btn.disabled = true; api.updates.openFile(); };
         return;
       }
+      /* التحقق من توقيع التحديث قبل التثبيت */
+      if (st.state === 'verifying') {
+        b.innerHTML = '<span>بتتأكد من توقيع التحديث…</span>';
+        b.hidden = false;
+        return;
+      }
+      if (st.state === 'rejected') {
+        b.innerHTML = '<span>' + ERP.ui.esc(st.message || 'التحديث اترفض') + '</span>';
+        b.hidden = false;
+        return;
+      }
       if (st.state === 'error') { b.hidden = true; return; }
       b.hidden = true;
     };
