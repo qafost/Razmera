@@ -332,7 +332,10 @@ async function pageProduct() {
     wa.onclick = () => window.open(`https://wa.me/${STORE_WA}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
   }
 
-  $('#p-desc').textContent = p.description || 'الوصف بيتكتب من لوحة الإدارة.';
+  const desc = (p.description || '').trim();
+  $('#p-desc').textContent = desc || 'قطعة من مجموعة RAZMERA، تُخاط بمقاسات حقيقية وتوصل لكل محافظات مصر.';
+  const dRow = $('#p-desc') && $('#p-desc').closest('details');
+  if (dRow) dRow.open = true;
   $('#p-care').textContent = 'غسيل يدوي بماء بارد، كي على حرارة منخفضة، من غير مبيّض.';
   $('#p-ship').textContent = 'التوصيل لكل محافظات مصر، والتكلفة بتظهر عند تأكيد الطلب. الاسترجاع خلال ١٤ يوم بشرط عدم الاستخدام.';
 
@@ -355,10 +358,14 @@ async function pageCart() {
     if (box) box.innerHTML = '';
     if (empty) empty.hidden = false;
     if (sum) sum.hidden = true;
+    const sub1 = $('#cart-sub');
+    if (sub1) sub1.textContent = 'لسه مفيش حاجة في العربية';
     return;
   }
   if (empty) empty.hidden = true;
   if (sum) sum.hidden = false;
+  const sub0 = $('#cart-sub');
+  if (sub0) sub0.textContent = num(items.reduce((a, x) => a + (x.q || 0), 0)) + ' قطع في العربية';
 
   let sub = 0;
   box.innerHTML = items.map(it => {
@@ -371,7 +378,7 @@ async function pageCart() {
       <div class="th">${pic ? `<img src="${esc(pic)}" alt="${esc(name)}" loading="lazy">` : '<svg class="icon"><use href="#i-hanger"/></svg>'}</div>
       <div>
         <div class="top"><h3>${esc(name)}</h3><span class="p">${money(price * it.q)}</span></div>
-        <div class="meta">${it.v ? esc(it.v) : 'مقاس واحد'}${p && p.code ? ' · ' + esc(p.code) : ''}</div>
+        <div class="meta">${it.v ? esc(it.v) : 'مقاس واحد'}${p && p.code ? ' · كود ' + esc(p.code) : ''}</div>
         <div class="bottom">
           <div class="qty"><button data-m="-1" aria-label="أقل"><svg class="icon"><use href="#i-minus"/></svg></button><span>${num(it.q)}</span><button data-m="1" aria-label="أكتر"><svg class="icon"><use href="#i-plus"/></svg></button></div>
           <button class="rm" data-rm><svg class="icon"><use href="#i-close"/></svg>إزالة</button>

@@ -417,3 +417,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* single collection: centre the card instead of leaving half the band empty */
 .cols.solo{grid-template-columns:minmax(0,460px);justify-content:center}
 @media (max-width:899px){.cols.solo{grid-template-columns:minmax(0,1fr)}}
+
+/* cart page heading + tighter price column */
+.cart-head{text-align:center;padding:26px 0 18px;border-bottom:1px solid var(--line-2);margin-bottom:6px}
+.cart-head h1{font-family:var(--ar-s);font-weight:400;font-size:30px;margin:0;color:var(--ink)}
+.cart-head p{margin:8px 0 0;font-size:11.5px;color:var(--ink-3)}
+.citem .p{white-space:nowrap}
+.citem .top h3{padding-inline-end:4px}
+
+/* breathing room before the footer so the last price line is never crowded */
+main > .wrap:last-of-type{padding-bottom:28px}
