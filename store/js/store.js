@@ -143,11 +143,32 @@ const cart = {
 };
 
 function paintBadge() {
-  const b = $('#cart-badge');
-  if (!b) return;
   const n = cart.count();
-  b.textContent = num(n);
-  b.hidden = n === 0;
+  ['#cart-badge', '#cart-badge-b'].forEach(sel => {
+    const b = $(sel);
+    if (!b) return;
+    b.textContent = num(n);
+    b.hidden = n === 0;
+  });
+}
+
+/* ---------- favourites ---------- */
+const FAV_KEY = 'rz_fav_v1';
+const favs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY)) || []; } catch (e) { return []; } };
+const isFav = id => favs().indexOf(id) > -1;
+function toggleFav(id) {
+  const l = favs(), i = l.indexOf(id);
+  if (i < 0) l.push(id); else l.splice(i, 1);
+  try { localStorage.setItem(FAV_KEY, JSON.stringify(l)); } catch (e) { /* quota */ }
+  return i < 0;
+}
+function toast(msg) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('on'), 1900);
 }
 
 /* ---------- card ---------- */
@@ -155,16 +176,26 @@ function card(p, i) {
   const out = soldOut(p);
   const pct = discountPct(p);
   const tag = out
-    ? '<span class="tag">نفد المخزون</span>'
-    : (pct ? `<span class="tag">خصم ${num(pct)}٪</span>` : (p.isNew ? '<span class="tag">جديد</span>' : ''));
+    ? '<span class="tag out">نفد المخزون</span>'
+    : (pct ? `<span class="tag sale">خصم ${num(pct)}٪</span>` : (p.isNew ? '<span class="tag">جديد</span>' : ''));
   const src = imgUrl(p.image);
+  const v0 = (p.variants && p.variants[0] && p.variants[0].label) || '';
   const media = src
     ? `<img src="${esc(src)}" alt="${esc(p.name || '')}" loading="${(i || 0) < 8 ? 'eager' : 'lazy'}" decoding="async">`
     : `<span class="ph-ph"><svg class="icon"><use href="#i-hanger"/></svg></span>`;
+  const href = `product.html?id=${encodeURIComponent(p.id)}`;
+  const on = isFav(p.id);
   return `<article class="card${out ? ' out' : ''}">
-  <a class="ph tall" href="product.html?id=${encodeURIComponent(p.id)}">${media}${tag}</a>
-  <h3><a href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.name || 'بدون اسم')}</a></h3>
-  <p class="pr">${money(p.price)}${Number(p.oldPrice) > Number(p.price) ? ` <s>${num(p.oldPrice)}</s>` : ''}</p>
+  <div class="ph tall">
+    <a class="ph-a" href="${href}" aria-label="${esc(p.name || '')}">${media}</a>
+    ${tag}
+    <button class="fav${on ? ' on' : ''}" type="button" data-fav="${esc(p.id)}" aria-label="أضيفي للمفضلة" aria-pressed="${on ? 'true' : 'false'}"><svg class="icon"><use href="#i-heart"/></svg></button>
+    ${out ? '' : `<button class="qadd" type="button" data-add="${esc(p.id)}" data-v="${esc(v0)}" aria-label="أضيفي للعربة"><svg class="icon"><use href="#i-plus"/></svg></button>`}
+  </div>
+  <div class="cinfo">
+    <h3><a href="${href}">${esc(p.name || 'بدون اسم')}</a></h3>
+    <p class="pr">${money(p.price)}${Number(p.oldPrice) > Number(p.price) ? ` <s>${num(p.oldPrice)}</s>` : ''}</p>
+  </div>
 </article>`;
 }
 
@@ -417,30 +448,65 @@ async function pageCart() {
   const co = $('#checkout-btn'); if (co) co.onclick = go;
 }
 
+function norm(s) {
+  return String(s == null ? '' : s).toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[\u0623\u0625\u0622]/g, '\u0627')
+    .replace(/\u0649/g, '\u064A')
+    .replace(/\u0629/g, '\u0647')
+    .replace(/\u0624/g, '\u0648')
+    .replace(/\u0626/g, '\u064A')
+    .replace(/\s+/g, ' ').trim();
+}
+
 async function pageSearch() {
-  const d = await catalog();
-  siteSettings(d);
   const input = $('#q'), note = $('#snote'), grid = $('#grid');
+  if (!grid) return;
+  let d;
+  try {
+    d = await catalog();
+  } catch (err) {
+    grid.innerHTML = emptyNote('مش قادرين نحمّل المنتجات دلوقتي. جرّبي تحديث الصفحة.');
+    if (note) note.textContent = '';
+    return;
+  }
+  siteSettings(d);
   const q0 = qs('q') || '';
   if (input) input.value = q0;
 
   function run(q) {
     q = (q || '').trim();
-    const list = !q ? [] : d.products.filter(p => {
-      const hay = [p.name, p.code, p.description, catName(d, p.category)].join(' ').toLowerCase();
-      return hay.includes(q.toLowerCase());
+    if (!q) {
+      if (note) note.textContent = 'اكتبي اسم القطعة أو الكود.';
+      grid.innerHTML = '';
+      grid.removeAttribute('aria-busy');
+      return;
+    }
+    const nq = norm(q), words = nq.split(' ').filter(Boolean);
+    const list = d.products.filter(p => {
+      const hay = norm([p.name, p.code, p.description, catName(d, p.category), p.id].join(' '));
+      return hay.indexOf(nq) > -1 || words.every(w => hay.indexOf(w) > -1);
     });
-    if (!q) { note.textContent = 'اكتبي اسم القطعة أو الكود.'; grid.innerHTML = ''; return; }
-    note.textContent = list.length ? `${num(list.length)} نتيجة لـ «${q}»` : `مفيش نتائج لـ «${q}».`;
-    grid.innerHTML = list.map((p, i) => card(p, i)).join('');
+    if (note) note.textContent = list.length ? `${num(list.length)} نتيجة لـ «${q}»` : `مفيش نتائج لـ «${q}». جرّبي كلمة تانية زي «ساتان» أو كود القطعة.`;
+    grid.innerHTML = list.length ? list.map((p, i) => card(p, i)).join('') : '';
     grid.removeAttribute('aria-busy');
   }
-  if ($('#searchform')) $('#searchform').onsubmit = e => {
+
+  const form = $('#searchform');
+  if (form) form.addEventListener('submit', e => {
     e.preventDefault();
-    const q = input.value.trim();
-    history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : 'search.html');
+    const q = (input && input.value || '').trim();
+    try { history.replaceState(null, '', q ? `?q=${encodeURIComponent(q)}` : 'search.html'); } catch (err) { /* file:// */ }
     run(q);
-  };
+  });
+  if (input) {
+    let t = null;
+    input.addEventListener('input', () => {
+      clearTimeout(t);
+      t = setTimeout(() => run(input.value), 220);
+    });
+    input.addEventListener('search', () => run(input.value));
+  }
   run(q0);
 }
 
@@ -460,5 +526,26 @@ if (PAGES[page]) {
 document.addEventListener('click', e => {
   if (e.target.closest('#menu-btn')) {
     catalog().then(buildMenu).catch(() => {});
+  }
+});
+
+/* ---------- card actions (favourites + quick add) ---------- */
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-fav]');
+  if (f) {
+    e.preventDefault();
+    const on = toggleFav(f.dataset.fav);
+    f.classList.toggle('on', on);
+    f.setAttribute('aria-pressed', on ? 'true' : 'false');
+    toast(on ? 'اتضافت للمفضلة' : 'اتشالت من المفضلة');
+    return;
+  }
+  const a = e.target.closest('[data-add]');
+  if (a) {
+    e.preventDefault();
+    cart.add(a.dataset.add, a.dataset.v || '', 1);
+    toast('اتضافت للعربة');
+    a.classList.add('ok');
+    setTimeout(() => a.classList.remove('ok'), 1200);
   }
 });
