@@ -325,10 +325,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .crumbs{padding:16px 44px 0;justify-content:flex-start;max-width:1240px;margin:0 auto}
   .filters{justify-content:center;padding:26px 44px 4px}
   .sortbar{padding:10px 0 26px;max-width:1240px;margin:0 auto}
-  .pdp{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;max-width:1240px;margin:26px auto 0;padding:0 44px;align-items:start}
+  .pdp{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;max-width:1240px;margin:26px auto 0;padding:0 44px 64px;align-items:start}
   .gallery{padding:0}
   .gmain{border-radius:210px 210px 0 0}
-  .thumbs{justify-content:flex-start;padding:12px 0 0}
+  .thumbs{justify-content:center;padding:16px 0 0}
   .thumbs i{width:74px;height:92px}
   .pinfo{padding:6px 0 0}
   .pinfo h1{font-size:40px}
