@@ -224,6 +224,7 @@ async function pageHome() {
   if (cols) {
     const cats = (d.categories || []).slice(0, 2);
     if (!cats.length) { cols.remove(); return; }
+    cols.classList.toggle('solo', cats.length === 1);
     cols.innerHTML = cats.map(c => `<a class="col" href="shop.html?cat=${encodeURIComponent(c.id)}">
       ${c.image ? `<img src="${esc(imgUrl(c.image))}" alt="${esc(c.name)}" loading="lazy">` : ''}
       <span>${esc(c.name)}<small>${esc(c.subtitle || '')}</small></span></a>`).join('');
