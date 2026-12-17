@@ -1,0 +1,38 @@
+<main class="cart-wrap">
+  <div>
+    <div class="citem">
+  <div class="th"><img src="img/p1.webp" alt="فستان ساتان بفتحة جانبية"></div>
+  <div>
+    <div class="top"><h3>فستان ساتان بفتحة جانبية</h3><span class="p">١٬٤٥٠ ج.م</span></div>
+    <div class="meta">أسود · M</div>
+    <div class="bottom">
+      <div class="qty"><button><svg class="icon"><use href="#i-minus"/></svg></button><span>١</span><button><svg class="icon"><use href="#i-plus"/></svg></button></div>
+      <span class="rm"><svg class="icon"><use href="#i-close"/></svg>إزالة</span>
+    </div>
+  </div>
+</div>
+    <div class="citem">
+  <div class="th"><img src="img/p3.webp" alt="فستان مخمل بريش"></div>
+  <div>
+    <div class="top"><h3>فستان مخمل بريش</h3><span class="p">١٬٨٩٠ ج.م</span></div>
+    <div class="meta">نبيتي · S</div>
+    <div class="bottom">
+      <div class="qty"><button><svg class="icon"><use href="#i-minus"/></svg></button><span>١</span><button><svg class="icon"><use href="#i-plus"/></svg></button></div>
+      <span class="rm"><svg class="icon"><use href="#i-close"/></svg>إزالة</span>
+    </div>
+  </div>
+</div>
+    <div class="coupon"><input placeholder="كود الخصم"><button>تطبيق</button></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:16px;font-size:11px;color:var(--ink-3)">
+      <svg class="icon" style="width:16px;height:16px;color:var(--gold-deep)"><use href="#i-gift"/></svg>أضفتي تغليف هدية مجاني
+    </div>
+  </div>
+  <aside class="summary">
+    <div class="line"><span>المجموع الفرعي</span><b>٣٬٣٤٠ ج.م</b></div>
+    <div class="line"><span>الشحن</span><b>مجاني</b></div>
+    <div class="line"><span>الخصم</span><b>—</b></div>
+    <div class="total"><span>الإجمالي</span><b>٣٬٣٤٠ ج.م</b></div>
+    <button class="btn">إتمام الطلب <svg class="icon"><use href="#i-back"/></svg></button>
+    <div class="hint"><svg class="icon"><use href="#i-shield"/></svg>الدفع عند الاستلام · فودافون كاش · إنستاباي</div>
+  </aside>
+</main>

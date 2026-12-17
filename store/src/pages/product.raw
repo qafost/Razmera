@@ -1,0 +1,37 @@
+<main class="pdp">
+  <div class="gallery">
+    <div class="gmain"><div class="sprig"><svg class="sprig-svg" width="300" height="420" viewBox="0 0 300 420" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"><path d="M0.0 0.9C0.3 0.6 0.7 0.5 1.0 0.1"/><path d="M0.13 0.82C9.90 11.38 24.13 8.99 30.52 3.56C25.20 -2.93 11.63 -7.83 0.13 0.82Z"/><path d="M0.29 0.67C9.25 -15.46 2.58 -34.11 -5.24 -41.31C-10.93 -32.34 -12.54 -12.58 0.29 0.67Z"/><path d="M0.46 0.55C15.68 18.04 41.61 20.99 54.16 16.80C46.03 6.36 22.83 -5.56 0.46 0.55Z"/><path d="M0.64 0.44C15.51 -11.46 14.53 -30.97 8.55 -40.27C-0.48 -33.89 -8.70 -16.16 0.64 0.44Z"/><path d="M0.81 0.31C12.36 14.69 32.15 15.57 41.76 11.04C35.61 2.39 17.93 -6.56 0.81 0.31Z"/><path d="M0.96 0.14C4.91 -16.78 -5.16 -33.17 -13.56 -38.51C-16.36 -28.96 -13.15 -9.99 0.96 0.14Z"/><path d="M0.98 0.12C15.29 -1.77 19.87 -14.65 17.95 -22.90C9.49 -22.30 -1.45 -14.11 0.98 0.12Z"/></g><g stroke="currentColor" stroke-width="0.7" stroke-linecap="round" opacity="0.5"><path d="M0.13 0.82L25.05 3.06"/><path d="M0.29 0.67L-4.24 -33.75"/><path d="M0.46 0.55L44.49 13.87"/><path d="M0.64 0.44L7.12 -32.94"/><path d="M0.81 0.31L34.39 9.11"/><path d="M0.96 0.14L-10.94 -31.55"/><path d="M0.98 0.12L14.89 -18.76"/></g></svg></div><img src="img/hero-wide.png" alt="فستان ساتان أسود بفتحة جانبية"></div>
+    <div class="thumbs"><i class="on"><img src="img/p1.webp" alt=""></i><i class=""><img src="img/p2.webp" alt=""></i><i class=""><img src="img/p3.webp" alt=""></i><i class=""><img src="img/p4.webp" alt=""></i></div>
+  </div>
+  <div class="pinfo">
+    <h1>فستان ساتان بفتحة جانبية</h1>
+    <div class="code">RAZ · 4485 <span style="color:var(--gold-deep);letter-spacing:.04em">· الأكثر مبيعًا</span></div>
+    <div class="price-row"><b>١٬٤٥٠ ج.م</b><s>١٬٧٥٠</s><em>−١٧٪</em></div>
+    <div class="opt">
+      <div class="lbl"><span>اللون: أسود</span></div>
+      <div class="colors"><i class="on" style="background:#141210"></i><i style="background:#6b2233"></i><i style="background:#3a4a3a"></i></div>
+    </div>
+    <div class="opt">
+      <div class="lbl"><span>المقاس: M</span><a href="#"><svg class="icon"><use href="#i-ruler"/></svg>دليل المقاسات</a></div>
+      <div class="sizes"><button>S</button><button class="on">M</button><button>L</button><button>XL</button></div>
+    </div>
+    <div class="addrow">
+      <div class="qty"><button><svg class="icon"><use href="#i-minus"/></svg></button><span>١</span><button><svg class="icon"><use href="#i-plus"/></svg></button></div>
+      <button class="btn">أضيفي للعربة <svg class="icon"><use href="#i-cart"/></svg></button>
+    </div>
+    <button class="wa"><svg class="icon" style="width:17px;height:17px"><use href="#i-whatsapp"/></svg>اسألينا على واتساب قبل الطلب</button>
+    <div class="notes">
+      <div class="row"><svg class="icon"><use href="#i-truck"/></svg>شحن ٢–٤ أيام لكل المحافظات · مجاني فوق ١٠٠٠ ج.م</div>
+      <div class="row"><svg class="icon"><use href="#i-return"/></svg>استرجاع خلال ١٤ يوم من الاستلام</div>
+      <div class="row"><svg class="icon"><use href="#i-shield"/></svg>دفع عند الاستلام — تفتحي وتجرّبي قبل ما تدفعي</div>
+    </div>
+    <div class="acc">
+      <details open><summary>الوصف <svg class="icon"><use href="#i-chevron"/></svg></summary>
+        <p>ساتان ثقيل بلمسة مطفية، قصّة على الجسم بفتحة جانبية عالية. مبطن بالكامل، بسحّاب خفي في الظهر.</p></details>
+      <details><summary>المقاسات والعناية <svg class="icon"><use href="#i-chevron"/></svg></summary>
+        <p>الموديل طولها ١٧٠ سم ولابسة M. غسيل يدوي بماء بارد، كي على حرارة منخفضة.</p></details>
+      <details><summary>الشحن والاسترجاع <svg class="icon"><use href="#i-chevron"/></svg></summary>
+        <p>التوصيل ٢–٤ أيام عمل. الاسترجاع خلال ١٤ يوم بشرط عدم الاستخدام ووجود التيكيت.</p></details>
+    </div>
+  </div>
+</main>
