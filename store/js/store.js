@@ -312,7 +312,17 @@ async function pageProduct() {
       <p>يمكن اتباعت أو اتشالت من المتجر.</p><a class="btn" href="shop.html">رجوع للمتجر <svg class="icon"><use href="#i-back"/></svg></a></div>`;
     return;
   }
-  document.title = `${p.name || 'قطعة'} — RAZMERA`;
+  document.title = `${p.name || 'قطعة'} — رازميرا`;
+  { /* per-product social preview (best effort: bots that run JS) */
+    const absImg = p.image ? 'https://qafost.github.io/Razmera/' + String(p.image).replace(/^\.?\//, '') : '';
+    const ogd = `${money(p.price)} — ${p.name || ''}`;
+    const setM = (sel, attr, v) => { const m = document.querySelector(sel); if (m && v) m.setAttribute(attr, v); };
+    setM('meta[property="og:title"]', 'content', p.name);
+    setM('meta[property="og:description"]', 'content', ogd);
+    setM('meta[name="description"]', 'content', ogd);
+    setM('meta[property="og:image"]', 'content', absImg);
+    setM('meta[property="og:url"]', 'content', location.href);
+  }
   const vs = variantsOf(p);
   let vsel = vs.find(v => (Number(v.stock) || 0) > 0) ? vs.find(v => (Number(v.stock) || 0) > 0).label : (vs[0] && vs[0].label) || '';
   let qty = 1;
