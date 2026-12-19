@@ -183,7 +183,7 @@ function card(p, i) {
   const media = src
     ? `<img src="${esc(src)}" alt="${esc(p.name || '')}" loading="${(i || 0) < 8 ? 'eager' : 'lazy'}" decoding="async">`
     : `<span class="ph-ph"><svg class="icon"><use href="#i-hanger"/></svg></span>`;
-  const href = `product.html?id=${encodeURIComponent(p.id)}`;
+  const href = `p/${encodeURIComponent(p.id)}.html`;
   const on = isFav(p.id);
   return `<article class="card${out ? ' out' : ''}">
   <div class="ph tall">
@@ -302,7 +302,7 @@ async function pageShop() {
 }
 
 async function pageProduct() {
-  const id = qs('id');
+  const id = qs('id') || document.body.dataset.pid || '';
   const d = await catalog();
   siteSettings(d);
   const p = (d.products || []).find(x => x.id === id);
