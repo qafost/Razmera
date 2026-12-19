@@ -10,7 +10,7 @@ const topbar = R('src/partials/topbar.html');
 const footer = R('src/partials/footer.html');
 const bbar = R('src/partials/bbar.html');
 
-const V = 'v=5';           // bump to bust the css/js cache after a deploy
+const V = 'v=6';           // bump to bust the css/js cache after a deploy
 
 const BASE = 'https://qafost.github.io/Razmera/store/';
 const OG_IMG = BASE + 'assets/og-cover.jpg';
