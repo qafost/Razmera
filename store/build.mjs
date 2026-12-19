@@ -10,7 +10,7 @@ const topbar = R('src/partials/topbar.html');
 const footer = R('src/partials/footer.html');
 const bbar = R('src/partials/bbar.html');
 
-const V = 'v=7';           // bump to bust the css/js cache after a deploy
+const V = 'v=8';           // bump to bust the css/js cache after a deploy
 
 const BASE = 'https://qafost.github.io/Razmera/store/';
 const OG_IMG = BASE + 'assets/og-cover.jpg';
@@ -75,6 +75,10 @@ const PAGES = [
     title: 'رازميرا | عربة التسوق',
     desc: 'عربة التسوق — راجعي قطعك قبل تأكيد الطلب. دفع عند الاستلام واسترجاع ١٤ يوم.',
     url: BASE + 'cart.html' },
+  { out: 'about.html', src: 'about.html', tab: 'about',
+    title: 'رازميرا | عن البراند',
+    desc: 'رازميرا: لانجري وملابس نوم بمقاسات حقيقية وأقمشة نختارها بنفسنا. توصيل لكل محافظات مصر، فودافون كاش وإنستاباي والدفع عند الاستلام.',
+    url: BASE + 'about.html' },
   { out: 'search.html', src: 'search.html', tab: 'search',
     title: 'رازميرا | البحث في القطع',
     desc: 'دوّري في قطع رازميرا بالاسم أو الكود، وشوفي المقاسات والألوان المتاحة.',
