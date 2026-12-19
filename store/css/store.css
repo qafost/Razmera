@@ -752,3 +752,62 @@ body{font-size:17px}
 .ab-btns .btn{flex:0 0 auto;width:auto;display:inline-flex;align-items:center;gap:8px;justify-content:center}
 @media(min-width:900px){.ab-btns .btn{padding:15px 30px;min-width:190px}}
 .wa-num{direction:ltr;unicode-bidi:bidi-override;display:inline-block;white-space:nowrap}
+/* checkout */
+.co-wrap{padding:0 0 40px}
+.co-head{padding-bottom:6px}
+.co-sec{padding:26px 20px 4px;border-top:1px solid var(--line-2)}
+.co-step{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
+.co-step b{font-family:var(--lat-2);font-size:13px;letter-spacing:.18em;color:var(--gold-deep)}
+.co-step h2{font-family:var(--ar-s);font-size:22px;font-weight:400;margin:0;color:var(--ink)}
+.co-fields{display:grid;gap:14px}
+.co-field{display:block}
+.co-field>span{display:block;font-size:14.5px;color:var(--ink-2);margin-bottom:7px}
+.co-field>span i{font-style:normal;color:var(--ink-3);font-size:13px}
+.co-input{width:100%;box-sizing:border-box;background:#fff;border:1px solid var(--line-2);border-radius:10px;
+  padding:14px 15px;font-family:inherit;font-size:16px;color:var(--ink);appearance:none;outline:none}
+.co-input:focus{border-color:var(--gold);box-shadow:none}
+textarea.co-input{resize:vertical;min-height:84px;line-height:1.7}
+select.co-input{background-image:none}
+.co-err{display:block;font-style:normal;font-size:13px;color:#a8402f;margin-top:6px;min-height:0}
+.co-err:empty{display:none}
+.co-pay{display:grid;gap:10px}
+.co-payopt{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line-2);border-radius:10px;padding:15px 14px;cursor:pointer;background:#fff}
+.co-payopt input{margin:3px 0 0;accent-color:#141210;width:18px;height:18px;flex:none}
+.co-payopt b{display:block;font-size:16px;font-weight:600;color:var(--ink)}
+.co-payopt small{display:block;font-size:14px;color:var(--ink-3);margin-top:3px;line-height:1.6}
+.co-payopt:has(input:checked){border-color:var(--gold);background:#fdf9f2}
+.co-note{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink-3);margin:14px 0 0;line-height:1.6}
+.co-note .icon{width:16px;height:16px;flex:none;color:var(--gold-deep)}
+.co-lines{display:grid;gap:0;margin-bottom:6px}
+.co-item{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line-2);font-size:15px}
+.co-item:last-child{border-bottom:0}
+.co-item-t b{display:block;font-family:var(--ar-s);font-weight:400;font-size:16px;color:var(--ink)}
+.co-item-t small{display:block;font-size:13.5px;color:var(--ink-3);margin-top:3px}
+.co-item>span{color:var(--gold-deep);font-family:var(--lat-2);white-space:nowrap}
+.co-sum{padding-top:8px}
+.co-line{display:flex;justify-content:space-between;font-size:15px;color:var(--ink-2);padding:7px 0}
+.co-line b{font-family:var(--lat-2);font-weight:500;color:var(--ink)}
+.co-total{border-top:1px solid var(--line-2);margin-top:8px;padding-top:14px;font-size:17px;color:var(--ink)}
+.co-total b{font-size:21px}
+.co-cta{padding:22px 20px 0;display:grid;gap:12px;justify-items:center}
+.co-cta .btn{width:100%;justify-content:center;gap:9px}
+.co-cta .btn .icon{width:18px;height:18px}
+.co-back{font-size:14.5px;color:var(--ink-3);text-decoration:none;border-bottom:1px solid var(--line-2);padding-bottom:2px}
+.co-done{text-align:center;padding:40px 22px 10px}
+.co-done .icon{width:44px;height:44px;color:var(--gold-deep);stroke-width:1.1}
+.co-done h2{font-family:var(--ar-s);font-size:26px;font-weight:400;margin:14px 0 10px;color:var(--ink)}
+.co-done p{font-size:15.5px;line-height:1.9;color:var(--ink-2);max-width:34ch;margin:0 auto 20px}
+.co-done b{color:var(--ink);font-family:var(--lat-2)}
+.co-done .btn{width:100%;justify-content:center;margin-bottom:12px}
+@media(min-width:900px){
+  .co-wrap{max-width:1080px;margin:0 auto}
+  .co-sec{padding:34px 0 6px}
+  .co-fields{grid-template-columns:1fr 1fr;gap:18px}
+  .co-field:last-child{grid-column:1/-1}
+  .co-pay{grid-template-columns:repeat(3,1fr)}
+  .co-cta{justify-items:stretch}
+  .co-cta .btn{width:auto;justify-self:start;padding-inline:34px}
+  .co-done{max-width:560px;margin:0 auto}
+}
+.co-wide{grid-column:1/-1}
+@media(max-width:899px){.co-wrap{padding-bottom:104px}}

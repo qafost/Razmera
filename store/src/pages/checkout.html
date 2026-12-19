@@ -1,0 +1,73 @@
+<main class="co-wrap" id="co">
+  <div class="page-head co-head">
+    <span class="eyebrow">Checkout · 2026</span>
+    <h1>إتمام الطلب</h1>
+    <p>خطوتين ونوصلك الطلب لحد باب البيت</p>
+  </div>
+
+  <form id="co-form" novalidate>
+    <section class="co-sec">
+      <div class="co-step"><b>٠١</b><h2>بيانات التوصيل</h2></div>
+      <div class="co-fields">
+        <label class="co-field">
+          <span>الاسم بالكامل</span>
+          <input class="co-input" id="co-name" name="name" type="text" autocomplete="name" placeholder="مثال: منة أحمد">
+          <em class="co-err" id="e-name"></em>
+        </label>
+        <label class="co-field">
+          <span>رقم الموبايل (واتساب)</span>
+          <input class="co-input" id="co-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr">
+          <em class="co-err" id="e-phone"></em>
+        </label>
+        <label class="co-field co-wide">
+          <span>المحافظة</span>
+          <select class="co-input" id="co-gov" name="gov"><option value="">اختاري المحافظة</option></select>
+          <em class="co-err" id="e-gov"></em>
+        </label>
+        <label class="co-field co-wide">
+          <span>العنوان بالتفصيل</span>
+          <textarea class="co-input" id="co-addr" name="addr" rows="3" autocomplete="street-address" placeholder="الشارع، رقم العمارة، الدور، الشقة، وأقرب علامة"></textarea>
+          <em class="co-err" id="e-addr"></em>
+        </label>
+        <label class="co-field co-wide">
+          <span>ملاحظات <i>(اختياري)</i></span>
+          <textarea class="co-input" id="co-notes" name="notes" rows="2" placeholder="وقت مناسب للتوصيل، أو أي تفصيلة تحبي نعرفها"></textarea>
+        </label>
+      </div>
+    </section>
+
+    <section class="co-sec">
+      <div class="co-step"><b>٠٢</b><h2>طريقة الدفع</h2></div>
+      <div class="co-pay" id="co-pay">
+        <label class="co-payopt"><input type="radio" name="pay" value="cod" checked><span><b>الدفع عند الاستلام</b><small>تدفعي للمندوب لما الطلب يوصلك</small></span></label>
+        <label class="co-payopt"><input type="radio" name="pay" value="vf"><span><b>فودافون كاش</b><small>بنبعتلك رقم التحويل على واتساب بعد التأكيد</small></span></label>
+        <label class="co-payopt"><input type="radio" name="pay" value="insta"><span><b>إنستاباي</b><small>بنبعتلك بيانات التحويل على واتساب بعد التأكيد</small></span></label>
+      </div>
+      <p class="co-note"><svg class="icon"><use href="#i-shield"/></svg>مفيش أي دفع أونلاين على الموقع — التأكيد بيتم على واتساب مع فريقنا.</p>
+    </section>
+
+    <section class="co-sec co-review">
+      <div class="co-step"><b>٠٣</b><h2>مراجعة الطلب</h2></div>
+      <div id="co-lines" class="co-lines"></div>
+      <div class="co-sum">
+        <div class="co-line"><span>المجموع الفرعي</span><b id="co-sub">—</b></div>
+        <div class="co-line"><span>الشحن</span><b id="co-ship">—</b></div>
+        <div class="co-line co-total"><span>الإجمالي</span><b id="co-total">—</b></div>
+      </div>
+      <em class="co-err" id="e-cart"></em>
+    </section>
+
+    <div class="co-cta">
+      <button class="btn" type="submit" id="co-go">تأكيد الطلب على واتساب <svg class="icon"><use href="#i-whatsapp"/></svg></button>
+      <a class="co-back" href="cart.html">رجوع للحقيبة</a>
+    </div>
+  </form>
+
+  <section class="co-done" id="co-done" hidden>
+    <svg class="icon"><use href="#i-package"/></svg>
+    <h2>طلبك اتسجّل</h2>
+    <p>رقم طلبك <b id="co-code">—</b> — كمّلي التأكيد على واتساب وفريقنا هيرد عليك يظبط معاك التوصيل.</p>
+    <a class="btn" id="co-again">إرسال الطلب على واتساب تاني</a>
+    <a class="co-back" href="shop.html">تسوّقي حاجة تانية</a>
+  </section>
+</main>

@@ -455,7 +455,7 @@ async function pageCart() {
   };
   const go = () => window.open(`https://wa.me/${STORE_WA}?text=${encodeURIComponent(text())}`, '_blank', 'noopener');
   const wa = $('#wa-cart'); if (wa) { wa.hidden = false; wa.onclick = go; }
-  const co = $('#checkout-btn'); if (co) co.onclick = go;
+  const co = $('#checkout-btn'); if (co) co.onclick = () => { location.href = 'checkout.html'; };
 }
 
 function norm(s) {
@@ -535,8 +535,121 @@ if (heroPlate) {
   }).catch(() => {});
 }
 
+
+/* ---------- checkout ---------- */
+const GOVS = ['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','البحيرة','المنوفية','الغربية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','بني سويف','الفيوم','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح'];
+const CO_KEY = 'rz_co_v1';
+const ar2en = s => String(s || '').replace(/[\u0660-\u0669]/g, d => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06F0-\u06F9]/g, d => String(d.charCodeAt(0) - 0x06F0));
+const digitsOnly = s => ar2en(s).replace(/[^0-9]/g, '');
+
+async function pageCheckout() {
+  const d = await catalog();
+  const s = siteSettings(d) || {};
+  const byId = id => (d.products || []).find(p => p.id === id);
+  const fee = Number(s.deliveryFee) || 0;
+
+  const items = cart.read();
+  const lines = $('#co-lines'), form = $('#co-form'), done = $('#co-done');
+  let total = 0, sub = 0;
+
+  if (!items.length) {
+    if (lines) lines.innerHTML = emptyNote('الحقيبة فاضية — اختاري قطعة الأول.');
+    const go = $('#co-go'); if (go) go.disabled = true;
+    if ($('#e-cart')) $('#e-cart').textContent = '';
+  } else {
+    const rows = items.map(it => {
+      const p = byId(it.id);
+      const price = p ? Number(p.price) || 0 : 0;
+      const q = Number(it.q) || 1;
+      sub += price * q;
+      return `<div class="co-item">
+        <div class="co-item-t"><b>${esc(p ? p.name : it.id)}</b><small>${it.v ? esc(it.v) + ' · ' : ''}الكمية ${num(q)}</small></div>
+        <span>${money(price * q)}</span>
+      </div>`;
+    }).join('');
+    lines.innerHTML = rows;
+  }
+  total = sub + (items.length ? fee : 0);
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set('#co-sub', money(sub));
+  set('#co-ship', items.length ? (fee ? money(fee) : 'بيتحدد على واتساب') : '—');
+  set('#co-total', items.length ? money(total) : '—');
+
+  const gov = $('#co-gov');
+  if (gov && gov.options.length < 3) GOVS.forEach(g => {
+    const o = document.createElement('option'); o.value = g; o.textContent = g; gov.appendChild(o);
+  });
+
+  /* restore saved details */
+  try {
+    const saved = JSON.parse(localStorage.getItem(CO_KEY)) || {};
+    ['name', 'phone', 'gov', 'addr', 'notes'].forEach(k => { const el = $('#co-' + k); if (el && saved[k]) el.value = saved[k]; });
+    if (saved.pay) { const r = document.querySelector(`input[name="pay"][value="${saved.pay}"]`); if (r) r.checked = true; }
+  } catch (e) { /* ignore */ }
+
+  const save = () => {
+    const o = {};
+    ['name', 'phone', 'gov', 'addr', 'notes'].forEach(k => { const el = $('#co-' + k); if (el) o[k] = el.value.trim(); });
+    const r = document.querySelector('input[name="pay"]:checked'); o.pay = r ? r.value : 'cod';
+    try { localStorage.setItem(CO_KEY, JSON.stringify(o)); } catch (e) { /* quota */ }
+    return o;
+  };
+
+  const showErr = (id, msg) => { const el = $('#e-' + id); if (el) el.textContent = msg || ''; };
+
+  const validate = o => {
+    let ok = true;
+    showErr('name', ''); showErr('phone', ''); showErr('gov', ''); showErr('addr', '');
+    if (o.name.length < 3) { showErr('name', 'اكتبي الاسم بالكامل'); ok = false; }
+    const ph = digitsOnly(o.phone);
+    if (!/^01[0-9]{9}$/.test(ph)) { showErr('phone', 'رقم موبايل مصري ١١ رقم يبدأ بـ 01'); ok = false; }
+    if (!o.gov) { showErr('gov', 'اختاري المحافظة'); ok = false; }
+    if (o.addr.length < 10) { showErr('addr', 'اكتبي العنوان بالتفصيل (الشارع ورقم العمارة)'); ok = false; }
+    return ok;
+  };
+
+  const payName = v => v === 'vf' ? 'فودافون كاش' : v === 'insta' ? 'إنستاباي' : 'الدفع عند الاستلام';
+
+  const message = (o, code) => {
+    const rows = cart.read().map(it => {
+      const p = byId(it.id);
+      const q = Number(it.q) || 1;
+      const price = p ? Number(p.price) || 0 : 0;
+      return `• ${p ? p.name : it.id}${it.v ? ' — ' + it.v : ''} × ${q} = ${price * q} ج.م`;
+    });
+    return `طلب جديد من RAZMERA — ${code}\n\n${rows.join('\n')}\n\nالمجموع الفرعي: ${sub} ج.م\nالشحن: ${fee ? fee + ' ج.م' : 'يتحدد'}\nالإجمالي: ${total} ج.م\n\nالاسم: ${o.name}\nالموبايل: ${digitsOnly(o.phone)}\nالمحافظة: ${o.gov}\nالعنوان: ${o.addr}${o.notes ? '\nملاحظات: ' + o.notes : ''}\nالدفع: ${payName(o.pay)}`;
+  };
+
+  const code = () => 'RZ-' + String(Date.now()).slice(-6);
+  let lastMsg = '', lastCode = '';
+
+  const send = () => {
+    if (!lastMsg) return;
+    window.open(`https://wa.me/${STORE_WA}?text=${encodeURIComponent(lastMsg)}`, '_blank', 'noopener');
+  };
+
+  if (form) form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!cart.read().length) { toast('الحقيبة فاضية'); return; }
+    const o = save();
+    if (!validate(o)) { toast('راجعي البيانات الناقصة'); const first = document.querySelector('.co-err:not(:empty)'); if (first) first.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    lastCode = code();
+    lastMsg = message(o, lastCode);
+    send();
+    if (done) {
+      form.hidden = true;
+      done.hidden = false;
+      $('#co-code').textContent = lastCode;
+      done.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    cart.write([]);
+  });
+
+  const again = $('#co-again'); if (again) again.onclick = send;
+}
+
 /* ---------- boot ---------- */
-const PAGES = { home: pageHome, shop: pageShop, product: pageProduct, cart: pageCart, search: pageSearch };
+const PAGES = { home: pageHome, shop: pageShop, product: pageProduct, cart: pageCart, search: pageSearch, checkout: pageCheckout };
 paintBadge();
 const page = document.body.dataset.page;
 if (PAGES[page]) {

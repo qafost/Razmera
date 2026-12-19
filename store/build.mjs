@@ -10,13 +10,13 @@ const topbar = R('src/partials/topbar.html');
 const footer = R('src/partials/footer.html');
 const bbar = R('src/partials/bbar.html');
 
-const V = 'v=12';           // bump to bust the css/js cache after a deploy
+const V = 'v=14';           // bump to bust the css/js cache after a deploy
 
 const BASE = 'https://qafost.github.io/Razmera/store/';
 const OG_IMG = BASE + 'assets/og-cover.jpg';
 
 function head(o) {
-  const { title, desc, url, type = 'website', tab, base = '', pid = '',
+  const { title, desc, url, type = 'website', tab, page = tab, base = '', pid = '',
           ogImg = OG_IMG, imgW = 1200, imgH = 630, imgType = 'image/jpeg' } = o;
   return `<!doctype html>
 <html lang="ar" dir="rtl">
@@ -51,7 +51,7 @@ function head(o) {
 <script src="../js/firebase-config.js"></script>
 <script type="module" src="js/store.js?${V}"></script>
 </head>
-<body data-page="${tab}"${pid ? ` data-pid="${pid}"` : ''}>
+<body data-page="${page}"${pid ? ` data-pid="${pid}"` : ''}>
 ${sprite}
 ${topbar}
 ${tab === 'home' ? '' : '<div class="mast"><span class="m-r">Razmera</span><span class="m-c">مجموعة الشتاء</span><span class="m-l">Issue 01 — Winter 2026</span></div>'}
@@ -79,6 +79,10 @@ const PAGES = [
     title: 'رازميرا | عن البراند',
     desc: 'رازميرا: لانجري وملابس نوم بمقاسات حقيقية وأقمشة نختارها بنفسنا. توصيل لكل محافظات مصر، فودافون كاش وإنستاباي والدفع عند الاستلام.',
     url: BASE + 'about.html' },
+  { out: 'checkout.html', src: 'checkout.html', tab: 'cart', page: 'checkout',
+    title: 'رازميرا | إتمام الطلب',
+    desc: 'أكملي طلبك من رازميرا: بيانات التوصيل وطريقة الدفع، والتأكيد على واتساب مع فريقنا. توصيل لكل محافظات مصر.',
+    url: BASE + 'checkout.html' },
   { out: 'search.html', src: 'search.html', tab: 'search',
     title: 'رازميرا | البحث في القطع',
     desc: 'دوّري في قطع رازميرا بالاسم أو الكود، وشوفي المقاسات والألوان المتاحة.',
