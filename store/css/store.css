@@ -631,3 +631,17 @@ body{overflow-x:hidden}
   .hero .hero-side{left:calc(43% + 30px)}
   .hero .hero-body p{max-width:430px}
 }
+
+/* hero v3 — موبايل: العنوان والوصف فوق الصورة خالص، مسافة ٢٤px قبل الصورة */
+.hero-top{padding:16px 24px 0}
+.hero .hero-top h1{text-wrap:nowrap}
+.hero .hero-top p{margin:14px 0 0;font-size:15px;line-height:1.85;color:var(--ink-3);
+  max-width:320px;margin-inline-start:auto;text-align:right}
+.hero .shot{margin:24px 0 0}
+.hero-body{padding:16px 24px 0}
+.hero .hero-body p{margin:0;max-width:none}
+@media (min-width:900px){
+  .hero-top{padding:44px 64px 0 48px}
+  .hero .hero-top p{max-width:430px;font-size:17px;margin-top:20px}
+  .hero .shot{margin:0}
+}
