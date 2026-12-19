@@ -713,3 +713,5 @@ body{font-size:17px}
 }
 .cempty{background:transparent;border:1px solid var(--gold-soft)}
 .citem{border:0;border-bottom:1px solid var(--line-2)}
+.card .pr{white-space:nowrap;word-break:keep-all}
+.page-head #shop-count{display:none}
