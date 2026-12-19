@@ -574,6 +574,7 @@ async function pageCheckout() {
   set('#co-sub', money(sub));
   set('#co-ship', items.length ? (fee ? money(fee) : 'بيتحدد على واتساب') : '—');
   set('#co-total', items.length ? money(total) : '—');
+  set('#co-bar-total', items.length ? money(total) : '—');
 
   const gov = $('#co-gov');
   if (gov && gov.options.length < 3) GOVS.forEach(g => {

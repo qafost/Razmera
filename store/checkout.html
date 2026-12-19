@@ -27,9 +27,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Playfair+Display:wght@400;500&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/store.css?v=14">
+<link rel="stylesheet" href="css/store.css?v=15">
 <script src="../js/firebase-config.js"></script>
-<script type="module" src="js/store.js?v=14"></script>
+<script type="module" src="js/store.js?v=15"></script>
 </head>
 <body data-page="checkout">
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
@@ -135,11 +135,12 @@
         <div class="co-line co-total"><span>الإجمالي</span><b id="co-total">—</b></div>
       </div>
       <em class="co-err" id="e-cart"></em>
+      <a class="co-back" href="cart.html">رجوع للحقيبة</a>
     </section>
 
     <div class="co-cta">
-      <button class="btn" type="submit" id="co-go">تأكيد الطلب على واتساب <svg class="icon"><use href="#i-whatsapp"/></svg></button>
-      <a class="co-back" href="cart.html">رجوع للحقيبة</a>
+      <div class="co-cta-sum"><small>الإجمالي</small><b id="co-bar-total">—</b></div>
+      <button class="btn" type="submit" id="co-go">تأكيد الطلب <svg class="icon"><use href="#i-whatsapp"/></svg></button>
     </div>
   </form>
 
