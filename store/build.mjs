@@ -10,7 +10,7 @@ const topbar = R('src/partials/topbar.html');
 const footer = R('src/partials/footer.html');
 const bbar = R('src/partials/bbar.html');
 
-const V = 'v=1';           // bump to bust the css/js cache after a deploy
+const V = 'v=3';           // bump to bust the css/js cache after a deploy
 
 function head(title, tab) {
   return `<!doctype html>

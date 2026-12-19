@@ -540,3 +540,94 @@ body{overflow-x:hidden}
 .searchbox input{min-width:0;width:100%}
 .searchbox button{background:var(--ink);color:var(--cream);border:0;padding:10px 20px;
   border-radius:var(--r-pill);font-family:var(--ar-s);font-weight:600;font-size:14px}
+
+/* ================= v3: hero — magazine cover (اتجاه ١، ١٩ ديسمبر) ================= */
+.hero{position:relative;overflow:hidden;padding:0 0 24px;background:var(--cream);border-bottom:1px solid var(--line-2)}
+.hero .grain{opacity:.38}
+.hero-mast{position:relative;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 20px;border-bottom:1px solid var(--gold-soft);
+  font-family:var(--lat);font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-2)}
+.hero-mast .m-c{font-family:var(--ar-s);font-size:12px;letter-spacing:0;color:var(--gold-deep)}
+.hero-grid{position:relative;z-index:2}
+.hero-top{position:relative;z-index:4;padding:14px 20px 0;text-align:right}
+.hero-kicker{display:flex;align-items:center;gap:9px;color:var(--gold-deep);
+  font-family:var(--lat);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase}
+.hero-kicker i{display:block;height:1px;flex:0 0 30px;background:var(--gold-soft)}
+.hero .hero-top h1{margin:6px 0 0;font-family:var(--ar);font-weight:700;font-size:clamp(42px,13.6vw,58px);
+  line-height:1.02;letter-spacing:0;color:var(--ink);text-wrap:nowrap}
+.hero .hero-top h1 span{display:block}
+.hero .hero-top h1 .g{color:var(--gold-deep)}
+.hero .shot{position:relative;z-index:1;margin:-34px 0 0;padding:0}
+.hero .shot img{width:100%;height:auto;aspect-ratio:600/760;object-fit:cover;object-position:50% 3%;mix-blend-mode:multiply}
+.hero .shot .fr{position:absolute;inset:14px 18px 20px;border:1px solid rgba(185,155,108,.62);pointer-events:none;z-index:3}
+.hero .shot .cap{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 20px 0}
+.hero .shot .cap .lat{font-family:var(--lat);font-size:10px;letter-spacing:.24em;color:var(--ink-2)}
+.hero .shot .cap .pr{font-family:var(--ar-s);font-size:14px;color:var(--gold-deep)}
+.hero-body{position:relative;z-index:4;padding:14px 20px 0;text-align:right}
+.hero .hero-body p{margin:0;font-size:15px;line-height:1.9;color:var(--ink-3);max-width:330px;margin-inline-start:auto}
+.hero .hero-cta{margin-top:16px;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+.hero .hero-cta .btn{background:var(--ink);color:var(--cream);box-shadow:none;padding:15px 28px;font-size:15.5px}
+.hero-link{display:inline-flex;align-items:center;gap:7px;color:var(--gold-deep);font-family:var(--ar-s);font-size:13px}
+.hero-link .icon{width:14px;height:14px}
+.hero .hero-meta{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px;margin-top:18px;padding-top:14px;
+  border-top:1px solid var(--line-2);font-family:var(--ar-s);font-size:12px;color:var(--ink-3)}
+.hero .hero-meta span{display:inline-flex;align-items:center;gap:6px}
+.hero .hero-meta .icon{width:15px;height:15px;color:var(--gold-deep);stroke-width:1.4}
+.hero-bot{display:none}
+.hero .hero-side{display:none}
+
+@media (min-width:900px){
+  .hero{padding-bottom:0}
+  .hero-mast{padding:16px 44px;font-size:10.5px}
+  .hero-mast .m-c{font-size:12.5px}
+  .hero-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;align-content:center;
+    min-height:calc(100svh - 214px)}
+  .hero-top{grid-column:1;grid-row:1;align-self:end;padding:44px 64px 0 48px}
+  .hero .hero-top h1{font-size:clamp(64px,7.2vw,112px);line-height:1.08;margin-top:12px}
+  .hero .shot{grid-column:2;grid-row:1 / span 2;margin:0;height:100%;overflow:hidden}
+  .hero .shot img{height:100%;width:100%;aspect-ratio:auto;object-fit:cover;object-position:50% 6%}
+  .hero .shot .fr{inset:26px 28px 86px}
+  .hero .shot .cap{position:absolute;left:0;right:0;bottom:0;padding:0 40px 32px;z-index:4}
+  .hero .shot .cap .lat{font-size:11px}
+  .hero .shot .cap .pr{font-size:15px}
+  .hero-body{grid-column:1;grid-row:2;padding:0 64px 52px 48px}
+  .hero .hero-body p{max-width:430px;font-size:17px;margin-top:20px}
+  .hero .hero-cta{flex-direction:row;align-items:center;gap:24px;margin-top:26px}
+  .hero .hero-cta .btn{background:var(--ink);color:var(--cream);padding:17px 34px;font-size:16px}
+  .hero .hero-meta{font-size:13px;gap:18px;margin-top:26px;padding-top:18px;max-width:520px}
+  .hero .hero-meta .icon{width:17px;height:17px}
+  .hero .hero-side{display:block;position:absolute;left:calc(50% + 18px);top:50%;transform:translate(-50%,-50%) rotate(-90deg);
+    transform-origin:center;font-family:var(--lat);font-size:10.5px;letter-spacing:.4em;color:var(--gold-deep);
+    white-space:nowrap;background:var(--cream);padding:12px 0;z-index:5}
+  .hero-bot{display:block;position:absolute;right:-56px;top:-30px;width:250px;height:350px;color:var(--gold);
+    opacity:.16;z-index:0;pointer-events:none}
+}
+
+/* hero v3 — تصحيحات بعد أول معاينة */
+.hero .hero-bot svg{width:100%;height:100%;display:block}
+@media (min-width:900px){
+  .hero-grid{height:calc(100svh - 214px);min-height:620px;max-height:840px;align-content:center}
+  .hero .shot{max-height:none}
+  .hero .shot img{height:100%;width:100%;object-fit:cover;object-position:50% 8%}
+  .hero .shot .fr{inset:26px 28px 96px}
+  .hero .shot .cap{padding:0 40px 34px}
+  .hero .hero-side{background:none;left:calc(50% + 30px);padding:0}
+  .hero-bot{right:6px;top:6px;width:236px;height:340px;opacity:.3}
+}
+
+/* hero v3 — الضبط النهائي للديسكتوب: صورة كاملة بدون قص */
+@media (min-width:900px){
+  .hero-grid{grid-template-columns:1.14fr .86fr;height:auto;min-height:calc(100svh - 236px);max-height:none;align-content:center}
+  .hero .shot{grid-column:2;grid-row:1 / span 2;align-self:center;height:auto;overflow:visible}
+  .hero .shot img{width:100%;height:auto;aspect-ratio:auto;object-fit:initial;object-position:initial}
+  .hero .shot .fr{inset:24px 26px 84px}
+  .hero .shot .cap{position:absolute;left:0;right:0;bottom:0;padding:0 34px 30px}
+  .hero-bot{right:auto;left:-16px;top:50%;transform:translateY(-50%);width:196px;height:560px;opacity:.34}
+}
+
+/* hero v3 — موضع الرسمة والنص الرأسي على الخط الفاصل */
+@media (min-width:900px){
+  .hero-bot{left:44.2%;right:auto;top:50%;transform:translateY(-50%);width:180px;height:540px;opacity:.34}
+  .hero .hero-side{left:calc(43% + 30px)}
+  .hero .hero-body p{max-width:430px}
+}
