@@ -715,3 +715,8 @@ body{font-size:17px}
 .citem{border:0;border-bottom:1px solid var(--line-2)}
 .card .pr{white-space:nowrap;word-break:keep-all}
 .page-head #shop-count{display:none}
+/* price baseline + title clamp so every card in a row lines up */
+.card{display:flex;flex-direction:column;height:100%}
+.card .cinfo{display:flex;flex-direction:column;flex:1}
+.card h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;min-height:3em}
+.card .pr{margin-top:auto}
