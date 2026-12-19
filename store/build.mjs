@@ -10,7 +10,7 @@ const topbar = R('src/partials/topbar.html');
 const footer = R('src/partials/footer.html');
 const bbar = R('src/partials/bbar.html');
 
-const V = 'v=4';           // bump to bust the css/js cache after a deploy
+const V = 'v=5';           // bump to bust the css/js cache after a deploy
 
 const BASE = 'https://qafost.github.io/Razmera/store/';
 const OG_IMG = BASE + 'assets/og-cover.jpg';
@@ -54,6 +54,7 @@ function head(o) {
 <body data-page="${tab}"${pid ? ` data-pid="${pid}"` : ''}>
 ${sprite}
 ${topbar}
+${tab === 'home' ? '' : '<div class="mast"><span class="m-r">Razmera</span><span class="m-c">مجموعة الشتاء</span><span class="m-l">Issue 01 — Winter 2026</span></div>'}
 `;
 }
 

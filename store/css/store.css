@@ -645,3 +645,71 @@ body{overflow-x:hidden}
   .hero .hero-top p{max-width:430px;font-size:17px;margin-top:20px}
   .hero .shot{margin:0}
 }
+
+/* ================= v4: روح المجلة على كل الصفحات (١٩ ديسمبر) ================= */
+.mast{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 20px;
+  border-bottom:1px solid var(--gold-soft);background:var(--cream);
+  font-family:var(--lat);font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-2)}
+.mast .m-c{font-family:var(--ar-s);font-size:12px;letter-spacing:0;color:var(--gold-deep)}
+
+.page-head{padding:26px 22px 20px}
+.page-head .eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--gold-deep);
+  font-size:10.5px;letter-spacing:.3em;margin-bottom:12px}
+.page-head .eyebrow:before,.page-head .eyebrow:after{content:"";display:block;width:26px;height:1px;background:var(--gold-soft)}
+.page-head h1{font-size:40px;line-height:1.12;letter-spacing:0}
+.page-head p{font-size:15px;max-width:340px;margin:10px auto 0;line-height:1.75}
+.page-head .sprig{opacity:.3}
+.page-head:after{content:"";display:block;width:56px;height:1px;background:var(--gold-soft);margin:18px auto 0}
+
+.rv{opacity:0;transform:translateY(16px);transition:opacity .65s cubic-bezier(.2,.7,.3,1),transform .65s cubic-bezier(.2,.7,.3,1)}
+.rv.in{opacity:1;transform:none}
+
+.bbar{box-shadow:none;border:1px solid var(--gold-soft)}
+.sheet{box-shadow:none;border:1px solid var(--gold-soft)}
+.searchbox{box-shadow:none;border:1px solid var(--gold-soft);background:var(--cream)}
+#toast{box-shadow:none;border:1px solid var(--gold-deep)}
+.card .fav{box-shadow:none;border:1px solid var(--line)}
+.card .quick,.card .add{box-shadow:none}
+.hero-cta .btn,.btn{box-shadow:none}
+.wa{box-shadow:none}
+
+.gmain{border-radius:0;aspect-ratio:3/3.7;background:var(--cream)}
+.gmain:after{content:"";position:absolute;inset:12px;border:1px solid rgba(185,155,108,.55);pointer-events:none;z-index:2}
+.gmain img{mix-blend-mode:multiply}
+.gmain .sprig{opacity:.28}
+.pinfo h1{font-size:30px;line-height:1.28}
+.price-row b{font-size:26px}
+.thumbs i{border-radius:0;background:var(--cream)}
+.thumbs i.on{border-color:var(--gold-deep)}
+
+.searchbox{height:56px;padding:0 6px 0 18px;gap:10px}
+.searchbox input{font-size:16.5px;background:transparent}
+.searchbox button{height:44px;padding:0 22px;font-size:15px}
+
+.cart-head h1{font-size:40px}
+.citem{border-bottom:1px solid var(--line-2)}
+
+body{font-size:17px}
+.card h3{font-size:16px;line-height:1.55}
+.card .pr{font-size:17px}
+.chip-f{font-size:14px;padding:8px 15px}
+.citem h3{font-size:16px}
+.citem .p{font-size:16px}
+.filters{gap:9px}
+
+@media (min-width:900px){
+  .mast{padding:14px 44px;font-size:10.5px}
+  .mast .m-c{font-size:12.5px}
+  .page-head{padding:44px 44px 28px}
+  .page-head h1{font-size:64px}
+  .page-head p{font-size:16.5px;max-width:520px}
+  .page-head .sprig{opacity:.34}
+  .gmain{aspect-ratio:3/3.9;border-radius:0}
+  .gmain:after{inset:16px}
+  .pinfo h1{font-size:42px}
+  .price-row b{font-size:30px}
+  .searchbox{height:62px}
+  .searchbox input{font-size:17px}
+}
+.cempty{background:transparent;border:1px solid var(--gold-soft)}
+.citem{border:0;border-bottom:1px solid var(--line-2)}

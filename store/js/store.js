@@ -400,13 +400,13 @@ async function pageCart() {
     if (empty) empty.hidden = false;
     if (sum) sum.hidden = true;
     const sub1 = $('#cart-sub');
-    if (sub1) sub1.textContent = 'لسه مفيش حاجة في العربية';
+    if (sub1) { sub1.textContent = ''; sub1.hidden = true; }
     return;
   }
   if (empty) empty.hidden = true;
   if (sum) sum.hidden = false;
   const sub0 = $('#cart-sub');
-  if (sub0) sub0.textContent = num(items.reduce((a, x) => a + (x.q || 0), 0)) + ' قطع في العربية';
+  if (sub0) { sub0.hidden = false; sub0.textContent = num(items.reduce((a, x) => a + (x.q || 0), 0)) + ' قطع في العربية'; }
 
   let sub = 0;
   box.innerHTML = items.map(it => {
@@ -551,6 +551,18 @@ document.addEventListener('click', e => {
     catalog().then(buildMenu).catch(() => {});
   }
 });
+
+/* ---------- soft reveal on scroll (skipped for reduced motion) ---------- */
+try {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    const els = [...document.querySelectorAll('.sec, .card, .band, .trust, .pdp, .summary, .page-head')];
+    els.forEach(el => el.classList.add('rv'));
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    els.forEach(el => io.observe(el));
+  }
+} catch (e) { /* no-op */ }
 
 /* ---------- card actions (favourites + quick add) ---------- */
 document.addEventListener('click', e => {
