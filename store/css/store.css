@@ -751,4 +751,4 @@ body{font-size:17px}
 .ft ul li a{text-decoration:none;color:inherit}
 .ab-btns .btn{flex:0 0 auto;width:auto;display:inline-flex;align-items:center;gap:8px;justify-content:center}
 @media(min-width:900px){.ab-btns .btn{padding:15px 30px;min-width:190px}}
-.wa-num{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
+.wa-num{direction:ltr;unicode-bidi:bidi-override;display:inline-block;white-space:nowrap}
