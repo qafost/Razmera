@@ -512,6 +512,19 @@ async function pageSearch() {
 
 const emptyNote = msg => `<p class="grid-empty">${esc(msg)}</p>`;
 
+/* ---------- hero plate: keep the cover piece in sync with the catalog ---------- */
+const heroPlate = $('[data-hero-id]');
+if (heroPlate) {
+  catalog().then(d => {
+    const p = (d.products || []).find(x => x.id === heroPlate.dataset.heroId);
+    if (!p) return;
+    const pr = heroPlate.querySelector('[data-hero-price]');
+    if (pr && p.price != null) pr.textContent = money(p.price);
+    const im = heroPlate.querySelector('img');
+    if (im && p.image) im.src = imgUrl(p.image);
+  }).catch(() => {});
+}
+
 /* ---------- boot ---------- */
 const PAGES = { home: pageHome, shop: pageShop, product: pageProduct, cart: pageCart, search: pageSearch };
 paintBadge();
