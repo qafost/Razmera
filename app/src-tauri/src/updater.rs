@@ -18,7 +18,7 @@ use tauri::{AppHandle, Emitter};
 
 /* المفتاح العام اللي بيوقّع بيه بيان التحديث (نفس مفتاح نسخة سطح المكتب السابقة).
    المفتاح الخاص مش في الريبو: بيتحفظ في GitHub Actions secret. */
-pub const PUBKEY_B64: &str = "MCowBQYDK2VwAyEAXD9VfVKcNtE1DnN+qJq1lhCFrE79Wt/5tvDG4lv/BHs=";
+pub const PUBKEY_B64: &str = "MCowBQYDK2VwAyEA8mo27ePLKEt6kdkrTwVE1dSWyHUIOaXJAIYCRLDmDu8=";
 const OWNER: &str = "qafost";
 const REPO: &str = "Razmera";
 const TAG_PREFIX: &str = "app-v";

@@ -68,7 +68,7 @@ jobs:
 
       - name: Smoke test (install, offline launch, version, self-update, screenshots)
         env:
-          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          APP_UPDATE_SIGNING_KEY: ${{ secrets.APP_UPDATE_SIGNING_KEY }}
         run: bash app/scripts/smoke-linux.sh
 
       - name: Upload screenshots
@@ -118,5 +118,5 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          APP_UPDATE_SIGNING_KEY: ${{ secrets.APP_UPDATE_SIGNING_KEY }}
         run: node app/scripts/sign-manifest.mjs --release "app-v${{ steps.v.outputs.version }}"

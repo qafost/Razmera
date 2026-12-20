@@ -6,17 +6,17 @@
    أي تحديث توقيعه مش مطابق للمفتاح العام اللي جوّه الملف التنفيذي.
 
    استخدام محلي (اختبار):
-     UPDATE_SIGNING_KEY=... node app/scripts/sign-manifest.mjs --dir /tmp/upd --version 0.5.1
+     APP_UPDATE_SIGNING_KEY=... node app/scripts/sign-manifest.mjs --dir /tmp/upd --version 0.5.1
 
    استخدام من الريبو (إصدار منشور):
-     GITHUB_TOKEN=... UPDATE_SIGNING_KEY=... node app/scripts/sign-manifest.mjs --release app-v0.5.0
+     GITHUB_TOKEN=... APP_UPDATE_SIGNING_KEY=... node app/scripts/sign-manifest.mjs --release app-v0.5.0
    ============================================================ */
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
-const PUBKEY_B64 = 'MCowBQYDK2VwAyEAXD9VfVKcNtE1DnN+qJq1lhCFrE79Wt/5tvDG4lv/BHs=';
+const PUBKEY_B64 = 'MCowBQYDK2VwAyEA8mo27ePLKEt6kdkrTwVE1dSWyHUIOaXJAIYCRLDmDu8=';
 const REPO = process.env.GITHUB_REPOSITORY || 'qafost/Razmera';
 
 const argv = process.argv.slice(2);
@@ -25,7 +25,7 @@ const arg = (name, def = null) => {
   return i >= 0 ? argv[i + 1] : def;
 };
 
-const privB64 = String(process.env.UPDATE_SIGNING_KEY || '').trim();
+const privB64 = String(process.env.APP_UPDATE_SIGNING_KEY || '').trim();
 if (!privB64) {
   console.error('UPDATE_SIGNING_KEY مش موجود');
   process.exit(2);
