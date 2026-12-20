@@ -7,7 +7,8 @@
     payMethods: [{ id: 'cash', label: 'كاش' }, { id: 'vodafone', label: 'فودافون كاش' }, { id: 'instapay', label: 'إنستاباي' }],
     points: { earnPerEgp: 100, redeemValue: 0 },      // نقطة لكل ١٠٠ ج.م. redeemValue = قيمة النقطة بالجنيه (٠ = الاستبدال مقفول)
     deliveryFees: { default: 100, byGov: {} },
-    expenseCategories: ['إيجار', 'شحن', 'تغليف', 'إعلانات', 'مرتبات', 'أخرى']
+    expenseCategories: ['إيجار', 'شحن', 'تغليف', 'إعلانات', 'مرتبات', 'أخرى'],
+    perms: { daycloseCashier: false }
   };
   const GOVS = ['القاهرة','الجيزة','الإسكندرية','القليوبية','الشرقية','الدقهلية','البحيرة','المنوفية','الغربية','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء'];
   const store = {};
@@ -72,7 +73,10 @@
             ? '<div class="pm-row"><b>' + e(p.label) + '</b><span class="erp-muted">شغال في الكاشير دايمًا</span></div>'
             : '<div class="pm-row"><label class="pm-on"><input type="checkbox" data-pm-on="' + i + '"' + (p.store ? ' checked' : '') + '> ' + e(p.label) + ' في الكاشير</label><input class="pm-acc" data-pm-acc="' + i + '" placeholder="الرقم أو الحساب" value="' + e(p.account || '') + '"></div>').join('') +
           '</div><p class="erp-muted">مبيظهرش في الكاشير غير اللي مفعّلة ومكتوب جنبها رقمها.</p></div>' +
-          '<button class="erp-btn primary" id="st-save">حفظ الإعدادات</button>';
+          '<div class="erp-card"><h3>صلاحيات</h3>' +
+            '<label class="pm-on"><input type="checkbox" data-perm="daycloseCashier"' + (v.perms.daycloseCashier ? ' checked' : '') + '> الكاشير يقدر يقفل يومية المحل</label>' +
+            '<p class="erp-muted">مقفولة افتراضيًا: المالك بس اللي بيقفل اليومية. لو فتحت المفتاح ده الكاشير يقدر كمان.</p></div>' +
+            '<button class="erp-btn primary" id="st-save">حفظ الإعدادات</button>';
       };
       draw();
       body.addEventListener('click', async ev => {
@@ -93,6 +97,8 @@
           if (!v.points.earnPerEgp) v.points.earnPerEgp = 100;
           body.querySelectorAll('[data-pm-on]').forEach(c => { const m = v.payMethods[+c.dataset.pmOn]; if (m) m.store = c.checked; });
           body.querySelectorAll('[data-pm-acc]').forEach(c => { const m = v.payMethods[+c.dataset.pmAcc]; if (m) m.account = c.value.trim(); });
+          body.querySelectorAll('[data-perm]').forEach(c => { v.perms[c.dataset.perm] = c.checked; });
+          ERP.permFlags = Object.assign({}, ERP.permFlags, { dayclose: !!(v.perms && v.perms.daycloseCashier) });
           v.deliveryFees.default = Math.max(0, +body.querySelector('[data-fee]').value || 0);
           v.deliveryFees.byGov = {}; body.querySelectorAll('[data-gov]').forEach(i => { if (i.value !== '') v.deliveryFees.byGov[i.dataset.gov] = Math.max(0, +i.value || 0); });
           Promise.all(Object.keys(v).map(k => api.set(k, v[k]))).then(() => api.publishShop()).then(() => { liveFee = newFee; U.toast('اتحفظت الإعدادات'); }).catch(() => U.toast('الحفظ فشل، راجع الصلاحيات'));

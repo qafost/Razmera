@@ -48,10 +48,13 @@
     accountant: { label: 'محاسب',   perms: ['dashboard', 'accounts', 'expenses', 'reports', 'purchases', 'suppliers', 'customers', 'cost.view', 'profit.view'] }
   };
   ERP.ROLES = ROLES;
+  ERP.permFlags = {};   /* صلاحيات بيفتحها المالك من الإعدادات (زي: الكاشير يقفل اليومية) */
   ERP.can = perm => {
     const r = ERP.user && ROLES[ERP.user.role];
     if (!r) return false;
-    return r.perms.includes('*') || r.perms.includes(perm);
+    if (r.perms.includes('*') || r.perms.includes(perm)) return true;
+    /* صلاحية مقفولة افتراضيًا وبيفتحها المالك من الإعدادات */
+    return !!(ERP.permFlags[perm] && r.perms.includes('shifts'));
   };
   ERP.canSeeCost = () => ERP.can('cost.view');     // التكلفة: المالك والمحاسب والمخزن
   ERP.canSeeProfit = () => ERP.can('profit.view'); // الربح: المالك والمحاسب بس

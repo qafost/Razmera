@@ -833,6 +833,11 @@
     try { u = await ERP._auth.resolveUser(); } catch (e) { u = null; }
     gateBusy(false);
     if (!u) return gateSay(ERP.deniedEmail ? 'الحساب ' + ERP.deniedEmail + ' مش مضاف كموظف.' : 'الدخول فشل، جرّب تاني.');
+    /* صلاحيات بيفتحها المالك من الإعدادات (الكاشير يقفل اليومية؟) */
+    try {
+      const pf = ERP.api.settings ? await ERP.api.settings.get('perms') : null;
+      ERP.permFlags = { dayclose: !!(pf && pf.daycloseCashier) };
+    } catch (e) { ERP.permFlags = {}; }
     enterApp(u);
   });
   try { const lu = localStorage.getItem('rz.lastuser'); if (lu && $('gate-user') && !$('gate-user').value) $('gate-user').value = lu; } catch (e) { /* */ }

@@ -12,7 +12,7 @@
    ============================================================ */
 (function () {
   ERP.register({
-    id: 'dayclose', title: 'تقفيل اليومية', perm: 'shifts',
+    id: 'dayclose', title: 'تقفيل اليومية', perm: 'dayclose',
     rail: { label: 'تقفيل اليومية', icon: 'card', order: 999 },
     render(root) {
       const U = ERP.ui, E = U.esc;
@@ -114,6 +114,7 @@
               : '<p class="erp-muted">لسه مفيش فواتير النهارده.</p>') +
           '</div>' +
           '<div class="erp-card dc-close-card"><h3>تقفيل اليوم</h3>' +
+            (!closed && dayDoc && dayDoc.reopenedAt ? '<p class="erp-muted">اليوم ده اتقفل قبل كده واتفتح تاني بعد التقفيل' + (dayDoc.reopenedBy ? ' — ' + E(dayDoc.reopenedBy) : '') + ' عشان بيع اتسجل بعده.</p>' : '') +
             (closed
               ? '<p>اليوم اتقفل ' + E(U.date(dayDoc.closedAt, true)) + (dayDoc.closedBy ? ' بواسطة ' + E(dayDoc.closedBy) : '') + '.</p>' +
                 '<p>اتقفل على: مبيعات ' + U.money(dayDoc.closeTotal) + ' · ' + U.num(dayDoc.closeCount) + ' فاتورة · المفروض في الدرج ' + U.money(dayDoc.closeCash) + '.</p>' +

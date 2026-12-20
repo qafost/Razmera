@@ -286,6 +286,11 @@
           const now = Date.now(), day = U.dayKey();
           const lines = st.lines.map(l => ({ id: l.id, name: l.name, variant: l.variant, qty: l.qty, unit: l.unit, price: l.price, disc: l.disc || 0, total: lineTotal(l), note: l.note || '' }));
           let sale = null, id = null;
+          /* لو اليومية اتقفلت قبل كده والكاشير لسه بيبيع: البيعة بتعدي عادي،
+             واليوم بيتعلّم إنه اتفتح تاني مع صاحب الحركة — من غير ما نوقف البيع. */
+          let dayDoc = null;
+          try { dayDoc = await ERP.data.get('dailyStats', day); } catch (e) { /* */ }
+          const wasClosed = !!(dayDoc && dayDoc.closed);
           await ERP.data.batchWithNo('sales', n => {
             id = 'S' + n;
             sale = { no: n, lines, subtotal: Math.round(c.sub * 100) / 100, lineDiscount: c.lineDiscount, couponCode: st.coupon ? st.coupon.code : null, couponDiscount: c.couponDiscount, discount: c.lineDiscount + c.couponDiscount, net: c.net, points: c.points, pay: st.pay, split, priceList: st.list, customerId: st.cust ? st.cust.id : null, customerName: st.cust ? st.cust.name : null, customerPhone: st.cust ? st.cust.phone || null : null, box: st.box, notes: st.notes, status: 'done', createdAt: now };
@@ -294,6 +299,7 @@
             const stats = { salesCount: ERP.inc(1), salesTotal: ERP.inc(c.net), salesDiscount: ERP.inc(sale.discount) };
             if (st.pay === 'split') { stats.pay_cash = ERP.inc(split.cash); stats.pay_vodafone = ERP.inc(split.vodafone); stats.pay_instapay = ERP.inc(split.instapay); } else stats['pay_' + st.pay] = ERP.inc(c.net);
             lines.forEach(l => { stats['units_' + l.id] = ERP.inc((stats['units_' + l.id] ? stats['units_' + l.id].__inc : 0) + l.qty); stats['rev_' + l.id] = ERP.inc((stats['rev_' + l.id] ? stats['rev_' + l.id].__inc : 0) + l.total); });
+            if (wasClosed) { stats.closed = false; stats.reopenedAt = now; stats.reopenedBy = (ERP.user && ERP.user.email) || ''; stats.reopenCount = ERP.inc(1); }
             ops.push({ op: 'update', col: 'dailyStats', id: day, data: stats });
             if (st.cust) ops.push(...(ERP.api.customers ? ERP.api.customers.purchaseOps({ id: st.cust.id, net: c.net, points: c.points }) : []));
             if (st.coupon && ERP.api.marketing) ops.push(...ERP.api.marketing.useOps(st.coupon.code));
@@ -307,6 +313,7 @@
           lines.forEach(l => { const p = prodOf(l.id); if (typeof p.stock === 'number') p.stock -= l.qty; });
           ERP.events.emit('sale:saved', { sale });
           afterSave(sale, printAfter);
+          if (wasClosed) U.toast('اليومية كانت مقفولة — اتفتحت تاني عشان البيعة دي');
         } catch (er) { console.error(er); U.toast('الحفظ فشل: ' + (er.code === 'permission-denied' ? 'مفيش صلاحية (القواعد لسه ما اتنشرتش؟)' : 'راجع النت وجرّب تاني')); }
         st.saving = false;
       }
