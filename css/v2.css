@@ -901,3 +901,127 @@ html[data-theme] .erp-toolbar .erp-input,html[data-theme] .erp-toolbar .erp-sele
 /* عنوان الشاشة مكرر: الشريط العلوي بيقول «المخزون» خلاص */
 html[data-theme] .iv-title h2{display:none !important}
 html[data-theme] .iv-title{padding-bottom:2px}
+
+/* ==========================================================================
+   ١١) المرحلة (هـ): الفورم والمودالات
+   ليبل صغير فوق الحقل، حقول بحشو تونال، فوتر منفصل بدرجة، وأزرار ١٢px.
+   ========================================================================== */
+html[data-theme] .erp-modal{backdrop-filter:blur(3px)}
+html[data-theme] .erp-modal-card{
+  border:0 !important;
+  border-radius:var(--v2-r-card);
+  background:var(--surface);
+  box-shadow:0 24px 60px -24px rgba(0,0,0,.45);
+  padding:0 !important;
+  width:min(560px,calc(100% - 32px));
+  max-height:86vh;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+html[data-theme] .erp-modal-card h3{
+  margin:0;padding:20px 22px 4px;
+  font-size:var(--v2-f-title);font-weight:600;letter-spacing:-.01em;
+}
+html[data-theme] .erp-modal-body{
+  padding:12px 22px 8px;
+  display:flex;flex-direction:column;gap:14px;
+  overflow:auto;
+}
+html[data-theme] .erp-modal-actions{
+  padding:14px 22px 18px;margin-top:4px;
+  display:flex;gap:10px;justify-content:flex-start;
+  border-top:1px solid color-mix(in srgb,var(--text) 6%,transparent);
+  background:var(--surface);
+}
+html[data-theme] .main label{
+  font-size:var(--v2-f-label);font-weight:500;color:var(--muted);
+  margin-bottom:6px;display:block;
+}
+html[data-theme] .erp-input,
+html[data-theme] .erp-select,
+html[data-theme] .main input[type=text],
+html[data-theme] .main input[type=number],
+html[data-theme] .main input[type=date],
+html[data-theme] .main input[type=search],
+html[data-theme] .main select,
+html[data-theme] .main textarea{
+  min-height:44px;
+  border:0 !important;
+  border-radius:var(--v2-r-ctl);
+  background:var(--surface-2) !important;
+  padding:0 14px;
+  font-size:var(--v2-f-body);
+  transition:background var(--v2-t-fast) var(--v2-ease),box-shadow var(--v2-t-fast) var(--v2-ease);
+}
+html[data-theme] .main textarea{padding:12px 14px;min-height:96px;line-height:1.6}
+html[data-theme] .erp-input:focus,
+html[data-theme] .erp-select:focus,
+html[data-theme] .main input:focus,
+html[data-theme] .main select:focus,
+html[data-theme] .main textarea:focus{
+  border:0 !important;outline:0;
+  background:var(--surface-3) !important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);
+}
+html[data-theme] .erp-btn{
+  min-height:40px;padding:0 18px;border:0 !important;
+  border-radius:var(--v2-r-ctl);
+  font-size:var(--v2-f-body);font-weight:600;
+  transition:filter var(--v2-t-fast) var(--v2-ease),background var(--v2-t-fast) var(--v2-ease);
+}
+html[data-theme] .erp-btn:not(.primary){background:var(--surface-2) !important;color:var(--text)}
+html[data-theme] .erp-btn:not(.primary):hover{background:var(--surface-3) !important}
+html[data-theme] .erp-btn.primary{background:var(--accent) !important;color:#1B1408 !important}
+html[data-theme="light"] .erp-btn.primary{background:var(--brand) !important;color:#FFFDF8 !important}
+html[data-theme] .erp-btn:hover{filter:brightness(1.03)}
+/* حقول أوضح: طبقة مستقلة عن الكارت عشان تبان في الثيم الغامق */
+html[data-theme]{--field-bg:#2C2419}
+html[data-theme="light"]{--field-bg:#F4ECDE}
+html[data-theme] .erp-input,
+html[data-theme] .erp-select,
+html[data-theme] .main input[type=text],
+html[data-theme] .main input[type=number],
+html[data-theme] .main input[type=date],
+html[data-theme] .main input[type=search],
+html[data-theme] .main select,
+html[data-theme] .main textarea{background:var(--field-bg) !important}
+html[data-theme] .main input[type=checkbox],
+html[data-theme] .main input[type=radio]{accent-color:var(--accent);width:16px;height:16px}
+/* الحقول جوه المودال (بره .main): نفس شكل الحقول التونال */
+html[data-theme] .erp-modal-card input:not([type=checkbox]):not([type=radio]):not([type=file]),
+html[data-theme] .erp-modal-card select,
+html[data-theme] .erp-modal-card textarea,
+html[data-theme] .inv-form input:not([type=checkbox]):not([type=radio]):not([type=file]),
+html[data-theme] .inv-form select,
+html[data-theme] .inv-form textarea,
+html[data-theme] .inv-line input{
+  min-height:44px;
+  border:0 !important;
+  border-radius:var(--v2-r-ctl);
+  background:var(--field-bg) !important;
+  padding:0 14px;
+  font-size:var(--v2-f-body);
+  width:100%;
+  transition:background var(--v2-t-fast) var(--v2-ease),box-shadow var(--v2-t-fast) var(--v2-ease);
+}
+html[data-theme] .erp-modal-card textarea,
+html[data-theme] .inv-form textarea{padding:12px 14px;min-height:96px;line-height:1.6}
+html[data-theme] .erp-modal-card input:focus,
+html[data-theme] .erp-modal-card select:focus,
+html[data-theme] .erp-modal-card textarea:focus,
+html[data-theme] .inv-form input:focus,
+html[data-theme] .inv-form select:focus,
+html[data-theme] .inv-form textarea:focus{
+  outline:0;border:0 !important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent);
+}
+html[data-theme] .inv-form label,
+html[data-theme] .erp-modal-card label{
+  font-size:var(--v2-f-label);font-weight:500;color:var(--muted);
+  display:flex;flex-direction:column;gap:6px;
+}
+html[data-theme] .inv-form label.erp-btn{display:inline-flex;flex-direction:row}
+html[data-theme] .inv-flags label{flex-direction:row;align-items:center;gap:7px;font-size:var(--v2-f-body);color:var(--text)}
+html[data-theme] .inv-form .inv-full b{font-size:var(--v2-f-label);font-weight:500;color:var(--muted)}
+html[data-theme] .erp-modal-card input[type=checkbox],
+html[data-theme] .erp-modal-card input[type=radio]{accent-color:var(--accent);width:16px;height:16px}
