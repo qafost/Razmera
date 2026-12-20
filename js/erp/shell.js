@@ -222,8 +222,53 @@
   function activeTab() { return tabs.find(t => t.key === active) || null; }
 
   /* ---------- الشريط الجانبي: سحب من الحرف + تصغير + حفظ المقاس ---------- */
-  const SIDE_KEY = 'rz.side.w', SIDE_MIN = 'rz.side.min';
+  const SIDE_KEY = 'rz.side.w', SIDE_MIN = 'rz.side.min', SIDE_STATE = 'rz.side.state';
+  const SIDE_FULL_W = 352, SIDE_MIN_W = 76;
   const isDesk = () => window.innerWidth > 1100;
+  function sideW() {
+    let w = 268;
+    try { w = Number(localStorage.getItem(SIDE_KEY)) || 268; } catch (e) { /* */ }
+    return Math.max(200, Math.min(420, Math.round(w)));
+  }
+  function sideStateOf() {
+    if (document.body.classList.contains('side-min')) return 'min';
+    if (document.body.classList.contains('side-full')) return 'full';
+    return 'mid';
+  }
+  /* الزرار بيلف على ٣ حالات: أيقونات ← أسماء ← واسعة، وبيرجع لأيقونات.
+     الأيقونة والاسم بيتغيّروا مع كل حالة عشان تعرف هتعمل إيه قبل ما تدوس. */
+  const SIDE_BTN_ICON = {
+    min: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/><path d="M13.5 9.5l3 2.5-3 2.5"/>',
+    mid: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/><path d="M13 10.4l2.4 1.6-2.4 1.6M16.4 10.4L18.8 12l-2.4 1.6"/>',
+    full: '<rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/><path d="M17 9.5l-3 2.5 3 2.5"/>'
+  };
+  const SIDE_BTN_TXT = { min: 'توسيع القائمة', mid: 'توسيع القائمة أكتر', full: 'تصغير القائمة لأيقونات' };
+  function paintSideBtn(st) {
+    const b = document.getElementById('side-min');
+    if (!b) return;
+    b.innerHTML = '<svg viewBox="0 0 24 24">' + SIDE_BTN_ICON[st] + '</svg>';
+    b.setAttribute('aria-label', SIDE_BTN_TXT[st]);
+    b.title = SIDE_BTN_TXT[st] + ' (Alt+B)';
+    b.dataset.sideState = st;
+  }
+  function sideApply(st) {
+    if (!isDesk()) st = 'mid';                 /* الدرج على الموبايل لازم يبان كامل */
+    if (st !== 'min' && st !== 'mid' && st !== 'full') st = 'mid';
+    document.body.classList.toggle('side-min', st === 'min');
+    document.body.classList.toggle('side-full', st === 'full');
+    const el = document.querySelector('.side');
+    const w = st === 'min' ? SIDE_MIN_W : (st === 'full' ? Math.max(SIDE_FULL_W, sideW() + 60) : sideW());
+    if (el) {
+      if (isDesk()) el.style.setProperty('width', w + 'px', 'important');
+      else el.style.removeProperty('width');
+    }
+    try {
+      localStorage.setItem(SIDE_STATE, st);
+      localStorage.setItem(SIDE_MIN, st === 'min' ? '1' : '0');
+    } catch (e) { /* */ }
+    paintSideBtn(st);
+    return st;
+  }
   function sideSet(w) {
     const v = Math.max(200, Math.min(420, Math.round(w)));
     document.documentElement.style.setProperty('--side-w', v + 'px');
@@ -233,20 +278,24 @@
       if (isDesk() && !document.body.classList.contains('side-min')) el.style.setProperty('width', v + 'px', 'important');
       else el.style.removeProperty('width');
     }
+    /* لو سحب الحرف وهو في الحالة الواسعة، بنرجّعه لحالة الأسماء */
+    if (document.body.classList.contains('side-full') && v < SIDE_FULL_W) {
+      document.body.classList.remove('side-full');
+      try { localStorage.setItem(SIDE_STATE, 'mid'); } catch (e) { /* */ }
+      paintSideBtn('mid');
+    }
     try { localStorage.setItem(SIDE_KEY, String(v)); } catch (e) { /* */ }
     return v;
   }
   function sideInit() {
-    let w = 268;
-    try { w = Number(localStorage.getItem(SIDE_KEY)) || 268; } catch (e) { /* */ }
-    sideSet(w);
-    let min = false;
-    try { min = localStorage.getItem(SIDE_MIN) === '1'; } catch (e) { /* */ }
-    /* لو كان مصغّر على الموبايل، بنلغي التصغير — الدرج لازم يبان كامل */
-    if (min && !isDesk()) { min = false; try { localStorage.setItem(SIDE_MIN, '0'); } catch (e) { /* */ } }
-    document.body.classList.toggle('side-min', min);
-    const se = document.querySelector('.side');
-    if (se && min) se.style.setProperty('width', '76px', 'important');
+    sideSet(sideW());
+    /* الحالة المحفوظة: min / mid / full. أي قيمة غريبة أو تصغير على الموبايل ترجع mid،
+       عشان المستخدم مايتحبسش في حالة مش قادر يخرج منها. */
+    let st = 'mid';
+    try {
+      st = localStorage.getItem(SIDE_STATE) || (localStorage.getItem(SIDE_MIN) === '1' ? 'min' : 'mid');
+    } catch (e) { /* */ }
+    sideApply(st);
     const side = document.querySelector('.side');
     if (!side || side.querySelector('.side-grip')) return;
     const grip = document.createElement('div');
@@ -270,11 +319,8 @@
   }
   function sideToggle() {
     if (!isDesk()) { closeDrawer(); return; }
-    const on = !document.body.classList.contains('side-min');
-    document.body.classList.toggle('side-min', on);
-    const el = document.querySelector('.side');
-    if (el) el.style.setProperty('width', on ? '72px' : ((document.documentElement.style.getPropertyValue('--side-w') || '246px').trim()), 'important');
-    try { localStorage.setItem(SIDE_MIN, on ? '1' : '0'); } catch (e) { /* */ }
+    const s = sideStateOf();
+    sideApply(s === 'min' ? 'mid' : (s === 'mid' ? 'full' : 'min'));
   }
   ERP.sideToggle = sideToggle;
 
@@ -530,7 +576,7 @@
     t.setAttribute('aria-label', open ? 'قفل القائمة' : 'القائمة');
   }
   function openDrawer() {
-    if (document.body.classList.contains('side-min')) sideToggle();
+    if (document.body.classList.contains('side-min')) sideApply('mid');
     document.body.classList.add('nav-open');
     const b = $('side-backdrop'); if (b) b.hidden = false;
     paintNavToggle(true);
@@ -568,13 +614,18 @@
     lastDesk = desk;
     const el = document.querySelector('.side');
     if (!desk) {
+      /* على الموبايل الدرج عرضه من الـCSS — بنشيل أي عرض مضمّن وأي حالة تصغير،
+         من غير ما نمسح الحالة المحفوظة، فترجع زي ما كانت على الديسكتوب */
       if (el) el.style.removeProperty('width');
-      if (document.body.classList.contains('side-min')) sideToggle();
+      document.body.classList.remove('side-min');
+      document.body.classList.remove('side-full');
       closeDrawer();
     } else {
       closeDrawer();
-      const w = Number(localStorage.getItem(SIDE_KEY)) || 268;
-      if (el) el.style.setProperty('width', w + 'px', 'important');
+      let st = 'mid';
+      try { st = localStorage.getItem(SIDE_STATE) || 'mid'; } catch (e) { /* */ }
+      if (st !== 'min' && st !== 'full') st = 'mid';
+      sideApply(st);
     }
   });
 
@@ -883,5 +934,61 @@
     };
     api.updates.onStatus(draw);
     api.updates.status().then(draw).catch(() => {});
+  })();
+
+  /* ---------- زر «تحقق من التحديثات» ---------- */
+  /* بيسأل جسر التطبيق بدل ما يسيب المستخدم يخمّن: يقول نسخة جديدة
+     موجودة أو انت على أحدث نسخة، وبعد ٢٠ ثانية بيسيب الانتظار ويقول
+     إن الفحص خد وقت — مفيش لفة ما بتخلصش. */
+  (function updateCheck() {
+    const btn = document.getElementById('sb-upd');
+    if (!btn) return;
+    const msg = document.getElementById('sb-upd-msg');
+    const api = window.RAZMERA_DESKTOP_API;
+    const desk = !!(api && api.updates && api.updates.check);
+    let waiting = false, timer = null;
+    const say = (t, kind) => {
+      if (msg) msg.textContent = t;
+      btn.dataset.st = kind || '';
+      btn.disabled = false;
+      if (timer) { clearTimeout(timer); timer = null; }
+    };
+    const TERM = { current: 1, available: 1, downloading: 1, ready: 1, rejected: 1, error: 1 };
+    const apply = st => {
+      if (!st || !waiting || !TERM[st.state]) return;
+      waiting = false;
+      if (st.state === 'current') say('انت على أحدث نسخة', 'ok');
+      else if (st.state === 'available' || st.state === 'downloading') say('فيه نسخة جديدة — بتتنزّل', 'new');
+      else if (st.state === 'ready') say('نسخة جديدة جاهزة — بتركب من الشريط تحت', 'new');
+      else if (st.state === 'rejected') say('التحديث اترفض — مش هيتركب', 'err');
+      else say('معرفناش نتحقق — جرّب تاني', 'err');
+    };
+    if (api && api.updates && api.updates.onStatus) api.updates.onStatus(apply);
+    btn.onclick = async () => {
+      if (!desk) { say('انت على أحدث نسخة من الويب — التحديثات التلقائية في تطبيق سطح المكتب', 'ok'); return; }
+      if (waiting) return;
+      waiting = true;
+      btn.disabled = true;
+      btn.dataset.st = 'wait';
+      if (msg) msg.textContent = 'بيفحص…';
+      timer = setTimeout(() => {
+        if (!waiting) return;
+        waiting = false;
+        say('الفحص خد وقت — جرّب تاني', 'err');
+      }, 20000);
+      try {
+        const st = await api.updates.check();
+        apply(st);
+      } catch (e) {
+        waiting = false;
+        say('معرفناش نتحقق — جرّب تاني', 'err');
+      }
+    };
+    if (!desk) { if (msg) msg.textContent = 'في تطبيق سطح المكتب بس'; return; }
+    api.updates.status().then(st => {
+      if (!st) return;
+      if (st.state === 'ready') say('نسخة جديدة جاهزة — بتركب من الشريط تحت', 'new');
+      else if (st.state === 'downloading') say('بتنزّل نسخة جديدة…', 'new');
+    }).catch(() => {});
   })();
 })();

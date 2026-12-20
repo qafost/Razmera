@@ -285,6 +285,27 @@ html[data-theme="light"] .sb-mode-b.on{background:rgba(185,155,108,.16);color:#2
   transition:border-color .14s ease,background .14s ease;
 }
 .sb-doc:hover{border-color:var(--line-strong);background:var(--surface-2)}
+/* زر «تحقق من التحديثات» */
+.sb-upd{
+  display:flex;align-items:center;gap:9px;width:100%;padding:7px 9px;
+  background:none;border:1px solid transparent;border-radius:10px;
+  cursor:pointer;text-align:start;color:var(--sb-sub);
+  transition:border-color .14s ease,background .14s ease,color .14s ease;
+}
+.sb-upd:hover{background:var(--tint);border-color:var(--sb-edge-soft)}
+.sb-upd:disabled{cursor:default}
+.sb-upd-ic{
+  width:26px;height:26px;flex:none;border-radius:7px;display:grid;place-items:center;
+  background:var(--sb-field);border:1px solid var(--sb-edge-soft);color:var(--sb-label);
+}
+.sb-upd-ic svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sb-upd-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;align-items:flex-start}
+.sb-upd-t b{font-size:12.5px;font-weight:600;color:var(--sb-item)}
+.sb-upd-t small{font-size:11px;color:var(--sb-sub);line-height:1.35}
+.sb-upd[data-st="wait"] .sb-upd-ic svg{animation:sbspin 1s linear infinite}
+.sb-upd[data-st="new"] .sb-upd-t b,.sb-upd[data-st="new"] .sb-upd-t small{color:var(--accent)}
+.sb-upd[data-st="err"] .sb-upd-t small{color:var(--bad,#C0553F)}
+@keyframes sbspin{to{transform:rotate(360deg)}}
 .sb-doc-ic{
   width:26px;height:26px;flex:none;border-radius:7px;display:grid;place-items:center;
   background:var(--accent-soft);border:1px solid rgba(185,155,108,.28);
@@ -317,16 +338,19 @@ html[data-theme="light"] .sb-mode-b.on{background:rgba(185,155,108,.16);color:#2
 body.side-min .side{width:76px}
 body.side-min .sb-name,body.side-min .sb-search span,body.side-min .sb-search kbd,
 body.side-min .sb-gl,body.side-min .side-item span,body.side-min .side-h span,
-body.side-min .sb-news,body.side-min .sb-help span,body.side-min .sb-doc-t,
+body.side-min .sb-news,body.side-min .sb-help span,body.side-min .sb-doc-t,body.side-min .sb-upd-t,
 body.side-min .side-who,body.side-min .side-out,body.side-min .side-caret{display:none}
-body.side-min .sb-top{justify-content:center;padding:16px 8px 10px}
-body.side-min .sb-min{display:none}
+body.side-min .sb-top{flex-direction:column;gap:8px;justify-content:center;padding:12px 8px 8px}
+/* زرار التصغير لازم يفضل ظاهر وهو مصغّر — ده اللي كان بيضيّع المستخدم */
+body.side-min .sb-min{display:grid;width:34px;height:34px;border-color:var(--sb-edge-soft);background:var(--sb-field);color:var(--sb-label-2)}
+body.side-min .sb-min:hover{background:var(--tint);border-color:var(--sb-edge);color:var(--text)}
 body.side-min .sb-search{justify-content:center;padding:0;margin:0 12px 12px;width:calc(100% - 24px)}
 }
 body.side-min .side-item,body.side-min .side-h{justify-content:center;padding:0 6px}
 body.side-min .sb-foot{align-items:center}
 body.side-min .sb-doc{justify-content:center;padding:8px}
 body.side-min .sb-doc-go{display:none}
+body.side-min .sb-upd{justify-content:center;padding:7px}
 
 /* ==========================================================================
    ٣) الشريط العلوي + التابات
