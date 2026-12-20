@@ -245,10 +245,10 @@ pub fn run() {
         .plugin(tauri_plugin_localhost::Builder::new(port).build())
         .setup(move |app| {
             let (url, using_server) = if server_ok {
-                let u: Url = format!("http://localhost:{port}/erp.html").parse()?;
+                let u: Url = format!("http://127.0.0.1:{port}/erp.html").parse()?;
                 app.add_capability(
                     CapabilityBuilder::new("localhost")
-                        .remote(format!("http://localhost:{port}"))
+                        .remote(format!("http://127.0.0.1:{port}"))
                         .window("main")
                         .permission("core:default"),
                 )?;
