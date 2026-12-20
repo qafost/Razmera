@@ -89,10 +89,6 @@ run_app() {   # $1 = اسم الصورة، $2 = صفحة البداية، $3 = �
   tail -8 "/tmp/app-$name.log" || true
 }
 
-say "٠) فحص البيئة: IndexedDB و Firebase Auth"
-run_app 00-probe-idb.png 'probe/probe-idb.html' '' 20 8 6
-run_app 00-probe-auth.png 'probe/probe-auth.html' '' 25 8 10
-
 say "١) فتح التطبيق من غير شبكة خالص (netns فاضي)"
 OFFHOME=/tmp/apphome-offline; rm -rf "$OFFHOME"; mkdir -p "$OFFHOME"
 start_display
@@ -112,6 +108,28 @@ run_app 02-login.png 'erp.html?diag=1' '' 25 8 22
 
 say "٣) الوضع التجريبي: شل الـ ERP + رقم الإصدار"
 run_app 03-erp-shell.png 'erp.html?demo' '' 30
+
+say "٣ب) محاولة دخول بإيميل المالك وكلمة سر غلط (إثبات إن المسار بيوصل لفايربيز)"
+ATT=/tmp/apphome-attempt; rm -rf "$ATT"; mkdir -p "$ATT"
+start_display
+env HOME="$ATT" XDG_CONFIG_HOME="$ATT/.config" XDG_DATA_HOME="$ATT/.local/share" XDG_CACHE_HOME="$ATT/.cache" \
+  RAZMERA_UPDATE_DELAY_SECS=600 WEBKIT_DISABLE_COMPOSITING_MODE=1 razmera >/tmp/app-attempt.log 2>&1 &
+ATT_PID=$!
+for _ in $(seq 1 30); do xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1 && break; sleep 1; done
+sleep 6
+WID=$(xdotool search --onlyvisible --name 'RAZMERA' | head -1)
+xdotool windowactivate "$WID" 2>/dev/null || true
+sleep 1
+xdotool mousemove 620 394 click 1; sleep 1
+xdotool type --delay 40 'qavento.ltd@gmail.com'; sleep 1
+xdotool mousemove 620 474 click 1; sleep 1
+xdotool type --delay 40 'wrong-password-test-123'; sleep 1
+xdotool key Return
+sleep 12
+shot 05-signin-attempt.png
+kill -TERM "$ATT_PID" 2>/dev/null
+stop_display
+tail -6 /tmp/app-attempt.log || true
 
 say "٤) تجهيز إصدار أحدث (0.5.1) وبيان تحديث موقّع"
 NEWV="$(node -p "const v='$VER'.split('.').map(Number); v[2]++; v.join('.')")"
