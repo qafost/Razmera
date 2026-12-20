@@ -16,88 +16,99 @@
    ١) التوكنز — الوضع الغامق هو الأساس
    ========================================================================== */
 html[data-theme="dark"]{
-  --bg:#0A0A0B;
-  --surface:#111113;
-  --surface-2:#161619;
-  --surface-3:#1C1C20;
-  --text:#F3F2EF;
-  --muted:#8C8C94;
-  --border:#222226;
-  --border-strong:#2E2E34;
-  --line:#222226;
-  --line-strong:#2E2E34;
-  --brand:#B99B6C;
-  --chart-1:#B99B6C;
-  --chart-2:#8A7A5F;
-  --chart-3:#4A4640;
-  --axis:#9A9AA2;
-  --chrome:#0B0B0C;
-  /* الشريط الجانبي: سطح مختلف عن الصفحة + حد حقيقي */
-  --sb-bg:#17171C;
-  --sb-edge:#6E6E7A;
-  --sb-edge-soft:#3A3A44;
-  --sb-field:#101013;
-  --sb-label:#A2A2AD;
-  --sb-label-2:#C6C6CE;
-  --sb-item:#C9C9D1;
-  --sb-sub:#A2A2AD;
-  --sb-count-bg:#1F1F25;
-  --sb-count-fg:#C9C9D1;
-  --sb-active-bg:rgba(185,155,108,.30);
-  --sb-active-fg:#FCF7EE;
-  --sb-active-ring:rgba(185,155,108,.48);
-  --sb-scrim:rgba(0,0,0,.68);
-  --chrome-text:#E9E8E4;
-  --chrome-muted:#8C8C94;
-  --chrome-hover:rgba(185,155,108,.10);
-  --accent:#B99B6C;
-  --accent-strong:#D2B583;
-  --accent-soft:rgba(185,155,108,.14);
-  --accent-soft-2:rgba(185,155,108,.24);
-  --ok:#4ADE80; --danger:#F87171; --warn:#E8B45F;
-  --shadow:0 1px 0 rgba(255,255,255,.02);
-  --shadow-lg:0 18px 40px -18px rgba(0,0,0,.9);
-  --tint:rgba(255,255,255,.04);
-  --on-solid:#0A0A0B;
+  /* أسطح متدرّجة بدل الخطوط: الصفحة أغمق حاجة، والكارت أفتح منها بدرجة */
+  --bg:#0A0806;
+  --surface:#1A1510;
+  --surface-2:#211B15;
+  --surface-3:#2A231B;
+  --text:#F5F0E7;
+  --muted:#A89D8C;
+  /* مفيش بوردر غامق: الدرجات اللي تحت دي بتتقرا كخط تونال مش كخط */
+  --border:#221C15;
+  --border-strong:#2E2619;
+  --line:#221C15;
+  --line-strong:#2E2619;
+  --brand:#C6A46E;
+  --chart-1:#C6A46E;
+  --chart-2:#8E7A5C;
+  --chart-3:#4A443C;
+  --axis:#A89D8C;
+  --chrome:#0C0A08;
+  /* الشريط الجانبي: سطح أفتح من الصفحة بدرجة، من غير حد */
+  --sb-bg:#141009;
+  --sb-edge:#2A231B;
+  --sb-edge-soft:#241E17;
+  --sb-field:#100D09;
+  --sb-label:#A89D8C;
+  --sb-label-2:#CFC6B6;
+  --sb-item:#E7E0D3;
+  --sb-sub:#A89D8C;
+  --sb-count-bg:#231D16;
+  --sb-count-fg:#CFC6B6;
+  --sb-active-bg:rgba(198,164,110,.16);
+  --sb-active-fg:#FBF6EC;
+  --sb-active-ring:rgba(198,164,110,.30);
+  --sb-scrim:rgba(6,4,2,.66);
+  --chrome-text:#EFE9DE;
+  --chrome-muted:#A89D8C;
+  --chrome-hover:rgba(198,164,110,.10);
+  --accent:#C6A46E;
+  --accent-strong:#DCC08C;
+  --accent-soft:rgba(198,164,110,.13);
+  --accent-soft-2:rgba(198,164,110,.22);
+  --ok:#5FD08A; --danger:#F08A7A; --warn:#E5B76A;
+  --shadow:0 0 0 rgba(0,0,0,0);
+  --shadow-lg:0 24px 60px -28px rgba(0,0,0,.85);
+  --tint:rgba(255,246,232,.045);
+  --on-solid:#17130F;
 }
 html[data-theme="light"]{
-  --bg:#F6F3EE;
-  --surface:#FFFFFF;
-  --surface-2:#FAF7F2;
-  --surface-3:#F1ECE2;
-  --border:#E7E1D6;
-  --border-strong:#D6CDBD;
-  --chrome:#FCFAF6;
-  /* ---- تباين الوضع الفاتح (WCAG: نص 4.5:1 · حدود وجرافيك 3:1) ---- */
-  --muted:#5C554A;          /* 7.36:1 على الأبيض (كان #6B6459 = 5.85) */
-  --line:#8F8578;           /* 3.62:1 على الكارت · 3.27:1 على خلفية الصفحة */
-  --line-strong:#6F665A;    /* 5.10:1 */
-  --brand:#8A6A3C;          /* ذهبي النص — 4.79:1 على شريط القائمة */
-  --chart-1:#A9863F;        /* خط/أعمدة الرسم — 3.40:1 على الأبيض */
-  --chart-2:#7A6B52;        /* 5.18:1 */
-  --chart-3:#4A4640;        /* 9.37:1 */
-  --axis:#6B6459;           /* أرقام المحاور — 5.85:1 بدل 2.85 */
+  /* كريمي متدرّج: الصفحة أغمق من الكارت، والكارت أفتح حاجة */
+  --bg:#EDE4D4;
+  --surface:#FFFDF8;
+  --surface-2:#F9F3E8;
+  --surface-3:#F2EADC;
+  --border:#EAE1D2;
+  --border-strong:#DED2BE;
+  --chrome:#F7F0E3;
+  --muted:#655C4C;          /* 6.48:1 على الكارت */
+  --line:#EAE1D2;
+  --line-strong:#DED2BE;
+  --brand:#7E5F33;          /* 5.78:1 على الكارت · 4.66:1 على الصفحة */
+  --chart-1:#9A7838;
+  --chart-2:#6F6250;
+  --chart-3:#3E3A33;
+  --axis:#655C4C;
   /* الشريط الجانبي */
-  --sb-bg:#FFFFFF;
-  --sb-edge:#94897A;        /* 3.10:1 على الصفحة · 3.43:1 على اللوحة */
-  --sb-edge-soft:#C9BFB0;
-  --sb-field:#F7F3EC;
-  --sb-label:#4E483E;       /* 9.05:1 */
-  --sb-label-2:#3A352D;
-  --sb-item:#2E2A23;        /* 14.27:1 */
-  --sb-sub:#4E483E;
-  --sb-count-bg:#F2EDE4;
-  --sb-count-fg:#4E483E;
-  --sb-active-bg:rgba(185,155,108,.22);
-  --sb-active-fg:#2A241B;
-  --sb-active-ring:rgba(169,131,72,.45);
-  --sb-scrim:rgba(24,17,10,.45);
+  --sb-bg:#FFFCF6;
+  --sb-edge:#EFE7D9;
+  --sb-edge-soft:#EFE7D9;
+  --sb-field:#F4EDDF;
+  --sb-label:#655C4C;
+  --sb-label-2:#3E362B;
+  --sb-item:#2A241B;
+  --sb-sub:#655C4C;
+  --sb-count-bg:#F2EADB;
+  --sb-count-fg:#4A4235;
+  --sb-active-bg:rgba(185,155,108,.26);
+  --sb-active-fg:#241F17;
+  --sb-active-ring:rgba(160,124,66,.30);
+  --sb-scrim:rgba(30,22,12,.40);
 }
 
 :root{
-  --v2-r-card:14px;
-  --v2-r-el:10px;
-  --v2-r-chip:7px;
+  /* سلّم الاستدارة من الريفرنس: كارت تقيل، عنصر داخلي أخف، وبيل كامل */
+  --v2-r-card:20px;
+  --v2-r-el:14px;
+  --v2-r-ctl:12px;
+  --v2-r-chip:999px;
+  /* سلّم المسافات: مضاعفات ٤ */
+  --v2-s1:4px; --v2-s2:8px; --v2-s3:12px; --v2-s4:16px; --v2-s5:20px; --v2-s6:24px; --v2-s7:32px;
+  /* سلّم الخطوط */
+  --v2-f-label:11.5px; --v2-f-body:13.5px; --v2-f-title:15.5px; --v2-f-kpi:34px;
+  /* حركة هادية */
+  --v2-t-fast:120ms; --v2-t-base:170ms;
+  --v2-ease:cubic-bezier(.2,.7,.3,1);
   --v2-font-text:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',sans-serif;
   --v2-font-head:'Alexandria','IBM Plex Sans Arabic',system-ui,sans-serif;
   --v2-side:268px;
@@ -666,3 +677,119 @@ html[data-theme] .side-backdrop{background:var(--sb-scrim)}
 /* مودال اختيار المقاس في المرتجعات */
 .mr-var-h{margin:0 0 10px;font-size:13px;line-height:1.7;color:var(--text)}
 .mr-var-list{display:flex;flex-wrap:wrap;gap:8px}
+
+/* ==========================================================================
+   ٨) المرحلة (أ+ب): التوكنز والشل — الشكل من الريفرنس
+   ----------------------------------------------------------------------------
+   القواعد: مفيش بوردر غامق. الفصل بالمسافة + فرق الدرجة بس.
+   استدارة ٢٠ للكروت، ١٤ للعناصر، ١٢ للأزرار، وبيل كامل للـchips.
+   مفيش ظل تقريبًا. الحالة النشطة = حشو ذهبي باهت ومربع مدور.
+   ========================================================================== */
+
+/* --- الأسطح: الكارت بيتفصل بالدرجة والمسافة، مش بخط --- */
+.erp-card,.v2-card,.erp-stat,.v2-kpi,.v2-panel,.v2-box,
+.main .erp-card,.main .v2-card{
+  border:0 !important;
+  border-radius:var(--v2-r-card);
+  box-shadow:none;
+  background:var(--surface);
+}
+.erp-card:hover,.v2-card:hover{border:0 !important}
+/* فواصل الجداول والصفوف: تونال خفيف مش خط غامق */
+.erp-table th,.erp-table td{border-color:color-mix(in srgb,var(--text) 7%,transparent) !important}
+.erp-table thead th{border-bottom:1px solid color-mix(in srgb,var(--text) 9%,transparent) !important}
+
+/* --- الشريط الجانبي: سطح متدرّج، عناصر بيل مدورة، مفيش حدود --- */
+html[data-theme] .side{border:0 !important;background:var(--sb-bg)}
+html[data-theme] .side-item,
+html[data-theme] .side-h{
+  border-radius:var(--v2-r-ctl);
+  transition:background var(--v2-t-fast) var(--v2-ease),color var(--v2-t-fast) var(--v2-ease);
+}
+html[data-theme] .side-item.on{
+  background:var(--sb-active-bg);
+  box-shadow:none;
+  border-radius:var(--v2-r-ctl);
+}
+html[data-theme] .side-item.on::before{display:none}
+html[data-theme] .sb-search,
+html[data-theme] .sb-mode,
+html[data-theme] .sb-doc,
+html[data-theme] .sb-upd,
+html[data-theme] .sb-news{
+  border:0 !important;
+  border-radius:var(--v2-r-el);
+  background:var(--sb-field);
+}
+html[data-theme] .sb-mode{padding:3px}
+html[data-theme] .sb-mode-b{border-radius:10px;box-shadow:none !important}
+html[data-theme] .sb-mode-b.on{background:var(--accent-soft-2);color:var(--text);box-shadow:none}
+html[data-theme] .sb-count-fg{border:0}
+
+/* --- الهيدر: أزرار دايرية صغيرة، مفيش حدود --- */
+html[data-theme] .theme-toggle,
+html[data-theme] .nav-toggle{
+  border:0 !important;
+  border-radius:999px;
+  background:var(--surface-2);
+  width:36px;height:36px;
+  transition:background var(--v2-t-fast) var(--v2-ease),color var(--v2-t-fast) var(--v2-ease);
+}
+html[data-theme] .theme-toggle:hover,
+html[data-theme] .nav-toggle:hover{background:var(--accent-soft);color:var(--text)}
+html[data-theme] .topbar{border:0 !important;background:transparent}
+
+/* --- التابات: بيل، والمختار حشو --- */
+html[data-theme] .tab{
+  border:0 !important;
+  border-radius:999px;
+  background:transparent;
+  transition:background var(--v2-t-fast) var(--v2-ease),color var(--v2-t-fast) var(--v2-ease);
+}
+html[data-theme] .tab:hover{background:var(--tint)}
+html[data-theme] .tab.on{background:var(--surface);color:var(--text);box-shadow:none}
+
+/* --- الإنبوتس: حشو تونال بدل الحدود --- */
+html[data-theme] .main input:not([type=checkbox]):not([type=radio]):not([type=range]),
+html[data-theme] .main select,
+html[data-theme] .main textarea{
+  border:0 !important;
+  border-radius:var(--v2-r-ctl);
+  background:var(--surface-2);
+  transition:background var(--v2-t-fast) var(--v2-ease),box-shadow var(--v2-t-fast) var(--v2-ease);
+}
+html[data-theme] .main input:focus,
+html[data-theme] .main select:focus,
+html[data-theme] .main textarea:focus{
+  background:var(--surface);
+  box-shadow:0 0 0 2px var(--accent-soft-2);
+  outline:none;
+}
+
+/* --- الأزرار: استدارة ١٢، أساسي ذهبي، الباقي تونال --- */
+html[data-theme] .erp-btn,
+html[data-theme] .main .erp-btn{
+  border:0 !important;
+  border-radius:var(--v2-r-ctl);
+  background:var(--surface-2);
+  transition:background var(--v2-t-fast) var(--v2-ease),color var(--v2-t-fast) var(--v2-ease),transform var(--v2-t-fast) var(--v2-ease);
+}
+html[data-theme] .erp-btn:hover{background:var(--accent-soft)}
+html[data-theme] .erp-btn.primary{background:var(--accent);color:var(--on-solid);font-weight:600}
+html[data-theme] .erp-btn.primary:hover{background:var(--accent-strong)}
+html[data-theme] .erp-btn:active{transform:scale(.985)}
+
+/* --- المودال: استدارة ٢٠ وحشو أوسع --- */
+html[data-theme] .erp-modal-card{border:0 !important;border-radius:var(--v2-r-card);background:var(--surface);box-shadow:var(--shadow-lg)}
+html[data-theme] .erp-modal{background:rgba(10,8,6,.55)}
+html[data-theme="light"] .erp-modal{background:rgba(40,30,16,.35)}
+
+/* --- الهيراركي: ليبل صغير فوق ورقم كبير تحت --- */
+.erp-stat span,.v2-kpi .l{font-size:var(--v2-f-label);color:var(--muted);font-weight:500}
+.erp-stat b,.v2-kpi .v{font-family:var(--v2-font-head);font-size:var(--v2-f-kpi);font-weight:600;letter-spacing:-.01em}
+
+/* كارت «جديد في النظام» والفوتر: تونال، مفيش أي حد */
+html[data-theme] .sb-news{border:0 !important;background:var(--sb-field)}
+html[data-theme] .sb-foot{border:0 !important}
+html[data-theme] .side-who,html[data-theme] .side-out{border:0 !important}
+html[data-theme] .sb-group{border-color:color-mix(in srgb,var(--text) 8%,transparent) !important}
