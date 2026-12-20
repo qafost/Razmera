@@ -98,6 +98,12 @@ fn page_ready(origin: Option<String>) {
 }
 
 #[tauri::command]
+fn log_line(msg: String) {
+    let m = if msg.len() > 300 { msg[..300].to_string() } else { msg };
+    logline(&format!("[ui] {m}"));
+}
+
+#[tauri::command]
 fn shell_ready() {
     logline("[shell] ready");
 }
@@ -440,7 +446,8 @@ pub fn run() {
             update_install,
             update_open,
             page_ready,
-            shell_ready
+            shell_ready,
+            log_line
         ])
         .run(tauri::generate_context!())
         .expect("error while running RAZMERA");

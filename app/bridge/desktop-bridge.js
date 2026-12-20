@@ -21,6 +21,9 @@
     return t.event.listen(name, cb);
   };
 
+  /* أثر بسيط في اللوج: بنعرف آخر حاجة المستخدم عملها قبل أي هنج */
+  const trace = (m) => { try { invoke('log_line', { msg: m }); } catch (e) { /* */ } };
+
   const api = {
     version: '1',
     /* ---------- الطباعة والملفات ---------- */
@@ -61,6 +64,7 @@
   const realOpen = window.open ? window.open.bind(window) : null;
   window.open = function (url, target, features) {
     const href = url ? String(url) : '';
+    trace('window.open ' + (href || '(blank)'));
     if (href && !/^about:blank$/i.test(href)) {
       if (/^https?:/i.test(href)) { invoke('open_external', { url: href }).catch(() => {}); return null; }
       try { if (realOpen) return realOpen(href, target, features); } catch (e) { /* */ }
@@ -76,7 +80,7 @@
       document: win.document,
       focus() {},
       blur() {},
-      close() { try { win.focus(); win.print(); } catch (e) { console.error(e); } setTimeout(() => frame.remove(), 60000); },
+      close() { trace('print window close'); try { win.focus(); win.print(); } catch (e) { console.error(e); } setTimeout(() => frame.remove(), 60000); },
       print() { try { win.focus(); win.print(); } catch (e) { console.error(e); } },
       addEventListener() {},
       removeEventListener() {}
