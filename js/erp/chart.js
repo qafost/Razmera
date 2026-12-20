@@ -8,6 +8,17 @@
   const NS = 'http://www.w3.org/2000/svg';
   const el = (n, a) => { const e = document.createElementNS(NS, n); for (const k in (a || {})) e.setAttribute(k, a[k]); return e; };
 
+  /* ألوان الرسم من توكنز الثيم — عشان تتبدّل مع الوضع الفاتح/الغامق */
+  function tok(name, fallback) {
+    try {
+      const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    } catch (e) { return fallback; }
+  }
+  const C1 = () => tok('--chart-1', '#B99B6C');
+  const AX = () => tok('--axis', 'currentColor');
+
+
   /* أعلى قيمة في المحور: رقم مستدير يسهّل القراءة (١٠ / ٢٠ / ٢٥ / ٥٠ …) */
   function niceStep(v) {
     if (!v || v <= 0) return 1;
@@ -73,7 +84,7 @@
         }));
         const tx = el('text', {
           x: W - 2, y: y + 3.5, 'text-anchor': 'end',
-          'font-size': 10.5, fill: 'currentColor', opacity: .62
+          'font-size': 10.5, fill: AX()
         });
         tx.textContent = ERP.ui.num(Math.round(v));
         svg.appendChild(tx);
@@ -87,9 +98,10 @@
       const gid = 'v2g' + Math.random().toString(36).slice(2, 7);
       const defs = el('defs');
       const g = el('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 });
-      g.appendChild(el('stop', { offset: '0%', 'stop-color': '#B99B6C', 'stop-opacity': .28 }));
-      g.appendChild(el('stop', { offset: '70%', 'stop-color': '#B99B6C', 'stop-opacity': .06 }));
-      g.appendChild(el('stop', { offset: '100%', 'stop-color': '#B99B6C', 'stop-opacity': 0 }));
+
+      g.appendChild(el('stop', { offset: '0%', 'stop-color': C1(), 'stop-opacity': .28 }));
+      g.appendChild(el('stop', { offset: '70%', 'stop-color': C1(), 'stop-opacity': .06 }));
+      g.appendChild(el('stop', { offset: '100%', 'stop-color': C1(), 'stop-opacity': 0 }));
       defs.appendChild(g);
       svg.appendChild(defs);
 
@@ -100,7 +112,7 @@
         }));
       }
       svg.appendChild(el('path', {
-        d: line, fill: 'none', stroke: '#B99B6C', 'stroke-width': 1.6,
+        d: line, fill: 'none', stroke: C1(), 'stroke-width': 1.6,
         'stroke-linecap': 'round', 'stroke-linejoin': 'round'
       }));
 
@@ -111,15 +123,15 @@
         if (i % every !== 0 && i !== points.length - 1) return;
         const t = el('text', {
           x: Math.min(Math.max(X(i), 14), W - padR - 4), y: H - 6,
-          'text-anchor': 'middle', 'font-size': 10.5, fill: 'currentColor', opacity: .62
+          'text-anchor': 'middle', 'font-size': 10.5, fill: AX()
         });
         t.textContent = p.label || '';
         svg.appendChild(t);
       });
 
       /* المؤشر + النقطة */
-      const cross = el('line', { x1: 0, x2: 0, y1: padT - 6, y2: padT + ih, stroke: '#B99B6C', 'stroke-width': 1, opacity: 0 });
-      const dot = el('circle', { cx: 0, cy: 0, r: 3.6, fill: '#B99B6C', stroke: 'var(--surface)', 'stroke-width': 2, opacity: 0 });
+      const cross = el('line', { x1: 0, x2: 0, y1: padT - 6, y2: padT + ih, stroke: C1(), 'stroke-width': 1, opacity: 0 });
+      const dot = el('circle', { cx: 0, cy: 0, r: 3.6, fill: C1(), stroke: 'var(--surface)', 'stroke-width': 2, opacity: 0 });
       svg.appendChild(cross); svg.appendChild(dot);
 
       geo = { W, H, padL, padR, padT, ih, step, X, Y, cross, dot, pts };
