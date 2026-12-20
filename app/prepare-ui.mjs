@@ -81,6 +81,7 @@ async function vendorFonts() {
 await rm(ui, { recursive: true, force: true });
 await mkdir(ui, { recursive: true });
 await copy('erp.html', 'erp.html');
+await cp(path.join(here, 'error.html'), path.join(ui, 'error.html'));
 await copy('css', 'css');
 await copy('js', 'js');
 await copy('assets', 'assets');

@@ -8,7 +8,11 @@
    ============================================================ */
 pub mod updater;
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
+
+/* الصفحة قالت إنها فتحت (بيوصل من الجسر) */
+static PAGE_READY: AtomicBool = AtomicBool::new(false);
 use tauri::menu::{MenuBuilder, MenuItem, PredefinedMenuItem, SubmenuBuilder};
 use tauri::ipc::CapabilityBuilder;
 use tauri::{AppHandle, Emitter, Manager, Url, WebviewUrl, WebviewWindowBuilder};
@@ -17,6 +21,17 @@ use tauri::{AppHandle, Emitter, Manager, Url, WebviewUrl, WebviewWindowBuilder};
 static ZOOM: Mutex<f64> = Mutex::new(1.0);
 
 const APP_TITLE: &str = "RAZMERA — إدارة المتجر";
+
+#[tauri::command]
+fn page_ready(origin: Option<String>) {
+    PAGE_READY.store(true, Ordering::SeqCst);
+    println!("[page] ready origin={}", origin.unwrap_or_default());
+}
+
+#[tauri::command]
+fn shell_ready() {
+    println!("[shell] ready");
+}
 
 #[tauri::command]
 fn app_info() -> serde_json::Value {
@@ -223,22 +238,48 @@ pub fn run() {
        كده الصفحة ليها origin عادي (http)، وFirebase Auth وFirestore بيشتغلوا
        عادي (IndexedDB متاح) — والملفات نفسها محزومة في التطبيق ومفيش أي نت مطلوب. */
     let port = portpicker::pick_unused_port().unwrap_or(1420);
+    /* لو البورت مش متاح (أو السيرفر المحلي فشل) بنفتح النسخة المدمجة من بروتوكول
+       التطبيق نفسه بدل ما المستخدم يشوف صفحة خطأ من المتصفح */
+    let server_ok = std::net::TcpListener::bind(("127.0.0.1", port)).is_ok();
     tauri::Builder::default()
         .plugin(tauri_plugin_localhost::Builder::new(port).build())
         .setup(move |app| {
-            let url: Url = format!("http://localhost:{port}/erp.html").parse()?;
-            app.add_capability(
-                CapabilityBuilder::new("localhost")
-                    .remote(format!("http://localhost:{port}"))
-                    .window("main")
-                    .permission("core:default"),
-            )?;
-            let _win = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
+            let (url, using_server) = if server_ok {
+                let u: Url = format!("http://localhost:{port}/erp.html").parse()?;
+                app.add_capability(
+                    CapabilityBuilder::new("localhost")
+                        .remote(format!("http://localhost:{port}"))
+                        .window("main")
+                        .permission("core:default"),
+                )?;
+                (WebviewUrl::External(u), true)
+            } else {
+                println!("[app] local server unavailable — opening the bundled copy");
+                (WebviewUrl::App("erp.html".into()), false)
+            };
+            let _win = WebviewWindowBuilder::new(app, "main", url)
                 .title(APP_TITLE)
                 .inner_size(1366.0, 820.0)
                 .min_inner_size(900.0, 600.0)
                 .center()
                 .build()?;
+
+            /* لو الصفحة مفتحتش خلال ١٢ ثانية (السيرفر المحلي وقع مثلًا) بنوّديها
+               لصفحة خطأ عربية مدمجة في التطبيق نفسه، فيها إعادة محاولة */
+            if using_server {
+                let h = app.handle().clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(12));
+                    if !PAGE_READY.load(Ordering::SeqCst) {
+                        println!("[app] page never reported ready — showing the bundled error page");
+                        if let Some(w) = h.get_webview_window("main") {
+                            if let Ok(u) = "tauri://localhost/error.html".parse::<Url>() {
+                                let _ = w.navigate(u);
+                            }
+                        }
+                    }
+                });
+            }
 
             let handle = app.handle().clone();
             let _ = build_menu(&handle);
@@ -282,7 +323,9 @@ pub fn run() {
             update_status,
             update_check,
             update_install,
-            update_open
+            update_open,
+            page_ready,
+            shell_ready
         ])
         .run(tauri::generate_context!())
         .expect("error while running RAZMERA");

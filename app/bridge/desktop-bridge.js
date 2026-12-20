@@ -167,6 +167,34 @@
     });
   } catch (e) { /* */ }
 
+  /* ---------- إشارات للتطبيق: الصفحة فتحت، والشل ظهر ---------- */
+  const signalPageReady = () => {
+    try { invoke('page_ready', { origin: location.origin }); } catch (e) { /* */ }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', signalPageReady);
+  else signalPageReady();
+  let shellSent = false;
+  const shellWatch = setInterval(() => {
+    const app = document.getElementById('erp-app');
+    if (!shellSent && app && !app.hidden) {
+      shellSent = true;
+      try { invoke('shell_ready'); } catch (e) { /* */ }
+      clearInterval(shellWatch);
+    }
+  }, 500);
+  setTimeout(() => clearInterval(shellWatch), 120000);
+
+  /* لو التطبيق فتح النسخة المدمجة (مفيش سيرفر محلي) نقول للمستخدم بصراحة */
+  if (location.protocol !== 'http:' && location.protocol !== 'https:') {
+    document.addEventListener('DOMContentLoaded', () => {
+      const n = document.createElement('div');
+      n.style.cssText = 'position:fixed;inset-inline:0;bottom:0;z-index:99997;background:#3A2A16;color:#F0D9A8;' +
+        'font:12px/1.7 Tajawal,system-ui,sans-serif;padding:7px 12px;text-align:center';
+      n.textContent = 'التطبيق فتح النسخة المدمجة (السيرفر المحلي مش شغال) — الدخول ممكن ما يشتغلش. اقفل التطبيق وافتحه تاني.';
+      document.body.appendChild(n);
+    });
+  }
+
   /* ---------- علامة «التطبيق فتح» ----------
      core.js بيحط لوحة تشخيص «BOOT STALLED» لو مااتعلمش إن البوت خلص خلال ٦ ثواني.
      في التطبيق الحقيقي الصفحة والملفات كلها محلية، فاللوحة دي مالهاش لازمة وبتقلق

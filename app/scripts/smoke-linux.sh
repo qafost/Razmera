@@ -2,13 +2,14 @@
 # ============================================================
 # RAZMERA app — اختبار البناء على لينكس (بيتشغّل في GitHub Actions)
 # ------------------------------------------------------------
-#  1) يثبّت ملف .deb اللي اتبني
-#  2) يتأكد من رقم الإصدار من الملف التنفيذي
-#  3) يفتح التطبيق من غير شبكة خالص (netns من غير أي إنترنت) وياخد صورة
-#  4) يفتح الوضع التجريبي (ERP shell) وياخد صورة فيها رقم الإصدار
-#  5) يعمل إصدار أحدث وهمي + بيان تحديث موقّع، ويخلّي التطبيق يحدّث نفسه
-#  6) يتأكد إن النسخة اللي اشتغلت بقت الجديدة
-#  7) ياخد صورة لشريط «نسخة جديدة جاهزة» جوّه التطبيق
+#  1) يثبّت ملف .deb اللي اتبني ويتأكد من رقم الإصدار
+#  2) يفتح التطبيق من غير إنترنت خالص (namespace من غير شبكة، والـ loopback شغال)
+#     ويتأكد إن شل الـ ERP رُسم فعلًا (إشارة shell_ready + صورة)
+#  3) نفس الحاجة بالطريقة الواقعية: كارت شبكة وعنوان موجودين، والـ loopback شغال،
+#     ومفيش طريق للإنترنت (بدون لمس iptables بتاع الـ runner عشان مايقطعش نفسه)
+#  4) شاشة الدخول، والوضع التجريبي، ومحاولة دخول بإيميل وهمي (مش إيميله الحقيقي)
+#  5) تحديث ذاتي حقيقي: بيان موقّع + deb أعلى إصدار + التحقق إن الملف اتستبدل
+#  6) صورة لشريط «نسخة جديدة جاهزة» جوّه التطبيق
 # ============================================================
 set -uo pipefail
 
@@ -29,7 +30,7 @@ say "deb: $DEB (إصدار $VER)"
 
 say "أدوات العرض والاختبار"
 sudo apt-get update -qq
-sudo apt-get install -y -qq xvfb imagemagick openbox x11-utils xdotool >/dev/null
+sudo apt-get install -y -qq xvfb imagemagick openbox x11-utils xdotool iproute2 >/dev/null
 
 say "تثبيت الـ deb"
 sudo dpkg -i "$DEB" || sudo apt-get install -y -f
@@ -38,8 +39,6 @@ echo "$INSTALLED"
 echo "$INSTALLED" | grep -q "$VER" && ok "الإصدار المثبّت $VER" || bad "الإصدار المثبّت مش $VER"
 
 # ---------- شاشة وهمية منفصلة لكل تشغيل ----------
-# كل تشغيل بياخد Xvfb وHOME جديدين، وبننضّف أي عملية قديمة الأول:
-# كده تشغيل مش بيلوّث اللي بعده (كان بيحصل segmentation fault في التشغيلات اللي بعد الأول).
 DISP_N=90
 start_display() {
   DISP_N=$((DISP_N + 1))
@@ -58,103 +57,139 @@ stop_display() {
   sleep 1
 }
 
-shot() {   # $1 = الاسم — بيفشل لو الصورة فاضية (يعني مفيش نافذة ظاهرة)
+shot() {   # $1 = الاسم — الصور دليل مش شرط نجاح
   sleep 1
   import -window root "$SHOTS/$1" 2>/dev/null || { warn "الكابتشر فشل: $1"; return 1; }
   local sz; sz=$(stat -c%s "$SHOTS/$1")
   echo "shot: $SHOTS/$1 (${sz}B)"
-  # الصور دليل مش شرط نجاح: WebKit في بيئة CI من غير GPU بيقع أحيانًا وقت الفتح
   if [ "$sz" -lt 5000 ]; then warn "الصورة $1 فاضية (${sz}B) — WebKit وقع وقت الفتح"; return 1; fi
-  ok "صورة $1 فيها نافذة"
+  return 0
 }
 
-launch_and_shoot() {   # محاولة واحدة: تشغيل + انتظار النافذة + صورة
-  local name="$1" page="$2" manifest="${3:-}" secs="${4:-28}" delay="${5:-8}" after="${6:-6}"
+wait_window() {   # $1 = ثواني
+  for _ in $(seq 1 "${1:-30}"); do
+    xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  return 1
+}
+
+WKENV=(WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1)
+
+launch_and_shoot() {   # محاولة واحدة: تشغيل + انتظار + صورة
+  local name="$1" page="$2" manifest="${3:-}" secs="${4:-30}" delay="${5:-600}" after="${6:-8}"
   local home="/tmp/apphome-$name"
   rm -rf "$home"; mkdir -p "$home"
   start_display
   env HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_CACHE_HOME="$home/.cache" \
-    RAZMERA_START_PAGE="$page" RAZMERA_UPDATE_MANIFEST="$manifest" RAZMERA_UPDATE_DELAY_SECS="$delay" \
-    WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
-    razmera >"/tmp/app-$name.log" 2>&1 &
+    "${WKENV[@]}" RAZMERA_START_PAGE="$page" RAZMERA_UPDATE_MANIFEST="$manifest" \
+    RAZMERA_UPDATE_DELAY_SECS="$delay" razmera >"/tmp/app-$name.log" 2>&1 &
   local pid=$!
-  for _ in $(seq 1 "$secs"); do
-    xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1 && break
-    sleep 1
-  done
+  wait_window "$secs" && ok "نافذة $name ظهرت" || warn "نافذة $name مظهرتش (WebKit في CI)"
   sleep "$after"
-  local rc=0
-  shot "$name" || rc=1
+  shot "$name"
   kill -TERM "$pid" 2>/dev/null
   stop_display
   tail -6 "/tmp/app-$name.log" || true
-  return $rc
 }
 
-run_app() {   # بيحاول مرتين: WebKit أحيانًا بيقع في بيئة CI من غير GPU
+run_app() {
   local name="$1"
-  if launch_and_shoot "$@"; then return 0; fi
-  echo "إعادة محاولة بعد صورة فاضية: $name"
   launch_and_shoot "$@"
+  if [ ! -s "$SHOTS/$name" ] || [ "$(stat -c%s "$SHOTS/$name")" -lt 5000 ]; then
+    echo "إعادة محاولة بعد صورة فاضية: $name"
+    launch_and_shoot "$@"
+  fi
 }
 
-say "١) فتح التطبيق من غير شبكة خالص (netns فاضي)"
-OFFHOME=/tmp/apphome-offline; rm -rf "$OFFHOME"; mkdir -p "$OFFHOME"
+# ---------- تشغيل داخل namespace بشبكة بلا إنترنت ----------
+# $1 = lo | veth  (lo: مفيش غير الـ loopback. veth: فيه كارت شبكة وعنوان بس مفيش طريق للإنترنت)
+cat > /tmp/offline-run.sh <<'SH'
+#!/bin/bash
+RUNUSER="$1"; AHOME="$2"; ADISP="$3"; MODE="${4:-lo}"
+ip link set lo up
+if [ "$MODE" = "veth" ]; then
+  ip link add veth0 type veth peer name veth1 2>/dev/null || true
+  ip addr add 10.99.0.1/24 dev veth0 2>/dev/null || true
+  ip link set veth0 up 2>/dev/null || true
+  ip link set veth1 up 2>/dev/null || true
+  ip route add default via 10.99.0.2 dev veth0 2>/dev/null || true
+fi
+echo "[net] mode=$MODE links: $(ip -o link show | awk -F': ' '{print $2}' | tr '\n' ' ')"
+echo "[net] routes: $(ip route show | tr '\n' ' ')"
+exec runuser -u "$RUNUSER" -- env HOME="$AHOME" DISPLAY="$ADISP" \
+  XDG_CONFIG_HOME="$AHOME/.config" XDG_DATA_HOME="$AHOME/.local/share" XDG_CACHE_HOME="$AHOME/.cache" \
+  WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
+  RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' razmera
+SH
+chmod +x /tmp/offline-run.sh
+
+offline_case() {   # $1 = اسم الحالة، $2 = الصورة، $3 = lo|veth
+  local mode="$1" name="$2" netmode="$3"
+  local home="/tmp/apphome-$name"; rm -rf "$home"; mkdir -p "$home"
+  start_display
+  sudo unshare -n bash /tmp/offline-run.sh "$(id -un)" "$home" "$DISPLAY" "$netmode" >"/tmp/app-$name.log" 2>&1 &
+  wait_window 45 && ok "نافذة $name ظهرت" || warn "نافذة $name مظهرتش"
+  sleep 12
+  shot "$name"
+  stop_display
+  echo "سجل $name:"; grep -v dbind "/tmp/app-$name.log" | tail -10 || true
+  grep -q '\[shell\] ready' "/tmp/app-$name.log" && ok "شل الـ ERP رُسم في $name (shell_ready)" || bad "شل الـ ERP مااترسمش في $name"
+}
+
+say "١) من غير إنترنت خالص: مفيش غير الـ loopback"
+offline_case "01-offline-demo" "01-offline-demo.png" "lo"
+
+say "٢) فيه كارت شبكة وعنوان بس مفيش طريق للإنترنت (الـ loopback شغال)"
+offline_case "06-offline-veth" "06-offline-veth.png" "veth"
+
+# ---------- ٣) شاشة الدخول ----------
+say "٣) شاشة الدخول"
+run_app 02-login.png 'erp.html' '' 30 600 14
+grep -q '\[page\] ready' /tmp/app-02-login.png.log && ok "الصفحة فتحت (page_ready)" || bad "الصفحة مااشتغلتش"
+
+# ---------- ٤) الوضع التجريبي ----------
+say "٤) الوضع التجريبي: شل الـ ERP + رقم الإصدار"
+run_app 03-erp-shell.png 'erp.html?demo' '' 30 600 10
+grep -q '\[shell\] ready' /tmp/app-03-erp-shell.png.log && ok "الشل رُسم (shell_ready)" || bad "الشل مااترسمش"
+
+# ---------- ٥) محاولة دخول بإيميل وهمي ----------
+say "٥) محاولة دخول بإيميل وهمي وكلمة سر غلط (إثبات إن المسار بيوصل لفايربيز)"
+AHOME2=/tmp/apphome-attempt; rm -rf "$AHOME2"; mkdir -p "$AHOME2"
 start_display
-sudo unshare -n runuser -u "$(id -un)" -- env HOME="$OFFHOME" DISPLAY="$DISPLAY" \
-  XDG_CONFIG_HOME="$OFFHOME/.config" XDG_DATA_HOME="$OFFHOME/.local/share" XDG_CACHE_HOME="$OFFHOME/.cache" \
-  WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' \
-  razmera >/tmp/app-offline.log 2>&1 &
-for _ in $(seq 1 30); do xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1 && break; sleep 1; done
-sleep 8
-shot 01-offline-demo.png
-stop_display
-echo "سجل التشغيل بلا شبكة:"; tail -8 /tmp/app-offline.log || true
-if grep -q '\[app\] start' /tmp/app-offline.log; then ok "التطبيق فتح والشبكة مقطوعة"; else bad "التطبيق مفتحش بلا شبكة"; fi
-
-say "٢) شاشة الدخول (شبكة عادية)"
-run_app 02-login.png 'erp.html' '' 25 8 20
-
-say "٣) الوضع التجريبي: شل الـ ERP + رقم الإصدار"
-run_app 03-erp-shell.png 'erp.html?demo' '' 30
-
-say "٣ب) محاولة دخول بإيميل المالك وكلمة سر غلط (إثبات إن المسار بيوصل لفايربيز)"
-ATT=/tmp/apphome-attempt; rm -rf "$ATT"; mkdir -p "$ATT"
-start_display
-env HOME="$ATT" XDG_CONFIG_HOME="$ATT/.config" XDG_DATA_HOME="$ATT/.local/share" XDG_CACHE_HOME="$ATT/.cache" \
-  RAZMERA_UPDATE_DELAY_SECS=600 WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 razmera >/tmp/app-attempt.log 2>&1 &
+env HOME="$AHOME2" XDG_CONFIG_HOME="$AHOME2/.config" XDG_DATA_HOME="$AHOME2/.local/share" XDG_CACHE_HOME="$AHOME2/.cache" \
+  "${WKENV[@]}" RAZMERA_UPDATE_DELAY_SECS=600 razmera >/tmp/app-attempt.log 2>&1 &
 ATT_PID=$!
-for _ in $(seq 1 30); do xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1 && break; sleep 1; done
-sleep 6
+wait_window 30 && ok "نافذة محاولة الدخول ظهرت" || bad "نافذة محاولة الدخول مظهرتش"
+sleep 8
 WID=$(xdotool search --onlyvisible --name 'RAZMERA' | head -1)
 xdotool windowactivate "$WID" 2>/dev/null || true
 sleep 1
 xdotool mousemove 620 394 click 1; sleep 1
-xdotool type --delay 40 'qavento.ltd@gmail.com'; sleep 1
+xdotool type --delay 40 'demo.user@example.com'; sleep 1
 xdotool mousemove 620 474 click 1; sleep 1
 xdotool type --delay 40 'wrong-password-test-123'; sleep 1
 xdotool key Return
-sleep 12
+sleep 14
 shot 05-signin-attempt.png
 kill -TERM "$ATT_PID" 2>/dev/null
 stop_display
-tail -6 /tmp/app-attempt.log || true
+grep -v dbind /tmp/app-attempt.log | tail -6 || true
 
-say "٤) تجهيز إصدار أحدث (0.5.1) وبيان تحديث موقّع"
+# ---------- ٦) تحديث حقيقي ----------
+say "٦) تجهيز إصدار أحدث وبيان تحديث موقّع"
 NEWV="$(node -p "const v='$VER'.split('.').map(Number); v[2]++; v.join('.')")"
 UPD=/tmp/upd; rm -rf "$UPD"; mkdir -p "$UPD/pkg"
 dpkg-deb -R "$DEB" "$UPD/pkg"
 sed -i "s/^Version: .*/Version: $NEWV/" "$UPD/pkg/DEBIAN/control"
-# علامة في الملف التنفيذي نفسه عشان نتأكد إن الملف اتستبدل فعلًا بعد التحديث
 printf '\nRAZMERA-TEST-BUILD-%s\n' "$NEWV" >> "$UPD/pkg/usr/bin/razmera"
 NEW_SHA="$(sha256sum "$UPD/pkg/usr/bin/razmera" | cut -d' ' -f1)"
 DEBNAME="$(basename "$DEB" | sed "s/$VER/$NEWV/")"
 dpkg-deb -b "$UPD/pkg" "$UPD/$DEBNAME" >/dev/null
 rm -rf "$UPD/pkg"
 node "$ROOT/app/scripts/sign-manifest.mjs" --dir "$UPD" --version "$NEWV" || bad "التوقيع فشل"
-ls -la "$UPD"
 
-say "٥) تحديث من غير واجهة (razmera --update-now)"
+say "٧) تحديث من غير واجهة (razmera --update-now)"
 BEFORE_SHA="$(sha256sum /usr/bin/razmera | cut -d' ' -f1)"
 RAZMERA_UPDATE_MANIFEST="$UPD/update-manifest.json" razmera --update-now
 RC=$?
@@ -166,7 +201,7 @@ echo "package=$PKGVER before=$BEFORE_SHA after=$AFTER_SHA"
 [ "$PKGVER" = "$NEWV" ] && ok "الحزمة المثبّتة بقت $NEWV" || bad "الحزمة لسه $PKGVER مش $NEWV"
 [ "$AFTER_SHA" = "$NEW_SHA" ] && ok "الملف التنفيذي اتستبدل بملف التحديث" || bad "الملف التنفيذي مااتغيرش"
 
-say "٦) شريط التحديث جوّه التطبيق (بيان ٩.٩.٩)"
+say "٨) شريط التحديث جوّه التطبيق (بيان ٩.٩.٩)"
 BIG=9.9.9
 UPD2=/tmp/upd2; rm -rf "$UPD2"; mkdir -p "$UPD2/pkg"
 dpkg-deb -R "$DEB" "$UPD2/pkg"
