@@ -124,7 +124,7 @@ echo "[net] mode=$MODE links: $(ip -o link show | awk -F': ' '{print $2}' | tr '
 echo "[net] routes: $(ip route show | tr '\n' ' ')"
 exec runuser -u "$RUNUSER" -- env HOME="$AHOME" DISPLAY="$ADISP" \
   XDG_CONFIG_HOME="$AHOME/.config" XDG_DATA_HOME="$AHOME/.local/share" XDG_CACHE_HOME="$AHOME/.cache" \
-  WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 \
+  WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
   RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' razmera
 SH
 chmod +x /tmp/offline-run.sh
@@ -162,8 +162,28 @@ offline_case() {   # $1 = اسم الحالة، $2 = الصورة، $3 = lo|veth
 say "١) من غير إنترنت خالص: مفيش غير الـ loopback"
 offline_case "01-offline-demo" "01-offline-demo.png" "lo"
 
-say "٢) فيه كارت شبكة وعنوان بس مفيش طريق للإنترنت (الـ loopback شغال)"
-offline_case "06-offline-veth" "06-offline-veth.png" "veth"
+say "٢) الإنترنت مقطوع للتطبيق نفسه بس (iptables على مستخدم nobody) والـ loopback شغال"
+# الـ runner بيفضل شغال عشان قواعده بتخص مستخدم تاني، والتطبيق بيشتغل كـ nobody
+if id nobody >/dev/null 2>&1; then
+  NB=/tmp/nb-home; sudo rm -rf "$NB"; sudo mkdir -p "$NB"; sudo chown nobody:nogroup "$NB" 2>/dev/null || sudo chown nobody "$NB"
+  start_display
+  sudo xhost +SI:localuser:nobody >/dev/null 2>&1 || sudo xhost + >/dev/null 2>&1 || true
+  sudo iptables -A OUTPUT -m owner --uid-owner nobody ! -o lo -j REJECT 2>/dev/null
+  sudo -u nobody env HOME="$NB" XDG_CONFIG_HOME="$NB/.config" XDG_DATA_HOME="$NB/.local/share" XDG_CACHE_HOME="$NB/.cache" \
+    DISPLAY="$DISPLAY" WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 \
+    RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' razmera >/tmp/app-egress.log 2>&1 &
+  wait_window 45 && ok "نافذة التشغيل والخروج مقفول ظهرت" || warn "نافذة التشغيل والخروج مقفول مظهرتش"
+  sleep 22
+  shot 06-offline-egress.png
+  sudo pkill -9 -x razmera 2>/dev/null || true
+  stop_display
+  sudo iptables -D OUTPUT -m owner --uid-owner nobody ! -o lo -j REJECT 2>/dev/null || true
+  echo "سجل التشغيل والخروج مقفول:"; grep -v dbind /tmp/app-egress.log | tail -8 || true
+  grep -rqs 'rz.boot.shell' "$NB" && ok "شل الـ ERP رُسم والتطبيق ممنوع من الإنترنت (علامة rz.boot.shell)" || bad "شل الـ ERP مااترسمش والتطبيق ممنوع من الإنترنت"
+  grep -q 'net: error sending request' /tmp/app-egress.log && ok "الإنترنت كان مقطوع فعلًا للتطبيق (فحص التحديث فشل)" || warn "مفيش دليل إن الإنترنت كان مقطوع"
+else
+  warn "مستخدم nobody مش موجود — اتخطّى اختبار منع الإنترنت"
+fi
 
 # ---------- ٣) شاشة الدخول ----------
 say "٣) شاشة الدخول"
