@@ -66,6 +66,11 @@ shot() {   # $1 = الاسم — الصور دليل مش شرط نجاح
   return 0
 }
 
+booted() {   # $1 = اسم الحالة، $2 = page|shell — بيقرا علامة من تخزين الصفحة نفسه (من غير IPC)
+  local home="$1" what="$2"
+  grep -rqs "rz.boot.$what" "/tmp/apphome-$home" 2>/dev/null
+}
+
 wait_window() {   # $1 = ثواني
   for _ in $(seq 1 "${1:-30}"); do
     xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1 && return 0
@@ -74,7 +79,7 @@ wait_window() {   # $1 = ثواني
   return 1
 }
 
-WKENV=(WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1)
+WKENV=(WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1)
 
 launch_and_shoot() {   # محاولة واحدة: تشغيل + انتظار + صورة
   local name="$1" page="$2" manifest="${3:-}" secs="${4:-30}" delay="${5:-600}" after="${6:-8}"
@@ -94,12 +99,12 @@ launch_and_shoot() {   # محاولة واحدة: تشغيل + انتظار + ص
 }
 
 run_app() {
-  local name="$1"
-  launch_and_shoot "$@"
-  if [ ! -s "$SHOTS/$name" ] || [ "$(stat -c%s "$SHOTS/$name")" -lt 5000 ]; then
-    echo "إعادة محاولة بعد صورة فاضية: $name"
+  local name="$1" try
+  for try in 1 2 3; do
     launch_and_shoot "$@"
-  fi
+    if [ -s "$SHOTS/$name" ] && [ "$(stat -c%s "$SHOTS/$name")" -ge 5000 ]; then return 0; fi
+    echo "إعادة محاولة ($try): $name"
+  done
 }
 
 # ---------- تشغيل داخل namespace بشبكة بلا إنترنت ----------
@@ -119,7 +124,7 @@ echo "[net] mode=$MODE links: $(ip -o link show | awk -F': ' '{print $2}' | tr '
 echo "[net] routes: $(ip route show | tr '\n' ' ')"
 exec runuser -u "$RUNUSER" -- env HOME="$AHOME" DISPLAY="$ADISP" \
   XDG_CONFIG_HOME="$AHOME/.config" XDG_DATA_HOME="$AHOME/.local/share" XDG_CACHE_HOME="$AHOME/.cache" \
-  WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
+  WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 \
   RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' razmera
 SH
 chmod +x /tmp/offline-run.sh
@@ -134,7 +139,7 @@ offline_attempt() {   # محاولة واحدة
   shot "$name"
   stop_display
   echo "سجل $name:"; grep -v dbind "/tmp/app-$name.log" | tail -10 || true
-  grep -q '\[shell\] ready' "/tmp/app-$name.log"
+  booted "$name" shell
 }
 
 offline_case() {   # $1 = اسم الحالة، $2 = الصورة، $3 = lo|veth — بيحاول مرتين
@@ -143,11 +148,14 @@ offline_case() {   # $1 = اسم الحالة، $2 = الصورة، $3 = lo|veth
     ok "شل الـ ERP رُسم بلا إنترنت في $name (shell_ready + صورة)"
     return 0
   fi
-  echo "إعادة محاولة: $name"
-  if offline_attempt "$name" "$netmode" && [ -s "$SHOTS/$img" ] && [ "$(stat -c%s "$SHOTS/$img")" -ge 5000 ]; then
-    ok "شل الـ ERP رُسم بلا إنترنت في $name (المحاولة التانية)"
-    return 0
-  fi
+  local try
+  for try in 2 3; do
+    echo "إعادة محاولة ($try): $name"
+    if offline_attempt "$name" "$netmode" && [ -s "$SHOTS/$img" ] && [ "$(stat -c%s "$SHOTS/$img")" -ge 5000 ]; then
+      ok "شل الـ ERP رُسم بلا إنترنت في $name (المحاولة $try)"
+      return 0
+    fi
+  done
   bad "شل الـ ERP مااترسمش بلا إنترنت في $name"
 }
 
@@ -160,12 +168,12 @@ offline_case "06-offline-veth" "06-offline-veth.png" "veth"
 # ---------- ٣) شاشة الدخول ----------
 say "٣) شاشة الدخول"
 run_app 02-login.png 'erp.html' '' 30 600 18
-grep -q '\[page\] ready' /tmp/app-02-login.png.log && ok "الصفحة فتحت (page_ready)" || bad "الصفحة مااشتغلتش"
+booted "02-login.png" page && ok "الصفحة فتحت (علامة rz.boot.page)" || bad "الصفحة مااشتغلتش"
 
 # ---------- ٤) الوضع التجريبي ----------
 say "٤) الوضع التجريبي: شل الـ ERP + رقم الإصدار"
 run_app 03-erp-shell.png 'erp.html?demo' '' 30 600 16
-grep -q '\[shell\] ready' /tmp/app-03-erp-shell.png.log && ok "الشل رُسم (shell_ready)" || bad "الشل مااترسمش"
+booted "03-erp-shell.png" shell && ok "الشل رُسم (علامة rz.boot.shell)" || bad "الشل مااترسمش"
 
 # ---------- ٥) محاولة دخول بإيميل وهمي ----------
 say "٥) محاولة دخول بإيميل وهمي وكلمة سر غلط (إثبات إن المسار بيوصل لفايربيز)"

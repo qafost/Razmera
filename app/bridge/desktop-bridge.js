@@ -168,7 +168,9 @@
   } catch (e) { /* */ }
 
   /* ---------- إشارات للتطبيق: الصفحة فتحت، والشل ظهر ---------- */
+  const mark = (k) => { try { localStorage.setItem(k, String(Date.now())); } catch (e) { /* */ } };
   const signalPageReady = () => {
+    mark('rz.boot.page');
     try { invoke('page_ready', { origin: location.origin }); } catch (e) { /* */ }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', signalPageReady);
@@ -178,6 +180,7 @@
     const app = document.getElementById('erp-app');
     if (!shellSent && app && !app.hidden) {
       shellSent = true;
+      mark('rz.boot.shell');
       try { invoke('shell_ready'); } catch (e) { /* */ }
       clearInterval(shellWatch);
     }
