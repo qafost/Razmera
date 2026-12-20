@@ -1034,3 +1034,60 @@ html[data-theme] .erp-modal-body::-webkit-scrollbar-thumb,
 html[data-theme] .main::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--text) 16%,transparent);border-radius:99px}
 html[data-theme] .erp-modal-body::-webkit-scrollbar-track,
 html[data-theme] .main::-webkit-scrollbar-track{background:transparent}
+
+/* ==========================================================================
+   ١٢) المرحلة (و): توكِنز شاشة البيع (POS)
+   ألوان وأشكال بس — مفيش أي تغيير في الترتيب أو الشبكة أو اختصارات الكيبورد.
+   ========================================================================== */
+html[data-theme] .ms-side,
+html[data-theme] .ms-entry,
+html[data-theme] .ms-tbl-card,
+html[data-theme] .ms-totals{
+  border:0 !important;
+  border-radius:var(--v2-r-card);
+  background:var(--surface);
+  box-shadow:none;
+}
+html[data-theme] .ms-tbl-h h3{font-size:var(--v2-f-title);font-weight:600}
+html[data-theme] .ms-tbl-count{font-size:var(--v2-f-label)}
+html[data-theme] .ms-tbl th{
+  background:var(--surface) !important;
+  color:var(--muted) !important;
+  font-weight:500 !important;
+  font-size:var(--v2-f-label) !important;
+  padding:10px var(--s2) !important;
+  border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent);
+  border-radius:0 !important;
+}
+html[data-theme] .ms-tbl td{
+  border-bottom:1px solid color-mix(in srgb,var(--text) 5%,transparent) !important;
+  font-variant-numeric:tabular-nums;
+}
+html[data-theme] .ms-tbl tbody tr[data-row]:hover td{background:var(--tint)}
+html[data-theme] .ms-tbl td input{
+  border:0 !important;background:var(--field-bg) !important;
+  border-radius:10px !important;
+}
+html[data-theme] .ms-tbl td input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+html[data-theme] .ms-side input,
+html[data-theme] .ms-side select,
+html[data-theme] .ms-side textarea{
+  border:0 !important;background:var(--field-bg) !important;border-radius:var(--v2-r-ctl) !important;
+}
+html[data-theme] .ms-side .chk input{
+  border:0 !important;background:var(--surface-3) !important;border-radius:6px;
+}
+html[data-theme] .ms-side .chk input:checked{background:var(--accent) !important}
+html[data-theme] .ms-totals .t{
+  border-radius:var(--v2-r-el);background:var(--surface-2);
+}
+html[data-theme] .ms-totals .t b{font-size:16px;font-weight:600}
+html[data-theme] .ms-totals .net b{font-family:var(--v2-font-head);letter-spacing:-.02em}
+html[data-theme] .ms-totals .save{
+  border-radius:var(--v2-r-ctl) !important;
+  box-shadow:none !important;
+  background:var(--accent) !important;color:#1B1408 !important;
+}
+html[data-theme="light"] .ms-totals .save{background:var(--brand) !important;color:#FFFDF8 !important}
+html[data-theme] .ms-totals .save kbd{background:rgba(0,0,0,.14) !important;color:inherit !important}
+html[data-theme] .ms-results,html[data-theme] .ms-res{border-radius:var(--v2-r-el)}
