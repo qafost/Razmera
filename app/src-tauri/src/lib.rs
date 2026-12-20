@@ -264,12 +264,12 @@ pub fn run() {
                 .center()
                 .build()?;
 
-            /* لو الصفحة مفتحتش خلال ١٢ ثانية (السيرفر المحلي وقع مثلًا) بنوّديها
+            /* لو الصفحة مفتحتش خلال ٣٠ ثانية (السيرفر المحلي وقع مثلًا) بنوّديها
                لصفحة خطأ عربية مدمجة في التطبيق نفسه، فيها إعادة محاولة */
             if using_server {
                 let h = app.handle().clone();
                 std::thread::spawn(move || {
-                    std::thread::sleep(std::time::Duration::from_secs(12));
+                    std::thread::sleep(std::time::Duration::from_secs(30));
                     if !PAGE_READY.load(Ordering::SeqCst) {
                         println!("[app] page never reported ready — showing the bundled error page");
                         if let Some(w) = h.get_webview_window("main") {

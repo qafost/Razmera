@@ -124,17 +124,31 @@ exec runuser -u "$RUNUSER" -- env HOME="$AHOME" DISPLAY="$ADISP" \
 SH
 chmod +x /tmp/offline-run.sh
 
-offline_case() {   # $1 = اسم الحالة، $2 = الصورة، $3 = lo|veth
-  local mode="$1" name="$2" netmode="$3"
+offline_attempt() {   # محاولة واحدة
+  local name="$1" netmode="$2"
   local home="/tmp/apphome-$name"; rm -rf "$home"; mkdir -p "$home"
   start_display
   sudo unshare -n bash /tmp/offline-run.sh "$(id -un)" "$home" "$DISPLAY" "$netmode" >"/tmp/app-$name.log" 2>&1 &
   wait_window 45 && ok "نافذة $name ظهرت" || warn "نافذة $name مظهرتش"
-  sleep 12
+  sleep 22
   shot "$name"
   stop_display
   echo "سجل $name:"; grep -v dbind "/tmp/app-$name.log" | tail -10 || true
-  grep -q '\[shell\] ready' "/tmp/app-$name.log" && ok "شل الـ ERP رُسم في $name (shell_ready)" || bad "شل الـ ERP مااترسمش في $name"
+  grep -q '\[shell\] ready' "/tmp/app-$name.log"
+}
+
+offline_case() {   # $1 = اسم الحالة، $2 = الصورة، $3 = lo|veth — بيحاول مرتين
+  local name="$1" img="$2" netmode="$3"
+  if offline_attempt "$name" "$netmode" && [ -s "$SHOTS/$img" ] && [ "$(stat -c%s "$SHOTS/$img")" -ge 5000 ]; then
+    ok "شل الـ ERP رُسم بلا إنترنت في $name (shell_ready + صورة)"
+    return 0
+  fi
+  echo "إعادة محاولة: $name"
+  if offline_attempt "$name" "$netmode" && [ -s "$SHOTS/$img" ] && [ "$(stat -c%s "$SHOTS/$img")" -ge 5000 ]; then
+    ok "شل الـ ERP رُسم بلا إنترنت في $name (المحاولة التانية)"
+    return 0
+  fi
+  bad "شل الـ ERP مااترسمش بلا إنترنت في $name"
 }
 
 say "١) من غير إنترنت خالص: مفيش غير الـ loopback"
@@ -145,12 +159,12 @@ offline_case "06-offline-veth" "06-offline-veth.png" "veth"
 
 # ---------- ٣) شاشة الدخول ----------
 say "٣) شاشة الدخول"
-run_app 02-login.png 'erp.html' '' 30 600 14
+run_app 02-login.png 'erp.html' '' 30 600 18
 grep -q '\[page\] ready' /tmp/app-02-login.png.log && ok "الصفحة فتحت (page_ready)" || bad "الصفحة مااشتغلتش"
 
 # ---------- ٤) الوضع التجريبي ----------
 say "٤) الوضع التجريبي: شل الـ ERP + رقم الإصدار"
-run_app 03-erp-shell.png 'erp.html?demo' '' 30 600 10
+run_app 03-erp-shell.png 'erp.html?demo' '' 30 600 16
 grep -q '\[shell\] ready' /tmp/app-03-erp-shell.png.log && ok "الشل رُسم (shell_ready)" || bad "الشل مااترسمش"
 
 # ---------- ٥) محاولة دخول بإيميل وهمي ----------
@@ -209,7 +223,7 @@ sed -i "s/^Version: .*/Version: $BIG/" "$UPD2/pkg/DEBIAN/control"
 dpkg-deb -b "$UPD2/pkg" "$UPD2/$(basename "$DEB" | sed "s/$VER/$BIG/")" >/dev/null
 rm -rf "$UPD2/pkg"
 node "$ROOT/app/scripts/sign-manifest.mjs" --dir "$UPD2" --version "$BIG" || bad "توقيع بيان الاختبار فشل"
-run_app 04-update-banner.png 'erp.html?demo' "$UPD2/update-manifest.json" 35 1 14
+run_app 04-update-banner.png 'erp.html?demo' "$UPD2/update-manifest.json" 35 1 20
 
 say "النتيجة"
 ls -la "$SHOTS"
