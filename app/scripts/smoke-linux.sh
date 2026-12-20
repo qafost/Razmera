@@ -48,29 +48,29 @@ trap 'kill $OB_PID $XVFB_PID 2>/dev/null' EXIT
 
 shot() { sleep 1; import -window root "$SHOTS/$1" 2>/dev/null && echo "shot: $SHOTS/$1"; }
 
-run_app() {   # $1 = اسم الصورة، $2 = صفحة البداية، $3 = ملف بيان تحديث (اختياري)، $4 = ثواني
-  local name="$1" page="$2" manifest="${3:-}" secs="${4:-28}"
-  ( RAZMERA_START_PAGE="$page" RAZMERA_UPDATE_MANIFEST="$manifest" \
-    WEBKIT_DISABLE_COMPOSITING_MODE=1 razmera >"/tmp/app-$name.log" 2>&1 & echo $! > /tmp/app.pid )
+run_app() {   # $1 = اسم الصورة، $2 = صفحة البداية، $3 = ملف بيان تحديث، $4 = ثواني، $5 = تأخير فحص التحديث
+  local name="$1" page="$2" manifest="${3:-}" secs="${4:-28}" delay="${5:-8}"
+  setsid env RAZMERA_START_PAGE="$page" RAZMERA_UPDATE_MANIFEST="$manifest" \
+    RAZMERA_UPDATE_DELAY_SECS="$delay" WEBKIT_DISABLE_COMPOSITING_MODE=1 \
+    razmera >"/tmp/app-$name.log" 2>&1 &
+  local pid=$!
   sleep "$secs"
   shot "$name"
-  kill "$(cat /tmp/app.pid)" 2>/dev/null
+  kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
   sleep 2
-  tail -5 "/tmp/app-$name.log" || true
+  tail -8 "/tmp/app-$name.log" || true
 }
 
 say "١) فتح التطبيق من غير شبكة خالص (netns فاضي)"
-if sudo unshare -n runuser -u "$(id -un)" -- env DISPLAY=:99 HOME="$HOME" \
-     WEBKIT_DISABLE_COMPOSITING_MODE=1 RAZMERA_START_PAGE='erp.html?demo' razmera \
-     >/tmp/app-offline.log 2>&1 & then
-  OFFLINE_PID=$!
-  sleep 30
-  shot 01-offline-demo.png
-  kill $OFFLINE_PID 2>/dev/null
-  echo "سجل التشغيل بلا شبكة:"; tail -5 /tmp/app-offline.log || true
-else
-  bad "مقدرتش أفتح namespace من غير شبكة"
-fi
+setsid sudo unshare -n runuser -u "$(id -un)" -- env DISPLAY=:99 HOME="$HOME" \
+  WEBKIT_DISABLE_COMPOSITING_MODE=1 RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' \
+  razmera >/tmp/app-offline.log 2>&1 &
+OFFLINE_PID=$!
+sleep 32
+shot 01-offline-demo.png
+sudo kill -TERM -"$OFFLINE_PID" 2>/dev/null || true
+echo "سجل التشغيل بلا شبكة:"; tail -8 /tmp/app-offline.log || true
+if grep -q '\[app\] start' /tmp/app-offline.log; then ok "التطبيق فتح والشبكة مقطوعة"; else bad "التطبيق مفتحش بلا شبكة"; fi
 
 say "٢) شاشة الدخول (شبكة عادية)"
 run_app 02-login.png 'erp.html' '' 22
@@ -84,6 +84,9 @@ NEWV="$(node -p "const v='$VER'.split('.').map(Number); v[2]++; v.join('.')")"
 UPD=/tmp/upd; rm -rf "$UPD"; mkdir -p "$UPD/pkg"
 dpkg-deb -R "$DEB" "$UPD/pkg"
 sed -i "s/^Version: .*/Version: $NEWV/" "$UPD/pkg/DEBIAN/control"
+# علامة في الملف التنفيذي نفسه عشان نتأكد إن الملف اتستبدل فعلًا بعد التحديث
+printf '\nRAZMERA-TEST-BUILD-%s\n' "$NEWV" >> "$UPD/pkg/usr/bin/razmera"
+NEW_SHA="$(sha256sum "$UPD/pkg/usr/bin/razmera" | cut -d' ' -f1)"
 DEBNAME="$(basename "$DEB" | sed "s/$VER/$NEWV/")"
 dpkg-deb -b "$UPD/pkg" "$UPD/$DEBNAME" >/dev/null
 rm -rf "$UPD/pkg"
@@ -91,13 +94,16 @@ node "$ROOT/app/scripts/sign-manifest.mjs" --dir "$UPD" --version "$NEWV" || bad
 ls -la "$UPD"
 
 say "٥) تحديث من غير واجهة (razmera --update-now)"
+BEFORE_SHA="$(sha256sum /usr/bin/razmera | cut -d' ' -f1)"
 RAZMERA_UPDATE_MANIFEST="$UPD/update-manifest.json" razmera --update-now
 RC=$?
 echo "exit=$RC"
-AFTER="$(razmera --version 2>&1 || true)"
-echo "$AFTER"
+PKGVER="$(dpkg-query -W -f='${Version}' razmera)"
+AFTER_SHA="$(sha256sum /usr/bin/razmera | cut -d' ' -f1)"
+echo "package=$PKGVER before=$BEFORE_SHA after=$AFTER_SHA"
 [ "$RC" = "0" ] && ok "التحديث رجع نجاح" || bad "التحديث رجع كود $RC"
-echo "$AFTER" | grep -q "$NEWV" && ok "النسخة المثبّتة بقت $NEWV" || bad "النسخة لسه مش $NEWV"
+[ "$PKGVER" = "$NEWV" ] && ok "الحزمة المثبّتة بقت $NEWV" || bad "الحزمة لسه $PKGVER مش $NEWV"
+[ "$AFTER_SHA" = "$NEW_SHA" ] && ok "الملف التنفيذي اتستبدل بملف التحديث" || bad "الملف التنفيذي مااتغيرش"
 
 say "٦) شريط التحديث جوّه التطبيق (بيان ٩.٩.٩)"
 BIG=9.9.9
@@ -107,7 +113,7 @@ sed -i "s/^Version: .*/Version: $BIG/" "$UPD2/pkg/DEBIAN/control"
 dpkg-deb -b "$UPD2/pkg" "$UPD2/$(basename "$DEB" | sed "s/$VER/$BIG/")" >/dev/null
 rm -rf "$UPD2/pkg"
 node "$ROOT/app/scripts/sign-manifest.mjs" --dir "$UPD2" --version "$BIG" || bad "توقيع بيان الاختبار فشل"
-run_app 04-update-banner.png 'erp.html?demo' "$UPD2/update-manifest.json" 40
+run_app 04-update-banner.png 'erp.html?demo' "$UPD2/update-manifest.json" 35 1
 
 say "النتيجة"
 ls -la "$SHOTS"

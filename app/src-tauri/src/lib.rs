@@ -222,11 +222,21 @@ pub fn run() {
         .setup(|app| {
             let handle = app.handle().clone();
             let _ = build_menu(&handle);
+            println!(
+                "[app] start {} page={:?} manifest={:?}",
+                env!("CARGO_PKG_VERSION"),
+                std::env::var("RAZMERA_START_PAGE").ok(),
+                std::env::var("RAZMERA_UPDATE_MANIFEST").ok()
+            );
             /* فحص التحديثات: بعد ٨ ثواني من الفتح وبعدها كل نص ساعة */
             {
                 let a = handle.clone();
+                let delay = std::env::var("RAZMERA_UPDATE_DELAY_SECS")
+                    .ok()
+                    .and_then(|v| v.parse::<u64>().ok())
+                    .unwrap_or(8);
                 std::thread::spawn(move || {
-                    std::thread::sleep(std::time::Duration::from_secs(8));
+                    std::thread::sleep(std::time::Duration::from_secs(delay));
                     loop {
                         updater::check_and_download(Some(a.clone()));
                         std::thread::sleep(std::time::Duration::from_secs(30 * 60));

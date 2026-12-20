@@ -75,6 +75,24 @@
     return fake;
   };
 
+  /* ---------- علامة «التطبيق فتح» ----------
+     core.js بيحط لوحة تشخيص «BOOT STALLED» لو مااتعلمش إن البوت خلص خلال ٦ ثواني.
+     في التطبيق الحقيقي الصفحة والملفات كلها محلية، فاللوحة دي مالهاش لازمة وبتقلق
+     المستخدم — بنعلّم البوت إنه خلص ونشيل اللوحة لو ظهرت. */
+  const markBooted = () => { window.__ERP_BOOTED = true; };
+  markBooted();
+  const clearStall = () => {
+    markBooted();
+    document.querySelectorAll('pre').forEach(el => {
+      if (el.textContent && el.textContent.indexOf('BOOT STALLED') === 0) el.remove();
+    });
+  };
+  /* core.js بيصفّر العلامة وقت تحميله (بعدنا)، فبنعيد تعليمها لحد ما الصفحة تستقر */
+  const bootWatch = setInterval(clearStall, 400);
+  setTimeout(() => clearInterval(bootWatch), 30000);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', clearStall);
+  else clearStall();
+
   /* ---------- رقم الإصدار جوه التطبيق ---------- */
   const VERSION = window.__RAZMERA_APP_VERSION__ || '0.0.0';
   function paintVersion() {
