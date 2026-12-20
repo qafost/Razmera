@@ -123,14 +123,8 @@
     try { sessionStorage.setItem('__rz', '1'); sessionStorage.removeItem('__rz'); out.push('sessionStorage ok'); }
     catch (e) { out.push('sessionStorage FAIL ' + e.message); }
     out.push('indexedDB: ' + (typeof indexedDB === 'undefined' ? 'MISSING' : 'present'));
-    if (typeof indexedDB !== 'undefined') {
-      try {
-        const req = indexedDB.open('__rz_test', 1);
-        req.onerror = () => { out.push('idb open FAIL ' + (req.error && req.error.name)); DIAG.checks = out; if (DIAG.shown) drawDiag(); };
-        req.onblocked = () => { out.push('idb open BLOCKED'); DIAG.checks = out; if (DIAG.shown) drawDiag(); };
-        req.onsuccess = () => { out.push('idb open ok'); req.result.close(); DIAG.checks = out; if (DIAG.shown) drawDiag(); };
-      } catch (e) { out.push('idb throw ' + e.message); }
-    }
+    /* مش بنفتح قاعدة هنا: WebKit في بعض البيئات بيقع لما نفتح IndexedDB من السكربت
+       قبل ما Firebase يبدأ — الفحص بالوجود بس كفاية للتشخيص */
     out.push('origin: ' + location.origin);
     out.push('protocol: ' + location.protocol);
     DIAG.checks = out;

@@ -111,7 +111,7 @@ echo "سجل التشغيل بلا شبكة:"; tail -8 /tmp/app-offline.log || t
 if grep -q '\[app\] start' /tmp/app-offline.log; then ok "التطبيق فتح والشبكة مقطوعة"; else bad "التطبيق مفتحش بلا شبكة"; fi
 
 say "٢) شاشة الدخول (شبكة عادية)"
-run_app 02-login.png 'erp.html?diag=1' '' 25 8 22
+run_app 02-login.png 'erp.html' '' 25 8 20
 
 say "٣) الوضع التجريبي: شل الـ ERP + رقم الإصدار"
 run_app 03-erp-shell.png 'erp.html?demo' '' 30
