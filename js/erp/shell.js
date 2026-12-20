@@ -41,19 +41,19 @@
      كل شاشة مسجّلة بـ rail بتتحط هنا؛ أي شاشة جديدة من غير مكان بتظهر في «المحل» تلقائيًا. */
   const NAV = [
     { id: 'overview', label: 'الرئيسية', icon: 'home', mods: ['dashboard'] },
-    { id: 'invoices', label: 'الفواتير', collapsible: true, items: [
+    { id: 'invoices', label: 'الفواتير', mode: 'shop', gicon: 'receipt', collapsible: true, items: [
       { id: 'sell', label: 'فاتورة مبيعات', icon: 'cart', mods: ['sales'] },
       { id: 'ret', label: 'مرتجع مبيعات', icon: 'undo', mods: ['returns'], params: { kind: 'return' } },
       { id: 'exch', label: 'تبديلات', icon: 'swap', mods: ['returns'], params: { kind: 'exchange' } },
       { id: 'buy', label: 'فاتورة مشتريات', icon: 'bagin', mods: ['purchases'], params: { kind: 'invoice' } },
       { id: 'buyret', label: 'مرتجع مشتريات', icon: 'bagout', mods: ['purchases'], params: { kind: 'return' } } ] },
-    { id: 'store', label: 'المتجر', collapsible: true, items: [
+    { id: 'store', label: 'المتجر', mode: 'store', gicon: 'bag', collapsible: true, items: [
       { id: 'orders', label: 'الطلبات', icon: 'receipt', mods: ['orders'] },
       { id: 'storeinv', label: 'فواتير المتجر', icon: 'receipt', mods: ['invoices'] },
       { id: 'members', label: 'الأعضاء', icon: 'user', mods: ['members'] },
       { id: 'marketing', label: 'التسويق والكوبونات', icon: 'tag', mods: ['marketing'] },
       { id: 'social', label: 'بوستات المنتجات', icon: 'share', mods: ['social'] } ] },
-    { id: 'shop', label: 'المحل', collapsible: true, items: [
+    { id: 'shop', label: 'المحل', mode: 'shop', gicon: 'box', collapsible: true, items: [
       { id: 'stock', label: 'المخزون', icon: 'box', mods: ['inventory'] },
       { id: 'customers', label: 'العملاء', icon: 'users', mods: ['customers'] },
       { id: 'suppliers', label: 'الموردين', icon: 'truck', mods: ['suppliers'] },
@@ -62,7 +62,7 @@
       { id: 'reports', label: 'التقارير', icon: 'chart', mods: ['reports'] },
       { id: 'shifts', label: 'الورديات', icon: 'lock', mods: ['shifts'] },
       { id: 'dayclose', label: 'تقفيل اليوم', icon: 'clip', mods: ['dayclose'] } ] },
-    { id: 'system', label: 'النظام', collapsible: true, items: [
+    { id: 'system', label: 'النظام', gicon: 'gear', collapsible: true, items: [
       { id: 'team', label: 'الموظفين', icon: 'gear', mods: ['staff'] },
       { id: 'invdesign', label: 'تصميم الفاتورة', icon: 'receipt', mods: ['invdesign'] },
       { id: 'erpaccess', label: 'الدخول والأمان', icon: 'lock', mods: ['erpaccess'] },
@@ -108,7 +108,7 @@
     NAV.forEach(sec => {
       if (!sec.items) {
         const alive = (sec.mods || []).filter(id => byId[id] && !HIDDEN.includes(id));
-        if (alive.length) { alive.forEach(id => used.add(id)); out.push({ id: sec.id, label: sec.label, icon: sec.icon, single: alive[0] }); }
+        if (alive.length) { alive.forEach(id => used.add(id)); out.push({ id: sec.id, label: sec.label, icon: sec.icon, mode: sec.mode || null, gicon: sec.gicon || null, single: alive[0] }); }
         return;
       }
       const items = (sec.items || []).map(it => ({
@@ -116,7 +116,7 @@
         mods: it.mods.filter(id => byId[id] && !HIDDEN.includes(id))
       })).filter(it => it.mods.length);
       items.forEach(it => it.mods.forEach(id => used.add(id)));
-      if (items.length) out.push({ id: sec.id, label: sec.label, collapsible: !!sec.collapsible, items });
+      if (items.length) out.push({ id: sec.id, label: sec.label, mode: sec.mode || null, gicon: sec.gicon || null, collapsible: !!sec.collapsible, items });
     });
     /* أي شاشة مسجّلة ومالهاش مكان في القائمة: بتضاف آخر «المحل» */
     const rest = mods.filter(m => !used.has(m.id))
@@ -125,10 +125,28 @@
       const extra = rest.map(m => ({ id: 'x-' + m.id, label: m.title, icon: 'tag', params: null, mods: [m.id] }));
       const shop = out.find(x => x.id === 'shop');
       if (shop) shop.items = shop.items.concat(extra);
-      else out.push({ id: 'more', label: 'شاشات تانية', collapsible: false, items: extra });
+      else out.push({ id: 'more', label: 'شاشات تانية', gicon: 'tag', collapsible: false, items: extra });
     }
     return out;
   }
+
+  /* ---------- وضع القائمة: المحل / المتجر ---------- */
+  const MODE_KEY = 'rz.sb.mode';
+  function sbMode() { try { return localStorage.getItem(MODE_KEY) === 'store' ? 'store' : 'shop'; } catch (e) { return 'shop'; } }
+  function paintMode(v) {
+    document.querySelectorAll('[data-sbmode]').forEach(b => {
+      const on = b.dataset.sbmode === v;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+  function sbSetMode(m) {
+    const v = m === 'store' ? 'store' : 'shop';
+    try { localStorage.setItem(MODE_KEY, v); } catch (e) { /* */ }
+    paintMode(v); renderSide();
+  }
+  ERP.sbSetMode = sbSetMode;
 
   function navOpen() {
     try { const v = JSON.parse(localStorage.getItem(NAV_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
@@ -205,11 +223,16 @@
 
   /* ---------- الشريط الجانبي: سحب من الحرف + تصغير + حفظ المقاس ---------- */
   const SIDE_KEY = 'rz.side.w', SIDE_MIN = 'rz.side.min';
+  const isDesk = () => window.innerWidth > 1100;
   function sideSet(w) {
     const v = Math.max(200, Math.min(420, Math.round(w)));
     document.documentElement.style.setProperty('--side-w', v + 'px');
     const el = document.querySelector('.side');
-    if (el && !document.body.classList.contains('side-min')) el.style.setProperty('width', v + 'px', 'important');
+    /* على الموبايل الدرج عرضه ثابت من الـCSS — ممنوع عرض مضمّن يكسره */
+    if (el) {
+      if (isDesk() && !document.body.classList.contains('side-min')) el.style.setProperty('width', v + 'px', 'important');
+      else el.style.removeProperty('width');
+    }
     try { localStorage.setItem(SIDE_KEY, String(v)); } catch (e) { /* */ }
     return v;
   }
@@ -219,6 +242,8 @@
     sideSet(w);
     let min = false;
     try { min = localStorage.getItem(SIDE_MIN) === '1'; } catch (e) { /* */ }
+    /* لو كان مصغّر على الموبايل، بنلغي التصغير — الدرج لازم يبان كامل */
+    if (min && !isDesk()) { min = false; try { localStorage.setItem(SIDE_MIN, '0'); } catch (e) { /* */ } }
     document.body.classList.toggle('side-min', min);
     const se = document.querySelector('.side');
     if (se && min) se.style.setProperty('width', '76px', 'important');
@@ -244,6 +269,7 @@
     grip.addEventListener('dblclick', () => sideSet(268));
   }
   function sideToggle() {
+    if (!isDesk()) { closeDrawer(); return; }
     const on = !document.body.classList.contains('side-min');
     document.body.classList.toggle('side-min', on);
     const el = document.querySelector('.side');
@@ -441,30 +467,49 @@
     const open = navOpen();
     const t = curTab(), cur = t && t.mod, cp = (t && t.params) || {};
     const nav = $('sb-nav'), st = nav ? nav.scrollTop : 0;
+
+    /* الوضع: المحل أو المتجر. لو الشاشة المفتوحة في الوضع التاني بنبدّل عليه
+       تلقائيًا، عشان البند المفتوح يبان من غير ما يدوّر عليه. */
+    let mode = sbMode();
+    const activeSec = groups.find(sec => sec.single ? sec.single === cur : sec.items.some(it => itemOn(it, cur, cp)));
+    if (activeSec && activeSec.mode && activeSec.mode !== mode) {
+      mode = activeSec.mode;
+      try { localStorage.setItem(MODE_KEY, mode); } catch (e) { /* */ }
+    }
+    paintMode(mode);
+    const shown = groups.filter(sec => !sec.mode || sec.mode === mode);
+
     const itemHtml = it => {
       const on = itemOn(it, cur, cp);
       const params = it.params ? " data-params='" + JSON.stringify(it.params) + "'" : '';
-      return '<button class="side-item' + (on ? ' on' : '') + '" data-mod="' + it.mods[0] + '"' + params + '>' +
+      return '<button class="side-item' + (on ? ' on' : '') + '" data-mod="' + it.mods[0] + '"' + params +
+        (on ? ' aria-current="page"' : '') + '>' +
         '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[it.icon] || ICONS.box) + '</svg>' +
         '<span>' + ERP.ui.esc(it.label) + '</span></button>';
     };
-    box.innerHTML = groups.map(sec => {
+    const groupIcon = ic => ic ? '<svg class="sb-gi" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[ic] || ICONS.box) + '</svg>' : '';
+
+    box.innerHTML = shown.map(sec => {
       if (sec.single) {
         const on = cur === sec.single;
-        return '<div class="sb-group"><button class="side-item top' + (on ? ' on' : '') + '" data-mod="' + sec.single + '">' +
+        return '<div class="sb-group sb-one"><button class="side-item top' + (on ? ' on' : '') + '" data-mod="' + sec.single + '"' +
+          (on ? ' aria-current="page"' : '') + '>' +
           '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[sec.icon] || ICONS.home) + '</svg>' +
           '<span>' + ERP.ui.esc(sec.label) + '</span></button></div>';
       }
       const has = sec.items.some(it => itemOn(it, cur, cp));
       if (!sec.collapsible) {
-        return '<div class="sb-group"><span class="sb-gl">' + ERP.ui.esc(sec.label) + '</span>' +
+        return '<div class="sb-group"><span class="sb-gl">' + groupIcon(sec.gicon) + '<span>' + ERP.ui.esc(sec.label) + '</span></span>' +
           '<div class="side-list">' + sec.items.map(itemHtml).join('') + '</div></div>';
       }
-      /* مفتوحة لو المستخدم فتحها، أو فيها الشاشة الحالية، أو «الفواتير» (المسار اليومي) */
-      const isOpen = open[sec.id] === true || (open[sec.id] !== false && (has || sec.id === 'invoices' || sec.id === 'shop'));
-      return '<div class="sb-group side-sec' + (isOpen ? ' open' : '') + '" data-sec="' + sec.id + '">' +
+      /* مفتوحة: اللي المستخدم فتحها، أو مجموعة الوضع الحالي، أو اللي فيها الشاشة المفتوحة */
+      const primary = sec.id === (mode === 'store' ? 'store' : 'shop');
+      const isOpen = open[sec.id] === true || (open[sec.id] !== false && (has || primary));
+      return '<div class="sb-group side-sec' + (isOpen ? ' open' : '') + (has ? ' has-on' : '') + '" data-sec="' + sec.id + '">' +
         '<button class="side-h" data-sectoggle="' + sec.id + '" aria-expanded="' + isOpen + '">' +
-        '<span>' + ERP.ui.esc(sec.label) + '</span><i class="side-caret" aria-hidden="true"></i></button>' +
+        groupIcon(sec.gicon) + '<span>' + ERP.ui.esc(sec.label) + '</span>' +
+        (isOpen ? '' : '<span class="sb-cnt">' + ERP.ui.num(sec.items.length) + '</span>') +
+        '<i class="side-caret" aria-hidden="true"></i></button>' +
         '<div class="side-list">' + sec.items.map(itemHtml).join('') + '</div></div>';
     }).join('');
     if (nav) nav.scrollTop = st;
@@ -473,9 +518,65 @@
   function activeMod() { const t = tabs.find(x => x.key === active); return t && t.mod; }
 
   /* على الموبايل الشريط بيتفتح كدرج (drawer) — دي فتحه وقفله */
-  function openDrawer() { document.body.classList.add('nav-open'); const b = $('side-backdrop'); if (b) b.hidden = false; }
-  function closeDrawer() { document.body.classList.remove('nav-open'); const b = $('side-backdrop'); if (b) b.hidden = true; }
+  const NAV_ICON = {
+    menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+  };
+  function paintNavToggle(open) {
+    const t = $('nav-toggle');
+    if (!t) return;
+    t.innerHTML = open ? NAV_ICON.close : NAV_ICON.menu;
+    t.setAttribute('aria-expanded', open ? 'true' : 'false');
+    t.setAttribute('aria-label', open ? 'قفل القائمة' : 'القائمة');
+  }
+  function openDrawer() {
+    if (document.body.classList.contains('side-min')) sideToggle();
+    document.body.classList.add('nav-open');
+    const b = $('side-backdrop'); if (b) b.hidden = false;
+    paintNavToggle(true);
+  }
+  function closeDrawer() {
+    document.body.classList.remove('nav-open');
+    const b = $('side-backdrop'); if (b) b.hidden = true;
+    paintNavToggle(false);
+  }
   function closeFlyout() { closeDrawer(); }
+
+  /* سحب لبرّه (ناحية اليمين في RTL) بيقفل الدرج */
+  function drawerSwipe() {
+    const side = document.querySelector('.side');
+    if (!side || side.dataset.swipe) return;
+    side.dataset.swipe = '1';
+    let sx = 0, sy = 0, on = false;
+    side.addEventListener('touchstart', e => {
+      if (window.innerWidth > 1100 || !e.touches[0]) return;
+      on = true; sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+    }, { passive: true });
+    side.addEventListener('touchmove', e => {
+      if (!on || !e.touches[0]) return;
+      const dx = e.touches[0].clientX - sx, dy = Math.abs(e.touches[0].clientY - sy);
+      if (dx > 62 && dy < 48) { on = false; closeDrawer(); }
+    }, { passive: true });
+    side.addEventListener('touchend', () => { on = false; }, { passive: true });
+  }
+
+  /* تغيير المقاس: ننضّف أي عرض مضمّن أو تصغير اتساب من الديسكتوب */
+  let lastDesk = window.innerWidth > 1100;
+  window.addEventListener('resize', () => {
+    const desk = window.innerWidth > 1100;
+    if (desk === lastDesk) return;
+    lastDesk = desk;
+    const el = document.querySelector('.side');
+    if (!desk) {
+      if (el) el.style.removeProperty('width');
+      if (document.body.classList.contains('side-min')) sideToggle();
+      closeDrawer();
+    } else {
+      closeDrawer();
+      const w = Number(localStorage.getItem(SIDE_KEY)) || 268;
+      if (el) el.style.setProperty('width', w + 'px', 'important');
+    }
+  });
 
   ERP.open = function (id, params, forceNew) {
     const m = ERP.modules[id];
@@ -589,9 +690,12 @@
       const first = g && g.mods ? g.mods[0] : nav.dataset.nav;
       closeDrawer(); ERP.open(first); return;
     }
+    const mb = t.closest('[data-sbmode]');
+    if (mb) { sbSetMode(mb.dataset.sbmode); return; }
     if (t.closest('#sb-search')) { closeDrawer(); palette(); return; }
     if (t.closest('#sb-help')) { shortcutsSheet(); return; }
     if (t.closest('#sb-doc')) { guideSheet(); return; }
+    if (t.closest('#sb-close')) { closeDrawer(); return; }
     if (t.closest('#side-min')) { sideToggle(); return; }
     const goBtn = t.closest('[data-goto]');
     if (goBtn) { closeDrawer(); ERP.open(goBtn.dataset.goto); return; }
@@ -687,6 +791,7 @@
     $('gate').hidden = true; $('erp-app').hidden = false;
     buildChrome();
     try { sideInit(); } catch (e) { console.error('side init', e); }
+    try { drawerSwipe(); } catch (e) { console.error('drawer swipe', e); }
     try { installKeys(); } catch (e) { console.error('keys init', e); }
     const want = new URLSearchParams(location.search).get('m');
     try { ERP.open(want && ERP.modules[want] ? want : 'dashboard'); }

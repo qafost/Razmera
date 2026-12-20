@@ -89,12 +89,13 @@
   </style>
   <link rel="stylesheet" href="css/erp.css?v=40">
   <link rel="stylesheet" href="css/system.css?v=57">
-  <link rel="stylesheet" href="css/v2.css?v=6">
+  <link rel="stylesheet" href="css/v2.css?v=12">
 </head>
 <body>
 <main class="gate" id="gate" hidden>
   <div class="gate-card">
     <div class="gate-brand">
+      <span class="gate-logo" aria-hidden="true"><img src="assets/logo-mark-white.svg" alt=""></span>
       <b class="logo">RAZMERA</b>
       <span class="gate-brand-line">إدارة المتجر</span>
       <span class="gate-brand-foot">نظام إدارة المخزون والمبيعات والحسابات</span>
@@ -117,9 +118,12 @@
   <aside class="side" id="side" aria-label="أقسام النظام">
     <div class="sb-top">
       <div class="sb-brand">
-        <span class="sb-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21c0-5.6 3-8.8 8-9.8-.9 5.8-4 8.9-8 9.8z"/><path d="M12 21C8.6 15.2 5 13.2 3 12.2c1 5 4 8 9 8.8z"/><path d="M12 21v-9.4"/></svg></span>
+        <span class="sb-mark" aria-hidden="true"><img class="mk mk-white" src="assets/logo-mark-white.svg" alt=""><img class="mk mk-ink" src="assets/logo-mark.svg" alt=""></span>
         <b class="sb-name">RAZMERA</b>
       </div>
+      <button class="sb-close" id="sb-close" type="button" aria-label="قفل القائمة">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
       <button class="sb-min" id="side-min" type="button" aria-label="تصغير القائمة" title="تصغير القائمة (Alt+B)">
         <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>
       </button>
@@ -129,6 +133,16 @@
       <span>ابحث في النظام…</span>
       <kbd>⌘K</kbd>
     </button>
+    <div class="sb-mode" role="tablist" aria-label="وضع القائمة">
+      <button type="button" class="sb-mode-b" data-sbmode="shop" role="tab" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16l-1.4 10.2a2 2 0 0 1-2 1.8H7.4a2 2 0 0 1-2-1.8L4 9z"/><path d="M8.6 9V6.6a3.4 3.4 0 0 1 6.8 0V9"/></svg>
+        <span>المحل</span>
+      </button>
+      <button type="button" class="sb-mode-b" data-sbmode="store" role="tab" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="M5 13v7h14v-7"/><path d="M9.5 20v-4h5v4"/></svg>
+        <span>المتجر</span>
+      </button>
+    </div>
     <nav class="sb-nav" id="sb-nav" aria-label="التنقل">
       <div id="side-home"></div>
       <div id="side-items"></div>
@@ -210,6 +224,6 @@
 <script src="js/erp/modules/social.js?v=4"></script>
 <script src="js/erp/modules/erpaccess.js?v=7"></script>
 <script src="js/erp/modules/settings.js?v=14"></script>
-<script src="js/erp/shell.js?v=75"></script>
+<script src="js/erp/shell.js?v=78"></script>
 </body>
 </html>
