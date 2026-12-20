@@ -75,6 +75,104 @@
     return fake;
   };
 
+
+  /* ============================================================
+     تشخيص: أي خطأ بيظهر للمستخدم كشريط واضح بدل شاشة فاضية.
+     (المتصفح بيخفي تفاصيل أخطاء السكربتات على بروتوكولات مخصّصة،
+     فبنمسك الأخطاء بنفسنا وبنعرض فحص للبيئة اللي بتوقف Firebase.)
+     ============================================================ */
+  const DIAG_ON = /(?:^|[?&])diag=1/.test(location.search) || !!window.__RAZMERA_DIAG__;
+  const DIAG = { errors: [], checks: [], bootErr: null, shown: DIAG_ON };
+  const diagPanel = () => {
+    let el = document.getElementById('rz-diag');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'rz-diag';
+    el.style.cssText = 'position:fixed;inset:auto 0 0 0;max-height:55vh;overflow:auto;background:#0b0b0c;color:#8ef0a8;' +
+      'font:12px/1.5 ui-monospace,monospace;direction:ltr;text-align:left;padding:10px 12px;z-index:99999;' +
+      'border-top:1px solid #2a2a2f;white-space:pre-wrap';
+    document.body.appendChild(el);
+    return el;
+  };
+  const drawDiag = () => {
+    if (!document.body) return;
+    const el = diagPanel();
+    el.textContent = ['RAZMERA diag v' + VERSION].concat(
+      DIAG.checks.map(c => 'check: ' + c),
+      DIAG.bootErr ? ['BOOT ERROR: ' + DIAG.bootErr] : [],
+      DIAG.errors.map(e => 'ERR ' + e)
+    ).join('\n');
+    DIAG.shown = true;
+  };
+  window.__rzDiag = () => { DIAG.shown = true; drawDiag(); };
+  if (DIAG_ON) { try { window.addEventListener('DOMContentLoaded', drawDiag); } catch (e) { /* */ } }
+  const diag = m => { DIAG.errors.push(String(m)); if (DIAG.shown) drawDiag(); };
+  window.addEventListener('error', e => {
+    diag([e.message || 'error', e.filename || '', e.lineno || 0, e.colno || 0,
+      e.error && (e.error.stack || e.error.message || String(e.error))].filter(Boolean).join(' @ '));
+  });
+  window.addEventListener('unhandledrejection', e => {
+    const r = e.reason;
+    diag('rejection: ' + ((r && (r.stack || r.message || r.code)) || String(r)));
+  });
+  /* فحص البيئة اللي Firebase بيعتمد عليها (IndexedDB/التخزين) */
+  const envChecks = () => {
+    const out = [];
+    try { localStorage.setItem('__rz', '1'); localStorage.removeItem('__rz'); out.push('localStorage ok'); }
+    catch (e) { out.push('localStorage FAIL ' + e.message); }
+    try { sessionStorage.setItem('__rz', '1'); sessionStorage.removeItem('__rz'); out.push('sessionStorage ok'); }
+    catch (e) { out.push('sessionStorage FAIL ' + e.message); }
+    out.push('indexedDB: ' + (typeof indexedDB === 'undefined' ? 'MISSING' : 'present'));
+    if (typeof indexedDB !== 'undefined') {
+      try {
+        const req = indexedDB.open('__rz_test', 1);
+        req.onerror = () => { out.push('idb open FAIL ' + (req.error && req.error.name)); DIAG.checks = out; if (DIAG.shown) drawDiag(); };
+        req.onblocked = () => { out.push('idb open BLOCKED'); DIAG.checks = out; if (DIAG.shown) drawDiag(); };
+        req.onsuccess = () => { out.push('idb open ok'); req.result.close(); DIAG.checks = out; if (DIAG.shown) drawDiag(); };
+      } catch (e) { out.push('idb throw ' + e.message); }
+    }
+    out.push('origin: ' + location.origin);
+    out.push('protocol: ' + location.protocol);
+    DIAG.checks = out;
+  };
+  envChecks();
+  /* مراقب البوت: لو مفيش لا شاشة دخول ولا شل بعد ١٢ ثانية، بنوضح السبب */
+  let bootWatchTimer = setTimeout(() => {
+    const gate = document.getElementById('gate');
+    const app = document.getElementById('erp-app');
+    const visible = (el) => el && !el.hidden;
+    if (!visible(gate) && !visible(app)) { DIAG.checks.push('boot watchdog: nothing visible after 12s'); drawDiag(); }
+  }, 12000);
+  window.addEventListener('load', () => clearTimeout(bootWatchTimer), { once: true });
+  /* بنلف ERP._boot عشان نمسك سبب أي فشل في الدخول */
+  try {
+    let erp = null;
+    Object.defineProperty(window, 'ERP', {
+      configurable: true,
+      get() { return erp; },
+      set(v) {
+        erp = v;
+        if (!v || v.__rzWrapped) return;
+        v.__rzWrapped = true;
+        let bootFn = null;
+        Object.defineProperty(v, '_boot', {
+          configurable: true,
+          get() { return bootFn; },
+          set(fn) {
+            bootFn = async function () {
+              try { return await fn.apply(this, arguments); }
+              catch (e) {
+                DIAG.bootErr = (e && (e.stack || e.message || e.code)) || String(e);
+                drawDiag();
+                throw e;
+              }
+            };
+          }
+        });
+      }
+    });
+  } catch (e) { /* */ }
+
   /* ---------- علامة «التطبيق فتح» ----------
      core.js بيحط لوحة تشخيص «BOOT STALLED» لو مااتعلمش إن البوت خلص خلال ٦ ثواني.
      في التطبيق الحقيقي الصفحة والملفات كلها محلية، فاللوحة دي مالهاش لازمة وبتقلق
