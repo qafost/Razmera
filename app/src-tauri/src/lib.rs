@@ -39,6 +39,48 @@ fn logline(msg: &str) {
         let _ = writeln!(f, "{secs} {msg}");
     }
 }
+/* قفل نسخة واحدة: مجلد ذري + PID. لو النسخة اللي مكتوبة حية، بنقفل النسخة الجديدة
+   وبنكتب في اللوج. لو العملية ماتت (قفل قديم) بناخده. */
+fn instance_lock() -> bool {
+    let home = match std::env::var("HOME") {
+        Ok(h) => h,
+        Err(_) => return true,
+    };
+    let dir = std::path::PathBuf::from(home).join(".local/share/Razmera");
+    let _ = std::fs::create_dir_all(&dir);
+    let lock = dir.join("instance.lock");
+    let pid = std::process::id();
+    if std::fs::create_dir(&lock).is_ok() {
+        let _ = std::fs::write(lock.join("pid"), pid.to_string());
+        return true;
+    }
+    /* القفل موجود: نشوف صاحبه لسه حي؟ */
+    let old = std::fs::read_to_string(lock.join("pid")).unwrap_or_default();
+    let alive = old
+        .trim()
+        .parse::<u32>()
+        .map(|p| std::path::Path::new(&format!("/proc/{p}")).exists())
+        .unwrap_or(false);
+    if alive {
+        return false;
+    }
+    let _ = std::fs::remove_dir_all(&lock);
+    if std::fs::create_dir(&lock).is_ok() {
+        let _ = std::fs::write(lock.join("pid"), pid.to_string());
+        return true;
+    }
+    true
+}
+
+fn release_lock() {
+    if let Ok(home) = std::env::var("HOME") {
+        let lock = std::path::PathBuf::from(home)
+            .join(".local/share/Razmera")
+            .join("instance.lock");
+        let _ = std::fs::remove_dir_all(lock);
+    }
+}
+
 use tauri::menu::{MenuBuilder, MenuItem, PredefinedMenuItem, SubmenuBuilder};
 use tauri::ipc::CapabilityBuilder;
 use tauri::webview::PageLoadEvent;
@@ -261,6 +303,25 @@ fn build_menu(app: &AppHandle) -> tauri::Result<()> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    /* أي panic في أي خيط بيتسجل وبيوقف الخيط بس — التطبيق بيفضل شغال.
+       (قبل كده كان panic = abort، فأي خطأ في خيط التحديث كان بيقفل التطبيق فجأة) */
+    std::panic::set_hook(Box::new(|info| {
+        logline(&format!("[panic] {info}"));
+    }));
+
+    /* WebKit على لينكس بيقع مع كارت الشاشة في بعض الأجهزة (خصوصًا NVIDIA) بسبب
+       مسار DMA-BUF. القاعدة دي بتشيل أشهر سبب لانهيار نافذة التطبيق. تقدر تلغيها
+       بمتغير بيئة لو الجهاز بيشتغل تمام بدونها. */
+    if std::env::var("WEBKIT_DISABLE_DMABUF_RENDERER").is_err() {
+        std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+        logline("[app] WEBKIT_DISABLE_DMABUF_RENDERER=1 (استقرار الرسم على لينكس)");
+    }
+
+    if !instance_lock() {
+        logline("[app] another instance is already running — exiting");
+        return;
+    }
+
     /* الواجهة بتتقدّم من سيرفر محلي جوّه التطبيق (127.0.0.1) بدل بروتوكول مخصّص:
        كده الصفحة ليها origin عادي (http)، وFirebase Auth وFirestore بيشتغلوا
        عادي (IndexedDB متاح) — والملفات نفسها محزومة في التطبيق ومفيش أي نت مطلوب. */
@@ -317,15 +378,19 @@ pub fn run() {
                     std::thread::sleep(std::time::Duration::from_secs(30));
                     if !PAGE_READY.load(Ordering::SeqCst) {
                         logline("[app] page never finished loading — showing the bundled error page");
-                        if let Some(w) = h.get_webview_window("main") {
-                            let target = format!(
-                                "tauri://localhost/error.html?port={port}&ver={}",
-                                env!("CARGO_PKG_VERSION")
-                            );
-                            if let Ok(u) = target.parse::<Url>() {
-                                let _ = w.navigate(u);
+                        /* أي لمسة للنافذة لازم تكون على الخيط الرئيسي (GTK) */
+                        let target = format!(
+                            "tauri://localhost/error.html?port={port}&ver={}",
+                            env!("CARGO_PKG_VERSION")
+                        );
+                        let h2 = h.clone();
+                        let _ = h.run_on_main_thread(move || {
+                            if let Some(w) = h2.get_webview_window("main") {
+                                if let Ok(u) = target.parse::<Url>() {
+                                    let _ = w.navigate(u);
+                                }
                             }
-                        }
+                        });
                     }
                 });
             }
@@ -379,4 +444,5 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running RAZMERA");
+    release_lock();
 }
