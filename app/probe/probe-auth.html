@@ -1,0 +1,28 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>RAZMERA probe — Firebase Auth</title>
+<body style="background:#fff;color:#000;font:15px/1.6 monospace;padding:18px">
+<div id="o">start</div>
+<script src="../js/firebase-config.js"></script>
+<script type="module">
+const o = document.getElementById('o');
+const log = m => { o.textContent += '\n' + m; };
+log('origin ' + location.origin);
+const A = await import('../vendor/firebase/firebase-app.js');
+log('app module OK');
+const app = A.initializeApp(window.RAZMERA_FIREBASE_CONFIG);
+log('app initialised');
+const AU = await import('../vendor/firebase/firebase-auth.js');
+log('auth module OK');
+let auth;
+try {
+  auth = AU.initializeAuth(app, { persistence: AU.browserLocalPersistence, popupRedirectResolver: AU.browserPopupRedirectResolver });
+  log('initializeAuth(browserLocalPersistence) OK');
+} catch (e) { log('initializeAuth FAIL ' + (e && e.message)); }
+try {
+  const r = await Promise.race([AU.getRedirectResult(auth), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout 8s')), 8000))]);
+  log('getRedirectResult OK ' + (r && r.user ? 'user' : 'no-user'));
+} catch (e) { log('getRedirectResult FAIL ' + ((e && (e.code || e.message)) || e)); }
+try {
+  AU.onAuthStateChanged(auth, u => log('onAuthStateChanged fired: ' + (u ? 'user' : 'null')));
+} catch (e) { log('onAuthStateChanged FAIL ' + (e && e.message)); }
+setTimeout(() => log('DONE'), 3000);
+</script>

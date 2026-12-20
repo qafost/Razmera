@@ -1,0 +1,18 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>RAZMERA probe — IndexedDB</title>
+<body style="background:#fff;color:#000;font:15px/1.6 monospace;padding:18px">
+<div id="o">start</div>
+<script>
+const o = document.getElementById('o');
+const log = m => { o.textContent += '\n' + m; };
+log('origin ' + location.origin + ' | protocol ' + location.protocol);
+log('typeof indexedDB: ' + (typeof indexedDB));
+try { localStorage.setItem('__p', '1'); log('localStorage OK'); } catch (e) { log('localStorage FAIL ' + e.message); }
+try { sessionStorage.setItem('__p', '1'); log('sessionStorage OK'); } catch (e) { log('sessionStorage FAIL ' + e.message); }
+try {
+  const r = indexedDB.open('probe', 1);
+  r.onerror = () => log('IDB FAIL ' + (r.error && r.error.name));
+  r.onblocked = () => log('IDB BLOCKED');
+  r.onupgradeneeded = () => log('IDB upgradeneeded');
+  r.onsuccess = () => { log('IDB OK'); try { r.result.close(); } catch (e) {} log('DONE'); };
+} catch (e) { log('IDB THROW ' + e.message); }
+</script>

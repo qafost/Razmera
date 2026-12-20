@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Razmera",
   "mainBinaryName": "razmera",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "identifier": "eg.razmera.erp",
   "build": {
     "frontendDist": "../ui"

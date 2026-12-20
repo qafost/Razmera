@@ -84,6 +84,7 @@ await copy('erp.html', 'erp.html');
 await copy('css', 'css');
 await copy('js', 'js');
 await copy('assets', 'assets');
+await cp(path.join(here, 'probe'), path.join(ui, 'probe'), { recursive: true });
 await vendorSdk();
 await localizeImports(path.join(ui, 'js'));
 await vendorFonts();

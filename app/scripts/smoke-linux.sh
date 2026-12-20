@@ -89,6 +89,10 @@ run_app() {   # $1 = اسم الصورة، $2 = صفحة البداية، $3 = �
   tail -8 "/tmp/app-$name.log" || true
 }
 
+say "٠) فحص البيئة: IndexedDB و Firebase Auth"
+run_app 00-probe-idb.png 'probe/probe-idb.html' '' 20 8 6
+run_app 00-probe-auth.png 'probe/probe-auth.html' '' 25 8 10
+
 say "١) فتح التطبيق من غير شبكة خالص (netns فاضي)"
 OFFHOME=/tmp/apphome-offline; rm -rf "$OFFHOME"; mkdir -p "$OFFHOME"
 start_display
