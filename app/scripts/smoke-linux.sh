@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# ============================================================
+# RAZMERA app — اختبار البناء على لينكس (بيتشغّل في GitHub Actions)
+# ------------------------------------------------------------
+#  1) يثبّت ملف .deb اللي اتبني
+#  2) يتأكد من رقم الإصدار من الملف التنفيذي
+#  3) يفتح التطبيق من غير شبكة خالص (netns من غير أي إنترنت) وياخد صورة
+#  4) يفتح الوضع التجريبي (ERP shell) وياخد صورة فيها رقم الإصدار
+#  5) يعمل إصدار أحدث وهمي + بيان تحديث موقّع، ويخلّي التطبيق يحدّث نفسه
+#  6) يتأكد إن النسخة اللي اشتغلت بقت الجديدة
+#  7) ياخد صورة لشريط «نسخة جديدة جاهزة» جوّه التطبيق
+# ============================================================
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+SHOTS="${SHOTS:-/tmp/shots}"
+DEB="$(ls "$ROOT"/app/src-tauri/target/release/bundle/deb/*.deb 2>/dev/null | head -1)"
+VER="$(node -p "require('$ROOT/app/src-tauri/tauri.conf.json').version")"
+FAIL=0
+mkdir -p "$SHOTS"
+
+say() { echo "=== $* ==="; }
+ok()  { echo "PASS: $*"; }
+bad() { echo "FAIL: $*"; FAIL=1; }
+
+[ -n "$DEB" ] || { echo "مفيش ملف deb — البناء فشل"; exit 1; }
+say "deb: $DEB (إصدار $VER)"
+
+say "أدوات العرض والاختبار"
+sudo apt-get update -qq
+sudo apt-get install -y -qq xvfb imagemagick openbox x11-utils >/dev/null
+
+say "تثبيت الـ deb"
+sudo dpkg -i "$DEB" || sudo apt-get install -y -f
+INSTALLED="$(razmera --version 2>&1 || true)"
+echo "$INSTALLED"
+echo "$INSTALLED" | grep -q "$VER" && ok "الإصدار المثبّت $VER" || bad "الإصدار المثبّت مش $VER"
+
+# ---------- شاشة وهمية + مدير نوافذ (عشان نافذة النظام تبان بإطارها) ----------
+export DISPLAY=:99
+Xvfb :99 -screen 0 1400x900x24 >/tmp/xvfb.log 2>&1 &
+XVFB_PID=$!
+sleep 2
+openbox >/tmp/openbox.log 2>&1 &
+OB_PID=$!
+sleep 2
+trap 'kill $OB_PID $XVFB_PID 2>/dev/null' EXIT
+
+shot() { sleep 1; import -window root "$SHOTS/$1" 2>/dev/null && echo "shot: $SHOTS/$1"; }
+
+run_app() {   # $1 = اسم الصورة، $2 = صفحة البداية، $3 = ملف بيان تحديث (اختياري)، $4 = ثواني
+  local name="$1" page="$2" manifest="${3:-}" secs="${4:-28}"
+  ( RAZMERA_START_PAGE="$page" RAZMERA_UPDATE_MANIFEST="$manifest" \
+    WEBKIT_DISABLE_COMPOSITING_MODE=1 razmera >"/tmp/app-$name.log" 2>&1 & echo $! > /tmp/app.pid )
+  sleep "$secs"
+  shot "$name"
+  kill "$(cat /tmp/app.pid)" 2>/dev/null
+  sleep 2
+  tail -5 "/tmp/app-$name.log" || true
+}
+
+say "١) فتح التطبيق من غير شبكة خالص (netns فاضي)"
+if sudo unshare -n runuser -u "$(id -un)" -- env DISPLAY=:99 HOME="$HOME" \
+     WEBKIT_DISABLE_COMPOSITING_MODE=1 RAZMERA_START_PAGE='erp.html?demo' razmera \
+     >/tmp/app-offline.log 2>&1 & then
+  OFFLINE_PID=$!
+  sleep 30
+  shot 01-offline-demo.png
+  kill $OFFLINE_PID 2>/dev/null
+  echo "سجل التشغيل بلا شبكة:"; tail -5 /tmp/app-offline.log || true
+else
+  bad "مقدرتش أفتح namespace من غير شبكة"
+fi
+
+say "٢) شاشة الدخول (شبكة عادية)"
+run_app 02-login.png 'erp.html' '' 22
+
+say "٣) الوضع التجريبي: شل الـ ERP + رقم الإصدار"
+run_app 03-erp-shell.png 'erp.html?demo' '' 26
+
+# ---------- تحديث حقيقي: إصدار أعلى وهمي + بيان موقّع ----------
+say "٤) تجهيز إصدار أحدث (0.5.1) وبيان تحديث موقّع"
+NEWV="$(node -p "const v='$VER'.split('.').map(Number); v[2]++; v.join('.')")"
+UPD=/tmp/upd; rm -rf "$UPD"; mkdir -p "$UPD/pkg"
+dpkg-deb -R "$DEB" "$UPD/pkg"
+sed -i "s/^Version: .*/Version: $NEWV/" "$UPD/pkg/DEBIAN/control"
+DEBNAME="$(basename "$DEB" | sed "s/$VER/$NEWV/")"
+dpkg-deb -b "$UPD/pkg" "$UPD/$DEBNAME" >/dev/null
+rm -rf "$UPD/pkg"
+node "$ROOT/app/scripts/sign-manifest.mjs" --dir "$UPD" --version "$NEWV" || bad "التوقيع فشل"
+ls -la "$UPD"
+
+say "٥) تحديث من غير واجهة (razmera --update-now)"
+RAZMERA_UPDATE_MANIFEST="$UPD/update-manifest.json" razmera --update-now
+RC=$?
+echo "exit=$RC"
+AFTER="$(razmera --version 2>&1 || true)"
+echo "$AFTER"
+[ "$RC" = "0" ] && ok "التحديث رجع نجاح" || bad "التحديث رجع كود $RC"
+echo "$AFTER" | grep -q "$NEWV" && ok "النسخة المثبّتة بقت $NEWV" || bad "النسخة لسه مش $NEWV"
+
+say "٦) شريط التحديث جوّه التطبيق (بيان ٩.٩.٩)"
+BIG=9.9.9
+UPD2=/tmp/upd2; rm -rf "$UPD2"; mkdir -p "$UPD2/pkg"
+dpkg-deb -R "$DEB" "$UPD2/pkg"
+sed -i "s/^Version: .*/Version: $BIG/" "$UPD2/pkg/DEBIAN/control"
+dpkg-deb -b "$UPD2/pkg" "$UPD2/$(basename "$DEB" | sed "s/$VER/$BIG/")" >/dev/null
+rm -rf "$UPD2/pkg"
+node "$ROOT/app/scripts/sign-manifest.mjs" --dir "$UPD2" --version "$BIG" || bad "توقيع بيان الاختبار فشل"
+run_app 04-update-banner.png 'erp.html?demo' "$UPD2/update-manifest.json" 40
+
+say "النتيجة"
+ls -la "$SHOTS"
+if [ "$FAIL" = "0" ]; then echo "SMOKE: PASS"; else echo "SMOKE: FAIL"; fi
+exit "$FAIL"

@@ -1,0 +1,119 @@
+name: app
+
+# ============================================================
+# تطبيق RAZMERA الحقيقي (Tauri): لينكس .deb
+# ------------------------------------------------------------
+# - يجهّز الواجهة من نفس ملفات الـ ERP (erp.html/css/js/assets) ويحزمها جوّه التطبيق
+# - يبني .deb على لينكس
+# - يختبره فعليًا: تثبيت، تشغيل من غير شبكة، رقم إصدار، تحديث ذاتي موقّع
+# - ينشر الإصدار app-v<version> + بيان تحديث موقّع
+# التشغيل: تلقائي على أي تغيير في app/، أو يدوي من تبويب Actions.
+# ============================================================
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/app.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-linux-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: v
+        run: echo "version=$(node -p "require('./app/src-tauri/tauri.conf.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: System deps (Tauri / WebKitGTK)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev patchelf libssl-dev \
+            build-essential curl wget file xvfb imagemagick openbox x11-utils
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+
+      - name: Install JS deps
+        working-directory: app
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare UI (ERP files + offline Firebase SDK + fonts)
+        working-directory: app
+        run: node prepare-ui.mjs
+
+      - name: Build .deb
+        working-directory: app
+        run: npx tauri build --bundles deb --verbose
+
+      - name: Show bundle
+        run: ls -la app/src-tauri/target/release/bundle/deb/
+
+      - name: Smoke test (install, offline launch, version, self-update, screenshots)
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: bash app/scripts/smoke-linux.sh
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-shots
+          path: /tmp/shots/*.png
+          if-no-files-found: warn
+
+      - name: Upload app logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-logs
+          path: |
+            /tmp/app-*.log
+            /tmp/xvfb.log
+          if-no-files-found: warn
+
+      - name: Upload .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-deb
+          path: app/src-tauri/target/release/bundle/deb/*.deb
+          if-no-files-found: error
+
+      - name: Publish release
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="app-v${{ steps.v.outputs.version }}"
+          gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create "$TAG" -R "${{ github.repository }}" \
+              --title "RAZMERA App v${{ steps.v.outputs.version }}" \
+              --notes "تطبيق RAZMERA لإدارة المتجر — لينكس (.deb).
+نفس شاشات الـ ERP بالظبط، جوّه التطبيق ومش محتاج إنترنت، وبيحدّث نفسه من جوه التطبيق.
+التثبيت: نزّل ملف .deb وافتحه، أو: sudo dpkg -i <الملف>. بعد كده كل التحديثات بتيجي من جوه التطبيق (كلمة سر النظام مرة واحدة)."
+          gh release upload "$TAG" app/src-tauri/target/release/bundle/deb/*.deb -R "${{ github.repository }}" --clobber
+
+      - name: Sign update manifest
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: node app/scripts/sign-manifest.mjs --release "app-v${{ steps.v.outputs.version }}"

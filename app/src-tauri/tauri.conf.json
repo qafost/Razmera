@@ -1,0 +1,48 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Razmera",
+  "mainBinaryName": "razmera",
+  "version": "0.5.0",
+  "identifier": "eg.razmera.erp",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "RAZMERA — إدارة المتجر",
+        "width": 1366,
+        "height": 820,
+        "minWidth": 900,
+        "minHeight": 600,
+        "center": true,
+        "resizable": true,
+        "decorations": true,
+        "visible": true,
+        "backgroundColor": "#0A0A0B",
+        "url": "erp.html"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb"
+    ],
+    "category": "Office",
+    "shortDescription": "RAZMERA — إدارة المتجر",
+    "longDescription": "برنامج إدارة متجر RAZMERA: مبيعات، مشتريات، مخزون، حسابات وتقارير. بيشتغل من غير إنترنت ويزامن لما النت يرجع، وبيحدّث نفسه من داخل التطبيق.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

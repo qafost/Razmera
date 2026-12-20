@@ -1,0 +1,259 @@
+/* ============================================================
+   RAZMERA — تطبيق سطح المكتب (Tauri)
+   ------------------------------------------------------------
+   - الواجهة جوّه التطبيق: ملفات erp.html/css/js/assets محزومة في الملف التنفيذي
+     (مفيش أي طلب للموقع على الإنترنت)
+   - قوائم native + نافذة نظام حقيقية + رقم إصدار وتحديث من جوه التطبيق
+   - نفس واجهة RAZMERA_DESKTOP_API اللي شل الـ ERP بيعرفها
+   ============================================================ */
+pub mod updater;
+
+use std::sync::Mutex;
+use tauri::menu::{MenuBuilder, MenuItem, PredefinedMenuItem, SubmenuBuilder};
+use tauri::{AppHandle, Emitter, Manager};
+
+/* مستوى التكبير الحالي (Tauri مبيديش getter، فبنحتفظ بيه هنا) */
+static ZOOM: Mutex<f64> = Mutex::new(1.0);
+
+const APP_TITLE: &str = "RAZMERA — إدارة المتجر";
+
+#[tauri::command]
+fn app_info() -> serde_json::Value {
+    serde_json::json!({
+        "version": env!("CARGO_PKG_VERSION"),
+        "runtime": "tauri",
+        "os": std::env::consts::OS,
+        "arch": std::env::consts::ARCH,
+        "flavor": "deb",
+        "offline": true
+    })
+}
+
+#[tauri::command]
+fn print_current(app: AppHandle) -> Result<(), String> {
+    match app.get_webview_window("main") {
+        Some(w) => w.eval("window.print()").map_err(|e| e.to_string()),
+        None => Err("no-window".into()),
+    }
+}
+
+#[tauri::command]
+fn open_external(url: String) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return Err("scheme مرفوض".into());
+    }
+    std::process::Command::new("xdg-open")
+        .arg(&url)
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn about_dialog(app: AppHandle) -> Result<(), String> {
+    match app.get_webview_window("main") {
+        Some(w) => w
+            .eval("window.__rzAbout && window.__rzAbout()")
+            .map_err(|e| e.to_string()),
+        None => Err("no-window".into()),
+    }
+}
+
+#[tauri::command]
+fn update_status() -> updater::Status {
+    updater::current()
+}
+
+#[tauri::command]
+fn update_check(app: AppHandle) -> updater::Status {
+    let a = app.clone();
+    std::thread::spawn(move || {
+        updater::check_and_download(Some(a));
+    });
+    updater::current()
+}
+
+#[tauri::command]
+fn update_install(app: AppHandle) -> updater::Status {
+    let a = app.clone();
+    std::thread::spawn(move || {
+        let st = updater::install(Some(a.clone()));
+        if st.state == "installed" {
+            /* dpkg استبدل الملف التنفيذي — نفتح التطبيق من جديد على النسخة الجديدة */
+            std::thread::sleep(std::time::Duration::from_millis(1400));
+            a.restart();
+        }
+    });
+    updater::current()
+}
+
+#[tauri::command]
+fn update_open(app: AppHandle) -> Result<(), String> {
+    let st = updater::current();
+    let _ = st;
+    let path = std::env::temp_dir();
+    let deb = std::fs::read_dir(&path)
+        .map_err(|e| e.to_string())?
+        .filter_map(|e| e.ok())
+        .map(|e| e.path())
+        .filter(|p| p.extension().map(|x| x == "deb").unwrap_or(false))
+        .max_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok());
+    match deb {
+        Some(p) => {
+            std::process::Command::new("xdg-open")
+                .arg(&p)
+                .spawn()
+                .map(|_| ())
+                .map_err(|e| e.to_string())?;
+            let _ = app.emit("update:status", updater::current());
+            Ok(())
+        }
+        None => Err("مفيش ملف تثبيت متنزّل".into()),
+    }
+}
+
+fn build_menu(app: &AppHandle) -> tauri::Result<()> {
+    let file = SubmenuBuilder::new(app, "ملف")
+        .item(&MenuItem::with_id(app, "new-sale", "فاتورة جديدة", true, Some("CmdOrCtrl+N"))?)
+        .item(&MenuItem::with_id(app, "new-purchase", "فاتورة مشتريات", true, Some("CmdOrCtrl+Shift+N"))?)
+        .separator()
+        .item(&MenuItem::with_id(app, "print", "طباعة / حفظ PDF…", true, Some("CmdOrCtrl+P"))?)
+        .separator()
+        .item(&MenuItem::with_id(app, "quit", "خروج", true, Some("CmdOrCtrl+Q"))?)
+        .build()?;
+
+    let edit = SubmenuBuilder::new(app, "تعديل")
+        .item(&PredefinedMenuItem::undo(app, Some("تراجع"))?)
+        .item(&PredefinedMenuItem::redo(app, Some("إعادة"))?)
+        .separator()
+        .item(&PredefinedMenuItem::cut(app, Some("قص"))?)
+        .item(&PredefinedMenuItem::copy(app, Some("نسخ"))?)
+        .item(&PredefinedMenuItem::paste(app, Some("لصق"))?)
+        .item(&PredefinedMenuItem::select_all(app, Some("تحديد الكل"))?)
+        .build()?;
+
+    let view = SubmenuBuilder::new(app, "عرض")
+        .item(&MenuItem::with_id(app, "zoom-in", "تكبير", true, None::<&str>)?)
+        .item(&MenuItem::with_id(app, "zoom-out", "تصغير", true, None::<&str>)?)
+        .item(&MenuItem::with_id(app, "zoom-reset", "الحجم الطبيعي", true, None::<&str>)?)
+        .separator()
+        .item(&MenuItem::with_id(app, "fullscreen", "شاشة كاملة", true, Some("F11"))?)
+        .item(&MenuItem::with_id(app, "reload", "إعادة تحميل", true, Some("CmdOrCtrl+R"))?)
+        .build()?;
+
+    let help = SubmenuBuilder::new(app, "مساعدة")
+        .item(&MenuItem::with_id(app, "shortcuts", "اختصارات الكيبورد (F1)", true, Some("F1"))?)
+        .item(&MenuItem::with_id(app, "update", "التحقق من التحديثات…", true, None::<&str>)?)
+        .separator()
+        .item(&MenuItem::with_id(app, "about", format!("عن التطبيق — الإصدار {}", env!("CARGO_PKG_VERSION")), true, None::<&str>)?)
+        .build()?;
+
+    let menu = MenuBuilder::new(app)
+        .item(&file)
+        .item(&edit)
+        .item(&view)
+        .item(&help)
+        .build()?;
+    app.set_menu(menu)?;
+
+    app.on_menu_event(move |handle: &AppHandle, event| {
+        let id = event.id().0.as_str().to_string();
+        let win = handle.get_webview_window("main");
+        match id.as_str() {
+            "new-sale" | "new-purchase" => {
+                let _ = handle.emit("menu", id);
+            }
+            "shortcuts" => {
+                let _ = handle.emit("menu", "shortcuts");
+            }
+            "print" => {
+                if let Some(w) = win {
+                    let _ = w.eval("window.print()");
+                }
+            }
+            "about" => {
+                if let Some(w) = win {
+                    let _ = w.eval("window.__rzAbout && window.__rzAbout()");
+                }
+            }
+            "update" => {
+                let _ = handle.emit("update:status", updater::current());
+                let a = handle.clone();
+                std::thread::spawn(move || {
+                    updater::check_and_download(Some(a));
+                });
+            }
+            "reload" => {
+                if let Some(w) = win {
+                    let _ = w.eval("location.reload()");
+                }
+            }
+            "zoom-in" | "zoom-out" | "zoom-reset" => {
+                if let Some(w) = win {
+                    let mut cur = *ZOOM.lock().unwrap_or_else(|e| e.into_inner());
+                    cur = match id.as_str() {
+                        "zoom-in" => (cur + 0.1).min(2.0),
+                        "zoom-out" => (cur - 0.1).max(0.6),
+                        _ => 1.0,
+                    };
+                    *ZOOM.lock().unwrap_or_else(|e| e.into_inner()) = cur;
+                    let _ = w.set_zoom(cur);
+                }
+            }
+            "fullscreen" => {
+                if let Some(w) = win {
+                    let fs = w.is_fullscreen().unwrap_or(false);
+                    let _ = w.set_fullscreen(!fs);
+                }
+            }
+            "quit" => {
+                handle.exit(0);
+            }
+            _ => {}
+        }
+    });
+
+    Ok(())
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    tauri::Builder::default()
+        .setup(|app| {
+            let handle = app.handle().clone();
+            let _ = build_menu(&handle);
+            /* فحص التحديثات: بعد ٨ ثواني من الفتح وبعدها كل نص ساعة */
+            {
+                let a = handle.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(8));
+                    loop {
+                        updater::check_and_download(Some(a.clone()));
+                        std::thread::sleep(std::time::Duration::from_secs(30 * 60));
+                    }
+                });
+            }
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.set_title(APP_TITLE);
+                /* صفحة بداية مخصّصة (اختبار/عرض تجريبي): RAZMERA_START_PAGE=erp.html?demo */
+                if let Ok(page) = std::env::var("RAZMERA_START_PAGE") {
+                    if !page.trim().is_empty() {
+                        let _ = w.eval(format!("location.replace({})", serde_json::to_string(&page)?));
+                    }
+                }
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            app_info,
+            print_current,
+            open_external,
+            about_dialog,
+            update_status,
+            update_check,
+            update_install,
+            update_open
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running RAZMERA");
+}
