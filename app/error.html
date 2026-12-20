@@ -8,20 +8,27 @@
   html,body{height:100%;margin:0;background:#0A0A0B;color:#F3F2EF;
     font-family:Tajawal,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
   .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
-  .card{width:min(520px,100%);background:#111113;border:1px solid #232327;border-radius:18px;
+  .card{width:min(540px,100%);background:#111113;border:1px solid #232327;border-radius:18px;
     padding:26px 24px;box-shadow:0 30px 70px -30px #000}
   .brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
   .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(160deg,#D9BC85,#A2854F)}
   .name{font:600 15px/1.3 Marcellus,serif;letter-spacing:.12em;color:#D9BC85}
   h1{font-size:19px;margin:0 0 8px;font-weight:700}
-  p{font-size:13.5px;line-height:1.9;color:#A79E8F;margin:0 0 14px}
-  ol{font-size:13px;line-height:1.9;color:#A79E8F;margin:0 0 18px;padding-inline-start:20px}
-  .row{display:flex;gap:8px;flex-wrap:wrap}
+  p{font-size:13.5px;line-height:1.9;color:#B8B0A2;margin:0 0 14px}
+  .facts{font-size:12px;line-height:1.9;color:#8F887C;margin:0 0 16px;padding:10px 12px;
+    background:#0E0E10;border:1px solid #232327;border-radius:10px;word-break:break-all}
+  .facts b{color:#D9BC85;font-weight:600}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  /* كل الأزرار غامقة بنص فاتح — مفيش أزرار بخلفية فاتحة على الشاشة دي */
   button{font-family:inherit;font-size:13.5px;padding:10px 16px;border-radius:10px;cursor:pointer;
-    border:1px solid #2E2A25;background:#1C1916;color:#F3F2EF}
-  button.primary{background:#B99B6C;border-color:#B99B6C;color:#141210;font-weight:600}
-  code{font-size:12px;background:#1A1A1D;border:1px solid #26262B;border-radius:6px;padding:2px 6px;color:#D9BC85}
-  .foot{margin-top:16px;font-size:11.5px;color:#6E675D}
+    border:1px solid #3A342C;background:#1C1916;color:#F3F2EF;font-weight:500}
+  button:hover{border-color:#B99B6C;color:#E8D3A8}
+  button.primary{border-color:#B99B6C;background:#241E17;color:#E8D3A8;font-weight:600}
+  button.ghost{background:transparent;color:#A79E8F}
+  ol{font-size:13px;line-height:1.95;color:#B8B0A2;margin:0 0 16px;padding-inline-start:20px}
+  .foot{margin-top:14px;font-size:11.5px;color:#7C7468;line-height:1.9}
+  code{font-size:11.5px;background:#1A1A1D;border:1px solid #26262B;border-radius:6px;padding:2px 6px;color:#D9BC85;
+    direction:ltr;display:inline-block;margin-top:2px}
 </style>
 </head>
 <body>
@@ -29,20 +36,58 @@
   <div class="card">
     <div class="brand"><span class="mark"></span><span class="name">RAZMERA</span></div>
     <h1>الواجهة مفتحتش</h1>
-    <p>التطبيق بيشغّل الواجهة من سيرفر صغير جوّاه على الجهاز نفسه، والمرة دي مقدرش يفتحها.
-       بياناتك ومتجرك زي ما هما — دي مشكلة فتح الواجهة بس.</p>
-    <ol>
-      <li>اضغط «جرّب تاني» تحت.</li>
-      <li>لو فضلت واقفة: اقفل التطبيق من الشباك وافتحه من جديد.</li>
-      <li>لو برضه مش ماشية: شوف إن مفيش برنامج تاني واخد البورت، وممكن تفتح النسخة المدمجة تحت.</li>
-    </ol>
-    <div class="row">
-      <button class="primary" onclick="location.reload()">جرّب تاني</button>
-      <button onclick="location.href='erp.html'">افتح النسخة المدمجة</button>
+    <p>التطبيق بيشغّل الواجهة من سيرفر صغير جوّاه على الجهاز. المرة دي الصفحة ماوصلتش في الوقت
+       المتوقع. بياناتك ومتجرك زي ما هما — دي مشكلة فتح الواجهة بس.</p>
+    <div class="facts">
+      الإصدار: <b id="ver">—</b><br>
+      المنفذ: <b id="port">—</b><br>
+      العنوان: <b id="url">—</b>
     </div>
-    <p class="foot">النسخة المدمجة بتفتح نفس الشاشات، بس الدخول بـ Firebase ممكن ما يشتغلش فيها.
-       ابعتلي رقم الإصدار اللي تحت في صفحة «عن التطبيق» لو احتجت مساعدة.</p>
+    <div class="row">
+      <button class="primary" id="retry">جرّب تاني</button>
+      <button id="bundled">افتح نسخة للعرض بس</button>
+      <button class="ghost" id="copy">انسخ تفاصيل المشكلة</button>
+    </div>
+    <ol>
+      <li>اضغط «جرّب تاني» — بيعيد فتح التطبيق نفسه من نفس العنوان.</li>
+      <li>لو رجعت لنفس الصفحة: اقفل التطبيق من الشباك وافتحه من جديد.</li>
+      <li>لو برضه: ابعتلي التفاصيل اللي تحت (زر «انسخ تفاصيل المشكلة»).</li>
+    </ol>
+    <p class="foot">
+      «نسخة للعرض بس» بتفتح نفس الشاشات من ملفات التطبيق نفسه، بس الدخول بحسابك فيها مش مضمون
+      (وممكن يقف) — استخدمها لو محتاج تبص على حاجة، مش كحل دايم.<br>
+      للتشخيص من الترمنال: <code>razmera</code> وابعت أول ٢٠ سطر.
+    </p>
   </div>
 </div>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var port = q.get('port') || '';
+    var ver = q.get('ver') || '';
+    var appUrl = port ? ('http://127.0.0.1:' + port + '/erp.html') : '';
+    document.getElementById('ver').textContent = ver || '—';
+    document.getElementById('port').textContent = port || '—';
+    document.getElementById('url').textContent = appUrl || '—';
+    document.getElementById('retry').onclick = function () {
+      if (appUrl) location.href = appUrl; else location.href = 'erp.html';
+    };
+    document.getElementById('bundled').onclick = function () { location.href = 'erp.html'; };
+    document.getElementById('copy').onclick = function () {
+      var txt = 'RAZMERA ' + (ver || '?') + '\n' + (appUrl || 'no-url') + '\n' +
+                navigator.userAgent;
+      var done = function () {
+        var b = document.getElementById('copy');
+        b.textContent = 'اتنسخت ✓';
+        setTimeout(function () { b.textContent = 'انسخ تفاصيل المشكلة'; }, 2500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, function () { window.prompt('انسخ السطر ده:', txt); });
+      } else {
+        window.prompt('انسخ السطر ده:', txt);
+      }
+    };
+  })();
+</script>
 </body>
 </html>

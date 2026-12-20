@@ -7,9 +7,19 @@
    مفيش أي طلب شبكة هنا: كل حاجة محلية جوّه التطبيق.
    ============================================================ */
 (function () {
-  const T = window.__TAURI__ || {};
-  const invoke = (T.core && T.core.invoke) ? T.core.invoke : async () => { throw new Error('no-bridge'); };
-  const listen = (T.event && T.event.listen) ? T.event.listen : async () => () => {};
+  /* بنجيب الجسر من window كل مرة بنستخدمه: في التطبيق الحقيقي __TAURI__ ممكن
+     يتعرّف بعد تحميل السكربت، ولو خزّناه مرة واحدة وقت التحميل بيفضل ميت. */
+  const tauri = () => window.__TAURI__ || {};
+  const invoke = (cmd, args) => {
+    const t = tauri();
+    if (!t.core || !t.core.invoke) return Promise.reject(new Error('no-bridge'));
+    return t.core.invoke(cmd, args);
+  };
+  const listen = (name, cb) => {
+    const t = tauri();
+    if (!t.event || !t.event.listen) return Promise.resolve(() => {});
+    return t.event.listen(name, cb);
+  };
 
   const api = {
     version: '1',

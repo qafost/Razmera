@@ -11,10 +11,37 @@ pub mod updater;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 
-/* الصفحة قالت إنها فتحت (بيوصل من الجسر) */
+/* الصفحة خلصت تحميل (بيتيجي من حدث تحميل الصفحة في Tauri نفسه، مش من الجسر) */
 static PAGE_READY: AtomicBool = AtomicBool::new(false);
+
+/* سجل بسيط على الجهاز: ~/.local/share/Razmera/app.log — عشان أي مشكلة تبقى
+   قابلة للتشخيص من غير ما المستخدم يفتح ترمنال */
+fn logline(msg: &str) {
+    println!("{msg}");
+    let home = match std::env::var("HOME") {
+        Ok(h) => h,
+        Err(_) => return,
+    };
+    let dir = std::path::PathBuf::from(home).join(".local/share/Razmera");
+    let _ = std::fs::create_dir_all(&dir);
+    let file = dir.join("app.log");
+    if let Ok(md) = std::fs::metadata(&file) {
+        if md.len() > 512 * 1024 {
+            let _ = std::fs::remove_file(&file);
+        }
+    }
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&file) {
+        use std::io::Write as _;
+        let secs = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0);
+        let _ = writeln!(f, "{secs} {msg}");
+    }
+}
 use tauri::menu::{MenuBuilder, MenuItem, PredefinedMenuItem, SubmenuBuilder};
 use tauri::ipc::CapabilityBuilder;
+use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Emitter, Manager, Url, WebviewUrl, WebviewWindowBuilder};
 
 /* مستوى التكبير الحالي (Tauri مبيديش getter، فبنحتفظ بيه هنا) */
@@ -25,12 +52,12 @@ const APP_TITLE: &str = "RAZMERA — إدارة المتجر";
 #[tauri::command]
 fn page_ready(origin: Option<String>) {
     PAGE_READY.store(true, Ordering::SeqCst);
-    println!("[page] ready origin={}", origin.unwrap_or_default());
+    logline(&format!("[page] ready origin={}", origin.unwrap_or_default()));
 }
 
 #[tauri::command]
 fn shell_ready() {
-    println!("[shell] ready");
+    logline("[shell] ready");
 }
 
 #[tauri::command]
@@ -237,10 +264,18 @@ pub fn run() {
     /* الواجهة بتتقدّم من سيرفر محلي جوّه التطبيق (127.0.0.1) بدل بروتوكول مخصّص:
        كده الصفحة ليها origin عادي (http)، وFirebase Auth وFirestore بيشتغلوا
        عادي (IndexedDB متاح) — والملفات نفسها محزومة في التطبيق ومفيش أي نت مطلوب. */
-    let port = portpicker::pick_unused_port().unwrap_or(1420);
-    /* لو البورت مش متاح (أو السيرفر المحلي فشل) بنفتح النسخة المدمجة من بروتوكول
-       التطبيق نفسه بدل ما المستخدم يشوف صفحة خطأ من المتصفح */
-    let server_ok = std::net::TcpListener::bind(("127.0.0.1", port)).is_ok();
+    let mut port = 0u16;
+    for _ in 0..6 {
+        let p = portpicker::pick_unused_port().unwrap_or(0);
+        if p != 0 && std::net::TcpListener::bind(("127.0.0.1", p)).is_ok() {
+            port = p;
+            break;
+        }
+    }
+    let server_ok = port != 0;
+    if !server_ok {
+        port = 1420;
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_localhost::Builder::new(port).host("127.0.0.1").build())
         .setup(move |app| {
@@ -254,26 +289,40 @@ pub fn run() {
                 )?;
                 (WebviewUrl::External(u), true)
             } else {
-                println!("[app] local server unavailable — opening the bundled copy");
+                logline("[app] local server unavailable — opening the bundled copy");
                 (WebviewUrl::App("erp.html".into()), false)
             };
+
             let _win = WebviewWindowBuilder::new(app, "main", url)
                 .title(APP_TITLE)
                 .inner_size(1366.0, 820.0)
                 .min_inner_size(900.0, 600.0)
                 .center()
+                .on_page_load(|_w, payload| match payload.event() {
+                    PageLoadEvent::Started => logline(&format!("[page] load started {}", payload.url())),
+                    PageLoadEvent::Finished => {
+                        PAGE_READY.store(true, Ordering::SeqCst);
+                        logline(&format!("[page] load finished {}", payload.url()));
+                    }
+                })
                 .build()?;
 
-            /* لو الصفحة مفتحتش خلال ٣٠ ثانية (السيرفر المحلي وقع مثلًا) بنوّديها
-               لصفحة خطأ عربية مدمجة في التطبيق نفسه، فيها إعادة محاولة */
+            /* لو الصفحة نفسها مفتحتش خلال ٣٠ ثانية (السيرفر المحلي فشل مثلًا)
+               بنوّديها لصفحة خطأ عربية مدمجة، وفيها المنفذ وإعادة محاولة حقيقية.
+               العلامة دي بتيجي من Tauri نفسه (انتهاء تحميل الصفحة) مش من الجسر،
+               فصفحة فتحت فعلًا ماينفعش تتستبدل بالغلط. */
             if using_server {
                 let h = app.handle().clone();
                 std::thread::spawn(move || {
                     std::thread::sleep(std::time::Duration::from_secs(30));
                     if !PAGE_READY.load(Ordering::SeqCst) {
-                        println!("[app] page never reported ready — showing the bundled error page");
+                        logline("[app] page never finished loading — showing the bundled error page");
                         if let Some(w) = h.get_webview_window("main") {
-                            if let Ok(u) = "tauri://localhost/error.html".parse::<Url>() {
+                            let target = format!(
+                                "tauri://localhost/error.html?port={port}&ver={}",
+                                env!("CARGO_PKG_VERSION")
+                            );
+                            if let Ok(u) = target.parse::<Url>() {
                                 let _ = w.navigate(u);
                             }
                         }
@@ -283,13 +332,14 @@ pub fn run() {
 
             let handle = app.handle().clone();
             let _ = build_menu(&handle);
-            println!(
-                "[app] start {} port={} page={:?} manifest={:?}",
+            logline(&format!(
+                "[app] start {} port={} server={} page={:?} manifest={:?}",
                 env!("CARGO_PKG_VERSION"),
                 port,
+                server_ok,
                 std::env::var("RAZMERA_START_PAGE").ok(),
                 std::env::var("RAZMERA_UPDATE_MANIFEST").ok()
-            );
+            ));
             /* فحص التحديثات: بعد ٨ ثواني من الفتح وبعدها كل نص ساعة */
             {
                 let a = handle.clone();

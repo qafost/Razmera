@@ -1,6 +1,6 @@
 [package]
 name = "razmera"
-version = "0.5.2"
+version = "0.5.3"
 description = "RAZMERA — إدارة المتجر"
 authors = ["RAZMERA"]
 edition = "2021"
