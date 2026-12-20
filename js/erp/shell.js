@@ -40,23 +40,33 @@
   /* قائمة التنقل: قسمين كبار (المتجر / المحل)، وكل بند بيفتح شاشة أو أكتر.
      كل شاشة مسجّلة بـ rail بتتحط هنا؛ أي شاشة جديدة من غير مكان بتظهر في «المحل» تلقائيًا. */
   const NAV = [
-    { id: 'home', label: 'الرئيسية', icon: 'home', mods: ['dashboard'] },
-    { id: 'store', label: 'المتجر', items: [
+    { id: 'overview', label: 'الرئيسية', icon: 'home', mods: ['dashboard'] },
+    { id: 'invoices', label: 'الفواتير', collapsible: true, items: [
+      { id: 'sell', label: 'فاتورة مبيعات', icon: 'cart', mods: ['sales'] },
+      { id: 'ret', label: 'مرتجع مبيعات', icon: 'undo', mods: ['returns'], params: { kind: 'return' } },
+      { id: 'exch', label: 'تبديلات', icon: 'swap', mods: ['returns'], params: { kind: 'exchange' } },
+      { id: 'buy', label: 'فاتورة مشتريات', icon: 'bagin', mods: ['purchases'], params: { kind: 'invoice' } },
+      { id: 'buyret', label: 'مرتجع مشتريات', icon: 'bagout', mods: ['purchases'], params: { kind: 'return' } } ] },
+    { id: 'store', label: 'المتجر', collapsible: true, items: [
       { id: 'orders', label: 'الطلبات', icon: 'receipt', mods: ['orders'] },
-      { id: 'invoices', label: 'فواتير المتجر', icon: 'receipt', mods: ['invoices'] },
-      { id: 'invdesign', label: 'تصميم الفاتورة', icon: 'receipt', mods: ['invdesign'] },
+      { id: 'storeinv', label: 'فواتير المتجر', icon: 'receipt', mods: ['invoices'] },
       { id: 'members', label: 'الأعضاء', icon: 'user', mods: ['members'] },
       { id: 'marketing', label: 'التسويق والكوبونات', icon: 'tag', mods: ['marketing'] },
-      { id: 'social', label: 'بوستات المنتجات', icon: 'share', mods: ['social'] },
-      { id: 'erpaccess', label: 'الدخول والأمان', icon: 'lock', mods: ['erpaccess'] }
-    ] },
-    { id: 'shop', label: 'المحل', items: [
-      { id: 'sell', label: 'البيع', icon: 'cart', mods: ['sales'] },
-      { id: 'stock', label: 'المخزون', icon: 'box', mods: ['inventory', 'purchases', 'suppliers'] },
+      { id: 'social', label: 'بوستات المنتجات', icon: 'share', mods: ['social'] } ] },
+    { id: 'shop', label: 'المحل', collapsible: true, items: [
+      { id: 'stock', label: 'المخزون', icon: 'box', mods: ['inventory'] },
       { id: 'customers', label: 'العملاء', icon: 'users', mods: ['customers'] },
-      { id: 'money', label: 'الحسابات', icon: 'card', mods: ['accounts', 'reports'] },
-      { id: 'team', label: 'الفريق', icon: 'gear', mods: ['staff', 'settings', 'dayclose'] }
-    ] }
+      { id: 'suppliers', label: 'الموردين', icon: 'truck', mods: ['suppliers'] },
+      { id: 'accounts', label: 'الحسابات', icon: 'card', mods: ['accounts'] },
+      { id: 'expenses', label: 'المصروفات', icon: 'out', mods: ['expenses'] },
+      { id: 'reports', label: 'التقارير', icon: 'chart', mods: ['reports'] },
+      { id: 'shifts', label: 'الورديات', icon: 'lock', mods: ['shifts'] },
+      { id: 'dayclose', label: 'تقفيل اليوم', icon: 'clip', mods: ['dayclose'] } ] },
+    { id: 'system', label: 'النظام', collapsible: true, items: [
+      { id: 'team', label: 'الموظفين', icon: 'gear', mods: ['staff'] },
+      { id: 'invdesign', label: 'تصميم الفاتورة', icon: 'receipt', mods: ['invdesign'] },
+      { id: 'erpaccess', label: 'الدخول والأمان', icon: 'lock', mods: ['erpaccess'] },
+      { id: 'settings', label: 'الإعدادات', icon: 'gear', mods: ['settings'] } ] }
   ];
   /* شاشات بتفضل موجودة في الكود والبيانات بس مش بتظهر في القائمة */
   const HIDDEN = ['content'];
@@ -67,7 +77,13 @@
     sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.8 1.8M17 17l1.8 1.8M5.2 18.8L7 17M17 7l1.8-1.8"/>',
     moon: '<path d="M20 14.5A8.2 8.2 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>'
   };
-  function getTheme() { try { return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'; } catch (e) { return 'light'; } }
+  function getTheme() {
+    try {
+      const q = new URLSearchParams(location.search).get('theme');
+      if (q === 'dark' || q === 'light') return q;
+      return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
+    } catch (e) { return 'dark'; }
+  }
   function applyTheme(t) {
     document.documentElement.setAttribute('data-theme', t);
     try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* وضع خاص */ }
@@ -86,25 +102,30 @@
   function allowed(m) { return !m.perm || ERP.can(m.perm); }
 
   function buildNav(mods) {
-    const railMods = mods.filter(m => m.rail);
-    const byId = {}; railMods.forEach(m => byId[m.id] = m);
+    const byId = {}; mods.forEach(m => byId[m.id] = m);
     const used = new Set(HIDDEN);
     const out = [];
     NAV.forEach(sec => {
       if (!sec.items) {
-        if (sec.mods.some(id => byId[id])) { sec.mods.forEach(id => used.add(id)); out.push({ id: sec.id, label: sec.label, icon: sec.icon, mods: sec.mods.filter(id => byId[id]) }); }
+        const alive = (sec.mods || []).filter(id => byId[id] && !HIDDEN.includes(id));
+        if (alive.length) { alive.forEach(id => used.add(id)); out.push({ id: sec.id, label: sec.label, icon: sec.icon, single: alive[0] }); }
         return;
       }
-      const items = sec.items.map(it => ({ id: it.id, label: it.label, icon: it.icon, mods: it.mods.filter(id => byId[id]) })).filter(it => it.mods.length);
+      const items = (sec.items || []).map(it => ({
+        id: it.id, label: it.label, icon: it.icon, params: it.params || null,
+        mods: it.mods.filter(id => byId[id] && !HIDDEN.includes(id))
+      })).filter(it => it.mods.length);
       items.forEach(it => it.mods.forEach(id => used.add(id)));
-      if (items.length) out.push({ id: sec.id, label: sec.label, icon: sec.icon, items: items });
+      if (items.length) out.push({ id: sec.id, label: sec.label, collapsible: !!sec.collapsible, items });
     });
-    /* أي شاشة ليها أيقونة وما اتحددلهاش مكان: بتضاف آخر «المحل» */
-    const rest = railMods.filter(m => !used.has(m.id)).sort((a, b) => a.rail.order - b.rail.order);
+    /* أي شاشة مسجّلة ومالهاش مكان في القائمة: بتضاف آخر «المحل» */
+    const rest = mods.filter(m => !used.has(m.id))
+      .sort((a, b) => ((a.rail && a.rail.order) || 99) - ((b.rail && b.rail.order) || 99));
     if (rest.length) {
+      const extra = rest.map(m => ({ id: 'x-' + m.id, label: m.title, icon: 'tag', params: null, mods: [m.id] }));
       const shop = out.find(x => x.id === 'shop');
-      const extra = { id: 'more', label: 'شاشات تانية', icon: 'tag', mods: rest.map(m => m.id) };
-      if (shop) shop.items.push(extra); else out.push({ id: 'more', label: 'شاشات تانية', icon: 'tag', items: [extra] });
+      if (shop) shop.items = shop.items.concat(extra);
+      else out.push({ id: 'more', label: 'شاشات تانية', collapsible: false, items: extra });
     }
     return out;
   }
@@ -193,14 +214,14 @@
     return v;
   }
   function sideInit() {
-    let w = 246;
-    try { w = Number(localStorage.getItem(SIDE_KEY)) || 246; } catch (e) { /* */ }
+    let w = 268;
+    try { w = Number(localStorage.getItem(SIDE_KEY)) || 268; } catch (e) { /* */ }
     sideSet(w);
     let min = false;
     try { min = localStorage.getItem(SIDE_MIN) === '1'; } catch (e) { /* */ }
     document.body.classList.toggle('side-min', min);
     const se = document.querySelector('.side');
-    if (se && min) se.style.setProperty('width', '72px', 'important');
+    if (se && min) se.style.setProperty('width', '76px', 'important');
     const side = document.querySelector('.side');
     if (!side || side.querySelector('.side-grip')) return;
     const grip = document.createElement('div');
@@ -220,7 +241,7 @@
     const end = () => { if (!dragging) return; dragging = false; side.classList.remove('dragging'); };
     grip.addEventListener('pointerup', end);
     grip.addEventListener('pointercancel', end);
-    grip.addEventListener('dblclick', () => sideSet(246));
+    grip.addEventListener('dblclick', () => sideSet(268));
   }
   function sideToggle() {
     const on = !document.body.classList.contains('side-min');
@@ -346,6 +367,36 @@
       actions: [{ label: 'تمام', primary: true }]
     });
   }
+  /* دليل الاستخدام: الشاشات في إيه + أهم الاختصارات (زرار «دليل الاستخدام» تحت القائمة) */
+  function guideSheet() {
+    const rows = [
+      ['الرئيسية', 'مبيعات النهارده، آخر ٧ أيام، وتفاصيل اليوم'],
+      ['فاتورة مبيعات', 'الكاشير: بحث بالكود أو الاسم، Enter يضيف، F2 يحفظ'],
+      ['مرتجع مبيعات / تبديلات', 'رجوع قطعة أو تبديلها بقطعة تانية'],
+      ['فاتورة مشتريات / مرتجع مشتريات', 'تسجيل البضاعة الجاية من المورد'],
+      ['المخزون', 'الأصناف، الكميات، الجرد، والحد الأدنى'],
+      ['الطلبات', 'طلبات المتجر ومراحل تنفيذها'],
+      ['العملاء والموردين', 'بيانات الطرفين وكشوف الحساب'],
+      ['الحسابات والمصروفات', 'الخزنة، التحصيل، والمصروفات'],
+      ['التقارير', 'مبيعات وأرباح ومخزون على فترة'],
+      ['الورديات وتقفيل اليوم', 'فتح وقفل الوردية وتقفيل اليومية']
+    ];
+    ERP.ui.modal({
+      title: 'دليل الاستخدام',
+      body: '<div class="rz-keys">' +
+        '<div class="rz-keys-sec"><h4>الشاشات</h4><div class="rz-keys-grid">' +
+        rows.map(r => '<div><span>' + ERP.ui.esc(r[0]) + '</span><small style="display:block;color:var(--muted);font-size:11px;margin-top:2px">' + ERP.ui.esc(r[1]) + '</small></div>').join('') +
+        '</div></div>' +
+        '<div class="rz-keys-sec"><h4>أهم الاختصارات</h4><div class="rz-keys-grid">' +
+        '<div><span>انتقل لأي شاشة</span><kbd>Ctrl+K</kbd></div>' +
+        '<div><span>فاتورة مبيعات</span><kbd>Alt+S</kbd></div>' +
+        '<div><span>حفظ الفورم المفتوح</span><kbd>Ctrl+Enter</kbd></div>' +
+        '<div><span>كل الاختصارات</span><kbd>F1</kbd></div>' +
+        '</div></div></div>',
+      actions: [{ label: 'تمام', primary: true }]
+    });
+  }
+
   function installKeys() {
     document.addEventListener('keydown', e => {
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
@@ -372,63 +423,51 @@
   /* الشريط الجانبي: أقسام مفتوحة/مقفولة، وكل بند بيبان تحته الشاشات بتاعته */
   /* الخمس أزرار اللي كانت بتاخد سطر تاني تحت الشريط: مكانها هنا في القائمة الجانبية.
      كل واحد بيفتح نفس الشاشة بنفس النوع (params) زي ما كان في الشريط بالظبط. */
-  const INV_NAV = [
-    { mod: 'sales', label: 'فاتورة مبيعات', icon: 'cart' },
-    { mod: 'returns', label: 'مرتجع مبيعات', icon: 'exchange', params: { kind: 'return' } },
-    { mod: 'returns', label: 'تبديلات', icon: 'exchange', params: { kind: 'exchange' } },
-    { mod: 'purchases', label: 'فاتورة مشتريات', icon: 'box', params: { kind: 'invoice' } },
-    { mod: 'purchases', label: 'مرتجع مشتريات', icon: 'box', params: { kind: 'return' } }
-  ];
-  function invNavHtml(cur) {
-    const open = navOpen();
-    const anyOn = INV_NAV.some(x => x.mod === cur);
-    const isOpen = open['inv-sec'] === true || (open['inv-sec'] !== false && anyOn);
-    const btns = INV_NAV.filter(x => ERP.modules[x.mod] && allowed(ERP.modules[x.mod])).map(x =>
-      '<button class="side-item' + (x.mod === cur ? ' on' : '') + '" data-mod="' + x.mod + '"' +
-        (x.params ? " data-params='" + JSON.stringify(x.params) + "'" : '') + '>' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[x.icon] || ICONS.box) + '</svg><span>' + x.label + '</span></button>'
-    ).join('');
-    if (!btns) return '';
-    return '<div class="side-sec' + (isOpen ? ' open' : '') + '" data-sec="inv-sec">' +
-      '<button class="side-h" data-sectoggle="inv-sec" aria-expanded="' + isOpen + '">' +
-        '<span>الفواتير</span><i class="side-caret" aria-hidden="true"></i></button>' +
-      '<div class="side-list">' + btns + '</div></div>';
+  /* بند القائمة بيتفعّل لو الشاشة المفتوحة هي هو، وبنفس النوع (مرتجع/تبديل..) */
+  function curTab() { return tabs.find(t => t.key === active) || null; }
+  function itemOn(it, cur, cp) {
+    if (!cur) return false;
+    const id = it.mods[0];
+    if (cur !== id) return false;
+    const kind = (cp && cp.kind) || DEFKIND[id];
+    if (it.params && it.params.kind) return kind === it.params.kind;
+    if (DEFKIND[id]) return kind === DEFKIND[id];
+    return true;
   }
 
   function renderSide() {
-    const box = $('side-items'), home = $('side-home');
+    const box = $('side-items');
     if (!box) return;
     const open = navOpen();
-    const cur = activeMod();
-    const topHtml = groups.filter(sec => !sec.items).map(sec => {
-      const on = sec.mods.includes(cur);
-      return '<button class="side-item top' + (on ? ' on' : '') + '" data-nav="' + sec.id + '">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[sec.icon] || ICONS.box) + '</svg><span>' + sec.label + '</span></button>';
-    }).join('');
-    if (home) home.innerHTML = topHtml;
-    else box.insertAdjacentHTML('afterbegin', topHtml);
-    box.innerHTML = invNavHtml(cur) + groups.filter(sec => sec.items).map(sec => {
-      const has = sec.items.some(it => it.mods.includes(cur));
-      const isOpen = open[sec.id] === true || (open[sec.id] !== false && has);   // مقفولة افتراضيًا وتفتح على الشاشة اللي إنت فيها
-      return '<div class="side-sec' + (isOpen ? ' open' : '') + '" data-sec="' + sec.id + '">' +
+    const t = curTab(), cur = t && t.mod, cp = (t && t.params) || {};
+    const nav = $('sb-nav'), st = nav ? nav.scrollTop : 0;
+    const itemHtml = it => {
+      const on = itemOn(it, cur, cp);
+      const params = it.params ? " data-params='" + JSON.stringify(it.params) + "'" : '';
+      return '<button class="side-item' + (on ? ' on' : '') + '" data-mod="' + it.mods[0] + '"' + params + '>' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[it.icon] || ICONS.box) + '</svg>' +
+        '<span>' + ERP.ui.esc(it.label) + '</span></button>';
+    };
+    box.innerHTML = groups.map(sec => {
+      if (sec.single) {
+        const on = cur === sec.single;
+        return '<div class="sb-group"><button class="side-item top' + (on ? ' on' : '') + '" data-mod="' + sec.single + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[sec.icon] || ICONS.home) + '</svg>' +
+          '<span>' + ERP.ui.esc(sec.label) + '</span></button></div>';
+      }
+      const has = sec.items.some(it => itemOn(it, cur, cp));
+      if (!sec.collapsible) {
+        return '<div class="sb-group"><span class="sb-gl">' + ERP.ui.esc(sec.label) + '</span>' +
+          '<div class="side-list">' + sec.items.map(itemHtml).join('') + '</div></div>';
+      }
+      /* مفتوحة لو المستخدم فتحها، أو فيها الشاشة الحالية، أو «الفواتير» (المسار اليومي) */
+      const isOpen = open[sec.id] === true || (open[sec.id] !== false && (has || sec.id === 'invoices' || sec.id === 'shop'));
+      return '<div class="sb-group side-sec' + (isOpen ? ' open' : '') + '" data-sec="' + sec.id + '">' +
         '<button class="side-h" data-sectoggle="' + sec.id + '" aria-expanded="' + isOpen + '">' +
-          '<span>' + sec.label + '</span><i class="side-caret" aria-hidden="true"></i></button>' +
-        '<div class="side-list">' + sec.items.map(it => {
-          if (it.mods.length === 1) {
-            const m = ERP.modules[it.mods[0]];
-            const on = cur === it.mods[0];
-            return '<button class="side-item' + (on ? ' on' : '') + '" data-nav="' + it.mods[0] + '">' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[it.icon] || ICONS.box) + '</svg><span>' + it.label + '</span></button>';
-          }
-          /* بند فيه أكتر من شاشة: بيتفرّد سطور عادية بدل مستوى تاني من الفتح والقفل،
-             عشان اسم البند مكانش بيتكرر مرتين (المخزون > المخزون) */
-          return it.mods.map(id => {
-            const mm = ERP.modules[id];
-            return '<button class="side-item' + (cur === id ? ' on' : '') + '" data-nav="' + id + '">' +
-              '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[it.icon] || ICONS.box) + '</svg><span>' + mm.title + '</span></button>';
-          }).join('');
-        }).join('') + '</div></div>';
+        '<span>' + ERP.ui.esc(sec.label) + '</span><i class="side-caret" aria-hidden="true"></i></button>' +
+        '<div class="side-list">' + sec.items.map(itemHtml).join('') + '</div></div>';
     }).join('');
+    if (nav) nav.scrollTop = st;
   }
 
   function activeMod() { const t = tabs.find(x => x.key === active); return t && t.mod; }
@@ -512,6 +551,10 @@
         ? `<button class="tab-x" data-close="${t.key}" title="إغلاق التبويب" aria-label="إغلاق التبويب">` +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
         : '') + '</div>').join('');
+    /* تاب واحد بس (الرئيسية) = مفيش شريط تابات: العنوان فوق كفاية
+       (بنسيب .tb-bar نفسه ظاهر لأن بار الموبايل السفلي جوّاه) */
+    const top = document.querySelector('.topbar');
+    if (top) top.classList.toggle('no-tabs', tabs.length <= 1);
     const addBox = document.getElementById('tb-add');
     if (addBox) addBox.innerHTML =
       ((ERP.modules.sales && allowed(ERP.modules.sales)) ? '<button class="tab add" data-newsale>+ فاتورة جديدة</button>' : '');
@@ -546,6 +589,12 @@
       const first = g && g.mods ? g.mods[0] : nav.dataset.nav;
       closeDrawer(); ERP.open(first); return;
     }
+    if (t.closest('#sb-search')) { closeDrawer(); palette(); return; }
+    if (t.closest('#sb-help')) { shortcutsSheet(); return; }
+    if (t.closest('#sb-doc')) { guideSheet(); return; }
+    if (t.closest('#side-min')) { sideToggle(); return; }
+    const goBtn = t.closest('[data-goto]');
+    if (goBtn) { closeDrawer(); ERP.open(goBtn.dataset.goto); return; }
     if (t.closest('#nav-toggle')) { openDrawer(); return; }
     if (t.closest('#side-backdrop')) { closeDrawer(); return; }
     const tb = t.closest('[data-tab]');

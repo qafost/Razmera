@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light">
-  <style>html{background:#F5F2EC;color-scheme:light}body{margin:0;background:#F5F2EC;color:#171614}</style>
+  <meta name="color-scheme" content="dark light">
+  <style>html{background:#0A0A0B}body{margin:0;background:#0A0A0B;color:#F3F2EF}</style>
   <title>RAZMERA — إدارة المتجر (ERP)</title>
   <meta name="description" content="رازميرا — لانجري وهوم وير بخامات مختارة وتفاصيل فاخرة.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -18,7 +18,7 @@
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
   <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
   <meta name="robots" content="noindex">
-  <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('razmera-theme')==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}</script>
+  <script>try{var _q=new URLSearchParams(location.search).get('theme');var _t=(_q==='dark'||_q==='light')?_q:(localStorage.getItem('razmera-theme')||'dark');document.documentElement.setAttribute('data-theme',_t==='dark'?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
   <style id="gate-critical">
   /* ستايل شاشة الدخول جوه الصفحة نفسها — مش محتاج أي ملف ستايل خارجي */
   html,body{margin:0}
@@ -71,6 +71,16 @@
   html[data-theme="dark"] #gate .gate-f input:focus{background:#201C18;border-color:#B99B6C}
   html[data-theme="dark"] #gate .erp-btn{background:#1C1916;border-color:#2E2A25;color:#F6F2EA}
   html[data-theme="dark"] #gate .gate-hint{border-top-color:#2A2622}
+  /* الوضع الغامق الجديد: نفس لغة الشل (حبر محايد + ذهبي) */
+  html[data-theme="dark"] #gate{background:radial-gradient(900px 460px at 82% -8%,rgba(185,155,108,.10),transparent 62%),#0A0A0B}
+  html[data-theme="dark"] #gate .gate-card{background:#111113;border-color:#232327;box-shadow:0 30px 70px -30px rgba(0,0,0,.9)}
+  html[data-theme="dark"] #gate .gate-brand{background:linear-gradient(160deg,#15130F,#0E0E0F 60%,#0B0B0C);border-inline-end:1px solid #232327}
+  html[data-theme="dark"] #gate .gate-brand .logo{color:#D2B583}
+  html[data-theme="dark"] #gate .gate-brand-line{color:#A79E8F}
+  html[data-theme="dark"] #gate .gate-f input{background:#161619;border-color:#2A2A2F}
+  html[data-theme="dark"] #gate .gate-f input:focus{background:#191A1D;border-color:#B99B6C}
+  html[data-theme="dark"] #gate .erp-btn{background:#161619;border-color:#2A2A2F}
+  html[data-theme="dark"] #gate .erp-btn.primary{background:#B99B6C;border-color:#B99B6C;color:#17140E}
   @media (min-width:860px){
     #gate .gate-card{grid-template-columns:1fr 1.12fr}
     #gate .gate-brand{padding:38px 32px}
@@ -79,6 +89,7 @@
   </style>
   <link rel="stylesheet" href="css/erp.css?v=40">
   <link rel="stylesheet" href="css/system.css?v=57">
+  <link rel="stylesheet" href="css/v2.css?v=6">
 </head>
 <body>
 <main class="gate" id="gate" hidden>
@@ -104,10 +115,48 @@
 </main>
 <div class="app" id="erp-app" hidden>
   <aside class="side" id="side" aria-label="أقسام النظام">
-    <div class="side-brand"><b>RAZMERA</b><small>إدارة المتجر</small></div>
-    <div class="side-scroll"><div id="side-home"></div><div id="side-items"></div></div>
-    <div class="side-foot"><span class="side-av" id="who-av" hidden></span><span class="side-who" id="who"></span>
-      <button class="side-out" id="signout" title="خروج" aria-label="خروج">خروج</button></div>
+    <div class="sb-top">
+      <div class="sb-brand">
+        <span class="sb-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21c0-5.6 3-8.8 8-9.8-.9 5.8-4 8.9-8 9.8z"/><path d="M12 21C8.6 15.2 5 13.2 3 12.2c1 5 4 8 9 8.8z"/><path d="M12 21v-9.4"/></svg></span>
+        <b class="sb-name">RAZMERA</b>
+      </div>
+      <button class="sb-min" id="side-min" type="button" aria-label="تصغير القائمة" title="تصغير القائمة (Alt+B)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg>
+      </button>
+    </div>
+    <button class="sb-search" id="sb-search" type="button" aria-label="ابحث في النظام">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M15.8 15.8L20.5 20.5"/></svg>
+      <span>ابحث في النظام…</span>
+      <kbd>⌘K</kbd>
+    </button>
+    <nav class="sb-nav" id="sb-nav" aria-label="التنقل">
+      <div id="side-home"></div>
+      <div id="side-items"></div>
+    </nav>
+    <div class="sb-foot">
+      <section class="sb-news">
+        <h4>جديد في النظام؟</h4>
+        <ul>
+          <li><button type="button" data-goto="invdesign"><span>تصميم الفاتورة بالسحب</span></button></li>
+          <li><button type="button" data-goto="reports"><span>تقارير الأرباح</span></button></li>
+          <li><button type="button" data-goto="dayclose"><span>تقفيل اليوم</span></button></li>
+        </ul>
+      </section>
+      <button class="sb-help" id="sb-help" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1.1 1-1.1 1.8v.3"/><circle cx="12" cy="17.2" r=".9"/></svg>
+        <span>مركز المساعدة</span>
+      </button>
+      <button class="sb-doc" id="sb-doc" type="button">
+        <span class="sb-doc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></svg></span>
+        <span class="sb-doc-t"><b>دليل الاستخدام</b><small>الشاشات والاختصارات</small></span>
+        <span class="sb-doc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 16L16 8M9.5 8H16v6.5"/></svg></span>
+      </button>
+      <div class="sb-user">
+        <span class="side-av" id="who-av" hidden></span>
+        <span class="side-who" id="who"></span>
+        <button class="side-out" id="signout" title="خروج" aria-label="خروج">خروج</button>
+      </div>
+    </div>
   </aside>
   <div class="side-backdrop" id="side-backdrop" hidden></div>
   <div class="main">
@@ -116,8 +165,10 @@
         <button class="nav-toggle" id="nav-toggle" type="button" aria-label="القائمة" aria-controls="side">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
         <div class="tb-title"><h1 id="page-title">الرئيسية</h1><p id="page-sub"></p></div>
-        <div class="tb-add" id="tb-add"></div>
-        <button class="theme-toggle" id="theme-toggle" type="button"></button>
+        <div class="tb-tools">
+          <div class="tb-add" id="tb-add"></div>
+          <button class="theme-toggle" id="theme-toggle" type="button"></button>
+        </div>
       </div>
       <div class="tb-bar">
         <div class="tabs" id="tabs"></div>
@@ -134,8 +185,9 @@
 <script src="js/erp/lib/img.js?v=1"></script>
 <script src="js/catalog-publish.js?v=3"></script>
 <script src="js/erp/core.js?v=28"></script>
+<script src="js/erp/chart.js?v=4"></script>
 <script src="js/erp/demo-seed.js?v=9"></script>
-<script src="js/erp/modules/dashboard.js?v=14"></script>
+<script src="js/erp/modules/dashboard.js?v=17"></script>
 <script src="js/erp/modules/dayclose.js?v=3"></script>
 <script src="js/erp/modules/staff.js?v=7"></script>
 <script src="js/erp/modules/sales.js?v=21"></script>
@@ -158,6 +210,6 @@
 <script src="js/erp/modules/social.js?v=4"></script>
 <script src="js/erp/modules/erpaccess.js?v=7"></script>
 <script src="js/erp/modules/settings.js?v=14"></script>
-<script src="js/erp/shell.js?v=70"></script>
+<script src="js/erp/shell.js?v=75"></script>
 </body>
 </html>
