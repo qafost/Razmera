@@ -1025,3 +1025,12 @@ html[data-theme] .inv-flags label{flex-direction:row;align-items:center;gap:7px;
 html[data-theme] .inv-form .inv-full b{font-size:var(--v2-f-label);font-weight:500;color:var(--muted)}
 html[data-theme] .erp-modal-card input[type=checkbox],
 html[data-theme] .erp-modal-card input[type=radio]{accent-color:var(--accent);width:16px;height:16px}
+/* سكرول رقيق بلون الثيم بدل الشريط الأبيض */
+html[data-theme] .erp-modal-body,
+html[data-theme] .main{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--text) 16%,transparent) transparent}
+html[data-theme] .erp-modal-body::-webkit-scrollbar,
+html[data-theme] .main::-webkit-scrollbar{width:6px;height:6px}
+html[data-theme] .erp-modal-body::-webkit-scrollbar-thumb,
+html[data-theme] .main::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--text) 16%,transparent);border-radius:99px}
+html[data-theme] .erp-modal-body::-webkit-scrollbar-track,
+html[data-theme] .main::-webkit-scrollbar-track{background:transparent}
