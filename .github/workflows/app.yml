@@ -102,13 +102,16 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="app-v${{ steps.v.outputs.version }}"
-          gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1 || \
-            gh release create "$TAG" -R "${{ github.repository }}" \
-              --title "RAZMERA App v${{ steps.v.outputs.version }}" \
-              --notes "تطبيق RAZMERA لإدارة المتجر — لينكس (.deb).
-نفس شاشات الـ ERP بالظبط، جوّه التطبيق ومش محتاج إنترنت، وبيحدّث نفسه من جوه التطبيق.
-التثبيت: نزّل ملف .deb وافتحه، أو: sudo dpkg -i <الملف>. بعد كده كل التحديثات بتيجي من جوه التطبيق (كلمة سر النظام مرة واحدة)."
-          gh release upload "$TAG" app/src-tauri/target/release/bundle/deb/*.deb -R "${{ github.repository }}" --clobber
+          cat > /tmp/notes.md <<'NOTES'
+          تطبيق RAZMERA لإدارة المتجر — لينكس (.deb).
+          نفس شاشات الـ ERP بالظبط، جوّه التطبيق ومش محتاج إنترنت، وبيحدّث نفسه من جوه التطبيق.
+          التثبيت: نزّل ملف .deb وافتحه، أو: sudo dpkg -i الملف. بعد كده كل التحديثات بتيجي من جوه التطبيق (كلمة سر النظام مرة واحدة).
+          NOTES
+          if gh release view "$TAG" -R "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" app/src-tauri/target/release/bundle/deb/*.deb -R "${{ github.repository }}" --clobber
+          else
+            gh release create "$TAG" -R "${{ github.repository }}" --title "RAZMERA App v${{ steps.v.outputs.version }}" --notes-file /tmp/notes.md app/src-tauri/target/release/bundle/deb/*.deb
+          fi
 
       - name: Sign update manifest
         if: success()
