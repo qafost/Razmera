@@ -28,7 +28,7 @@ say "deb: $DEB (إصدار $VER)"
 
 say "أدوات العرض والاختبار"
 sudo apt-get update -qq
-sudo apt-get install -y -qq xvfb imagemagick openbox x11-utils >/dev/null
+sudo apt-get install -y -qq xvfb imagemagick openbox x11-utils xdotool >/dev/null
 
 say "تثبيت الـ deb"
 sudo dpkg -i "$DEB" || sudo apt-get install -y -f
@@ -36,50 +36,79 @@ INSTALLED="$(razmera --version 2>&1 || true)"
 echo "$INSTALLED"
 echo "$INSTALLED" | grep -q "$VER" && ok "الإصدار المثبّت $VER" || bad "الإصدار المثبّت مش $VER"
 
-# ---------- شاشة وهمية + مدير نوافذ (عشان نافذة النظام تبان بإطارها) ----------
-export DISPLAY=:99
-Xvfb :99 -screen 0 1400x900x24 >/tmp/xvfb.log 2>&1 &
-XVFB_PID=$!
-sleep 2
-openbox >/tmp/openbox.log 2>&1 &
-OB_PID=$!
-sleep 2
-trap 'kill $OB_PID $XVFB_PID 2>/dev/null' EXIT
+# ---------- شاشة وهمية منفصلة لكل تشغيل ----------
+# كل تشغيل بياخد Xvfb وHOME جديدين، وبننضّف أي عملية قديمة الأول:
+# كده تشغيل مش بيلوّث اللي بعده (كان بيحصل segmentation fault في التشغيلات اللي بعد الأول).
+DISP_N=90
+start_display() {
+  DISP_N=$((DISP_N + 1))
+  export DISPLAY=":$DISP_N"
+  Xvfb "$DISPLAY" -screen 0 1400x900x24 >"/tmp/xvfb-$DISP_N.log" 2>&1 &
+  XVFB_PID=$!
+  sleep 2
+  openbox >"/tmp/openbox-$DISP_N.log" 2>&1 &
+  OB_PID=$!
+  sleep 2
+}
+stop_display() {
+  sudo pkill -9 -x razmera 2>/dev/null || true
+  kill "$OB_PID" 2>/dev/null || true
+  kill "$XVFB_PID" 2>/dev/null || true
+  sleep 1
+}
 
-shot() { sleep 1; import -window root "$SHOTS/$1" 2>/dev/null && echo "shot: $SHOTS/$1"; }
+shot() {   # $1 = الاسم — بيفشل لو الصورة فاضية (يعني مفيش نافذة ظاهرة)
+  sleep 1
+  import -window root "$SHOTS/$1" 2>/dev/null || { bad "الكابتشر فشل: $1"; return 1; }
+  local sz; sz=$(stat -c%s "$SHOTS/$1")
+  echo "shot: $SHOTS/$1 (${sz}B)"
+  if [ "$sz" -lt 5000 ]; then bad "الصورة $1 فاضية (${sz}B) — مفيش نافذة"; return 1; fi
+  ok "صورة $1 فيها نافذة"
+}
 
-run_app() {   # $1 = اسم الصورة، $2 = صفحة البداية، $3 = ملف بيان تحديث، $4 = ثواني، $5 = تأخير فحص التحديث
-  local name="$1" page="$2" manifest="${3:-}" secs="${4:-28}" delay="${5:-8}"
-  env RAZMERA_START_PAGE="$page" RAZMERA_UPDATE_MANIFEST="$manifest" \
-    RAZMERA_UPDATE_DELAY_SECS="$delay" WEBKIT_DISABLE_COMPOSITING_MODE=1 \
-    razmera >"/tmp/app-$name.log" 2>&1 &
+run_app() {   # $1 = اسم الصورة، $2 = صفحة البداية، $3 = بيان تحديث، $4 = ثواني، $5 = تأخير الفحص
+  local name="$1" page="$2" manifest="${3:-}" secs="${4:-28}" delay="${5:-8}" after="${6:-6}"
+  local home="/tmp/apphome-$name"
+  rm -rf "$home"; mkdir -p "$home"
+  start_display
+  env HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_CACHE_HOME="$home/.cache" \
+    RAZMERA_START_PAGE="$page" RAZMERA_UPDATE_MANIFEST="$manifest" RAZMERA_UPDATE_DELAY_SECS="$delay" \
+    WEBKIT_DISABLE_COMPOSITING_MODE=1 razmera >"/tmp/app-$name.log" 2>&1 &
   local pid=$!
-  sleep "$secs"
+  # بنستنى النافذة تظهر فعلاً قبل ما ناخد الصورة
+  local found=0
+  for _ in $(seq 1 "$secs"); do
+    if xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1; then found=1; break; fi
+    sleep 1
+  done
+  [ "$found" = "1" ] && ok "نافذة $name ظهرت" || bad "نافذة $name مظهرتش"
+  sleep "$after"
   shot "$name"
   kill -TERM "$pid" 2>/dev/null
-  pkill -x razmera 2>/dev/null
-  sleep 2
+  stop_display
   tail -8 "/tmp/app-$name.log" || true
 }
 
 say "١) فتح التطبيق من غير شبكة خالص (netns فاضي)"
-sudo unshare -n runuser -u "$(id -un)" -- env DISPLAY=:99 HOME="$HOME" \
+OFFHOME=/tmp/apphome-offline; rm -rf "$OFFHOME"; mkdir -p "$OFFHOME"
+start_display
+sudo unshare -n runuser -u "$(id -un)" -- env HOME="$OFFHOME" DISPLAY="$DISPLAY" \
+  XDG_CONFIG_HOME="$OFFHOME/.config" XDG_DATA_HOME="$OFFHOME/.local/share" XDG_CACHE_HOME="$OFFHOME/.cache" \
   WEBKIT_DISABLE_COMPOSITING_MODE=1 RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' \
   razmera >/tmp/app-offline.log 2>&1 &
-sleep 32
+for _ in $(seq 1 30); do xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1 && break; sleep 1; done
+sleep 8
 shot 01-offline-demo.png
-sudo pkill -x razmera 2>/dev/null || true
-sleep 2
+stop_display
 echo "سجل التشغيل بلا شبكة:"; tail -8 /tmp/app-offline.log || true
 if grep -q '\[app\] start' /tmp/app-offline.log; then ok "التطبيق فتح والشبكة مقطوعة"; else bad "التطبيق مفتحش بلا شبكة"; fi
 
 say "٢) شاشة الدخول (شبكة عادية)"
-run_app 02-login.png 'erp.html?diag=1' '' 24
+run_app 02-login.png 'erp.html?diag=1' '' 25 8 22
 
 say "٣) الوضع التجريبي: شل الـ ERP + رقم الإصدار"
-run_app 03-erp-shell.png 'erp.html?demo' '' 26
+run_app 03-erp-shell.png 'erp.html?demo' '' 30
 
-# ---------- تحديث حقيقي: إصدار أعلى وهمي + بيان موقّع ----------
 say "٤) تجهيز إصدار أحدث (0.5.1) وبيان تحديث موقّع"
 NEWV="$(node -p "const v='$VER'.split('.').map(Number); v[2]++; v.join('.')")"
 UPD=/tmp/upd; rm -rf "$UPD"; mkdir -p "$UPD/pkg"
@@ -114,7 +143,7 @@ sed -i "s/^Version: .*/Version: $BIG/" "$UPD2/pkg/DEBIAN/control"
 dpkg-deb -b "$UPD2/pkg" "$UPD2/$(basename "$DEB" | sed "s/$VER/$BIG/")" >/dev/null
 rm -rf "$UPD2/pkg"
 node "$ROOT/app/scripts/sign-manifest.mjs" --dir "$UPD2" --version "$BIG" || bad "توقيع بيان الاختبار فشل"
-run_app 04-update-banner.png 'erp.html?demo' "$UPD2/update-manifest.json" 35 1
+run_app 04-update-banner.png 'erp.html?demo' "$UPD2/update-manifest.json" 35 1 14
 
 say "النتيجة"
 ls -la "$SHOTS"
