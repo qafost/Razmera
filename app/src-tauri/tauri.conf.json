@@ -34,7 +34,7 @@
     "targets": [
       "deb"
     ],
-    "category": "Office",
+    "category": "Business",
     "shortDescription": "RAZMERA — إدارة المتجر",
     "longDescription": "برنامج إدارة متجر RAZMERA: مبيعات، مشتريات، مخزون، حسابات وتقارير. بيشتغل من غير إنترنت ويزامن لما النت يرجع، وبيحدّث نفسه من داخل التطبيق.",
     "icon": [
