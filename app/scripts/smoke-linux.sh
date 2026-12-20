@@ -111,7 +111,7 @@ run_app() {
 # $1 = lo | veth  (lo: مفيش غير الـ loopback. veth: فيه كارت شبكة وعنوان بس مفيش طريق للإنترنت)
 cat > /tmp/offline-run.sh <<'SH'
 #!/bin/bash
-RUNUSER="$1"; AHOME="$2"; ADISP="$3"; MODE="${4:-lo}"
+RUNUSER="$1"; AHOME="$2"; ADISP="$3"; MODE="${4:-lo}"; STARTPAGE="${5:-erp.html?demo&m=inventory}"
 ip link set lo up
 if [ "$MODE" = "veth" ]; then
   ip link add veth0 type veth peer name veth1 2>/dev/null || true
@@ -125,7 +125,7 @@ echo "[net] routes: $(ip route show | tr '\n' ' ')"
 exec runuser -u "$RUNUSER" -- env HOME="$AHOME" DISPLAY="$ADISP" \
   XDG_CONFIG_HOME="$AHOME/.config" XDG_DATA_HOME="$AHOME/.local/share" XDG_CACHE_HOME="$AHOME/.cache" \
   WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
-  RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' razmera
+  RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE="$STARTPAGE" razmera
 SH
 chmod +x /tmp/offline-run.sh
 
@@ -133,7 +133,7 @@ offline_attempt() {   # محاولة واحدة
   local name="$1" netmode="$2"
   local home="/tmp/apphome-$name"; rm -rf "$home"; mkdir -p "$home"
   start_display
-  sudo unshare -n bash /tmp/offline-run.sh "$(id -un)" "$home" "$DISPLAY" "$netmode" >"/tmp/app-$name.log" 2>&1 &
+  sudo unshare -n bash /tmp/offline-run.sh "$(id -un)" "$home" "$DISPLAY" "$netmode" 'erp.html?demo&m=inventory' >"/tmp/app-$name.log" 2>&1 &
   wait_window 45 && ok "نافذة $name ظهرت" || warn "نافذة $name مظهرتش"
   sleep 22
   shot "$name"
@@ -171,7 +171,7 @@ if id nobody >/dev/null 2>&1; then
   sudo iptables -A OUTPUT -m owner --uid-owner nobody ! -o lo -j REJECT 2>/dev/null
   sudo -u nobody env HOME="$NB" XDG_CONFIG_HOME="$NB/.config" XDG_DATA_HOME="$NB/.local/share" XDG_CACHE_HOME="$NB/.cache" \
     DISPLAY="$DISPLAY" WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 \
-    RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' razmera >/tmp/app-egress.log 2>&1 &
+    RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo&m=reports' razmera >/tmp/app-egress.log 2>&1 &
   wait_window 45 && ok "نافذة التشغيل والخروج مقفول ظهرت" || warn "نافذة التشغيل والخروج مقفول مظهرتش"
   sleep 22
   shot 06-offline-egress.png
