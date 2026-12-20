@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f2ea">
+<title>رازميرا — الاتجاه الأول: المجلة</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&family=Playfair+Display:wght@400;500&family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#141210; --ink-2:#2b2521; --ink-3:#6f645a;
+  --gold:#b99b6c; --gold-deep:#9a7f53; --gold-soft:rgba(185,155,108,.42);
+  --cream:#f7f2ea; --champagne:#ecdfc9; --white:#fff;
+  --line:rgba(20,18,16,.12); --line-2:rgba(20,18,16,.07);
+  --lat:'Bodoni Moda',Didot,'Times New Roman',serif;
+  --lat2:'Playfair Display',Georgia,serif;
+  --ar:'Amiri','Times New Roman',serif;
+  --ar-s:'Noto Naskh Arabic','Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;overflow-x:hidden}
+body{background:var(--cream);color:var(--ink);font-family:var(--ar-s);font-size:16.5px;line-height:1.8;
+  -webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{width:100%;padding:0 20px;margin:0 auto;max-width:1180px}
+.icon{width:22px;height:22px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.icon.sm{width:17px;height:17px}
+.lat{font-family:var(--lat);letter-spacing:.22em;text-transform:uppercase}
+
+/* ---------- strip ---------- */
+.strip{background:var(--ink);color:var(--gold);height:31px;display:flex;align-items:center;justify-content:center;gap:9px;
+  font-size:12px;letter-spacing:.02em}
+.strip i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.5}
+
+/* ---------- header ---------- */
+.hdr{position:sticky;top:0;z-index:20;background:rgba(247,242,234,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--gold-soft)}
+.hdr-in{height:60px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px;max-width:1180px;margin:0 auto}
+.hdr-r{display:flex;gap:15px;align-items:center}
+.hdr-l{display:flex;gap:15px;align-items:center;justify-content:flex-end}
+.logo{height:19px;width:auto}
+.badge{position:relative}
+.badge b{position:absolute;top:-5px;left:-7px;background:var(--gold);color:#fff;font-family:var(--lat2);font-size:10.5px;
+  line-height:1;padding:3px 4px;border-radius:20px;font-weight:500}
+
+/* ---------- hero ---------- */
+.hero{position:relative;background:
+  radial-gradient(120% 70% at 50% 0%, #fbf7f0 0%, var(--cream) 45%, #f2e7d6 80%, var(--cream) 100%);
+  padding:30px 0 0;overflow:hidden}
+.hero-in{display:flex;flex-direction:column;gap:26px}
+.kicker{display:inline-flex;align-items:center;gap:9px;font-family:var(--ar-s);font-size:12.5px;letter-spacing:.1em;
+  color:var(--gold-deep)}
+.kicker:before{content:"";width:26px;height:1px;background:var(--gold)}
+.hero h1{margin:14px 0 0;font-family:var(--ar);font-weight:700;font-size:clamp(33px,9.4vw,58px);line-height:1.42;
+  letter-spacing:0;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--gold-deep)}
+.hero p{margin:16px 0 0;max-width:32em;font-size:15.5px;line-height:1.95;color:var(--ink-3)}
+.hero-cta{display:flex;align-items:center;gap:18px;margin-top:22px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--cream);font-size:15px;
+  padding:13px 22px;border-radius:2px;letter-spacing:.01em}
+.btn .icon{width:16px;height:16px;color:var(--gold)}
+.tlink{display:inline-flex;align-items:center;gap:7px;font-size:14.5px;color:var(--ink-2);
+  border-bottom:1px solid var(--gold-soft);padding-bottom:3px}
+.tlink .icon{width:14px;height:14px;color:var(--gold-deep)}
+.hero-fig{position:relative;margin:0}
+.hero-fig .ph{position:relative;aspect-ratio:4/5;overflow:hidden;border:1px solid var(--gold-soft);
+  background:#efe4d2}
+.hero-fig img{width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.hero-fig .fr{position:absolute;inset:10px;border:1px solid rgba(247,242,234,.5);pointer-events:none}
+.hero-fig figcaption{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;
+  font-size:12.5px;color:var(--ink-3)}
+.hero-fig .code{font-family:var(--lat);letter-spacing:.18em;font-size:11px;color:var(--gold-deep)}
+.hero-fig .pr{font-family:var(--lat2);font-size:15px;color:var(--ink-2)}
+
+/* ---------- trust ---------- */
+.trust{padding:26px 0 6px}
+.trust-in{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.trust-item{background:var(--white);border:1px solid var(--line-2);padding:16px 14px;display:flex;gap:11px;align-items:flex-start}
+.trust-item .ico{width:34px;height:34px;flex:none;border:1px solid var(--gold-soft);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:var(--gold-deep)}
+.trust-item .ico .icon{width:17px;height:17px;stroke-width:1.4}
+.trust-item b{display:block;font-size:14px;font-weight:500;line-height:1.5}
+.trust-item small{display:block;font-size:12px;line-height:1.6;color:var(--ink-3);margin-top:2px}
+
+/* ---------- section head ---------- */
+.sec{padding:46px 0 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:20px}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:12px;letter-spacing:.12em;color:var(--gold-deep)}
+.eyebrow i{display:block;width:22px;height:1px;background:var(--gold)}
+.sec-head h2{margin:9px 0 0;font-family:var(--ar);font-weight:700;font-size:29px;line-height:1.5}
+.sec-head p{margin:6px 0 0;font-size:14px;color:var(--ink-3)}
+.all{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);white-space:nowrap;
+  border-bottom:1px solid var(--gold-soft);padding-bottom:2px;flex:none}
+.all .icon{width:13px;height:13px;color:var(--gold-deep)}
+
+/* ---------- categories ---------- */
+.cats{display:grid;gap:12px}
+.cat{position:relative;display:block;overflow:hidden;aspect-ratio:4/5;background:#e8ddc9}
+.cat img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease}
+.cat:hover img{transform:scale(1.04)}
+.cat:after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(20,18,16,.05) 25%,rgba(20,18,16,.55) 72%,rgba(20,18,16,.8) 100%)}
+.cat-b{position:absolute;inset:auto 0 0 0;padding:15px 15px 14px;z-index:2;color:var(--cream);
+  display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.cat-b b{display:block;font-family:var(--ar);font-weight:700;font-size:21px;line-height:1.4}
+.cat-b small{display:block;font-size:11.5px;letter-spacing:.06em;color:rgba(247,242,234,.78);margin-top:2px}
+.cat-ar{width:32px;height:32px;border:1px solid rgba(247,242,234,.55);border-radius:50%;display:flex;align-items:center;
+  justify-content:center;flex:none;color:var(--cream)}
+.cat-ar .icon{width:15px;height:15px}
+
+/* ---------- products ---------- */
+.grid-p{display:grid;grid-template-columns:1fr 1fr;gap:22px 12px}
+.card{position:relative;display:block}
+.ph{position:relative;background:#f0e7d8;overflow:hidden}
+.ph.tall{aspect-ratio:3/4.1}
+.ph img{width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;top:8px;right:8px;background:var(--ink);color:var(--cream);font-size:10.5px;letter-spacing:.06em;
+  padding:3px 7px}
+.card h3{margin:10px 0 0;font-size:14.5px;font-weight:400;line-height:1.55}
+.card .pr{margin:3px 0 0;font-family:var(--lat2);font-size:15.5px;color:var(--gold-deep)}
+.card .code{display:block;font-family:var(--lat);font-size:10px;letter-spacing:.18em;color:var(--ink-3);margin-top:5px;opacity:.8}
+
+/* ---------- white section ---------- */
+.white{background:var(--white);padding:46px 0 46px;margin-top:46px;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+
+/* ---------- dark band ---------- */
+.band{position:relative;background:var(--ink);color:var(--cream);padding:56px 0;margin-top:46px;overflow:hidden;text-align:center}
+.band .grain{position:absolute;inset:0;pointer-events:none;opacity:.4;mix-blend-mode:screen}
+.band .eyebrow{color:var(--gold);justify-content:center}
+.band .eyebrow i{background:var(--gold)}
+.band h2{margin:16px auto 0;font-family:var(--ar);font-weight:700;font-size:clamp(27px,7.4vw,40px);line-height:1.55;
+  max-width:19em;text-wrap:balance}
+.band p{margin:14px auto 0;max-width:34em;font-size:15px;line-height:1.95;color:rgba(247,242,234,.72)}
+.band .btn{background:none;border:1px solid var(--gold-soft);color:var(--cream);margin-top:24px}
+.band .btn .icon{color:var(--gold)}
+
+/* ---------- whatsapp ---------- */
+.wa{background:linear-gradient(180deg,#f3e8d6,#f7f2ea);padding:44px 0 52px;text-align:center}
+.wa h2{margin:0;font-family:var(--ar);font-weight:700;font-size:26px;line-height:1.55}
+.wa p{margin:10px 0 0;font-size:14.5px;color:var(--ink-3)}
+.wa .num{font-family:var(--lat2);font-size:16px;color:var(--ink-2);margin-top:16px;direction:ltr;display:inline-block}
+.wa .btn{margin-top:18px}
+
+/* ---------- footer ---------- */
+.ft{background:var(--ink);color:rgba(247,242,234,.72);padding:40px 0 96px;font-size:13.5px}
+.ft-in{display:grid;gap:26px}
+.ft .word{height:26px;width:auto}
+.ft .wa-num{direction:ltr;unicode-bidi:bidi-override;display:inline-block;white-space:nowrap;color:var(--cream)}
+.ft h4{margin:0 0 8px;font-size:12px;letter-spacing:.1em;color:var(--gold);font-weight:500}
+.ft ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.ft .pay{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+.ft .pay span{border:1px solid rgba(185,155,108,.35);color:rgba(247,242,234,.8);font-size:11.5px;padding:4px 9px}
+.ft .wa-num{direction:ltr;display:inline-block;color:var(--cream)}
+.ft .end{margin-top:26px;padding-top:16px;border-top:1px solid rgba(247,242,234,.12);display:flex;
+  justify-content:space-between;font-size:11.5px;color:rgba(247,242,234,.45)}
+
+/* ---------- bottom bar ---------- */
+.bbar{position:fixed;inset:auto 0 0 0;z-index:30;background:rgba(247,242,234,.97);backdrop-filter:blur(10px);
+  border-top:1px solid var(--gold-soft);display:grid;grid-template-columns:repeat(4,1fr);
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.bbar a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink-3);position:relative}
+.bbar a.on{color:var(--ink)}
+.bbar a.on .icon{color:var(--gold-deep)}
+.bbar .icon{width:21px;height:21px;stroke-width:1.4}
+.bbar .bbadge{position:absolute;top:-3px;left:50%;margin-left:6px;background:var(--gold);color:#fff;
+  font-family:var(--lat2);font-size:10px;line-height:1;padding:2px 4px;border-radius:20px}
+
+@media(min-width:760px){
+  .trust-in{grid-template-columns:repeat(4,1fr)}
+  .cats{grid-template-columns:repeat(3,1fr);gap:16px}
+  .grid-p{grid-template-columns:repeat(4,1fr);gap:26px 20px}
+  .sec-head h2{font-size:34px}
+}
+@media(min-width:1000px){
+  .wrap{padding:0 40px}
+  .hero{padding-top:44px}
+  .hero-in{display:grid;grid-template-columns:1.02fr .92fr;gap:56px;align-items:center}
+  .hero-copy{padding-bottom:34px}
+  .hero h1{font-size:clamp(46px,4.4vw,62px);line-height:1.36}
+  .hero p{font-size:16px;max-width:26em}
+  .hero-fig .ph{aspect-ratio:4/4.5}
+  .hdr-in{height:70px;padding:0 40px}
+  .logo{height:22px}
+  .ft-in{grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+  .ft{padding-bottom:56px}
+  .bbar{display:none}
+  .sec{padding-top:64px}
+  .band{padding:80px 0;margin-top:64px}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M6.4 8.4h11.2l-.9 10.4a1.6 1.6 0 0 1-1.6 1.5H8.9a1.6 1.6 0 0 1-1.6-1.5z"/><path d="M9.6 8.4V6.8a2.4 2.4 0 0 1 4.8 0v1.6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="m15.8 15.8 4.2 4.2"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7.6h16M4 12h16M4 16.4h16"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M2.6 6.6h10.2v9.8H2.6z"/><path d="M12.8 9.6h3.9l3.1 3.1v3.7h-7z"/><circle cx="6.6" cy="18.4" r="1.6"/><circle cx="16.8" cy="18.4" r="1.6"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="2.8" y="6.4" width="18.4" height="11.2" rx="1.4"/><circle cx="12" cy="12" r="2.6"/><path d="M6 10.2v3.6M18 10.2v3.6"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 3.4a8.6 8.6 0 0 0-7.4 12.9L3.4 20.6l4.4-1.2A8.6 8.6 0 1 0 12 3.4z"/><path d="M9.2 8.9c0 3.2 2.7 5.9 5.9 5.9l1.3-1.4-1.9-1.4-1 .9a5.4 5.4 0 0 1-2.4-2.4l.9-1-1.4-1.9z"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><path d="m3.6 15.6 12-12 4.8 4.8-12 12z"/><path d="m7.2 12 2 2M10 9.2l1.6 1.6M12.8 6.4l2 2"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19.4 12H4.6"/><path d="m10.6 6-6 6 6 6"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.6 12 4l8 6.6V19a1.4 1.4 0 0 1-1.4 1.4h-3.7v-5.6H9.1v5.6H5.4A1.4 1.4 0 0 1 4 19z"/></symbol>
+<symbol id="i-hanger" viewBox="0 0 24 24"><path d="M12 8a2.2 2.2 0 1 1 2.2-2.2"/><path d="M12 8v2l8 5.2a1.6 1.6 0 0 1-.9 2.9H4.9a1.6 1.6 0 0 1-.9-2.9L12 10"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4.6c-8.4 0-15 3.9-15 10.4 0 2.4 1.4 4.4 1.4 4.4S7.6 11.6 20 10.4z"/><path d="M5.6 19.4C7.8 15 11.6 12 16 10.6"/></symbol>
+</svg>
+
+<div class="strip">
+  <span>شحن لكل محافظات مصر</span><i></i><span>دفع عند الاستلام</span><i></i><span>استبدال على واتساب</span>
+</div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="hdr-r">
+      <button aria-label="القائمة"><svg class="icon"><use href="#i-menu"/></svg></button>
+      <a href="../store/search.html" aria-label="بحث"><svg class="icon"><use href="#i-search"/></svg></a>
+    </div>
+    <a href="d1.html" aria-label="RAZMERA"><img class="logo" src="../store/img/logo-wordmark.svg" alt="RAZMERA"></a>
+    <div class="hdr-l">
+      <a href="../store/cart.html" aria-label="العربة" class="badge"><svg class="icon"><use href="#i-cart"/></svg><b id="cart-badge" hidden>٠</b></a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <span class="kicker">المجموعة الجديدة · شتاء ٢٠٢٦</span>
+      <h1>خلّي لحظتك مع نفسك <em>أجمل من المتوقع.</em></h1>
+      <p>قطع ساتان وشيفون بقصّات انسيابية وألوان هادية، بتوصلك لحد باب البيت في كل محافظات مصر.</p>
+      <div class="hero-cta">
+        <a class="btn" href="../store/shop.html">تسوّقي المجموعة <svg class="icon"><use href="#i-arrow"/></svg></a>
+        <a class="tlink" href="../store/shop.html">كل القطع</a>
+      </div>
+    </div>
+    <figure class="hero-fig">
+      <div class="ph">
+        <img src="../assets/products/4485-01-blue.webp" alt="فستان ساتان طويل بقصة كاول وفتحة جانبية — أزرق" fetchpriority="high">
+        <span class="fr" aria-hidden="true"></span>
+      </div>
+      <figcaption>
+        <span class="code">RAZ 4485</span>
+        <span class="pr" data-hero-price>١٬٢٥٠ ج.م</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="trust">
+  <div class="wrap trust-in">
+    <div class="trust-item">
+      <span class="ico"><svg class="icon"><use href="#i-truck"/></svg></span>
+      <span><b>توصيل لبابك</b><small>كل محافظات مصر، والتكلفة بتظهرلك قبل التأكيد</small></span>
+    </div>
+    <div class="trust-item">
+      <span class="ico"><svg class="icon"><use href="#i-cash"/></svg></span>
+      <span><b>دفع عند الاستلام</b><small>أو فودافون كاش وإنستاباي</small></span>
+    </div>
+    <div class="trust-item">
+      <span class="ico"><svg class="icon"><use href="#i-wa"/></svg></span>
+      <span><b>استبدال على واتساب</b><small>لو المقاس مش مظبوط، كلّمينا ونظبطها</small></span>
+    </div>
+    <div class="trust-item">
+      <span class="ico"><svg class="icon"><use href="#i-ruler"/></svg></span>
+      <span><b>مقاسات حقيقية</b><small>المقاسات المتاحة في كل قطعة</small></span>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow"><i></i>اختاري القسم</span>
+        <h2>لكل حكاية قطعة</h2>
+        <p>ابدئي من اللي بتحبيه.</p>
+      </div>
+      <a class="all" href="../store/shop.html">عرض الكل <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="cats">
+      <a class="cat" href="../store/shop.html">
+        <img src="../assets/products/4485-06-burgundy.webp" alt="فساتين">
+        <span class="cat-b"><span><b>فساتين</b><small>٧ قطع</small></span><span class="cat-ar"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+      </a>
+      <a class="cat" href="../store/shop.html">
+        <img src="../assets/products/429-03-silver.webp" alt="بودي سوت">
+        <span class="cat-b"><span><b>بودي سوت</b><small>قطعتين</small></span><span class="cat-ar"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+      </a>
+      <a class="cat" href="../store/shop.html">
+        <img src="../assets/products/333-01.webp" alt="قمصان نوم">
+        <span class="cat-b"><span><b>قمصان نوم</b><small>قطعة واحدة</small></span><span class="cat-ar"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow"><i></i>اختيارات رازميرا</span>
+        <h2>القطع المختارة</h2>
+      </div>
+      <a class="all" href="../store/shop.html">عرض الكل <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="grid-p" id="grid"></div>
+  </div>
+</section>
+
+<section class="band">
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gr)" opacity="0.1"/></svg>
+  <div class="wrap">
+    <span class="eyebrow"><i></i>رازميرا</span>
+    <h2>كل قطعة بتعدّي على إيدنا قبل ما توصلك.</h2>
+    <p>قماش بيتنفّس، خياطة ناعمة، ومقاسات حقيقية. ولو محتارة في المقاس، ابعتيلنا ونساعدك تختاري.</p>
+    <a class="btn" href="../store/about.html">اقرئي القصة <svg class="icon"><use href="#i-arrow"/></svg></a>
+  </div>
+</section>
+
+<section class="white">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow"><i></i>اختيارات بميزانية</span>
+        <h2>قطع تحت ١٠٠٠ ج.م</h2>
+      </div>
+      <a class="all" href="../store/shop.html">عرض الكل <svg class="icon"><use href="#i-arrow"/></svg></a>
+    </div>
+    <div class="grid-p" id="best"></div>
+  </div>
+</section>
+
+<section class="wa">
+  <div class="wrap">
+    <h2>محتاجة مساعدة في المقاس؟</h2>
+    <p>كلّمينا على واتساب كل يوم من ١٠ص لـ ١٠م.</p>
+    <div class="num" dir="ltr">0112 249 9841</div>
+    <div><a class="btn" href="https://wa.me/201122499841">كلّمينا على واتساب <svg class="icon"><use href="#i-wa"/></svg></a></div>
+  </div>
+</section>
+</main>
+
+<footer class="ft">
+  <div class="wrap ft-in">
+    <div>
+      <img class="word" src="logo-cream.svg" alt="RAZMERA">
+      <p style="margin:14px 0 0;max-width:24em;line-height:1.85">لانجري وملابس نوم بمقاسات حقيقية، بتوصل لحد باب البيت في كل محافظات مصر.</p>
+      <div class="pay"><span>فودافون كاش</span><span>إنستاباي</span><span>الدفع عند الاستلام</span></div>
+    </div>
+    <div>
+      <h4>تسوّقي</h4>
+      <ul>
+        <li><a href="../store/shop.html">المجموعة الجديدة</a></li>
+        <li><a href="../store/shop.html">فساتين</a></li>
+        <li><a href="../store/shop.html">بودي سوت</a></li>
+        <li><a href="../store/shop.html">قمصان نوم</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>تواصلي معنا</h4>
+      <ul>
+        <li>واتساب · <a class="wa-num" href="https://wa.me/201122499841" dir="ltr">٠١١٢ ٢٤٩ ٩٨٤١</a></li>
+        <li>كل يوم من ١٠ص لـ ١٠م</li>
+        <li><a href="../store/about.html">عن رازميرا</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap"><div class="end"><span>© ٢٠٢٦ RAZMERA</span><span>صُنع في مصر</span></div></div>
+</footer>
+
+<nav class="bbar" aria-label="التنقل السريع">
+  <a href="d1.html" class="on" aria-label="الرئيسية"><svg class="icon"><use href="#i-home"/></svg></a>
+  <a href="../store/shop.html" aria-label="المتجر"><svg class="icon"><use href="#i-hanger"/></svg></a>
+  <a href="../store/search.html" aria-label="البحث"><svg class="icon"><use href="#i-search"/></svg></a>
+  <a href="../store/cart.html" aria-label="العربة"><svg class="icon"><use href="#i-cart"/></svg></a>
+</nav>
+
+<script>
+const AR='٠١٢٣٤٥٦٧٨٩';
+const arNum=s=>String(s).replace(/\d/g,d=>AR[+d]);
+const money=n=>arNum(String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'٬'))+' ج.م';
+
+/* نفس بيانات المتجر: الأسماء والأسعار والأكواد الحقيقية */
+const P=[
+ {id:'rz-4485',code:'4485',name:'فستان ساتان طويل بقصة كاول وفتحة جانبية',price:1250,img:'4485-01-blue'},
+ {id:'rz-358',code:'358',name:'فستان سواريه ترتر بأكمام ريش ورقبة شيفون',price:2450,img:'358-01-burgundy'},
+ {id:'rz-4910',code:'4910',name:'فستان شيفون طويل بأكمام واسعة ومطبوع ورد',price:1950,img:'4910-01-pink'},
+ {id:'rz-309',code:'309',name:'فستان طويل بأكمام شيفون منقوشة على شكل أصداف',price:2200,img:'309-01-navy'},
+ {id:'rz-340',code:'340',name:'فستان طويل مطبوع بياقة وأكمام قصيرة',price:1650,img:'340-01-purple'},
+ {id:'rz-4835',code:'4835',name:'فستان ساتان بحبات حمرا وتنورة شيفون',price:950,img:'4835-01-white'},
+ {id:'rz-533',code:'533',name:'فستان قصير تول منقّط بريش على الأكتاف',price:850,img:'533-01'},
+ {id:'rz-429',code:'429',name:'بودي سوت شبكة كريستال',price:700,img:'429-01-nude'},
+ {id:'rz-577',code:'577',name:'بودي سوت فيش نت مرصّع بشراشيب',price:750,img:'577-01-white'},
+ {id:'rz-333',code:'333',name:'قميص نوم طويل دانتيل أسود بمطبوع ورد',price:1050,img:'333-01'}
+];
+const card=p=>`<a class="card" href="../store/p/${p.id}.html">
+  <div class="ph tall"><img loading="lazy" src="../assets/products/${p.img}@400.webp" alt="${p.name}"><span class="tag">جديد</span></div>
+  <h3>${p.name}</h3>
+  <p class="pr">${money(p.price)}</p>
+  <span class="code">RAZ ${p.code}</span>
+</a>`;
+document.getElementById('grid').innerHTML=P.slice(0,4).map(card).join('');
+document.getElementById('best').innerHTML=P.filter(p=>p.price<1000).map(card).join('');
+
+/* عدّاد العربة من نفس مخزن المتجر */
+try{
+  const list=JSON.parse(localStorage.getItem('rz_cart_v1'))||[];
+  const n=list.reduce((a,i)=>a+(Number(i.q)||1),0);
+  const b=document.getElementById('cart-badge');
+  if(b){ if(n>0){b.textContent=arNum(n);b.hidden=false;} else {b.hidden=true;} }
+}catch(e){}
+</script>
+</body>
+</html>
