@@ -378,13 +378,13 @@ async function pageProduct() {
   const dRow = $('#p-desc') && $('#p-desc').closest('details');
   if (dRow) dRow.open = true;
   $('#p-care').textContent = 'غسيل يدوي بماء بارد، كي على حرارة منخفضة، من غير مبيّض.';
-  $('#p-ship').textContent = 'التوصيل لكل محافظات مصر، والتكلفة بتظهر عند تأكيد الطلب. الاسترجاع خلال ١٤ يوم بشرط عدم الاستخدام.';
+  $('#p-ship').textContent = 'التوصيل لكل محافظات مصر. تفاصيل الشحن وموعد الوصول بيتأكدوا معاك على واتساب قبل ما نبعت.';
 
   const ship = (d.settings && Number(d.settings.deliveryFee)) || 0;
   const notes = $('#p-notes');
   if (notes) notes.innerHTML =
     `<div class="row"><svg class="icon"><use href="#i-truck"/></svg>توصيل لكل محافظات مصر${ship ? ' · الشحن ' + money(ship) : ''}</div>
-     <div class="row"><svg class="icon"><use href="#i-return"/></svg>استرجاع خلال ١٤ يوم من الاستلام</div>
+     <div class="row"><svg class="icon"><use href="#i-return"/></svg>استبدال أو استرجاع — كلّمينا على واتساب</div>
      <div class="row"><svg class="icon"><use href="#i-shield"/></svg>دفع عند الاستلام</div>`;
 }
 
@@ -549,7 +549,7 @@ async function pageCheckout() {
   const fee = Number(s.deliveryFee) || 0;
 
   const items = cart.read();
-  const lines = $('#co-lines'), form = $('#co-form'), done = $('#co-done');
+  const lines = $('#co-lines'), form = $('#co-form');
   let total = 0, sub = 0;
 
   if (!items.length) {
@@ -611,18 +611,17 @@ async function pageCheckout() {
 
   const payName = v => v === 'vf' ? 'فودافون كاش' : v === 'insta' ? 'إنستاباي' : 'الدفع عند الاستلام';
 
-  const message = (o, code) => {
+  const message = (o) => {
     const rows = cart.read().map(it => {
       const p = byId(it.id);
       const q = Number(it.q) || 1;
       const price = p ? Number(p.price) || 0 : 0;
       return `• ${p ? p.name : it.id}${it.v ? ' — ' + it.v : ''} × ${q} = ${price * q} ج.م`;
     });
-    return `طلب جديد من RAZMERA — ${code}\n\n${rows.join('\n')}\n\nالمجموع الفرعي: ${sub} ج.م\nالشحن: ${fee ? fee + ' ج.م' : 'يتحدد'}\nالإجمالي: ${total} ج.م\n\nالاسم: ${o.name}\nالموبايل: ${digitsOnly(o.phone)}\nالمحافظة: ${o.gov}\nالعنوان: ${o.addr}${o.notes ? '\nملاحظات: ' + o.notes : ''}\nالدفع: ${payName(o.pay)}`;
+    return `طلب من RAZMERA\n\n${rows.join('\n')}\n\nالمجموع الفرعي: ${sub} ج.م\nالشحن: ${fee ? fee + ' ج.م' : 'يتحدد'}\nالإجمالي: ${total} ج.م\n\nالاسم: ${o.name}\nالموبايل: ${digitsOnly(o.phone)}\nالمحافظة: ${o.gov}\nالعنوان: ${o.addr}${o.notes ? '\nملاحظات: ' + o.notes : ''}\nالدفع: ${payName(o.pay)}`;
   };
 
-  const code = () => 'RZ-' + String(Date.now()).slice(-6);
-  let lastMsg = '', lastCode = '';
+  let lastMsg = '';
 
   const send = () => {
     if (!lastMsg) return;
@@ -634,19 +633,18 @@ async function pageCheckout() {
     if (!cart.read().length) { toast('الحقيبة فاضية'); return; }
     const o = save();
     if (!validate(o)) { toast('راجعي البيانات الناقصة'); const first = document.querySelector('.co-err:not(:empty)'); if (first) first.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    lastCode = code();
-    lastMsg = message(o, lastCode);
+    lastMsg = message(o);
     send();
-    if (done) {
-      form.hidden = true;
-      done.hidden = false;
-      $('#co-code').textContent = lastCode;
-      done.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const ready = $('#co-ready');
+    if (ready) {
+      ready.hidden = false;
+      ready.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
-    cart.write([]);
+    const go = $('#co-go');
+    if (go) go.innerHTML = 'افتحي واتساب تاني <svg class="icon"><use href="#i-whatsapp"/></svg>';
   });
 
-  const again = $('#co-again'); if (again) again.onclick = send;
+  const again = $('#co-reopen'); if (again) again.onclick = send;
 }
 
 /* ---------- boot ---------- */

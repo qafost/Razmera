@@ -10,7 +10,7 @@ const topbar = R('src/partials/topbar.html');
 const footer = R('src/partials/footer.html');
 const bbar = R('src/partials/bbar.html');
 
-const V = 'v=15';           // bump to bust the css/js cache after a deploy
+const V = 'v=16';           // bump to bust the css/js cache after a deploy
 
 const BASE = 'https://qafost.github.io/Razmera/store/';
 const OG_IMG = BASE + 'assets/og-cover.jpg';
@@ -61,7 +61,7 @@ ${tab === 'home' ? '' : '<div class="mast"><span class="m-r">Razmera</span><span
 const PAGES = [
   { out: 'index.html', src: 'home.html', tab: 'home',
     title: 'رازميرا | المجموعة الجديدة — فساتين الشتاء',
-    desc: 'مجموعة الشتاء من رازميرا: فساتين ساتان وقصّات انسيابية بألوان هادئة. شحن لكل محافظات مصر، دفع عند الاستلام، واسترجاع ١٤ يوم.',
+    desc: 'مجموعة الشتاء من رازميرا: فساتين ساتان وقصّات انسيابية بألوان هادئة. شحن لكل محافظات مصر ودفع عند الاستلام، والتأكيد على واتساب.',
     url: BASE },
   { out: 'shop.html', src: 'shop.html', tab: 'shop',
     title: 'رازميرا | المتجر — كل القطع',
@@ -73,7 +73,7 @@ const PAGES = [
     url: BASE + 'product.html' },
   { out: 'cart.html', src: 'cart.html', tab: 'cart',
     title: 'رازميرا | عربة التسوق',
-    desc: 'عربة التسوق — راجعي قطعك قبل تأكيد الطلب. دفع عند الاستلام واسترجاع ١٤ يوم.',
+    desc: 'عربة التسوق — راجعي قطعك قبل تأكيد الطلب. دفع عند الاستلام، والتأكيد على واتساب.',
     url: BASE + 'cart.html' },
   { out: 'about.html', src: 'about.html', tab: 'about',
     title: 'رازميرا | عن البراند',

@@ -21,8 +21,8 @@
     </div>
     <button class="wa"><svg class="icon" style="width:17px;height:17px"><use href="#i-whatsapp"/></svg>اسألينا على واتساب قبل الطلب</button>
     <div class="notes">
-      <div class="row"><svg class="icon"><use href="#i-truck"/></svg>شحن ٢–٤ أيام لكل المحافظات · مجاني فوق ١٠٠٠ ج.م</div>
-      <div class="row"><svg class="icon"><use href="#i-return"/></svg>استرجاع خلال ١٤ يوم من الاستلام</div>
+      <div class="row"><svg class="icon"><use href="#i-truck"/></svg>شحن لكل المحافظات · التفاصيل على واتساب</div>
+      <div class="row"><svg class="icon"><use href="#i-return"/></svg>استبدال أو استرجاع — كلّمينا على واتساب</div>
       <div class="row"><svg class="icon"><use href="#i-shield"/></svg>دفع عند الاستلام — تفتحي وتجرّبي قبل ما تدفعي</div>
     </div>
     <div class="acc">
@@ -31,7 +31,7 @@
       <details><summary>المقاسات والعناية <svg class="icon"><use href="#i-chevron"/></svg></summary>
         <p>الموديل طولها ١٧٠ سم ولابسة M. غسيل يدوي بماء بارد، كي على حرارة منخفضة.</p></details>
       <details><summary>الشحن والاسترجاع <svg class="icon"><use href="#i-chevron"/></svg></summary>
-        <p>التوصيل ٢–٤ أيام عمل. الاسترجاع خلال ١٤ يوم بشرط عدم الاستخدام ووجود التيكيت.</p></details>
+        <p>الشحن وموعد الوصول بيتأكدوا معاك على واتساب. أي استفسار عن الاستبدال أو الاسترجاع كلّمينا على واتساب.</p></details>
     </div>
   </div>
 </main>
