@@ -860,3 +860,44 @@ html[data-theme] .v2-stat .bar{order:9;height:3px;margin-top:8px}
 html[data-theme] .v2-stat b{order:1}
 html[data-theme] .v2-stat .lb{order:0}
 html[data-theme] .v2-stat small{order:2}
+
+/* ==========================================================================
+   ١٠) المرحلة (د): الجداول — هيدر باهت، صفوف بلا حدود، تنت عند المرور
+   ========================================================================== */
+html[data-theme] .erp-table,
+html[data-theme] table.ms-tbl{border-collapse:separate;border-spacing:0;width:100%}
+html[data-theme] .erp-table thead th,
+html[data-theme] table.ms-tbl thead th{
+  background:transparent !important;
+  color:var(--muted) !important;
+  font-size:var(--v2-f-label) !important;
+  font-weight:500 !important;
+  letter-spacing:0;
+  padding:9px 12px !important;
+  border:0 !important;
+  border-bottom:1px solid color-mix(in srgb,var(--text) 7%,transparent) !important;
+  white-space:nowrap;
+}
+html[data-theme] .erp-table tbody td,
+html[data-theme] table.ms-tbl tbody td{
+  border:0 !important;
+  border-bottom:1px solid color-mix(in srgb,var(--text) 5%,transparent) !important;
+  padding:12px !important;
+  font-size:var(--v2-f-body);
+}
+html[data-theme] .erp-table tbody tr:last-child td,
+html[data-theme] table.ms-tbl tbody tr:last-child td{border-bottom:0 !important}
+html[data-theme] .erp-table tbody tr,
+html[data-theme] table.ms-tbl tbody tr{transition:background var(--v2-t-fast) var(--v2-ease)}
+html[data-theme] .erp-table tbody tr:hover,
+html[data-theme] table.ms-tbl tbody tr:hover{background:var(--tint)}
+html[data-theme] .erp-table tbody tr.on,
+html[data-theme] .erp-table tbody tr.sel{background:color-mix(in srgb,var(--accent) 9%,transparent)}
+html[data-theme] .erp-table td,
+html[data-theme] .erp-table th{font-variant-numeric:tabular-nums}
+html[data-theme] .erp-table td b,html[data-theme] .erp-table td strong{font-weight:600}
+html[data-theme] .erp-toolbar{gap:10px;padding:0 0 12px}
+html[data-theme] .erp-toolbar .erp-input,html[data-theme] .erp-toolbar .erp-select{min-width:180px}
+/* عنوان الشاشة مكرر: الشريط العلوي بيقول «المخزون» خلاص */
+html[data-theme] .iv-title h2{display:none !important}
+html[data-theme] .iv-title{padding-bottom:2px}
