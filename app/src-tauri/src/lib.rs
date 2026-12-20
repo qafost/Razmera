@@ -242,7 +242,7 @@ pub fn run() {
        التطبيق نفسه بدل ما المستخدم يشوف صفحة خطأ من المتصفح */
     let server_ok = std::net::TcpListener::bind(("127.0.0.1", port)).is_ok();
     tauri::Builder::default()
-        .plugin(tauri_plugin_localhost::Builder::new(port).build())
+        .plugin(tauri_plugin_localhost::Builder::new(port).host("127.0.0.1").build())
         .setup(move |app| {
             let (url, using_server) = if server_ok {
                 let u: Url = format!("http://127.0.0.1:{port}/erp.html").parse()?;
