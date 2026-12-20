@@ -26,7 +26,7 @@
 
       async function loadSales() {
         if (ERP.demo && !(await ERP.data.list('sales')).length) {
-          await ERP.data.save('sales', 'demo-1', { no: 12, lines: [{ id: '1001', name: 'طقم ساتان كلاسيك', qty: 2, unit: 'قطعة', price: 850, disc: 10, total: 1530 }, { id: '1003', name: 'قميص نوم قطن', qty: 1, unit: 'قطعة', price: 650, disc: 0, total: 650 }], subtotal: 2350, discount: 170, net: 2180, pay: 'cash', box: 'main', customerName: 'منى علي', status: 'done', createdAt: Date.now() });
+          await ERP.data.save('sales', 'demo-1', { no: 12, lines: [{ id: '1001', name: 'طقم ساتان كلاسيك', variant: 'S', qty: 2, unit: 'قطعة', price: 850, disc: 10, total: 1530 }, { id: '1003', name: 'قميص نوم قطن', variant: 'M', qty: 1, unit: 'قطعة', price: 650, disc: 0, total: 650 }], subtotal: 2350, discount: 170, net: 2180, pay: 'cash', box: 'main', customerName: 'منى علي', status: 'done', createdAt: Date.now() });
         }
         return ERP.data.list('sales', { orderBy: ['createdAt', 'desc'], max: 150 });
       }
@@ -109,6 +109,31 @@
         }
         paintTotals();
       }
+      /* الفواتير القديمة (أو المستوردة) ممكن يكون بندها من غير مقاس والمنتج ليه مقاسات.
+         المخزون بيرفض يتحرك من غير مقاس، فبنسأله يختار قبل الحفظ — وبنرجّع اللي اختاره
+         في سطر المرتجع نفسه عشان الحركة تتسجل على المقاس الصح. */
+      async function ensureVariants(back) {
+        const inv = ERP.api.inventory;
+        if (!inv || !inv.product) return true;
+        try { if (inv.ready) await inv.ready(); } catch (e) { /* */ }
+        for (const l of back) {
+          if (l.variant) continue;
+          const p = inv.product(l.id);
+          if (!p || !Array.isArray(p.variants) || !p.variants.length) continue;
+          const chosen = await new Promise(res => {
+            const box = document.createElement('div');
+            box.innerHTML = '<p class="mr-var-h"><b>' + E(l.name) + '</b> ليه أكتر من مقاس/لون — اختار اللي رجع.</p>' +
+              '<div class="mr-var-list">' + p.variants.map(v =>
+                '<button class="erp-btn" data-v="' + E(v.key || v.label) + '">' + E(v.label || v.key) +
+                (typeof v.stock === 'number' ? ' (' + U.num(v.stock) + ')' : '') + '</button>').join('') + '</div>';
+            const m = U.modal({ title: 'اختار المقاس الراجع', body: box, actions: [{ label: 'إلغاء', onClick: () => res(null) }] });
+            box.onclick = ev => { const b = ev.target.closest('[data-v]'); if (b) { m.close(); res(b.dataset.v); } };
+          });
+          if (!chosen) { U.toast('لازم تحدد مقاس «' + l.name + '» قبل الحفظ'); return false; }
+          l.variant = chosen;
+        }
+        return true;
+      }
       async function save() {
         if (saving) return;
         const back = [];
@@ -117,6 +142,7 @@
         const t = totals(), mv = ERP.api.inventory && ERP.api.inventory.moveOps, cash = ERP.api.accounts && ERP.api.accounts.cashOp;
         if (!ERP.demo && (!mv || !cash)) return U.toast('المخزون أو الحسابات لسه مش جاهزين');
         if (isEx && !newLines.length) return U.toast('ضيف الصنف الجديد');
+        if (!(await ensureVariants(back))) return;
         if (!(await U.confirm((t.net >= 0 ? 'هتتردّ ' : 'هتتحصّل ') + U.money(Math.abs(t.net)) + '. تأكيد الحفظ؟', 'حفظ'))) return;
         saving = true;
         try {
@@ -134,7 +160,7 @@
             '<p>' + (t.net >= 0 ? 'اتردّ للعميلة ' : 'اتحصّل منها ') + U.money(Math.abs(t.net)) + '</p>' +
             '<button class="erp-btn" id="mr-again">مرتجع تاني</button></div>';
           const ag = root.querySelector('#mr-again'); if (ag) ag.onclick = () => search();
-        } catch (e) { console.error(e); U.toast('حصلت مشكلة ومتحفظش'); }
+        } catch (e) { console.error(e); U.toast('المرتجع مااتحفظش: ' + ((e && e.message) || 'حاول تاني')); }
         saving = false;
       }
       root.querySelector('#mr-go').onclick = search;

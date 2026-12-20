@@ -662,3 +662,7 @@ html[data-theme] .side-out{color:var(--sb-sub);border-color:var(--sb-edge-soft)}
 html[data-theme] .sb-foot{border-top-color:var(--sb-edge-soft)}
 html[data-theme] .sb-group + .sb-group{border-top-color:var(--sb-edge-soft)}
 html[data-theme] .side-backdrop{background:var(--sb-scrim)}
+
+/* مودال اختيار المقاس في المرتجعات */
+.mr-var-h{margin:0 0 10px;font-size:13px;line-height:1.7;color:var(--text)}
+.mr-var-list{display:flex;flex-wrap:wrap;gap:8px}
