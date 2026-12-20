@@ -50,25 +50,26 @@ shot() { sleep 1; import -window root "$SHOTS/$1" 2>/dev/null && echo "shot: $SH
 
 run_app() {   # $1 = اسم الصورة، $2 = صفحة البداية، $3 = ملف بيان تحديث، $4 = ثواني، $5 = تأخير فحص التحديث
   local name="$1" page="$2" manifest="${3:-}" secs="${4:-28}" delay="${5:-8}"
-  setsid env RAZMERA_START_PAGE="$page" RAZMERA_UPDATE_MANIFEST="$manifest" \
+  env RAZMERA_START_PAGE="$page" RAZMERA_UPDATE_MANIFEST="$manifest" \
     RAZMERA_UPDATE_DELAY_SECS="$delay" WEBKIT_DISABLE_COMPOSITING_MODE=1 \
     razmera >"/tmp/app-$name.log" 2>&1 &
   local pid=$!
   sleep "$secs"
   shot "$name"
-  kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+  kill -TERM "$pid" 2>/dev/null
+  pkill -x razmera 2>/dev/null
   sleep 2
   tail -8 "/tmp/app-$name.log" || true
 }
 
 say "١) فتح التطبيق من غير شبكة خالص (netns فاضي)"
-setsid sudo unshare -n runuser -u "$(id -un)" -- env DISPLAY=:99 HOME="$HOME" \
+sudo unshare -n runuser -u "$(id -un)" -- env DISPLAY=:99 HOME="$HOME" \
   WEBKIT_DISABLE_COMPOSITING_MODE=1 RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' \
   razmera >/tmp/app-offline.log 2>&1 &
-OFFLINE_PID=$!
 sleep 32
 shot 01-offline-demo.png
-sudo kill -TERM -"$OFFLINE_PID" 2>/dev/null || true
+sudo pkill -x razmera 2>/dev/null || true
+sleep 2
 echo "سجل التشغيل بلا شبكة:"; tail -8 /tmp/app-offline.log || true
 if grep -q '\[app\] start' /tmp/app-offline.log; then ok "التطبيق فتح والشبكة مقطوعة"; else bad "التطبيق مفتحش بلا شبكة"; fi
 
