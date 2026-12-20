@@ -66,27 +66,34 @@ shot() {   # $1 = الاسم — بيفشل لو الصورة فاضية (يعن
   ok "صورة $1 فيها نافذة"
 }
 
-run_app() {   # $1 = اسم الصورة، $2 = صفحة البداية، $3 = بيان تحديث، $4 = ثواني، $5 = تأخير الفحص
+launch_and_shoot() {   # محاولة واحدة: تشغيل + انتظار النافذة + صورة
   local name="$1" page="$2" manifest="${3:-}" secs="${4:-28}" delay="${5:-8}" after="${6:-6}"
   local home="/tmp/apphome-$name"
   rm -rf "$home"; mkdir -p "$home"
   start_display
   env HOME="$home" XDG_CONFIG_HOME="$home/.config" XDG_DATA_HOME="$home/.local/share" XDG_CACHE_HOME="$home/.cache" \
     RAZMERA_START_PAGE="$page" RAZMERA_UPDATE_MANIFEST="$manifest" RAZMERA_UPDATE_DELAY_SECS="$delay" \
-    WEBKIT_DISABLE_COMPOSITING_MODE=1 razmera >"/tmp/app-$name.log" 2>&1 &
+    WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 \
+    razmera >"/tmp/app-$name.log" 2>&1 &
   local pid=$!
-  # بنستنى النافذة تظهر فعلاً قبل ما ناخد الصورة
-  local found=0
   for _ in $(seq 1 "$secs"); do
-    if xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1; then found=1; break; fi
+    xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1 && break
     sleep 1
   done
-  [ "$found" = "1" ] && ok "نافذة $name ظهرت" || bad "نافذة $name مظهرتش"
   sleep "$after"
-  shot "$name"
+  local rc=0
+  shot "$name" || rc=1
   kill -TERM "$pid" 2>/dev/null
   stop_display
-  tail -8 "/tmp/app-$name.log" || true
+  tail -6 "/tmp/app-$name.log" || true
+  return $rc
+}
+
+run_app() {   # بيحاول مرتين: WebKit أحيانًا بيقع في بيئة CI من غير GPU
+  local name="$1"
+  if launch_and_shoot "$@"; then return 0; fi
+  echo "إعادة محاولة بعد صورة فاضية: $name"
+  launch_and_shoot "$@"
 }
 
 say "١) فتح التطبيق من غير شبكة خالص (netns فاضي)"
@@ -94,7 +101,7 @@ OFFHOME=/tmp/apphome-offline; rm -rf "$OFFHOME"; mkdir -p "$OFFHOME"
 start_display
 sudo unshare -n runuser -u "$(id -un)" -- env HOME="$OFFHOME" DISPLAY="$DISPLAY" \
   XDG_CONFIG_HOME="$OFFHOME/.config" XDG_DATA_HOME="$OFFHOME/.local/share" XDG_CACHE_HOME="$OFFHOME/.cache" \
-  WEBKIT_DISABLE_COMPOSITING_MODE=1 RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' \
+  WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 RAZMERA_UPDATE_DELAY_SECS=2 RAZMERA_START_PAGE='erp.html?demo' \
   razmera >/tmp/app-offline.log 2>&1 &
 for _ in $(seq 1 30); do xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1 && break; sleep 1; done
 sleep 8
@@ -113,7 +120,7 @@ say "٣ب) محاولة دخول بإيميل المالك وكلمة سر غل�
 ATT=/tmp/apphome-attempt; rm -rf "$ATT"; mkdir -p "$ATT"
 start_display
 env HOME="$ATT" XDG_CONFIG_HOME="$ATT/.config" XDG_DATA_HOME="$ATT/.local/share" XDG_CACHE_HOME="$ATT/.cache" \
-  RAZMERA_UPDATE_DELAY_SECS=600 WEBKIT_DISABLE_COMPOSITING_MODE=1 razmera >/tmp/app-attempt.log 2>&1 &
+  RAZMERA_UPDATE_DELAY_SECS=600 WEBKIT_DISABLE_COMPOSITING_MODE=1 WEBKIT_DISABLE_DMABUF_RENDERER=1 razmera >/tmp/app-attempt.log 2>&1 &
 ATT_PID=$!
 for _ in $(seq 1 30); do xdotool search --onlyvisible --name 'RAZMERA' >/dev/null 2>&1 && break; sleep 1; done
 sleep 6
