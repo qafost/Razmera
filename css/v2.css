@@ -793,3 +793,70 @@ html[data-theme] .sb-news{border:0 !important;background:var(--sb-field)}
 html[data-theme] .sb-foot{border:0 !important}
 html[data-theme] .side-who,html[data-theme] .side-out{border:0 !important}
 html[data-theme] .sb-group{border-color:color-mix(in srgb,var(--text) 8%,transparent) !important}
+
+/* ==========================================================================
+   ٩) المرحلة (ج): الداشبورد — هيراركي الريفرنس
+   ليبل صغير باهت فوق، رقم كبير تحت، مسافات أوسع، ومفيش فواصل.
+   ========================================================================== */
+html[data-theme] .v2-kpis{gap:16px}
+html[data-theme] .v2-kpi{
+  padding:20px 22px 22px;
+  gap:12px;
+  background:var(--surface);
+  border-radius:var(--v2-r-card);
+}
+html[data-theme] .v2-kpi .l{
+  font-size:var(--v2-f-label);
+  color:var(--muted);
+  font-weight:500;
+  letter-spacing:.01em;
+}
+html[data-theme] .v2-kpi .v{
+  font-family:var(--v2-font-head);
+  font-size:var(--v2-f-kpi);
+  line-height:1.18;
+  font-weight:600;
+  letter-spacing:-.02em;
+  color:var(--text);
+}
+html[data-theme] .v2-card{padding:20px 22px;gap:14px}
+html[data-theme] .v2-card h3,html[data-theme] .v2-ph h3{font-size:var(--v2-f-title);font-weight:600;letter-spacing:-.01em}
+html[data-theme] .v2-big{
+  font-family:var(--v2-font-head);
+  font-size:30px;font-weight:600;letter-spacing:-.02em;line-height:1.2;
+}
+html[data-theme] .v2-split{gap:16px}
+html[data-theme] .v2-stat b{font-size:24px;font-weight:600;letter-spacing:-.01em}
+html[data-theme] .v2-stat .lb,html[data-theme] .v2-stat small{font-size:var(--v2-f-label);color:var(--muted)}
+html[data-theme] .v2-stat .bar{background:color-mix(in srgb,var(--text) 8%,transparent)}
+/* صفوف الملخص: تنت عند المرور، مفيش خطوط */
+html[data-theme] .v2-row,html[data-theme] .v2-li{
+  border:0 !important;
+  border-radius:var(--v2-r-el);
+  transition:background var(--v2-t-fast) var(--v2-ease);
+}
+html[data-theme] .v2-row:hover,html[data-theme] .v2-li:hover{background:var(--tint)}
+/* فاصل التابات الصغير في «ملخص اليوم» */
+html[data-theme] .v2-tabs,html[data-theme] .v2-seg{
+  border:0 !important;background:var(--surface-2);border-radius:999px;padding:3px;
+}
+
+/* تصحيح المرحلة (ج): التابات بيل فعلي، وبارات الملخص تحت الرقم */
+html[data-theme] .v2-tabs{
+  gap:2px;padding:3px;border:0 !important;
+  background:var(--surface-2);border-radius:999px;margin-top:0;
+  display:inline-flex;align-self:flex-start;
+}
+html[data-theme] .v2-tab{
+  border:0 !important;background:none;border-radius:999px;
+  padding:7px 14px;font-size:12.5px;color:var(--muted);line-height:1.2;
+  transition:background var(--v2-t-fast) var(--v2-ease),color var(--v2-t-fast) var(--v2-ease);
+}
+html[data-theme] .v2-tab.on::after{display:none !important;content:none !important}
+html[data-theme] .v2-tab.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:none}
+html[data-theme] .v2-tab:hover{color:var(--text);background:color-mix(in srgb,var(--text) 5%,transparent)}
+html[data-theme] .v2-stat{flex-direction:column;gap:6px}
+html[data-theme] .v2-stat .bar{order:9;height:3px;margin-top:8px}
+html[data-theme] .v2-stat b{order:1}
+html[data-theme] .v2-stat .lb{order:0}
+html[data-theme] .v2-stat small{order:2}
