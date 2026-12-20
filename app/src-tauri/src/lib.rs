@@ -99,7 +99,8 @@ fn page_ready(origin: Option<String>) {
 
 #[tauri::command]
 fn log_line(msg: String) {
-    let m = if msg.len() > 300 { msg[..300].to_string() } else { msg };
+    /* بنقص بالنص مش بالبايت عشان العربي مايتقطعش (قص بايت غلط = panic) */
+    let m: String = msg.chars().take(300).collect();
     logline(&format!("[ui] {m}"));
 }
 
