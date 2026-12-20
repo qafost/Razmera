@@ -345,6 +345,10 @@ body.side-min .sb-top{flex-direction:column;gap:8px;justify-content:center;paddi
 body.side-min .sb-min{display:grid;width:34px;height:34px;border-color:var(--sb-edge-soft);background:var(--sb-field);color:var(--sb-label-2)}
 body.side-min .sb-min:hover{background:var(--tint);border-color:var(--sb-edge);color:var(--text)}
 body.side-min .sb-search{justify-content:center;padding:0;margin:0 12px 12px;width:calc(100% - 24px)}
+/* سويتش المحل/المتجر بيتحول لأيقونتين فوق بعض وهو مصغّر — النص كان بيطلع بره الشريط */
+body.side-min .sb-mode{grid-template-columns:1fr;gap:4px;margin:0 12px 10px}
+body.side-min .sb-mode-b{height:28px}
+body.side-min .sb-mode-b span{display:none}
 }
 body.side-min .side-item,body.side-min .side-h{justify-content:center;padding:0 6px}
 body.side-min .sb-foot{align-items:center}
