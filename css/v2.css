@@ -1104,3 +1104,5 @@ html[data-theme] .ms-empty{border:0 !important;background:var(--surface-2) !impo
 html[data-theme] .ms-empty kbd{
   border:0 !important;background:var(--surface-3) !important;color:var(--text) !important;
 }
+/* شرائح الإجمالي: الفصل بدرجة اللون مش بحد رفيع (كان باين كخط في الغامق) */
+html[data-theme] .ms-totals .t{border:0 !important}
