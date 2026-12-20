@@ -1091,3 +1091,16 @@ html[data-theme] .ms-totals .save{
 html[data-theme="light"] .ms-totals .save{background:var(--brand) !important;color:#FFFDF8 !important}
 html[data-theme] .ms-totals .save kbd{background:rgba(0,0,0,.14) !important;color:inherit !important}
 html[data-theme] .ms-results,html[data-theme] .ms-res{border-radius:var(--v2-r-el)}
+
+/* --- تصحيح: أرقام شريط الإجمالي كانت أبيض/ذهبي فاتح على كريمي في الوضع الفاتح
+   (تباين ١.١ للرقم و٢.١ للصافي) — بقت تونال من التوكنز في الوضعين. */
+html[data-theme] .ms-totals .t span{color:var(--muted) !important}
+html[data-theme] .ms-totals .t b{color:var(--text) !important}
+html[data-theme] .ms-totals .net span{color:var(--muted) !important}
+html[data-theme] .ms-totals .net b{color:var(--accent) !important}
+html[data-theme="light"] .ms-totals .net b{color:var(--brand) !important}
+/* الحالة الفاضية: مساحة بدرجة لونية، من غير أي إطار */
+html[data-theme] .ms-empty{border:0 !important;background:var(--surface-2) !important}
+html[data-theme] .ms-empty kbd{
+  border:0 !important;background:var(--surface-3) !important;color:var(--text) !important;
+}
