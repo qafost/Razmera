@@ -10,7 +10,8 @@ pub mod updater;
 
 use std::sync::Mutex;
 use tauri::menu::{MenuBuilder, MenuItem, PredefinedMenuItem, SubmenuBuilder};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::ipc::CapabilityBuilder;
+use tauri::{AppHandle, Emitter, Manager, Url, WebviewUrl, WebviewWindowBuilder};
 
 /* مستوى التكبير الحالي (Tauri مبيديش getter، فبنحتفظ بيه هنا) */
 static ZOOM: Mutex<f64> = Mutex::new(1.0);
@@ -218,13 +219,33 @@ fn build_menu(app: &AppHandle) -> tauri::Result<()> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    /* الواجهة بتتقدّم من سيرفر محلي جوّه التطبيق (127.0.0.1) بدل بروتوكول مخصّص:
+       كده الصفحة ليها origin عادي (http)، وFirebase Auth وFirestore بيشتغلوا
+       عادي (IndexedDB متاح) — والملفات نفسها محزومة في التطبيق ومفيش أي نت مطلوب. */
+    let port = portpicker::pick_unused_port().unwrap_or(1420);
     tauri::Builder::default()
-        .setup(|app| {
+        .plugin(tauri_plugin_localhost::Builder::new(port).build())
+        .setup(move |app| {
+            let url: Url = format!("http://localhost:{port}/erp.html").parse()?;
+            app.add_capability(
+                CapabilityBuilder::new("localhost")
+                    .remote(format!("http://localhost:{port}"))
+                    .window("main")
+                    .permission("core:default"),
+            )?;
+            let _win = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url))
+                .title(APP_TITLE)
+                .inner_size(1366.0, 820.0)
+                .min_inner_size(900.0, 600.0)
+                .center()
+                .build()?;
+
             let handle = app.handle().clone();
             let _ = build_menu(&handle);
             println!(
-                "[app] start {} page={:?} manifest={:?}",
+                "[app] start {} port={} page={:?} manifest={:?}",
                 env!("CARGO_PKG_VERSION"),
+                port,
                 std::env::var("RAZMERA_START_PAGE").ok(),
                 std::env::var("RAZMERA_UPDATE_MANIFEST").ok()
             );
@@ -244,7 +265,6 @@ pub fn run() {
                 });
             }
             if let Some(w) = app.get_webview_window("main") {
-                let _ = w.set_title(APP_TITLE);
                 /* صفحة بداية مخصّصة (اختبار/عرض تجريبي): RAZMERA_START_PAGE=erp.html?demo */
                 if let Ok(page) = std::env::var("RAZMERA_START_PAGE") {
                     if !page.trim().is_empty() {
