@@ -1106,3 +1106,45 @@ html[data-theme] .ms-empty kbd{
 }
 /* شرائح الإجمالي: الفصل بدرجة اللون مش بحد رفيع (كان باين كخط في الغامق) */
 html[data-theme] .ms-totals .t{border:0 !important}
+
+/* ==========================================================================
+   ١٣) إصلاحات من مراجعة ١٢٨٠/١٩٢٠ — مشاكل ظاهرة في شاشات كانت متفحصة آليًا بس
+   ========================================================================== */
+
+/* (أ) الإعدادات: شرائح القوائم (وحدات القياس/تصنيفات المصروفات) كانت بتاخد
+   لون وأرضية من css/rz.css بتاع المتجر، فالنص يبقى أسود على أرضية غامقة = مش باين.
+   تثبيت الشكل من توكنز الـERP في الوضعين. */
+html[data-theme] .m-settings .chip{
+  background:var(--surface-2) !important;
+  border:1px solid transparent !important;
+  color:var(--text) !important;
+}
+html[data-theme] .m-settings .chip i{color:var(--muted);opacity:1}
+html[data-theme] .m-settings .chip i:hover{color:var(--danger)}
+
+/* (ب) التقارير: رسم «المبيعات باليوم» — أرقام الأيام تحت الأعمدة كانت بتتقص
+   من تحت الكارت لأن العمود كان بياخد ١٠٠٪ من ارتفاع الرسم والليبل يطلع برّه. */
+html[data-theme] .m-reports-chart{height:184px}
+html[data-theme] .m-reports-chart .bar{min-width:0}
+html[data-theme] .m-reports-chart .bar i{max-height:calc(100% - 36px);max-width:64px}
+html[data-theme] .m-reports-chart .bar span,
+html[data-theme] .m-reports-chart .bar small{flex:none;line-height:1.45;white-space:nowrap}
+
+/* (ج) الطلبات: عمود المنتجات كان بيتعصر لـ٦٣px على ١٢٨٠ (الصف ١١١px والنص
+   كلمة في كل سطر) لأن عمود الأزرار كان واخد ٣٧٠px. على الشاشات ≤١٤٠٠ الأزرار
+   بتترتب ٢×٢ فيوفّر ~١٧٠px للمنتجات، والحد الأدنى للعمود يمنع العصر. */
+html[data-theme] .m-orders .mo-table-wrap{overflow-x:auto}
+html[data-theme] .m-orders table thead th:nth-child(4),
+html[data-theme] .m-orders table tbody td:nth-child(4){min-width:150px}
+@media (max-width:1400px){
+  html[data-theme] .m-orders table thead th:last-child,
+  html[data-theme] .m-orders table tbody td:last-child{width:196px !important;max-width:196px !important}
+  html[data-theme] .m-orders table .mo-act{flex-wrap:wrap !important;justify-content:flex-start !important}
+  html[data-theme] .m-orders table .mo-act .erp-btn{white-space:nowrap}
+}
+
+/* (د) تقفيل اليوم: كروت الإجماليات قصيرة (≈١٣٦px) وكان نصف قطرها ٢٠px مع فرق
+   ١٦px، فبين كل كارتين الشكل يطلع «رقبة» غامقة مدبّبة تحس إنها عيب رندر.
+   نصف قطر أصغر + فرق أوسع + مسافة بين صف الكروت والكارت اللي تحته. */
+html[data-theme] .m-dayclose .erp-stat{border-radius:14px}
+html[data-theme] .m-dayclose .erp-cards{gap:18px;margin-bottom:8px}
